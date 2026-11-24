@@ -1,6 +1,7 @@
 """Model-version isolation and non-destructive upgrades, without external APIs."""
 import asyncio
 import sqlite3
+from types import SimpleNamespace
 
 import pytest
 
@@ -205,3 +206,56 @@ def test_only_openrouter_key_can_be_saved(engine, tmp_path):
     assert result["ok"] is False
     assert "no access" in result["error"]
     assert (tmp_path / ".env").read_text() == "OPENROUTER_API_KEY=sk-or-test\n"
+
+
+def test_legacy_open_positions_start_management_only_and_migrate_after_flat(engine, monkeypatch):
+    e = engine
+    old_run = e.run["id"]
+    e.db.update("runs", old_run, {"config_json": {"venue": e.s.venue, "model_provider": "kairos",
+                                                "model_id": "DMIND/Kairos"}})
+    trade = e.db.insert("trades", {"run_id": old_run, "symbol": "BTCUSDT", "side": "long", "status": "open"})
+    e.s.bybit_keys[e.s.venue] = ("fake-bybit-key", "fake-bybit-secret")
+    e.s.trading_enabled = True
+    started = []
+    async def warmup(_feed):
+        pass
+    async def start_executor():
+        started.append(True)
+        e.executor = SimpleNamespace(sync_error=None)
+    monkeypatch.setattr(engine_mod.BybitPublicFeed, "warmup", warmup)
+    monkeypatch.setattr(e, "_start_executor", start_executor)
+    async def run():
+        try:
+            await e.start()
+            assert started == [True]
+            assert e.model_recovery is True
+            assert e.run["id"] == old_run
+            assert e.s.trading_enabled is False
+            assert await e.decide("BTCUSDT") is None
+            assert e.budget.used() == 0
+            assert e._maybe_finish_model_recovery() is False
+            e.db.update("trades", trade, {"status": "closed"})
+            assert e._maybe_finish_model_recovery() is True
+            assert e.model_recovery is False
+            assert e.run["id"] != old_run
+            assert e.run["config_json"]["model_id"] == "typesafe/jev-1.14"
+            assert e.db.one("SELECT run_id FROM trades WHERE id=?", (trade,))["run_id"] == old_run
+            assert e.s.trading_enabled is False
+        finally:
+            await e.stop()
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("answer", [{}, {"is_check": None}, {"is_check": 1}, {"is_check": []},
+                                   {"is_check": {"noul": None}}, {"is_check": {"noul": float("nan")}},
+                                   {"is_check": {"noul": -0.1}}, {"is_check": {"noul": 1.1}},
+                                   {"is_check": {"noul": True}}, {"is_check": {"type": "choice", "noul": 0.9}}])
+def test_connectivity_rejects_missing_or_invalid_typed_answer(engine, monkeypatch, answer):
+    async def ask(*args, **kwargs):
+        return KairosResult(answers=answer, usage={}, metadata={"request_id": "check-id"},
+                            latency_ms=1, attempts=1, request_bytes=10)
+    monkeypatch.setattr(engine.kairos, "ask", ask)
+    result = asyncio.run(engine.test_model())
+    assert result["ok"] is False
+    assert result["error_kind"] == "malformed_response"
+    assert result["request_id"] == "check-id"

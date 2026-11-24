@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { loadNews } from "@/lib/data";
-import { useStore, useVenue } from "@/lib/store";
+import { getState, useStore, useVenue } from "@/lib/store";
+import { createRequestGate } from "@/lib/latest-request";
 import { dt, fx, isNum, sg, short, ud } from "@/lib/format";
 import { KV, openDecision } from "./Monitor";
 import { ExpandBtn, PhIcon, Sym } from "./ui";
@@ -68,7 +69,11 @@ export function EvalView() {
   const models = useStore((s) => s.ov?.settings.models) || {};
   const runsData = useRuns(0);
   const [m, setM] = useState<any>(null);
+  const requests = useRef(createRequestGate());
   const load = useCallback(async () => {
+    const current = requests.current.start();
+    const active = getState().ov?.settings.model_id;
+    setM(null);
     const q = new URLSearchParams();
     if (f.tf) q.set("tf", f.tf);
     if (f.symbol) q.set("symbol", f.symbol);
@@ -76,9 +81,14 @@ export function EvalView() {
     if (f.qset) q.set("qset", f.qset);
     if (f.run) q.set("run", f.run);
     if (f.model) q.set("model_id", f.model);
-    setM(await api("/api/metrics?" + q));
+    else if (!f.run && active) q.set("model_id", active);
+    const result = await api("/api/metrics?" + q);
+    if (current() && active === getState().ov?.settings.model_id) setM(result);
   }, [f, st?.model_id]);
-  useEffect(() => { load().catch(() => {}); }, [load]);
+  useEffect(() => {
+    load().catch(() => {});
+    return () => requests.current.cancel();
+  }, [load]);
   const report = async () => {
     const q = new URLSearchParams();
     if (f.model) q.set("model_id", f.model);

@@ -120,6 +120,9 @@ requests and connectivity tests. Legacy `KAIROS_*`, `TYPESAFE_*`, `CTB_MODEL_PRO
 and `CTB_ENSEMBLE` selections cannot enable direct model calls. Old keys and history are not deleted.
 Historical runs remain readable; new calibration and validation use the selected OpenRouter model ID.
 Kairos-only `news_return` forecasts are disabled; public news headlines remain live.
+If historical bot trades are still open on the same venue, startup enters management-only recovery:
+Bybit reconciliation, exits and KILL remain available, while new model decisions and auto-trade are
+blocked. After those trades are reconciled and closed, a new OpenRouter run starts; auto-trade stays off.
 
 ## Features
 

@@ -56,6 +56,7 @@ class Engine:
         self.started_at = time.time()
         self.tasks: list[asyncio.Task] = []
         self.last_decision_error: str | None = None
+        self.model_recovery = False
         self.calibrator = Calibrator(self.db, tf_fn=lambda: self.s.decision_tf, provider_fn=lambda: self.s.model_provider,
                                      sources_fn=lambda: ("model", *self._ensemble_names()), model_fn=lambda: self.s.model_id)
         self.kairos_sem = asyncio.Semaphore(max(1, s.kairos_concurrency))
@@ -92,7 +93,12 @@ class Engine:
             self.budget.calls.append(r["ts"])
         for r in self.db.query("SELECT ts FROM news WHERE ts > ? ORDER BY ts", (hour_ago,)):
             self.news_budget.calls.append(r["ts"])
-        self.run = runs_mod.ensure(self.db, self.s)
+        self.run = runs_mod.ensure(self.db, self.s, recover_open_trades=True)
+        cfg = self.run.get("config_json") or {}
+        self.model_recovery = (cfg.get("model_provider") != self.s.model_provider or cfg.get("model_id") != self.s.model_id)
+        if self.model_recovery:
+            self.s.trading_enabled = False
+            self.db.event("warn", "model_recovery", "Managing historical trades only; OpenRouter decisions wait until flat")
         try:
             self.calibrator.refit()
         except Exception as exc:  # noqa: BLE001
@@ -100,6 +106,7 @@ class Engine:
         await self.feed.warmup()
         if self.s.bybit_api_key and self.s.bybit_api_secret:
             await self._start_executor()
+        self._maybe_finish_model_recovery()
         self.tasks = [
             asyncio.create_task(self.feed.ws_loop(), name="ws"),
             asyncio.create_task(self.testnet_stream.run(), name="testnet_ws"),
@@ -142,6 +149,23 @@ class Engine:
         self._private_task = asyncio.create_task(self._private_stream.run(), name="private_ws")
 
     # ------------------------------------------------------------------ keys (set from the dashboard)
+    def _maybe_finish_model_recovery(self) -> bool:
+        """Keep historical exits operational, but never mix new forecasts into their run."""
+        if not self.model_recovery or not self.executor or self.executor.sync_error:
+            return False
+        if self.db.one("SELECT id FROM trades WHERE status IN ('open','opening') LIMIT 1"):
+            return False
+        self.run = runs_mod.ensure(self.db, self.s)
+        self.model_recovery = False
+        self.s.trading_enabled = False
+        self.validation, self.validated, self.drift_state = {}, {}, {}
+        self.calibrator.overrides = {}
+        self.calibrator.refit()
+        self.emit("event", self.db.event("info", "model_recovery_complete",
+                                        "Historical trades reconciled; new OpenRouter run started, auto-trade remains off"))
+        self.emit("settings", {"model_provider": self.s.model_provider, "model_id": self.s.model_id})
+        return True
+
     async def set_bybit_keys(self, api_key: str, api_secret: str, venue: str | None = None) -> dict[str, Any]:
         """Validate keys against that venue's account and persist them. Keys for the ACTIVE venue also
         hot-swap the executor; keys for the other venue are just stored, ready for a venue switch."""
@@ -181,6 +205,8 @@ class Engine:
         from . import runs as runs_mod
         from .models import get
         spec = get(model_id)
+        if self.model_recovery:
+            raise ValueError("wait for historical open bot trades to finish recovery")
         if model_id == self.s.model_id:
             return {"ok": True, "unchanged": True, "model_provider": "openrouter", "model_id": model_id}
         if self.inflight or any(not t.done() for t in self.probe_tasks):
@@ -245,13 +271,18 @@ class Engine:
             return {"ok": False, "error": f"{spec.key_env} is not set"}
         if not self.budget.try_take():
             return {"ok": False, "error": "hourly model request budget exhausted"}
+        questions = {"is_check": {"type": "noul", "instructions": "Does the message say it is a connectivity check?"}}
         try:
             res = await client.ask({"message": "Connectivity check from Calibrain Harness."},
-                                        {"is_check": {"type": "noul", "instructions": "Does the message say it is a connectivity check?"}})
+                                   questions)
         except KairosError as exc:
             return {"ok": False, "error": f"{exc.kind}: {exc.message}", "request_id": exc.request_id}
-        ans = res.answers.get("is_check", {})
-        return {"ok": True, "latency_ms": round(res.latency_ms), "answer_noul": ans.get("noul"),
+        parsed, issues = validate(res.answers, questions)
+        if issues or "is_check" not in parsed:
+            return {"ok": False, "error_kind": "malformed_response",
+                    "error": "malformed_response: " + "; ".join(issues or ["missing is_check answer"]),
+                    "request_id": res.metadata.get("request_id")}
+        return {"ok": True, "latency_ms": round(res.latency_ms), "answer_noul": parsed["is_check"]["p"],
                 "model": res.metadata.get("model") or client.model, "provider": spec.provider}
 
     async def _stop_watch(self) -> None:
@@ -292,6 +323,7 @@ class Engine:
     async def _preview_loop(self) -> None:
         """Keep the latest would-be Kairos state per symbol fresh for the dashboard."""
         while True:
+            self._maybe_finish_model_recovery()
             for sym in self.s.symbols:
                 try:
                     pos = self.executor.position_summary(sym) if self.executor else None
@@ -355,6 +387,8 @@ class Engine:
         return min(eq * pct / 100 / (sl_bp / 10000), self.s.max_notional_usdt, eq * self.s.max_leverage * 0.9)
 
     async def decide(self, symbol: str, *, force_probe: bool = False) -> dict[str, Any] | None:
+        if self.model_recovery:
+            return None
         if symbol in self.inflight:
             return None
         if not self.kairos.configured:

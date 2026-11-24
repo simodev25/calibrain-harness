@@ -245,6 +245,7 @@ export function Alerts() {
   if (!ov) return null;
   const a: React.ReactNode[] = [];
   const keys = (e: React.MouseEvent) => { e.preventDefault(); setState({ modal: { kind: "keys" } }); };
+  if (ov.model_recovery) a.push(<div key="recovery" className="alert"><b>Managing historical positions.</b> New model decisions and auto-trade are paused until existing trades are reconciled and closed. Bybit keys are required; Close and KILL remain available.</div>);
   if (!ov.kairos.configured) a.push(<div key="k" className="alert"><b>OpenRouter key not set.</b> Market data is live; no decisions are made yet.<a href="#" onClick={keys}>Add key</a></div>);
   if (ov.kairos.last_error) a.push(<div key="ke" className="alert crit"><b>{ov.kairos.label || "Model"} error.</b> {ov.kairos.last_error}</div>);
   if (ov.account?.halted_reason) a.push(<div key="h" className="alert crit"><b>Trading halted.</b> {ov.account.halted_reason}</div>);

@@ -1,9 +1,10 @@
 "use client";
 // VALID: is there an edge, where does it live, does it survive costs, and is it still there?
 // Every model-quality number here uses independent windows only (see /api/validation).
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { setState, useStore } from "@/lib/store";
+import { getState, setState, useStore } from "@/lib/store";
+import { createRequestGate } from "@/lib/latest-request";
 import { fx, isNum, sg, short, ud } from "@/lib/format";
 import { KV } from "./Monitor";
 import { ExpandBtn, PhIcon, Sym } from "./ui";
@@ -79,17 +80,27 @@ export function ValidationView() {
   const [f, setF] = useState({ model: "", run: "", tf: "" });
   const [v, setV] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
+  const requests = useRef(createRequestGate());
   const load = useCallback(async () => {
+    const current = requests.current.start();
+    const active = getState().ov?.settings.model_id;
+    setV(null);
     const q = new URLSearchParams();
     Object.entries(f).forEach(([k, val]) => val && q.set(k === "model" ? "model_id" : k, val));
+    if (!f.model && !f.run && active) q.set("model_id", active);
     try {
-      setV(await api("/api/validation?" + q));
+      const result = await api("/api/validation?" + q);
+      if (!current() || active !== getState().ov?.settings.model_id) return;
+      setV(result);
       setErr(null);
     } catch (e: any) {
-      setErr(e.message);
+      if (current() && active === getState().ov?.settings.model_id) setErr(e.message);
     }
   }, [f, st?.model_id]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    return () => requests.current.cancel();
+  }, [load]);
   const toolbar = (
     <div className="toolbar">
       <b><PhIcon code="VALID" size={18} />Validation, independent windows</b>

@@ -34,7 +34,28 @@
 
 - [x] Create branch `feat/openrouter-only` before implementation.
 - [x] Run `.venv/bin/python -m pytest -q tests`: 71 passed.
-- [ ] Before execution, confirm isolation with the git-worktrees skill; preserve this branch and the approved documents.
+- [x] Before execution, confirm isolation with the git-worktrees skill; preserve this branch and the approved documents. Execution stays in the user's requested checkout/feature branch.
+
+## Execution status
+
+- [x] Task 1 implemented and committed (`ff2677b`); 85 Python tests passed.
+- [x] Task 2 implemented and committed (`dce961e`); 99 Python tests passed.
+- [x] Task 3 implemented and committed (`6fd8301`); 104 Python tests and 2 UI tests passed; TypeScript/build passed.
+- [x] Task 4 implemented and committed (`418a58e`); 112 Python tests, 3 UI tests and 1 desktop test passed; TypeScript/build passed.
+- [x] Updated source server verified at `http://127.0.0.1:8800`: OpenRouter/Jev 1.14, trading off, no model key.
+- [x] Independent whole-branch review and any required regression fixes. Three important findings fixed with RED→GREEN tests; one minor filtered mirror-probe count issue deferred.
+- [x] Final fresh verification and branch handoff: 124 Python tests, 6 UI tests and 1 desktop test pass; TypeScript/static build and local API/UI checks pass. Branch remains local, not merged or pushed.
+
+The task steps below are the original approved execution briefs; this status section records their completion.
+
+### Review outcome
+
+Independent offline review reproduced legacy-position startup failure, late-response model attribution,
+and malformed connectivity responses. Added management-only recovery, identity/request gates and typed
+connectivity validation. After the fix pass: 124 Python tests and 6 UI tests pass.
+One minor remains: non-paired mirror probes are undercounted in filtered consistency metrics when
+symmetrization is disabled. No effect on order execution.
+No live model authentication, billing or Bybit trading test was performed.
 
 ### Task 1: OpenRouter-only configuration and transport
 

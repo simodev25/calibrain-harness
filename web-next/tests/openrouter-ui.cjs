@@ -22,7 +22,7 @@ for (const ext of [".ts", ".tsx"]) {
 const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
 const { getState, setState } = require("../lib/store.ts");
-const { loadOverview } = require("../lib/data.ts");
+const { loadOverview, loadDecisions } = require("../lib/data.ts");
 const { ControlBar, Alerts } = require("../components/TopBar.tsx");
 
 const settings = {
@@ -54,7 +54,7 @@ test("switching model clears the previous model's signal and refreshes its histo
   const oldFetch = global.fetch;
   global.fetch = async (url) => {
     if (url === "/api/overview") return Response.json({ settings });
-    if (url === "/api/decisions?limit=400") return Response.json([]);
+    if (url.startsWith("/api/decisions?")) return Response.json([]);
     throw new Error(`Unexpected URL ${url}`);
   };
   try {
@@ -64,4 +64,46 @@ test("switching model clears the previous model's signal and refreshes its histo
   } finally {
     global.fetch = oldFetch;
   }
+});
+
+for (const switchModel of [true, false]) {
+  test(`late history cannot overwrite a newer ${switchModel ? "model" : "same-model refresh"}`, async () => {
+    const oldSettings = { ...settings, model_id: "typesafe/jev-1.14" };
+    setState({ ov: { settings: oldSettings }, decisions: [], latest: {} });
+    const oldFetch = global.fetch;
+    let releaseOld;
+    let count = 0;
+    const newModel = switchModel ? settings.model_id : oldSettings.model_id;
+    global.fetch = async (url) => {
+      if (url === "/api/overview") return Response.json({ settings: { ...settings, model_id: newModel } });
+      if (url.startsWith("/api/decisions?")) {
+        if (++count === 1) return new Promise((resolve) => { releaseOld = resolve; });
+        return Response.json([{ id: 2, symbol: "BTCUSDT", model_id: newModel }]);
+      }
+      throw new Error(`Unexpected URL ${url}`);
+    };
+    try {
+      const pending = loadDecisions();
+      if (switchModel) await loadOverview();
+      else await loadDecisions();
+      releaseOld(Response.json([{ id: 1, symbol: "BTCUSDT", model_id: oldSettings.model_id }]));
+      await pending;
+      assert.equal(getState().ov.settings.model_id, newModel);
+      assert.equal(getState().latest.BTCUSDT.id, 2);
+    } finally {
+      global.fetch = oldFetch;
+    }
+  });
+}
+
+test("evaluation request gate rejects older requests and invalidates unmounted filter results", () => {
+  const { createRequestGate } = require("../lib/latest-request.ts");
+  const gate = createRequestGate();
+  const old = gate.start();
+  const recent = gate.start();
+  assert.equal(old(), false);
+  assert.equal(recent(), true);
+  gate.cancel();
+  assert.equal(recent(), false);
+  assert.equal(gate.start()(), true);
 });

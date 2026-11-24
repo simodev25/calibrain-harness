@@ -112,6 +112,7 @@ def make_app(engine: Engine) -> web.Application:
         return j({
             "settings": s.public_view(),
             "run": getattr(engine, "run", None),
+            "model_recovery": engine.model_recovery,
             "uptime_s": time.time() - engine.started_at,
             "data": {
                 "ws_connected": st.ws_connected, "ws_messages": st.ws_messages, "ws_last_msg_age_s": time.time() - st.ws_last_msg if st.ws_last_msg else None,
@@ -303,6 +304,8 @@ def make_app(engine: Engine) -> web.Application:
     async def trading(req: web.Request) -> web.Response:
         body = await req.json()
         enabled = bool(body.get("enabled"))
+        if enabled and engine.model_recovery:
+            return j({"error": "historical trades are in management-only recovery; new trading is disabled"}, 409)
         if enabled and not engine.executor:
             return j({"error": f"no Bybit {s.venue} keys configured"}, 400)
         if enabled and engine.executor and engine.executor.halted_reason:
@@ -331,6 +334,8 @@ def make_app(engine: Engine) -> web.Application:
     @routes.post("/api/decide")
     async def decide_now(req: web.Request) -> web.Response:
         body = await req.json()
+        if engine.model_recovery:
+            return j({"error": "historical trades are in management-only recovery; new decisions are disabled"}, 409)
         sym = str(body.get("symbol", "")).upper()
         if sym not in engine.store.state:
             return j({"error": "unknown symbol"}, 404)

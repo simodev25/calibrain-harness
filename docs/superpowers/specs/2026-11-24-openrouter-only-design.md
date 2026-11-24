@@ -57,6 +57,21 @@ puis vérification locale de l'API et de l'interface.
 Un test réel de Jev nécessite une clé OpenRouter ; ne pas prétendre avoir
 vérifié une connexion réelle sans cette clé.
 
+## Résultat de l'implémentation
+
+Implémenté sur `feat/openrouter-only`. Revue indépendante suivie d'une passe de
+corrections : récupération des anciennes positions en gestion seule, rejet des
+réponses réseau tardives et validation typée du test de clé.
+
+Vérifications hors réseau : 124 tests Python, 6 tests UI et 1 test desktop passent ;
+vérification TypeScript et compilation statique réussies. API/interface locales
+vérifiées avec Jev 1.14, aucune clé modèle configurée et trading désactivé.
+
+Limite mineure différée : certains probes miroir non appariés sont sous-comptés
+dans les métriques de cohérence filtrées lorsque la symétrisation est désactivée.
+Cela ne change pas l'exécution des ordres. Authentification/facturation réelles
+OpenRouter, exécution Bybit réelle et packaging Electron non testés.
+
 ## Références consultées
 
 - https://openrouter.ai/docs/guides/community/jev

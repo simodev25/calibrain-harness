@@ -46,7 +46,7 @@ def start(db: DB, s: Settings, name: str | None = None, notes: str | None = None
     return db.one("SELECT * FROM runs WHERE id=?", (rid,))
 
 
-def ensure(db: DB, s: Settings) -> dict[str, Any]:
+def ensure(db: DB, s: Settings, *, recover_open_trades: bool = False) -> dict[str, Any]:
     """The open run, or a new one. A venue change always starts a new run: testnet and demo fills are
     different markets, so their P&L and execution numbers must never be pooled."""
     cur = current(db)
@@ -60,6 +60,8 @@ def ensure(db: DB, s: Settings) -> dict[str, Any]:
                 and cfg.get("model_id") == s.model_id):
             return cur
         if db.one("SELECT id FROM trades WHERE status IN ('open','opening') LIMIT 1"):
+            if recover_open_trades and (cfg.get("venue") or "testnet") == s.venue:
+                return cur  # engine runs management-only until the historical trades are reconciled
             raise ValueError("close the open bot trades before restarting with a different venue or model")
         reason = (f"venue changed {cfg.get('venue') or 'testnet'} -> {s.venue}"
                   if (cfg.get("venue") or "testnet") != s.venue else "model identity changed")

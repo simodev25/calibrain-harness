@@ -2,10 +2,15 @@
 // Loaders (REST, for slow-changing data) and the live socket (/ws, for everything that moves).
 import { api, WS_URL } from "./api";
 import { getState, pushBar, setState, type Tick } from "./store";
+import { createRequestGate } from "./latest-request";
+
+const overviewRequests = createRequestGate(), decisionRequests = createRequestGate();
 
 export async function loadOverview() {
+  const current = overviewRequests.start();
   const previous = getState().ov?.settings.model_id;
   const ov = await api("/api/overview");
+  if (!current()) return;
   const changed = !!previous && previous !== ov.settings.model_id;
   setState((s) => ({
     ov,
@@ -26,7 +31,14 @@ export async function loadMarket() {
   if (getState().symbol === mkt.symbol && getState().tf === mkt.tf) setState({ mkt });
 }
 export async function loadDecisions() {
-  const decisions = await api<any[]>("/api/decisions?limit=400");
+  const current = decisionRequests.start();
+  const modelId = getState().ov?.settings.model_id;
+  const q = new URLSearchParams({ limit: "400" });
+  if (modelId) q.set("model_id", modelId);
+  const rows = await api<any[]>("/api/decisions?" + q);
+  if (!current() || (modelId && modelId !== getState().ov?.settings.model_id)) return;
+  const selected = getState().ov?.settings.model_id;
+  const decisions = rows.filter((d) => !selected || d.model_id === selected);
   const latest: Record<string, any> = {};
   for (const d of decisions) if (!latest[d.symbol] && !d.probe) latest[d.symbol] = d;
   setState({ decisions, latest });

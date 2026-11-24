@@ -127,3 +127,28 @@ def test_live_signal_history_does_not_relabel_an_old_model_as_current(tmp_path, 
         assert len(rows) == 1
         assert rows[0]["model_id"] == "typesafe/jev-1.13"
     asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
+def test_recovery_blocks_new_trading_and_requests_but_keeps_close_and_kill_available(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    async def check(client, engine):
+        engine.model_recovery = True
+        events = []
+        async def close(symbol, reason):
+            events.append(("close", symbol))
+            return True
+        async def kill(reason):
+            events.append(("kill", reason))
+        engine.executor = SimpleNamespace(halted_reason=None, close=close, kill=kill)
+        resp = await client.post("/api/trading", json={"enabled": True})
+        assert resp.status == 409
+        assert engine.s.trading_enabled is False
+        resp = await client.post("/api/decide", json={"symbol": "BTCUSDT"})
+        assert resp.status == 409
+        assert not engine.session.requests
+        resp = await client.post("/api/close", json={"symbol": "BTCUSDT"})
+        assert resp.status == 200
+        resp = await client.post("/api/kill", json={})
+        assert resp.status == 200
+        assert [kind for kind, _ in events] == ["close", "kill"]
+    asyncio.run(serve(tmp_path, monkeypatch, check))
