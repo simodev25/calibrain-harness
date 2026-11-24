@@ -1,4 +1,4 @@
-"""System One client for any model in ctb.models (Kairos on Minara Cloud, Jev on TypeSafe):
+"""System One client for supported Jev models via OpenRouter only.
 
 - POST {base_url}/v1/systemone, non-streaming, {"model", "state", "questions"}.
 - Bearer key from the server environment only; never logged.
@@ -19,7 +19,7 @@ from typing import Any
 
 import aiohttp
 
-from ..models import MODELS, ModelSpec
+from ..models import DEFAULT_MODEL, OPENROUTER_BASE_URL, ModelSpec, get
 
 
 class KairosError(Exception):
@@ -65,7 +65,7 @@ class RateBudget:
 
 
 def _error_from(status: int, body: Any, spec: ModelSpec | None = None) -> KairosError:
-    spec = spec or MODELS["kairos"]
+    spec = spec or get(DEFAULT_MODEL)
     msg, code, rid = f"HTTP {status}", None, None
     if isinstance(body, dict):
         d = body.get("detail")
@@ -86,10 +86,9 @@ def _error_from(status: int, body: Any, spec: ModelSpec | None = None) -> Kairos
         msg = body[:300]
     if status in (401, 403):
         kind = "auth"
-        if spec.provider == "kairos" and (status == 403 or "model" in str(msg).lower() or "group" in str(msg).lower()):
-            msg += " | This API key may not access DMIND/Kairos: check the key belongs to a Kairos-enabled group and its model permissions include the exact model ID."
-        elif status == 401:
-            msg += f" | Check {spec.key_env} ({spec.key_url})."
+        msg += f" | Check {spec.key_env} ({spec.key_url})."
+    elif status == 402:
+        kind = "insufficient_credits"
     elif status == 529:
         kind = "overloaded"
     elif status == 429:
@@ -110,12 +109,18 @@ class SystemOneClient:
 
     def __init__(self, spec: ModelSpec, session: aiohttp.ClientSession, *, timeout_s: float = 120, max_retries: int = 2,
                  base_url: str | None = None, api_key_getter=None, model: str | None = None):
+        if spec != get(spec.model) or spec.provider != "openrouter":
+            raise ValueError("Only registered OpenRouter models are supported")
+        if base_url not in (None, OPENROUTER_BASE_URL) or api_key_getter is not None:
+            raise ValueError("Model URL and credential overrides are disabled; use OPENROUTER_API_KEY")
+        if model not in (None, spec.model):
+            raise ValueError("Select a registered OpenRouter model instead of overriding its ID")
         self.spec = spec
         self.provider = spec.provider
-        self.url = (base_url or spec.base_url).rstrip("/") + "/v1/systemone"
-        self._key = api_key_getter or (lambda: spec.api_key)
+        self.url = OPENROUTER_BASE_URL + "/v1/systemone"
+        self._key = lambda: spec.api_key
         self.session = session
-        self.model = model or spec.model
+        self.model = spec.model
         self.timeout = aiohttp.ClientTimeout(total=timeout_s, connect=10)
         self.max_retries = max_retries
 
@@ -145,7 +150,7 @@ class SystemOneClient:
         while True:
             attempt += 1
             try:
-                async with self.session.post(self.url, data=payload, headers=headers, timeout=self.timeout) as r:
+                async with self.session.post(self.url, data=payload, headers=headers, timeout=self.timeout, allow_redirects=False) as r:
                     text = await r.text()
                     try:
                         data = json.loads(text) if text else {}
@@ -169,7 +174,9 @@ class SystemOneClient:
         latency = (time.perf_counter() - t0) * 1000
         if not isinstance(data, dict) or not isinstance(data.get("answers"), dict):
             raise KairosError("malformed_response", f"response has no answers object: {str(data)[:300]}")
-        meta = {k: data.get(k) for k in ("model", "model_version", "prompt_version", "calibration_version", "task_profile", "request_id", "timings_ms") if k in data}
+        meta = {k: data.get(k) for k in ("id", "provider", "model", "model_version", "prompt_version", "calibration_version", "task_profile", "request_id", "timings_ms") if k in data}
+        if data.get("id") and not meta.get("request_id"):
+            meta["request_id"] = data["id"]
         if isinstance(data.get("metadata"), dict):
             meta.update(data["metadata"])
         return KairosResult(
@@ -183,6 +190,5 @@ ModelError = KairosError
 
 
 def KairosClient(base_url: str, api_key_getter, session: aiohttp.ClientSession, *, model: str = "DMIND/Kairos",  # noqa: N802
-                 timeout_s: float = 120, max_retries: int = 2) -> SystemOneClient:
-    return SystemOneClient(MODELS["kairos"], session, timeout_s=timeout_s, max_retries=max_retries,
-                           base_url=base_url, api_key_getter=api_key_getter, model=model)
+                  timeout_s: float = 120, max_retries: int = 2) -> SystemOneClient:
+    raise ValueError("Direct Kairos access was removed; use SystemOneClient with an OpenRouter Jev model")

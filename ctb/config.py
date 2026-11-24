@@ -147,15 +147,14 @@ class Settings:
     horizon_bars: int = _i("CTB_HORIZON_BARS", 24)  # bracket/time-stop horizon, in decision bars
     atr_tf: str = os.environ.get("CTB_ATR_TF", "15")  # timeframe whose ATR sizes the bracket
 
-    # --- kairos ---
-    # which classification model makes the decisions: "kairos" or "jev" (see ctb/models.py)
-    model_provider: str = os.environ.get("CTB_MODEL_PROVIDER", "kairos").strip().lower()
-    kairos_base_url: str = os.environ.get("KAIROS_BASE_URL", "https://minara.cloud").rstrip("/")
-    kairos_model: str = "DMIND/Kairos"
+    # --- models (legacy kairos_* budget attribute names retained for compatibility) ---
+    model_provider: str = field(default="openrouter", init=False)
+    model_id: str = field(default_factory=lambda: os.environ.get("CTB_OPENROUTER_MODEL", "typesafe/jev-1.14").strip())
+    kairos_base_url: str = field(default="https://openrouter.ai/api", init=False)
     kairos_timeout_s: float = _f("CTB_KAIROS_TIMEOUT_S", 120)
     kairos_max_requests_per_hour: int = _i("CTB_KAIROS_MAX_RPH", 120)
     kairos_concurrency: int = _i("CTB_KAIROS_CONCURRENCY", 6)  # simultaneous requests at a bar close
-    kairos_news_enabled: bool = _b("CTB_KAIROS_NEWS", True)
+    kairos_news_enabled: bool = field(default=False, init=False)
     kairos_news_max_per_hour: int = _i("CTB_KAIROS_NEWS_MAX_RPH", 20)
 
     # --- bracket geometry (multiples of decision-timeframe ATR) ---
@@ -208,7 +207,7 @@ class Settings:
     time_exit_slip_bp: float = _f("CTB_TIME_EXIT_SLIP_BP", 2.0)
     # ask every decision on the real and the mirrored market and average: cancels any built-in long/short bias
     symmetrize: bool = _b("CTB_SYMMETRIZE", True)
-    ensemble: list[str] = field(default_factory=lambda: [x.lower() for x in _list("CTB_ENSEMBLE", "")])  # extra models
+    ensemble: list[str] = field(default_factory=list)  # no auxiliary direct-provider calls
     ensemble_max_rph: int = _i("CTB_ENSEMBLE_MAX_RPH", 120)  # request budget per extra model
     # trade only on bars with a market event (decisions are still made and scored on every bar)
     trade_trigger: str = os.environ.get("CTB_TRADE_TRIGGER", "events").strip().lower()  # events | every_bar
@@ -255,8 +254,8 @@ class Settings:
 
     @property
     def kairos_api_key(self) -> str:
-        # Exact variable name only, per the Kairos contract. Never substitute another key.
-        return os.environ.get("KAIROS_API_KEY", "").strip()
+        # Historical attribute; all new model credentials are OpenRouter credentials.
+        return os.environ.get("OPENROUTER_API_KEY", "").strip()
 
     @property
     def bybit_api_key(self) -> str:
@@ -278,7 +277,7 @@ class Settings:
     @property
     def model_spec(self):
         from .models import get
-        return get(self.model_provider)
+        return get(self.model_id)
 
     @property
     def round_trip_cost_bp(self) -> float:
@@ -342,7 +341,7 @@ class Settings:
             "models": {p: {"label": m.label, "vendor": m.vendor, "model_id": m.model, "configured": bool(m.api_key),
                            "news_return": m.supports_news_return} for p, m in _models().items()},
             "kairos_base_url": self.kairos_base_url,
-            "kairos_model": self.kairos_model,
+            "kairos_model": self.model_id,
             "kairos_key_configured": bool(self.kairos_api_key),
             "kairos_max_requests_per_hour": self.kairos_max_requests_per_hour,
             "bybit_keys_configured": bool(self.bybit_api_key and self.bybit_api_secret),

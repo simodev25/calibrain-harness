@@ -1,20 +1,17 @@
-"""Classification models the harness can drive. Each is a System One style API:
-POST {base_url}/v1/systemone with {"model", "state", "questions"} and typed answers back.
-
-Adding a model = adding a ModelSpec here (and its key in .env). Everything downstream (questions,
-validation, calibration, policy, evaluation) is model-agnostic; decisions, calibration weights and
-runs are kept separate per model so one model's results never leak into another's.
-"""
+"""Supported Jev models, routed exclusively through OpenRouter's System One API."""
 
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
 
+OPENROUTER_BASE_URL = "https://openrouter.ai/api"
+DEFAULT_MODEL = "typesafe/jev-1.14"
+
 
 @dataclass(frozen=True)
 class ModelSpec:
-    provider: str                 # stable id stored with every decision ("kairos", "jev")
+    provider: str
     label: str                    # shown in the terminal
     vendor: str
     key_env: str                  # environment variable holding the API key
@@ -35,40 +32,27 @@ class ModelSpec:
 
     @property
     def base_url(self) -> str:
-        raw = os.environ.get(self.base_url_env, "") if self.base_url_env else ""
-        return (raw.strip() or self.default_base_url).rstrip("/")
+        return OPENROUTER_BASE_URL
 
     @property
     def model(self) -> str:
-        raw = os.environ.get(self.model_env, "") if self.model_env else ""
-        return raw.strip() or self.default_model
+        return self.default_model
 
 
 MODELS: dict[str, ModelSpec] = {
-    "kairos": ModelSpec(
-        provider="kairos", label="Kairos", vendor="DMind via Minara Cloud",
-        key_env="KAIROS_API_KEY", base_url_env="KAIROS_BASE_URL", default_base_url="https://minara.cloud",
-        model_env=None, default_model="DMIND/Kairos",
-        max_questions=8, max_payload_bytes=1024 * 1024,
-        retry_statuses=frozenset({429, 502, 503, 504}), supports_news_return=True,
-        key_url="https://minara.cloud",
-        key_hint="The key must belong to a Kairos-enabled group with access to DMIND/Kairos.",
-    ),
-    "jev": ModelSpec(
-        provider="jev", label="Jev", vendor="TypeSafe",
-        key_env="TYPESAFE_API_KEY", base_url_env="TYPESAFE_BASE_URL", default_base_url="https://api.typesafe.ai",
-        # pinned version by default: the jev-latest alias moves with releases, which would mix model
-        # versions inside one evaluation. Override with CTB_JEV_MODEL (e.g. jev-latest).
-        model_env="CTB_JEV_MODEL", default_model="jev-1.14.0",
+    f"typesafe/jev-{version}": ModelSpec(
+        provider="openrouter", label=f"Jev {version}", vendor="TypeSafe via OpenRouter",
+        key_env="OPENROUTER_API_KEY", base_url_env=None, default_base_url=OPENROUTER_BASE_URL,
+        model_env=None, default_model=f"typesafe/jev-{version}",
         max_questions=None, max_payload_bytes=32 * 1024 * 1024,
         retry_statuses=frozenset({429, 529, 502, 503, 504}), supports_news_return=False,
-        key_url="https://console.typesafe.ai/keys",
-        key_hint="Create a key in the TypeSafe console. Requests are billed per input token.",
-    ),
+        key_url="https://openrouter.ai/settings/keys",
+        key_hint="Use an OpenRouter API key. Requests are billed to your OpenRouter account.",
+    ) for version in ("1.14", "1.13")
 }
 
 
-def get(provider: str) -> ModelSpec:
-    if provider not in MODELS:
-        raise ValueError(f"unknown model provider {provider!r}; choose one of {', '.join(MODELS)}")
-    return MODELS[provider]
+def get(model_id: str) -> ModelSpec:
+    if model_id not in MODELS:
+        raise ValueError(f"unsupported model {model_id!r}; choose one of {', '.join(MODELS)}")
+    return MODELS[model_id]

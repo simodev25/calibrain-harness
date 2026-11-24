@@ -476,7 +476,7 @@ def test_jev_client_retries_overload_and_answers_validate(monkeypatch):
         seen.append({"auth": req.headers.get("Authorization"), "body": body})
         if len(seen) == 1:
             return aweb.json_response({"detail": "overloaded"}, status=529)
-        return aweb.json_response({"model": "jev-1.14.0", "answers": _jev_answers(body["questions"]),
+        return aweb.json_response({"model": "typesafe/jev-1.14", "answers": _jev_answers(body["questions"]),
                                    "usage": {"input_tokens": 1234, "output_tokens": 70}})
 
     async def run():
@@ -487,9 +487,13 @@ def test_jev_client_retries_overload_and_answers_validate(monkeypatch):
         site = aweb.TCPSite(runner, "127.0.0.1", 0)
         await site.start()
         port = site._server.sockets[0].getsockname()[1]
-        monkeypatch.setenv("TYPESAFE_API_KEY", "ts-test-key-123456")
+        monkeypatch.setenv("OPENROUTER_API_KEY", "or-test-key-123456")
         async with aiohttp.ClientSession() as session:
-            client = SystemOneClient(MODELS["jev"], session, base_url=f"http://127.0.0.1:{port}")
+            class LocalTransport:
+                def post(self, url, **kwargs):
+                    assert url == "https://openrouter.ai/api/v1/systemone"
+                    return session.post(f"http://127.0.0.1:{port}/v1/systemone", **kwargs)
+            client = SystemOneClient(MODELS["typesafe/jev-1.14"], LocalTransport())
             qs = {**Q, "extra_1": {"type": "noul", "instructions": "x"}, "extra_2": {"type": "noul", "instructions": "y"}}
             res = await client.ask({"last_price": 1}, qs)  # 9 questions: fine for Jev (no 8-question cap)
             parsed, issues = validate(res.answers, Q | {"extra_1": qs["extra_1"], "extra_2": qs["extra_2"]})
@@ -501,28 +505,26 @@ def test_jev_client_retries_overload_and_answers_validate(monkeypatch):
     with mock.patch("asyncio.sleep", new=lambda *_a, **_k: _noop()):
         res, parsed, issues = asyncio.run(run())
     assert res.attempts == 2  # 529 retried once
-    assert seen[1]["auth"] == "Bearer ts-test-key-123456"
-    assert seen[1]["body"]["model"] == "jev-1.14.0" and "task_profile" not in seen[1]["body"]
+    assert seen[1]["auth"] == "Bearer or-test-key-123456"
+    assert seen[1]["body"]["model"] == "typesafe/jev-1.14" and "task_profile" not in seen[1]["body"]
     assert issues == [] and parsed["setup_quality"]["score"] == 1.0 and parsed["direction"]["p"] == 0.61
-    assert res.usage["input_tokens"] == 1234 and res.metadata["model"] == "jev-1.14.0"
+    assert res.usage["input_tokens"] == 1234 and res.metadata["model"] == "typesafe/jev-1.14"
 
 
 async def _noop():
     return None
 
 
-def test_kairos_keeps_its_question_cap_and_news_profile_is_kairos_only():
+def test_openrouter_jev_rejects_kairos_news_profile(monkeypatch):
     import asyncio
     import aiohttp
     from ctb.kairos.client import KairosError, SystemOneClient
     from ctb.models import MODELS
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or-test-key")
 
     async def run():
         async with aiohttp.ClientSession() as session:
-            k = SystemOneClient(MODELS["kairos"], session, api_key_getter=lambda: "k")
-            with pytest.raises(KairosError, match="1-8 questions"):
-                await k.ask({}, {f"q{i}": {"type": "noul", "instructions": "x"} for i in range(9)})
-            j = SystemOneClient(MODELS["jev"], session, api_key_getter=lambda: "k")
+            j = SystemOneClient(MODELS["typesafe/jev-1.14"], session)
             with pytest.raises(KairosError, match="task_profile"):
                 await j.ask({}, {"q": {"type": "noul", "instructions": "x"}}, task_profile="news_return")
     asyncio.run(run())
