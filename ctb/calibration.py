@@ -147,12 +147,14 @@ def fit(rows: list[tuple], sources: tuple[str, ...] = ("model",)) -> dict[str, A
 class Calibrator:
     def __init__(self, db: DB, qset_prefix: str = "perp-v2", tf_fn: Callable[[], str] | None = None,
                  provider_fn: Callable[[], str] | None = None, sources_fn: Callable[[], tuple[str, ...]] | None = None,
-                 model_fn: Callable[[], str] | None = None):
+                 model_fn: Callable[[], str] | None = None, market_fn: Callable[[], str | None] | None = None):
         self.db = db
         self.qset_prefix = qset_prefix
         self.tf_fn = tf_fn
         self.provider_fn = provider_fn  # weights are per model too: Jev never inherits Kairos's
         self.model_fn = model_fn
+        self.market_fn = market_fn
+        self.market_id: str | None = None
         self.sources_fn = sources_fn or (lambda: ("model",))
         self.tf: str | None = None
         self.provider: str | None = None
@@ -175,12 +177,16 @@ class Calibrator:
         if self.model_id:
             sql += " AND model_id=?"
             params.append(self.model_id)
+        if self.market_id:
+            sql += " AND market_id=?"
+            params.append(self.market_id)
         return self.db.query(sql, params)
 
     def refit(self) -> dict[str, Any]:
         self.tf = self.tf_fn() if self.tf_fn else None
         self.provider = self.provider_fn() if self.provider_fn else None
         self.model_id = self.model_fn() if self.model_fn else None
+        self.market_id = self.market_fn() if self.market_fn else None
         decs = independent(self.labelled())
         sources = self.sources_fn()
         report: dict[str, Any] = {}
@@ -213,7 +219,8 @@ class Calibrator:
         tf_changed = self.tf_fn is not None and self.tf_fn() != self.tf
         model_changed = self.provider_fn is not None and self.provider_fn() != self.provider
         version_changed = self.model_fn is not None and self.model_fn() != self.model_id
-        if tf_changed or model_changed or version_changed or time.time() - self.fitted_at > every_s:
+        market_changed = self.market_fn is not None and self.market_fn() != self.market_id
+        if tf_changed or model_changed or version_changed or market_changed or time.time() - self.fitted_at > every_s:
             self.refit()
         return self.weights
 

@@ -188,6 +188,13 @@ class DB:
         if "model_id" not in cols:
             # Unknown historical identity stays unknown; never label old forecasts as the active model.
             self.conn.execute("ALTER TABLE decisions ADD COLUMN model_id TEXT")
+        if "market_id" not in cols:
+            self.conn.execute("ALTER TABLE decisions ADD COLUMN market_id TEXT")
+        trade_cols = {r[1] for r in self.conn.execute("PRAGMA table_info(trades)")}
+        for col, typ in {"market_id": "TEXT", "broker_ticket": "INTEGER", "broker_position_id": "INTEGER",
+                         "request_id": "TEXT", "currency": "TEXT"}.items():
+            if col not in trade_cols:
+                self.conn.execute(f"ALTER TABLE trades ADD COLUMN {col} {typ}")
         tcols = {r[1] for r in self.conn.execute("PRAGMA table_info(trades)")}
         if "run_id" not in tcols:
             self.conn.execute("ALTER TABLE trades ADD COLUMN run_id INTEGER")

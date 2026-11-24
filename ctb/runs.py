@@ -18,7 +18,7 @@ def config_snapshot(s: Settings) -> dict[str, Any]:
     from .kairos.questions import QUESTION_SET_VERSION
 
     return {
-        "venue": s.venue, "cost_realism": s.shadow_costs,
+        "venue": s.venue, "cost_realism": s.shadow_costs, "market_id": s.market_id,
         "model_provider": s.model_provider, "model_id": s.model_spec.model,
         "symbols": s.symbols, "decision_tf": s.decision_tf, "horizon_minutes": s.horizon_bars * s.decision_tf_minutes,
         "qset": QUESTION_SET_VERSION, "exploration_mode": s.exploration_mode, "exit_mode": s.exit_mode,
@@ -57,7 +57,7 @@ def ensure(db: DB, s: Settings, *, recover_open_trades: bool = False) -> dict[st
             cfg = json.loads(cfg or "{}")
         if ((cfg.get("venue") or "testnet") == s.venue
                 and cfg.get("model_provider") == s.model_provider
-                and cfg.get("model_id") == s.model_id):
+                and cfg.get("model_id") == s.model_id and cfg.get("market_id") == s.market_id):
             return cur
         if db.one("SELECT id FROM trades WHERE status IN ('open','opening') LIMIT 1"):
             if recover_open_trades and (cfg.get("venue") or "testnet") == s.venue:

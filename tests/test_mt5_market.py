@@ -1,0 +1,140 @@
+import asyncio
+import time
+
+from ctb.calibration import Calibrator
+from ctb.config import Settings, load_settings
+from ctb.db import DB
+from ctb.evaluation import metrics, validation
+from ctb.evaluation.labeler import Labeler
+from ctb.features import build_state
+from ctb.market.mt5 import Mt5Feed
+from ctb.market.store import MarketStore
+
+
+class FeedClient:
+    def __init__(self):
+        self.now = int(time.time())//60*60
+        self.calls = []
+        self.stale = False
+    async def call(self, name, args=None):
+        args = args or {}
+        self.calls.append((name, args))
+        if name == "account": return {"account_id": "Broker-Demo:42", "mode": "demo", "currency": "EUR"}
+        if name == "symbol_info":
+            return {"name": args["symbol"], "trade_tick_size": .00001, "volume_step": .01,
+                    "volume_min": .01, "volume_max": 10, "trade_contract_size": 100000}
+        if name == "quote":
+            return {"bid": 1.1000, "ask": 1.1002, "last": 1.1001,
+                    "time_ms": (self.now-(120 if self.stale else 0))*1000, "stale": self.stale, "age_s": 120 if self.stale else 0}
+        if name == "candles":
+            tf = int(args["timeframe"])*60
+            end = self.now//tf*tf
+            return [{"time": end-i*tf, "open": 1.1, "high": 1.101, "low": 1.099,
+                     "close": 1.1+i*.000001, "tick_volume": 100+i, "real_volume": 0, "spread_points": 20}
+                    for i in range(100)]
+        raise AssertionError(name)
+
+
+def test_feed_orders_bars_preserves_ticks_and_only_dispatches_new_closes(monkeypatch):
+    async def run():
+        store, client = MarketStore(["EURUSD.pro"]), FeedClient()
+        monkeypatch.setattr("ctb.market.mt5.time.time", lambda: client.now+1)
+        feed = Mt5Feed(store, client)
+        seen = []
+        async def callback(symbol, tf): seen.append((symbol, tf))
+        feed.on_bar_close.append(callback)
+        await feed.warmup()
+        assert seen == []
+        bars = store["EURUSD.pro"].bars["1"]
+        assert bars[0].t < bars[-1].t
+        assert not bars[-1].closed and bars[-2].closed
+        assert bars[-1].v == 100
+        assert bars[-1].turnover is None
+        assert store["EURUSD.pro"].source == "mt5"
+        assert store.context["market_id"].startswith("mt5:")
+        client.now += 60
+        await feed.poll_once()
+        await asyncio.sleep(0)
+        assert seen.count(("EURUSD.pro", "1")) == 1
+        await feed.poll_once()
+        await asyncio.sleep(0)
+        assert seen.count(("EURUSD.pro", "1")) == 1
+        feed.stop()
+    asyncio.run(run())
+
+
+def test_forecast_does_not_invent_crypto_or_volume_usd():
+    async def run():
+        store, client = MarketStore(["EURUSD.pro"]), FeedClient()
+        feed = Mt5Feed(store, client)
+        await feed.warmup()
+        s = Settings(symbols=["EURUSD.pro"])
+        result = build_state(store, "EURUSD.pro", s)
+        assert result is not None
+        state, meta = result
+        assert "perpetual" not in state["instrument"]
+        assert state["market_data"]["volume_unit"] == "ticks"
+        assert state["derivatives"]["available"] is False
+        assert state["derivatives"]["funding_rate_per_8h_pct"] is None
+        assert state["order_flow"]["last_5m"] is None
+        assert state["order_book"]["available"] is False
+        assert meta["testnet_price"] is None
+        assert meta["mainnet_spread_bp"] > 0
+        feed.stop()
+    asyncio.run(run())
+
+
+def test_mt5_settings_ignore_legacy_venue_symbols_and_resume_flags(monkeypatch):
+    monkeypatch.setenv("CTB_VENUE", "demo")
+    monkeypatch.setenv("CTB_SYMBOLS", "BTCUSDT")
+    monkeypatch.setenv("CTB_TRADING_ENABLED", "1")
+    monkeypatch.setenv("CTB_MT5_SYMBOLS", "EURUSD.pro,GOLD.pro")
+    s = load_settings()
+    assert s.venue == "mt5"
+    assert s.symbols == ["EURUSD.pro", "GOLD.pro"]
+    assert not s.trading_enabled
+    assert not s.mt5_allow_trading
+
+
+def test_source_filters_exclude_historical_other_brokers(tmp_path):
+    db = DB(tmp_path / "source.db")
+    for market_id in (None, "mt5:A", "mt5:B"):
+        db.insert("decisions", {"ts": 1, "symbol": "EURUSD.pro", "market_id": market_id,
+                                "qset_version": "perp-v2.0", "model_id": "typesafe/jev-1.14",
+                                "model_provider": "openrouter", "parsed_json": {"direction": {"p": .5}},
+                                "request_bytes": 100, "label_json": {}})
+    assert metrics.compute(db, market_id="mt5:A")["ops"]["requests"] == 1
+    assert len(validation.load(db, market_id="mt5:A")) == 1
+    c = Calibrator(db, market_fn=lambda: "mt5:B")
+    c.refit()
+    assert len(c.labelled()) == 1
+
+
+def test_mt5_labeler_never_fetches_foreign_history_or_news(tmp_path):
+    db = DB(tmp_path / "labels.db")
+    for market_id in (None, "mt5:A", "mt5:B"):
+        db.insert("decisions", {"ts": time.time()-500, "symbol": "EURUSD.pro", "market_id": market_id,
+                                "price": 1.1, "sl_bp": 10, "tp_bp": 15, "horizon_min": 1})
+    seen = []
+    async def fetcher(symbol, start_ms, end_ms):
+        seen.append(symbol)
+        return []  # market gap is unknown, not success
+    asyncio.run(Labeler(db, None, lambda *args: None, fetcher=fetcher, market_id="mt5:A").run_once())
+    assert seen == ["EURUSD.pro"]
+    assert db.one("SELECT COUNT(*) n FROM decisions WHERE labeled_at IS NOT NULL")["n"] == 0
+
+
+def test_mt5_costs_use_broker_spread_and_do_not_learn_foreign_costs(tmp_path):
+    from ctb.costs import CostModel
+    db = DB(tmp_path / "costs.db")
+    for _ in range(10):
+        db.insert("trades", {"symbol": "EURUSD.pro", "side": "long", "status": "closed", "market_id": "other",
+                             "entry_mode": "taker", "entry_slip_bp": 999})
+    s = Settings(venue="mt5", market_id="mt5:A", mt5_commission_bp=None)
+    costs = CostModel(s, db)
+    costs.quote_fn = lambda symbol: {"bid1Price": 1.1, "ask1Price": 1.1002}
+    result = costs.outcome_costs(symbol="EURUSD.pro")
+    assert result["spread_bp"] > 1
+    assert result["commission_known"] is False
+    assert result["commission_bp"] is None
+    assert costs.measured["entry_slip_bp"] is None

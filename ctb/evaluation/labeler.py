@@ -145,11 +145,12 @@ def label_news(n: dict[str, Any], bars: list[tuple]) -> dict[str, Any] | None:
 
 
 class Labeler:
-    def __init__(self, db: DB, session: aiohttp.ClientSession, emit):
+    def __init__(self, db: DB, session: aiohttp.ClientSession, emit, *, fetcher=None, market_id: str | None = None):
         self.db = db
         self.session = session
         self.emit = emit
         self.labeled = 0
+        self.fetcher, self.market_id = fetcher, market_id
 
     async def loop(self) -> None:
         while True:
@@ -161,9 +162,11 @@ class Labeler:
 
     async def run_once(self) -> int:
         now = time.time()
+        source_filter = " AND market_id=?" if self.market_id else ""
         pending = self.db.query(
             "SELECT id, ts, symbol, price, sl_bp, tp_bp, horizon_min, state_json, decision_json FROM decisions "
-            "WHERE labeled_at IS NULL AND error_kind IS NULL AND price IS NOT NULL AND ts + horizon_min*60 + 90 < ? LIMIT 400", (now,))
+            "WHERE labeled_at IS NULL AND error_kind IS NULL AND price IS NOT NULL AND ts + horizon_min*60 + 90 < ?"
+            + source_filter + " LIMIT 400", [now, self.market_id] if self.market_id else [now])
         n = 0
         by_sym: dict[str, list[dict]] = {}
         for d in pending:
@@ -171,7 +174,7 @@ class Labeler:
         for sym, ds in by_sym.items():
             start = int(min(d["ts"] for d in ds) * 1000) - 60000
             end = int(max(d["ts"] + d["horizon_min"] * 60 for d in ds) * 1000) + 120000
-            bars = await fetch_1m(self.session, sym, start, end)
+            bars = (await self.fetcher(sym, start, end) if self.fetcher else await fetch_1m(self.session, sym, start, end))
             for d in ds:
                 lab = label_decision(d, bars)
                 if lab is None:
@@ -180,7 +183,7 @@ class Labeler:
                     continue
                 self.db.update("decisions", d["id"], {"label_json": lab, "labeled_at": now})
                 n += 1
-        news_pending = self.db.query(
+        news_pending = [] if self.fetcher else self.db.query(
             "SELECT * FROM news WHERE labeled_at IS NULL AND probs_json IS NOT NULL AND entry_ts + "
             "(CASE horizon WHEN '15m' THEN 900 WHEN '1h' THEN 3600 ELSE 14400 END) + 180 < ?", (now,))
         for nw in news_pending:

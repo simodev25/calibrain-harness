@@ -30,17 +30,20 @@ class CostModel:
         self.db = db
         self.measured: dict[str, Any] = {}
         self.refreshed_at = 0.0
+        self.quote_fn = None
 
     def refresh(self, force: bool = False) -> dict[str, Any]:
         if self.db is None or (not force and time.time() - self.refreshed_at < REFRESH_S):
             return self.measured
+        source = " AND market_id=?" if self.s.market_id else ""
+        params = [self.s.market_id] if self.s.market_id else []
         rows = self.db.query("SELECT entry_slip_bp, exit_slip_bp, close_reason, entry_mode FROM trades "
-                             "WHERE status='closed' ORDER BY closed_ts DESC LIMIT 200")
+                              "WHERE status='closed'" + source + " ORDER BY closed_ts DESC LIMIT 200", params)
         def med(xs: list[float]) -> float | None:
             xs = [x for x in xs if x is not None]
             return statistics.median(xs) if len(xs) >= MIN_MEASURED else None
         taker_entries = [r["entry_slip_bp"] for r in rows if (r.get("entry_mode") or "taker") == "taker"]
-        maker = self.db.query("SELECT status FROM trades WHERE entry_mode='maker' ORDER BY id DESC LIMIT 200")
+        maker = self.db.query("SELECT status FROM trades WHERE entry_mode='maker'" + source + " ORDER BY id DESC LIMIT 200", params)
         filled = sum(1 for r in maker if r["status"] not in ("unfilled", "error"))
         self.measured = {
             "entry_slip_bp": med(taker_entries),
@@ -51,12 +54,30 @@ class CostModel:
         self.refreshed_at = time.time()
         return self.measured
 
-    def outcome_costs(self, entry_mode: str | None = None) -> dict[str, Any]:
+    def outcome_costs(self, entry_mode: str | None = None, *, symbol: str | None = None) -> dict[str, Any]:
         s = self.s
         m = self.refresh()
         mode = entry_mode or s.entry_mode
         entry_slip = m.get("entry_slip_bp")
         stop_slip = m.get("stop_slip_bp")
+        if s.venue == "mt5":
+            quote = self.quote_fn(symbol) if self.quote_fn and symbol else {}
+            bid, ask = quote.get("bid1Price"), quote.get("ask1Price")
+            spread = 10000*(float(ask)-float(bid))/((float(ask)+float(bid))/2) if bid and ask else None
+            # Unknown commission is explicit and blocks execution; this is only a partial estimate.
+            commission = s.mt5_commission_bp
+            partial = (spread or 0)+(commission or 0)
+            slip = max(0., entry_slip if entry_slip is not None else s.slippage_bp)
+            out = {"entry_mode": "taker", "entry_bp": partial/2+slip,
+                   "target_bp": partial+slip, "stop_bp": partial+slip+max(0., stop_slip or s.stop_slip_bp),
+                   "time_bp": partial+slip+s.time_exit_slip_bp,
+                   "spread_bp": spread, "spread_known": spread is not None,
+                   "commission_bp": commission, "commission_known": commission is not None,
+                   "source": {"spread": "broker quote" if spread is not None else "unavailable",
+                              "commission": "configured" if commission is not None else "unknown; execution blocked"},
+                   "maker_fill_rate": None}
+            out["reference_bp"] = (out["target_bp"]+out["stop_bp"])/2
+            return out
         if mode == "maker":
             entry = s.maker_fee_bp
         else:

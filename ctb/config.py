@@ -141,6 +141,12 @@ def _list(name: str, default: str) -> list[str]:
 
 @dataclass
 class Settings:
+    mt5_command: str = field(default_factory=lambda: os.environ.get("CTB_MT5_COMMAND", "/bin/bash"))
+    mt5_args: list[str] = field(default_factory=lambda: _mt5_args())
+    mt5_allow_trading: bool = field(default_factory=lambda: _b("CTB_MT5_ALLOW_TRADING", False))
+    mt5_commission_bp: float | None = field(default_factory=lambda: _optional_commission())
+    mt5_max_margin_pct: float = 20.0
+    market_id: str | None = None
     # --- markets ---
     symbols: list[str] = field(default_factory=lambda: _list("CTB_SYMBOLS", "BTCUSDT,ETHUSDT,SOLUSDT,XRPUSDT,DOGEUSDT"))
     decision_tf: str = os.environ.get("CTB_DECISION_TF", "5")  # Bybit interval string, minutes
@@ -267,6 +273,10 @@ class Settings:
 
     @property
     def venue_spec(self):
+        if self.venue == "mt5":
+            from types import SimpleNamespace
+            return SimpleNamespace(name="mt5", label="MT5 DEMO", shadow_costs=False, public_rest="",
+                                   public_ws="", private_rest="", private_ws="", keys_url="")
         from .broker.venue import get
         return get(self.venue)
 
@@ -345,12 +355,15 @@ class Settings:
             "kairos_key_configured": bool(self.kairos_api_key),
             "kairos_max_requests_per_hour": self.kairos_max_requests_per_hour,
             "bybit_keys_configured": bool(self.bybit_api_key and self.bybit_api_secret),
-            "venue": f"bybit-{self.venue}",
+            "venue": "mt5-demo" if self.venue == "mt5" else f"bybit-{self.venue}",
             "venue_name": self.venue,
             "venue_label": self.venue_spec.label,
             "venue_keys_url": self.venue_spec.keys_url,
             "venue_is_mainnet_book": self.venue_spec.public_rest == "https://api.bybit.com",
             "cost_realism": self.shadow_costs,
+            "market_id": self.market_id,
+            "mt5_allow_trading": self.mt5_allow_trading,
+            "mt5_commission_bp": self.mt5_commission_bp,
             "taker_fee_bp": self.taker_fee_bp,
             "maker_fee_bp": self.maker_fee_bp,
             "strategy": self.strategy_view(),
@@ -524,4 +537,37 @@ def _models():
 
 def load_settings() -> Settings:
     load_dotenv()
-    return Settings()
+    s = Settings()
+    s.venue, s.trading_enabled, s.entry_mode, s.exit_mode = "mt5", False, "taker", "exchange"
+    s.market_id = "mt5:unbound"
+    raw = os.environ.get("CTB_MT5_SYMBOLS")
+    if raw is not None:
+        s.symbols = [x.strip() for x in raw.split(",") if x.strip()]
+    elif (ROOT.parent / "desk.json").is_file():
+        import json
+        s.symbols = json.loads((ROOT.parent / "desk.json").read_text())["watchlist"]
+    else:
+        s.symbols = ["EURUSD", "GBPUSD", "USDJPY"]
+    if not s.symbols or len(s.symbols) > 30 or len(set(s.symbols)) != len(s.symbols):
+        raise ValueError("CTB_MT5_SYMBOLS must contain 1–30 distinct exact broker names")
+    return s
+
+
+def _mt5_args() -> list[str]:
+    import json
+    value = os.environ.get("CTB_MT5_ARGS")
+    args = json.loads(value) if value else [str(ROOT / "scripts" / "mt5-mcp.sh")]
+    if not isinstance(args, list) or not all(isinstance(x, str) for x in args):
+        raise ValueError("CTB_MT5_ARGS must be a JSON array of arguments")
+    return args
+
+
+def _optional_commission() -> float | None:
+    value = os.environ.get("CTB_MT5_COMMISSION_BP")
+    if value is None or not value.strip():
+        return None
+    import math
+    result = float(value)
+    if not math.isfinite(result) or not 0 <= result <= 100:
+        raise ValueError("CTB_MT5_COMMISSION_BP must be finite and between 0 and 100")
+    return result

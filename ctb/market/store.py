@@ -21,7 +21,7 @@ class Bar:
     l: float
     c: float
     v: float
-    turnover: float
+    turnover: float | None
     closed: bool = True
 
     def as_dict(self) -> dict[str, Any]:
@@ -31,6 +31,7 @@ class Bar:
 @dataclass
 class SymbolState:
     symbol: str
+    source: str = "bybit"  # historical default; the MT5 feed explicitly sets its real source
     bars: dict[str, list[Bar]] = field(default_factory=lambda: {tf: [] for tf in TIMEFRAMES})
     ticker: dict[str, Any] = field(default_factory=dict)
     testnet_ticker: dict[str, Any] = field(default_factory=dict)

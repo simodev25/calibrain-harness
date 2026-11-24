@@ -177,7 +177,7 @@ def binary_block(name: str, rows: list[tuple[float, bool]]) -> dict[str, Any]:
 
 def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None, decision_tf: str | None = None,
             qset: str | None = None, run_id: int | None = None, model: str | None = None,
-            model_id: str | None = None) -> dict[str, Any]:
+            model_id: str | None = None, market_id: str | None = None) -> dict[str, Any]:
     where, params = ["probe IS NULL"], []
     if model:
         where.append("model_provider=?")
@@ -185,6 +185,9 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
     if model_id:
         where.append("model_id=?")
         params.append(model_id)
+    if market_id:
+        where.append("market_id=?")
+        params.append(market_id)
     if run_id:
         where.append("run_id=?")
         params.append(run_id)
@@ -204,7 +207,8 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
     decs = db.query(f"SELECT id, ts, symbol, parsed_json, issues_json, usage_json, latency_ms, attempts, error_kind, error_msg, "
                     f"decision_json, action, label_json, sl_bp, tp_bp, model_meta_json, request_bytes, qset_version FROM decisions WHERE {w} ORDER BY ts", params)
     out: dict[str, Any] = {"generated_from": {"decisions": len(decs), "symbol": symbol, "decision_tf": decision_tf,
-                                           "qset": qset, "run_id": run_id, "model": model, "model_id": model_id}}
+                                           "qset": qset, "run_id": run_id, "model": model, "model_id": model_id,
+                                           "market_id": market_id}}
 
     # ---------------- ops
     ok = [d for d in decs if not d["error_kind"]]
@@ -371,7 +375,7 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
     if run_id:
         tw.append("run_id=?")
         tp.append(run_id)
-    if model or model_id or decision_tf or qset or since_ts:
+    if model or model_id or market_id or decision_tf or qset or since_ts:
         tw.append(f"decision_id IN (SELECT id FROM decisions WHERE {w})")
         tp.extend(params)
     trades = db.query("SELECT * FROM trades WHERE " + " AND ".join(tw) + " ORDER BY closed_ts", tp)

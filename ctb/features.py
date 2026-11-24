@@ -408,9 +408,23 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
         "null": "value unknown (not enough data collected yet), not zero",
         "range_position": "0 = at the range low, 1 = at the high; values outside 0..1 mean price broke out of the range",
     }
+    if st.source == "mt5":
+        state["instrument"] = f"{symbol}, broker MT5 instrument"
+        state["market_data"] = {"source": "MT5 broker", "volume_unit": "ticks",
+                                "quote_age_s": tk.get("quote_age_s"),
+                                "unavailable": ["central order book", "taker flow", "liquidations", "funding", "open interest"]}
+        state["derivatives"] = {k: None for k in state["derivatives"]}
+        state["derivatives"]["available"] = False
+        state["order_flow"] = {"available": False, "last_5m": None, "last_15m": None, "last_60m": None}
+        state["order_book"] = {"available": False}
+        state.pop("flow_dynamics", None)
+        state["glossary"]["volume"] = "broker tick count; not units of currency or centralized traded volume"
+        state["trade_plan"]["reference_price"] = "broker bid/ask midpoint; long entry uses ask, short uses bid"
 
     meta = {
         "symbol": symbol,
+        "market_id": store.context.get("market_id"),
+        "quote_stale": tk.get("quote_stale", False),
         "price": price,
         "testnet_price": float(st.testnet_ticker["lastPrice"]) if st.testnet_ticker.get("lastPrice") else None,
         "bar_time": dec[-1].t,
@@ -435,6 +449,9 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
         mid = (st.bids[0][0] + st.asks[0][0]) / 2
         meta["mainnet_spread_bp"] = round(10000 * (st.asks[0][0] - st.bids[0][0]) / mid, 3)
         meta["depth10_usd"] = min(state["order_book"].get("bid_depth_within_10bp_usd") or 0, state["order_book"].get("ask_depth_within_10bp_usd") or 0)
+    if st.source == "mt5" and tk.get("bid1Price") and tk.get("ask1Price"):
+        bid, ask = float(tk["bid1Price"]), float(tk["ask1Price"])
+        meta["mainnet_spread_bp"] = meta["broker_spread_bp"] = round(10000*(ask-bid)/((ask+bid)/2), 3)
     tt = st.testnet_ticker
     try:
         tb, ta = float(tt["bid1Price"]), float(tt["ask1Price"])
