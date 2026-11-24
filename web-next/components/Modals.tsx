@@ -71,7 +71,7 @@ function HelpModal() {
   const rows: [string, string][] = [
     ["BTC · ETH · SOL …", "Load a symbol into chart, model signal, book and stats"], ["ASK", "Ask the active model now for the loaded symbol (1 request)"],
     ["PRB", "Ask + repeat & mirror consistency probes (4 requests)"], ["1M 5M 15M 1H 4H", "Chart timeframe (view only)"],
-    ["POS 10", "Max open positions (1–50); new entries only"], ["TF 1M · TF 5M · TF 15M · TF 1H", "Trading timeframe: how often the model decides and trades"], ["MODEL", "Kairos or Jev: switch with Model under the header (starts a new run)"],
+    ["POS 10", "Max open positions (1–50); new entries only"], ["TF 1M · TF 5M · TF 15M · TF 1H", "Trading timeframe: how often the model decides and trades"], ["MODEL", "Choose a Jev version via OpenRouter (starts a new run)"],
     ["UNIV", "Choose the symbols the bot watches and trades"], ["STRAT", "Strategy: brackets, entries, mirror averaging, triggers, filters, sizing"],
     ["CONFIG · VENUE", "Every other setting: venue (demo / testnet), costs, risk, gates, execution, model budget"],
     ["MON EVAL VALID TRD NEWS LOG", "Switch screen (F1 F2 F6 F3 F4 F5)"], ["KEYS · HELP", "API keys · this list"], ["/", "Focus the symbol / command field from anywhere"],
@@ -120,7 +120,7 @@ function TfModal({ tf }: { tf: string }) {
         </div>
         <p className="muted" style={{ margin: "8px 0 0" }}>Takes effect at the next {nxt.label} bar close. Open positions keep their original time-stop. Every decision is stamped with its timeframe, so EVAL can compare them separately. Saved to .env.</p>
         {over && <div className="warnbox"><b className="amb">Budget.</b> {nxt.label} needs ~{nxt.required_rph} requests/hour but the cap is {budget}. With the current cap, about {Math.round(100 * (1 - budget / nxt.required_rph))}% of bars would be skipped.</div>}
-        {tf === "1" && <div className="warnbox"><b className="amb">1m note.</b> Kairos answers in ~7–13 s (measure Jev in EVAL), so 1m entries land ~10 s into the next bar, and the 40bp stop floor means fees are ~0.37R per trade.</div>}
+        {tf === "1" && <div className="warnbox"><b className="amb">1m note.</b> Measure Jev latency in EVAL: requests may finish after the next bar starts. Check bracket size and fees before using this cadence.</div>}
       </div>
       <div className="keyactions" style={{ margin: "8px 10px" }}>
         {over ? <><button className="btn primary" onClick={() => go(true)}>Switch and raise cap to {nxt.required_rph}/h</button><button className="btn" onClick={() => go(false)}>Switch, keep cap {budget}</button></>
@@ -184,10 +184,10 @@ function Provider({ logo, name, sub, status, active, defaultOpen, children }: {
 const KeyStatus = ({ set, hint, extra, bad }: { set: boolean; hint?: string; extra?: string; bad?: boolean }) =>
   set ? <span className={`pill ${bad ? "bad" : "ok"}`}>saved {hint}{extra ? `, ${extra}` : ""}</span> : <span className="pill">not set</span>;
 
-function ModelKeyCard({ id, name, sub, logo, info, k, active, onSaved, withUrl }: {
-  id: "kairos" | "jev"; name: string; sub: string; logo: React.ReactNode; info: React.ReactNode; k: any; active: boolean; onSaved: () => void; withUrl?: boolean;
+function ModelKeyCard({ id, name, sub, logo, info, k, active, onSaved }: {
+  id: "openrouter"; name: string; sub: string; logo: React.ReactNode; info: React.ReactNode; k: any; active: boolean; onSaved: () => void;
 }) {
-  const key = useRef<HTMLInputElement>(null), url = useRef<HTMLInputElement>(null);
+  const key = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<KeyResult>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const st = k?.[id];
@@ -198,13 +198,12 @@ function ModelKeyCard({ id, name, sub, logo, info, k, active, onSaved, withUrl }
       status={k && <KeyStatus set={!!st?.set} hint={st?.hint} />}>
       <p>{info}</p>
       <label className="fld">API key<input ref={key} type="password" autoComplete="off" spellCheck={false} placeholder={st?.set ? `saved ${st.hint}, paste a new key to replace it` : `paste your ${name} API key`} /></label>
-      {withUrl && <label className="fld">Base URL (optional)<input ref={url} type="text" autoComplete="off" spellCheck={false} placeholder={st?.base_url || "https://minara.cloud"} /></label>}
       <div className="keyactions">
         <button className="btn primary" type="button" disabled={!!busy} onClick={() => run("save", async () => {
           const v = key.current!.value.trim();
           if (!v) return setMsg({ ok: false, text: "Paste a key first." });
           try {
-            result(await post(`/api/keys/${id}`, withUrl ? { api_key: v, base_url: url.current?.value.trim() || null } : { api_key: v }));
+            result(await post(`/api/keys/${id}`, { api_key: v }));
             key.current!.value = "";
           } catch (e: any) { setMsg({ ok: false, text: e.message }); }
           onSaved();
@@ -212,7 +211,7 @@ function ModelKeyCard({ id, name, sub, logo, info, k, active, onSaved, withUrl }
         <button className="btn" type="button" disabled={!!busy || !st?.set} onClick={() => run("test", async () => {
           try { result(await post(`/api/keys/${id}/test`)); } catch (e: any) { setMsg({ ok: false, text: e.message }); }
         })}>{busy === "test" ? "Testing…" : "Test saved key"}</button>
-        <span className="muted">A test uses 1 request from the hourly budget.</span>
+        <span className="muted">A test uses 1 request and may incur OpenRouter charges.</span>
       </div>
       <div className={`keymsg ${msg ? (msg.ok ? "ok" : "bad") : ""}`} role="status">{msg?.text}</div>
     </Provider>
@@ -262,7 +261,6 @@ function BybitKeyCard({ venue, k, onSaved }: { venue: "demo" | "testnet"; k: any
 
 function KeysModal() {
   const [k, setK] = useState<any>(null);
-  const active = useStore((s) => s.ov?.settings.model_provider) || "kairos";
   const load = () => api("/api/keys").then(setK);
   useEffect(() => { load().catch(() => {}); }, []);
   const saved = () => { load().catch(() => {}); loadOverview(); };
@@ -271,13 +269,11 @@ function KeysModal() {
       <div className="ph"><PhIcon code="KEYS" />API keys</div>
       <div className="keys-intro">
         <ShieldCheck size={18} strokeWidth={1.6} style={{ flex: "none", marginTop: 2, color: "var(--up)" }} aria-hidden="true" />
-        <p>Keys are saved {k?.storage === "app" ? "in this app's private data folder (File › Open Data Folder)" : "to .env in the project folder (gitignored)"} with owner-only permissions and apply at once. They are never logged or shown again; only their last four characters appear here. Switch a provider on to add or replace its key.</p>
+        <p>Keys are saved {k?.storage === "app" ? "in this app's private data folder (File › Open Data Folder)" : "to .env in the project folder (gitignored)"} with owner-only permissions and apply at once. They are never logged or shown again; only their last four characters appear here. OpenRouter is the only model provider.</p>
       </div>
       {!k ? <div className="empty">Loading…</div> : <>
-        <ModelKeyCard id="kairos" name="Kairos" sub="DMind via Minara Cloud" logo={<ModelLogo provider="kairos" size={26} />} k={k} active={active === "kairos"} onSaved={saved} withUrl
-          info={<>Create a key at <a href="https://minara.cloud" target="_blank" rel="noopener noreferrer">minara.cloud</a> in a <b>Kairos-enabled group</b>.</>} />
-        <ModelKeyCard id="jev" name="Jev" sub={`TypeSafe, ${k.jev?.model_id || "jev"}`} logo={<ModelLogo provider="jev" size={26} />} k={k} active={active === "jev"} onSaved={saved}
-          info={<>Create a key in the <a href="https://console.typesafe.ai/keys" target="_blank" rel="noopener noreferrer">TypeSafe console</a>. Billed per input token. The model version is pinned (override with <code>CTB_JEV_MODEL</code>) so results never mix releases. Switch to Jev with Model in the bar under the header.</>} />
+        <ModelKeyCard id="openrouter" name="OpenRouter" sub={`Jev · ${k.openrouter?.model_id || "typesafe/jev-1.14"}`} logo={<ModelLogo provider="openrouter" size={26} />} k={k} active onSaved={saved}
+          info={<>Create a key at <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">OpenRouter</a>. Select Jev 1.14 or 1.13 with Model under the header. No TypeSafe key is needed. Model calls are billed to your OpenRouter account, even in observe-only mode.</>} />
         <BybitKeyCard venue="demo" k={k} onSaved={saved} />
         <BybitKeyCard venue="testnet" k={k} onSaved={saved} />
       </>}
@@ -397,7 +393,6 @@ const FIELDS: Field[] = [
   { k: "max_spread_bp", label: "Max mainnet spread (bp)", kind: "num", step: 1, help: "Liquidity filter." },
   { k: "min_depth_mult", label: "Min depth × our size", kind: "num", step: 1, help: "Mainnet depth within 10bp must be at least this multiple of our notional." },
   { k: "allowed_regimes", label: "Allowed regimes", kind: "list", help: "Comma list, e.g. trend_up/normal_vol,range/low_vol. Empty = all." },
-  { k: "ensemble", label: "Extra models", kind: "list", help: "Comma list of other models asked on the real state and blended, e.g. kairos. Weights are fitted per source." },
 ];
 
 function StrategyModal() {

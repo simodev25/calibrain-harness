@@ -61,7 +61,7 @@ export function useVenue(): VenueInfo {
   return venueOf(useStore((s) => s.ov?.settings));
 }
 
-/** Label of the active classification model ("Kairos", "Jev", ...). */
+/** Label of the active Jev version routed through OpenRouter. */
 export function useModelLabel(): string {
   return useStore((s) => s.ov?.kairos?.label) || "Model";
 }

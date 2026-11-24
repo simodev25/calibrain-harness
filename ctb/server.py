@@ -21,7 +21,6 @@ from .evaluation import metrics as metrics_mod
 from .evaluation import report as report_mod
 from .evaluation import validation as validation_mod
 from .market.store import TIMEFRAMES
-from . import models as models_mod
 from . import runs as runs_mod
 from . import universe as universe_mod
 from .broker.venue import VENUES
@@ -224,18 +223,33 @@ def make_app(engine: Engine) -> web.Application:
     async def events(_: web.Request) -> web.Response:
         return j(engine.db.query("SELECT * FROM events ORDER BY id DESC LIMIT 200"))
 
+    def evaluation_filters(req: web.Request) -> tuple[int | None, str | None, str | None]:
+        run = int(req.query["run"]) if req.query.get("run") else None
+        provider = req.query.get("model") or None  # historical provider filter
+        model_id = req.query.get("model_id") or None
+        if not run and provider in (None, "openrouter"):
+            provider = "openrouter"
+            model_id = model_id or s.model_id
+        return run, provider, model_id
+
+    def calibration_view(provider: str | None, model_id: str | None, tf: str | None) -> dict:
+        # Do not present the active model's weights as a historical model's calibration.
+        if provider != s.model_provider or model_id != s.model_id or tf not in (None, s.decision_tf):
+            return {"weights": {}, "fitted_at": None, "report": {}, "overrides": {}}
+        return {"weights": engine.calibrator.weights_view(), "fitted_at": engine.calibrator.fitted_at,
+                "report": engine.calibrator.report, "overrides": engine.calibrator.overrides}
+
     @routes.get("/api/metrics")
     async def metrics(req: web.Request) -> web.Response:
         sym = req.query.get("symbol") or None
         hours = req.query.get("hours")
         tf = req.query.get("tf") or None
         qset = req.query.get("qset") or None
-        run = int(req.query["run"]) if req.query.get("run") else None
-        model = req.query.get("model") or None
+        run, model, model_id = evaluation_filters(req)
         since = time.time() - float(hours) * 3600 if hours else None
-        m = await asyncio.to_thread(metrics_mod.compute, engine.db, symbol=sym, since_ts=since, decision_tf=tf, qset=qset, run_id=run, model=model)
-        m["calibration_weights"] = {"weights": engine.calibrator.weights, "fitted_at": engine.calibrator.fitted_at,
-                                    "report": engine.calibrator.report}
+        m = await asyncio.to_thread(metrics_mod.compute, engine.db, symbol=sym, since_ts=since, decision_tf=tf,
+                                    qset=qset, run_id=run, model=model, model_id=model_id)
+        m["calibration_weights"] = calibration_view(model, model_id, tf)
         m["observations"] = report_mod.observations(m)
         return j(m)
 
@@ -243,14 +257,13 @@ def make_app(engine: Engine) -> web.Application:
     async def validation(req: web.Request) -> web.Response:
         """Per-symbol skill with intervals, time-of-day / session / regime / event splits, drift,
         walk-forward, edge vs cost and execution quality (independent windows only)."""
-        run = int(req.query["run"]) if req.query.get("run") else None
-        model = req.query.get("model") or (None if run else s.model_provider)
+        run, model, model_id = evaluation_filters(req)
         tf = req.query.get("tf") or (None if run else s.decision_tf)
-        v = await asyncio.to_thread(validation_mod.compute, engine.db, run_id=run, model=model, decision_tf=tf)
-        v["filters"] = {"run": run, "model": model, "tf": tf}
+        v = await asyncio.to_thread(validation_mod.compute, engine.db, run_id=run, model=model,
+                                    model_id=model_id, decision_tf=tf)
+        v["filters"] = {"run": run, "model": model, "model_id": model_id, "tf": tf}
         v["live_cost_model"] = engine.costs.outcome_costs()
-        v["calibration"] = {"weights": engine.calibrator.weights_view(), "overrides": engine.calibrator.overrides,
-                            "report": {g: engine.calibrator.report.get(g) for g in ("bracket", "return_distribution", "direction", "big_move")}}
+        v["calibration"] = calibration_view(model, model_id, tf)
         return j(v)
 
     @routes.get("/api/strategy")
@@ -268,11 +281,19 @@ def make_app(engine: Engine) -> web.Application:
 
     @routes.get("/api/report")
     async def report(req: web.Request) -> web.Response:
-        run = int(req.query["run"]) if req.query.get("run") else None
-        m = await asyncio.to_thread(metrics_mod.compute, engine.db, model=req.query.get("model") or None, run_id=run)
-        m["validation"] = await asyncio.to_thread(validation_mod.compute, engine.db, run_id=run, model=req.query.get("model") or None)
-        md = report_mod.render(m, s.public_view())
-        out = s.db_path.parent / "kairos_report.md"
+        run, model, model_id = evaluation_filters(req)
+        m = await asyncio.to_thread(metrics_mod.compute, engine.db, model=model, model_id=model_id, run_id=run)
+        m["validation"] = await asyncio.to_thread(validation_mod.compute, engine.db, run_id=run, model=model, model_id=model_id)
+        view = s.public_view()
+        if run:
+            historic = engine.db.one("SELECT config_json FROM runs WHERE id=?", (run,))
+            cfg = (historic or {}).get("config_json") or {}
+            view["model_id"] = cfg.get("model_id", "unknown historical model")
+            view["model_label"] = view["model_id"]
+        elif model_id:
+            view["model_id"] = view["model_label"] = model_id
+        md = report_mod.render(m, view)
+        out = s.db_path.parent / "model_report.md"
         out.write_text(md, encoding="utf-8")
         return web.Response(text=md, content_type="text/markdown")
 
@@ -493,10 +514,8 @@ def make_app(engine: Engine) -> web.Application:
     async def keys_status(_: web.Request) -> web.Response:
         return j({
             "storage": "project" if HOME == ROOT else "app",  # where .env lives (no path: the browser needs no more)
-            "kairos": {**key_hint(s.kairos_api_key), "base_url": s.kairos_base_url},
-            "jev": {**key_hint(models_mod.MODELS["jev"].api_key), "base_url": models_mod.MODELS["jev"].base_url,
-                    "model_id": models_mod.MODELS["jev"].model},
-            "active_model": s.model_provider,
+            "openrouter": {**key_hint(s.model_spec.api_key), "model_id": s.model_id},
+            "active_model": s.model_id,
             "bybit": {"api_key": key_hint(s.bybit_api_key), "api_secret": key_hint(s.bybit_api_secret),
                       "connected": bool(engine.executor and not engine.executor.sync_error),
                       "error": engine.executor.sync_error if engine.executor else None, "venue": s.venue},
@@ -524,39 +543,31 @@ def make_app(engine: Engine) -> web.Application:
         except ValueError as exc:
             return j({"error": str(exc)}, 409)
 
-    @routes.post("/api/keys/kairos")
-    async def keys_kairos(req: web.Request) -> web.Response:
+    @routes.post("/api/keys/openrouter")
+    async def keys_openrouter(req: web.Request) -> web.Response:
         body = await req.json()
-        key = str(body.get("api_key", "")).strip()
+        if not isinstance(body, dict) or not isinstance(body.get("api_key"), str):
+            return j({"error": "API key must be a string"}, 400)
+        key = body["api_key"].strip()
         if not key:
             return j({"error": "API key is required"}, 400)
         try:
-            return j(await engine.set_kairos_key(key, body.get("base_url") or None))
+            return j(await engine.set_model_key("openrouter", key))
         except ValueError as exc:
             return j({"error": str(exc)}, 400)
 
-    @routes.post("/api/keys/kairos/test")
-    async def keys_kairos_test(_: web.Request) -> web.Response:
-        return j(await engine.test_model("kairos"))
-
-    @routes.post("/api/keys/jev")
-    async def keys_jev(req: web.Request) -> web.Response:
-        body = await req.json()
-        key = str(body.get("api_key", "")).strip()
-        if not key:
-            return j({"error": "API key is required"}, 400)
-        return j(await engine.set_model_key("jev", key))
-
-    @routes.post("/api/keys/jev/test")
-    async def keys_jev_test(_: web.Request) -> web.Response:
-        return j(await engine.test_model("jev"))
+    @routes.post("/api/keys/openrouter/test")
+    async def keys_openrouter_test(_: web.Request) -> web.Response:
+        return j(await engine.test_model())
 
     @routes.post("/api/model")
     async def set_model(req: web.Request) -> web.Response:
         """Switch the classification model (only while flat; starts a new run)."""
         body = await req.json()
+        if not isinstance(body, dict) or not isinstance(body.get("model_id"), str):
+            return j({"error": "model_id must be a supported OpenRouter model ID"}, 400)
         try:
-            return j(await engine.set_model(str(body.get("provider", "")).strip().lower()))
+            return j(await engine.set_model(body["model_id"].strip()))
         except ValueError as exc:
             return j({"error": str(exc)}, 409)
 

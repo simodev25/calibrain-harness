@@ -81,14 +81,14 @@ export function ValidationView() {
   const [err, setErr] = useState<string | null>(null);
   const load = useCallback(async () => {
     const q = new URLSearchParams();
-    Object.entries(f).forEach(([k, val]) => val && q.set(k, val));
+    Object.entries(f).forEach(([k, val]) => val && q.set(k === "model" ? "model_id" : k, val));
     try {
       setV(await api("/api/validation?" + q));
       setErr(null);
     } catch (e: any) {
       setErr(e.message);
     }
-  }, [f]);
+  }, [f, st?.model_id]);
   useEffect(() => { load(); }, [load]);
   const toolbar = (
     <div className="toolbar">

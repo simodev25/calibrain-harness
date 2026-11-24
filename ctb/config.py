@@ -363,7 +363,7 @@ class Settings:
         "direction_source": "CTB_DIRECTION_SOURCE", "require_big_move": "CTB_REQUIRE_BIG_MOVE",
         "allowed_regimes": "CTB_ALLOWED_REGIMES", "require_validated": "CTB_REQUIRE_VALIDATED",
         "drift_action": "CTB_DRIFT_ACTION", "dynamic_sizing": "CTB_DYNAMIC_SIZING", "be_trigger_r": "CTB_BE_TRIGGER_R",
-        "ensemble": "CTB_ENSEMBLE", "max_spread_bp": "CTB_MAX_SPREAD_BP", "min_depth_mult": "CTB_MIN_DEPTH_MULT",
+        "max_spread_bp": "CTB_MAX_SPREAD_BP", "min_depth_mult": "CTB_MIN_DEPTH_MULT",
     }
     STRATEGY_CHOICES = {
         "bracket_mode": ("vol", "atr"), "entry_mode": ("maker", "taker"), "trade_trigger": ("events", "every_bar"),
@@ -456,8 +456,6 @@ EDITABLE: dict[str, tuple] = {
     "kairos_max_requests_per_hour": ("CTB_KAIROS_MAX_RPH", "int", 1, 10000, _G_MODEL, "Model requests / hour", "Hard hourly cap"),
     "kairos_concurrency": ("CTB_KAIROS_CONCURRENCY", "int", 1, 32, _G_MODEL, "Concurrent requests", "At a bar close"),
     "kairos_timeout_s": ("CTB_KAIROS_TIMEOUT_S", "float", 5, 600, _G_MODEL, "Request timeout s", ""),
-    "kairos_news_enabled": ("CTB_KAIROS_NEWS", "bool", None, None, _G_MODEL, "News questions", "Ask the model about news (Kairos)"),
-    "kairos_news_max_per_hour": ("CTB_KAIROS_NEWS_MAX_RPH", "int", 0, 1000, _G_MODEL, "News requests / hour", ""),
 }
 RESTART_SETTINGS = {"venue"}
 

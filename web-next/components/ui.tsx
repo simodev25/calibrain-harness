@@ -110,10 +110,10 @@ export function Seg<T extends string>({ options, value, onChange, label, disable
   );
 }
 
-/** Logo of the classification model's provider (Kairos is served by Minara Cloud, Jev by TypeSafe). */
+/** Jev model mark and a neutral monogram for the sole gateway, OpenRouter. */
 export function ModelLogo({ provider, size = 16 }: { provider: string; size?: number }) {
   const p = String(provider || "").toLowerCase();
-  if (p !== "kairos" && p !== "jev")
+  if (p !== "jev")
     return <span className="coin coin-mono" style={{ width: size, height: size, fontSize: size * 0.5 }} aria-hidden="true">{p.slice(0, 1).toUpperCase() || "?"}</span>;
   // eslint-disable-next-line @next/next/no-img-element
   return <img className={`model-logo ${p}`} src={`/model-${p}.png`} width={size} height={size} alt="" aria-hidden="true" />;

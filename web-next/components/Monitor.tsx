@@ -166,7 +166,7 @@ function ModelName() {
   return <>{useModelLabel()}</>;
 }
 function ModelBadge() {
-  const p = useStore((s) => s.ov?.settings.model_provider) || "kairos";
+  const p = "jev";
   return <><ModelLogo provider={p} size={18} /><ModelName /></>;
 }
 
@@ -189,9 +189,9 @@ function KairosPanel() {
       <>
         <div className="sig-hero">
           <span className="sig-act flat"><Minus size={20} strokeWidth={1.8} aria-hidden="true" />Waiting</span>
-          <div className="sig-meta"><b>No signal yet</b><span className="muted">{ov?.kairos.configured ? `${ov.kairos.label} is asked on every closed ${ov.settings.decision_tf_minutes}m bar. Ask now asks straight away.` : `Add a ${ov?.kairos.label || "model"} key in Keys to start receiving signals.`}</span></div>
+          <div className="sig-meta"><b>No signal yet</b><span className="muted">{ov?.kairos.configured ? `${ov.kairos.label} is asked via OpenRouter on every closed ${ov.settings.decision_tf_minutes}m bar. Ask now asks straight away.` : "Add your OpenRouter key in Keys to start receiving Jev signals."}</span></div>
         </div>
-        {!ov?.kairos.configured && <button className="btn primary" style={{ marginBottom: 12 }} onClick={() => setState({ modal: { kind: "keys" } })}>Add {ov?.kairos.label || "model"} key</button>}
+        {!ov?.kairos.configured && <button className="btn primary" style={{ marginBottom: 12 }} onClick={() => setState({ modal: { kind: "keys" } })}>Add OpenRouter key</button>}
         {pv && <dl className="facts">
           <div><dt>Next stop</dt><dd>{fx(pv.meta.sl_bp / 100, 2)}%</dd></div><div><dt>Next target</dt><dd>{fx(pv.meta.tp_bp / 100, 2)}%</dd></div><div><dt>Horizon</dt><dd>{pv.meta.horizon_min} min</dd></div>
         </dl>}

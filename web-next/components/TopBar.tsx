@@ -213,17 +213,17 @@ export function ControlBar() {
 function ModelSwitch() {
   const st = useStore((s) => s.ov?.settings);
   if (!st?.models) return null;
-  const pick = async (provider: string) => {
-    if (provider === st.model_provider) return;
-    const m = st.models[provider];
+  const pick = async (model_id: string) => {
+    if (model_id === st.model_id) return;
+    const m = st.models[model_id];
     if (!m.configured) {
-      alert(`${m.label} has no API key yet. Add it under Keys first.`);
+      alert("Add your OpenRouter API key under Keys first.");
       setState({ modal: { kind: "keys" } });
       return;
     }
-    if (!confirm(`Switch the model to ${m.label} (${m.model_id})?\n\nThe current run ends and a new run starts, so results never mix two models. Calibration for ${m.label} starts from its own history (0.5 prior if none).${m.news_return ? "" : `\n\nNews forecasts (news_return) are Kairos-only and pause while ${m.label} is active.`}`)) return;
+    if (!confirm(`Switch to ${m.label} via OpenRouter (${m.model_id})?\n\nThe current run ends and a new run starts. Calibration uses this model's own history (0.5 prior if none). Wait for open bot trades and in-flight requests to finish first.`)) return;
     try {
-      await post("/api/model", { provider });
+      await post("/api/model", { model_id });
     } catch (e: any) {
       alert(e.message);
     }
@@ -231,9 +231,9 @@ function ModelSwitch() {
   };
   return (
     <span className="ctl" data-tip="Classification model that answers the questions. Switching starts a new run.">
-      <span className="ctl-l">Model</span>
-      <Seg label="Model" value={st.model_provider as string} onChange={pick}
-        options={Object.entries<any>(st.models).map(([p, m]) => ({ v: p, label: <><ModelLogo provider={p} size={15} />{m.label}</>,
+      <span className="ctl-l">OpenRouter</span>
+      <Seg label="Model" value={st.model_id as string} onChange={pick}
+        options={Object.entries<any>(st.models).map(([p, m]) => ({ v: p, label: <><ModelLogo provider="jev" size={15} />{m.label}</>,
           tip: `${m.label}, ${m.vendor}, ${m.model_id}${m.configured ? "" : ", no key yet"}` }))} />
     </span>
   );
@@ -245,7 +245,7 @@ export function Alerts() {
   if (!ov) return null;
   const a: React.ReactNode[] = [];
   const keys = (e: React.MouseEvent) => { e.preventDefault(); setState({ modal: { kind: "keys" } }); };
-  if (!ov.kairos.configured) a.push(<div key="k" className="alert"><b>{ov.kairos.label || "Model"} key not set.</b> Market data is live; no decisions are made yet.<a href="#" onClick={keys}>Add key</a></div>);
+  if (!ov.kairos.configured) a.push(<div key="k" className="alert"><b>OpenRouter key not set.</b> Market data is live; no decisions are made yet.<a href="#" onClick={keys}>Add key</a></div>);
   if (ov.kairos.last_error) a.push(<div key="ke" className="alert crit"><b>{ov.kairos.label || "Model"} error.</b> {ov.kairos.last_error}</div>);
   if (ov.account?.halted_reason) a.push(<div key="h" className="alert crit"><b>Trading halted.</b> {ov.account.halted_reason}</div>);
   if (ov.executor_error) a.push(<div key="x" className="alert crit"><b>Bybit {venueOf(ov.settings).demo ? "Demo" : "Testnet"}.</b> {ov.executor_error}<a href="#" onClick={keys}>Open keys</a></div>);
