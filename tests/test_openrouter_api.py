@@ -113,3 +113,17 @@ def test_new_key_route_retains_origin_and_json_guards(tmp_path, monkeypatch):
         assert resp.status == 403
         assert not (tmp_path / ".env").exists()
     asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
+def test_live_signal_history_does_not_relabel_an_old_model_as_current(tmp_path, monkeypatch):
+    async def check(client, engine):
+        for model_id in ("typesafe/jev-1.14", "typesafe/jev-1.13"):
+            engine.db.insert("decisions", {"ts": 1, "symbol": "BTCUSDT", "model_provider": "openrouter",
+                                           "model_id": model_id, "decision_json": {}})
+        rows = await (await client.get("/api/decisions")).json()
+        assert len(rows) == 1
+        assert rows[0]["model_id"] == "typesafe/jev-1.14"
+        rows = await (await client.get("/api/decisions?model_id=typesafe%2Fjev-1.13")).json()
+        assert len(rows) == 1
+        assert rows[0]["model_id"] == "typesafe/jev-1.13"
+    asyncio.run(serve(tmp_path, monkeypatch, check))

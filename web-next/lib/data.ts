@@ -4,12 +4,16 @@ import { api, WS_URL } from "./api";
 import { getState, pushBar, setState, type Tick } from "./store";
 
 export async function loadOverview() {
+  const previous = getState().ov?.settings.model_id;
   const ov = await api("/api/overview");
+  const changed = !!previous && previous !== ov.settings.model_id;
   setState((s) => ({
     ov,
     symbol: s.symbol ?? ov.settings.symbols[0],
     tf: s.ov ? s.tf : String(ov.settings.decision_tf_minutes),
+    ...(changed ? { decisions: [], latest: {} } : {}),
   }));
+  if (changed) await loadDecisions();
 }
 export async function loadMonitor() {
   setState({ mon: await api("/api/monitor") });

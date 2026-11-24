@@ -15,7 +15,7 @@
   <a href="https://github.com/zadescoxp/calibrain-harness/releases"><img alt="downloads" src="https://img.shields.io/github/downloads/zadescoxp/calibrain-harness/total?style=flat-square&color=3a3a3a"></a>
   <img alt="platforms: macOS | Windows" src="https://img.shields.io/badge/desktop-macOS%20%7C%20Windows-3a3a3a?style=flat-square">
   <img alt="venues: Bybit Demo | Testnet" src="https://img.shields.io/badge/venues-Bybit%20Demo%20%7C%20Testnet-3a3a3a?style=flat-square">
-  <img alt="models: Kairos | Jev" src="https://img.shields.io/badge/models-Kairos%20%7C%20Jev-3a3a3a?style=flat-square">
+  <img alt="models: Jev via OpenRouter" src="https://img.shields.io/badge/models-Jev%20via%20OpenRouter-3a3a3a?style=flat-square">
   <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-3a3a3a?style=flat-square"></a>
 </p>
 
@@ -36,7 +36,7 @@
 
 <p align="center">
   <a href="docs/media/calibrain-harness-demo.mp4"><img alt="Calibrain Harness terminal demo (click for the full video)" src="docs/media/calibrain-harness-demo.gif" width="880"></a>
-  <br><sub>Live terminal: monitor, Kairos signals, evaluation and news. <a href="docs/media/calibrain-harness-demo.mp4">Watch the full 1-minute video</a>.</sub>
+  <br><sub>Historical upstream demo: monitor, model signals, evaluation and news. <a href="docs/media/calibrain-harness-demo.mp4">Watch the full 1-minute video</a>.</sub>
 </p>
 
 ## Download
@@ -78,7 +78,7 @@ Apple menu › **About This Mac**: "Chip: Apple M…" means Apple Silicon.
 
 **Then, in the app:**
 
-1. Type **KEYS** (or click it in the command bar) and paste a **Kairos** or **Jev** key, plus your
+1. Type **KEYS** (or click it in the command bar) and paste your **OpenRouter** API key, plus your
    **Bybit Demo Trading** keys (bybit.com › switch to Demo Trading › avatar › API; read + trade, no withdrawals).
 2. Watch the signals in observe-only mode. Switch on **AUTO-TRADE** when you want the bot to place demo orders.
 3. Keys and data stay on your computer, in a private per-user folder (**File › Open Data Folder**). Keys are never
@@ -97,21 +97,29 @@ You get two things: a trading bot, and an honest evaluation of the model behind 
 
 ### Supported models
 
-Calibrain Harness is built for any fast classifier that returns calibrated probabilities over a fixed set
-of options. **Kairos** and **Jev** are supported today; switch between them live with **MODEL** in the
-terminal's function-key bar.
+**OpenRouter is the only model provider in this branch.** Choose a Jev version with **MODEL** in the
+terminal's control bar. The key is shared across versions; no TypeSafe or Minara account is needed.
+The downloadable upstream releases linked above may still use the original multi-provider interface;
+build or run this branch from source for the OpenRouter-only version.
 
 | Model | Provider | Model id | Key | Status |
 |---|---|---|---|---|
-| **Kairos** | DMind via [Minara Cloud](https://minara.cloud) | `DMIND/Kairos` | `KAIROS_API_KEY` | Supported (also powers news_return forecasts) |
-| **Jev** | [TypeSafe](https://docs.typesafe.ai) | `jev-1.14.0` (pinned; override with `CTB_JEV_MODEL`) | `TYPESAFE_API_KEY` | Supported |
-| Other System One style models | | | | Add a `ModelSpec` in `ctb/models.py` |
+| **Jev 1.14** | TypeSafe via [OpenRouter](https://openrouter.ai) | `typesafe/jev-1.14` | `OPENROUTER_API_KEY` | Default |
+| **Jev 1.13** | TypeSafe via [OpenRouter](https://openrouter.ai) | `typesafe/jev-1.13` | `OPENROUTER_API_KEY` | Supported |
 
-Both are called the same way (`POST /v1/systemone` with a state and typed questions), so the question
+Both use `POST https://openrouter.ai/api/v1/systemone` with a state and typed questions, so the question
 set, validation, calibration, policy and evaluation are shared. What is kept **per model**: every
 decision is stamped with the model that made it, calibration weights are fitted per model (and per
 trading timeframe), EVAL and reports filter by model, and switching models starts a new run (only
-while the bot is flat), so results never mix two models.
+while the bot is flat and model requests/probes have finished), so results never mix two models.
+Moving latest aliases and `typesafe/jev-router` are deliberately not selectable: the latter routes
+to other models rather than answering the trading questions as Jev.
+
+**Costs and migration.** Calls are billed to OpenRouter even in observe-only mode, including mirror
+requests and connectivity tests. Legacy `KAIROS_*`, `TYPESAFE_*`, `CTB_MODEL_PROVIDER`, `CTB_JEV_MODEL`
+and `CTB_ENSEMBLE` selections cannot enable direct model calls. Old keys and history are not deleted.
+Historical runs remain readable; new calibration and validation use the selected OpenRouter model ID.
+Kairos-only `news_return` forecasts are disabled; public news headlines remain live.
 
 ## Features
 
@@ -119,7 +127,7 @@ while the bot is flat), so results never mix two models.
   depth chart and wall detection, market map, liquidation and block tape, derivatives and flow, the
   model signal with calibrated vs raw expected value, and a decision blotter with the full request
   and response for every call.
-- **Multiple models.** Kairos and Jev behind one interface, switchable live, evaluated separately.
+- **Selectable Jev versions.** One OpenRouter key, separate evaluation and calibration per model ID.
 - **Labellable question set** with the instrument's own **base rates** in the state, so the model
   starts from how often each outcome really happens and is measured against that.
 - **Calibration layer.** Decisions blend the model with the base rates; the weight is fitted on
@@ -135,7 +143,7 @@ while the bot is flat), so results never mix two models.
 
 ## Quick start
 
-Requirements: Python 3.12, Node.js 20+ with npm, a Kairos or Jev API key, and Bybit **Demo Trading** (or **Testnet**) API keys.
+Requirements: Python 3.12, Node.js 20+ with npm, an **OpenRouter API key**, and Bybit **Demo Trading** (or **Testnet**) API keys.
 Just want to use it? Grab the [desktop app](#download) instead.
 
 ```bash
@@ -156,9 +164,10 @@ cd web-next && npm ci && npm run build && cd ..
 Open http://127.0.0.1:8800. The Python service serves the built UI, the API and the live `/ws`
 socket from that one address; there is no separate Node process to run.
 
-- **Keys.** Kairos keys come from [minara.cloud](https://minara.cloud) and must belong to a
-  Kairos-enabled group. Jev keys come from the [TypeSafe console](https://console.typesafe.ai/keys).
-  Choose the model with `CTB_MODEL_PROVIDER=kairos|jev` or MODEL in the terminal. Bybit testnet keys come from
+- **Keys.** Model keys come from [OpenRouter](https://openrouter.ai/settings/keys).
+  Choose `CTB_OPENROUTER_MODEL=typesafe/jev-1.14|typesafe/jev-1.13` or MODEL in the terminal.
+  Without an OpenRouter key, public market data still works but no model decisions are requested.
+  Bybit testnet keys come from
   [testnet.bybit.com → API management](https://testnet.bybit.com/app/user/api-management) with
   Contract → Orders + Positions and **no withdrawal permission**.
 - **Observe-only first.** The bot starts without placing orders. Decisions are made and scored;
@@ -181,8 +190,10 @@ the API and the live socket work either way.
 
 ```bash
 .venv/bin/python -m pytest -q tests                       # unit tests (no network)
-.venv/bin/python scripts/kairos_smoke.py SOLUSDT          # one real request to the active model + validation
-.venv/bin/python scripts/kairos_smoke.py SOLUSDT --model jev   # same, against a specific model
+.venv/bin/python scripts/kairos_smoke.py SOLUSDT          # one PAID request to the selected Jev through OpenRouter
+.venv/bin/python scripts/kairos_smoke.py SOLUSDT --model typesafe/jev-1.13
+cd web-next && npm test && npx tsc --noEmit              # offline render tests and type check
+# From desktop/: npm test                              # shell credential isolation (no Electron needed)
 .venv/bin/python scripts/testnet_smoke.py SOLUSDT long    # min-size testnet open -> verify stop -> close
 ```
 
@@ -281,7 +292,7 @@ disabled library validation.
 | EVAL | F2 | Findings, calibration, EV ranking, PIT, per-question scores, model vs base rates, probes, operations, testnet P&L, execution quality; filter by model, run, symbol, question set, timeframe |
 | VALID | F6 | Validation on independent windows: per-symbol skill with 90% intervals, skill and R by hour, session, regime and market event, walk-forward folds, edge vs cost, drift, execution quality, calibration weights |
 | TRADES | F3 | Runs table (Run 1, 2, 3 … and Overall) and every trade with reference price, slippage, fills and exact R |
-| NEWS | F4 | Kairos news_return forecasts (Kairos only) and headlines |
+| NEWS | F4 | Live public headlines and any historical news forecasts; new forecasts disabled |
 | LOG | F5 | System events |
 
 Command line (press `/`): `BTC`, `ETH` … load a symbol · `ASK` / `PRB` ask the model now (with
@@ -298,7 +309,7 @@ Bybit mainnet public data (sharded WS + REST)        news RSS · Fear & Greed ·
         └──► features.py: compact, unit-labelled state + historical base rates for the bracket
                    │
                    ▼
-   model (Kairos or Jev, /v1/systemone): 7 labellable questions per closed bar per symbol
+   Jev via OpenRouter (/api/v1/systemone): 7 labellable questions per closed bar per symbol
    long bracket · short bracket · return distribution · direction · big move · mean reversion · setup quality
                    │
                    ▼
@@ -318,6 +329,9 @@ Bybit mainnet public data (sharded WS + REST)        news RSS · Fear & Greed ·
 ```
 
 ## Results so far
+
+**Historical upstream results:** these runs predate the OpenRouter-only integration below. They are
+not a validation of the current Jev model or this branch's execution path.
 
 Live forward tests on 10 Nov 2026 (5m decisions, 2 h horizon, Bybit testnet). P&L is from Bybit's
 own closed-P&L records, after fees. Model quality is scored on mainnet prices for every decision.
@@ -352,7 +366,7 @@ horizons.
 |---|---|
 | Ask *which is hit first within the horizon* instead of *buy / sell / hold* | Every answer is labellable from price data, so calibration and skill are measurable. Code, not the model, decides. |
 | Show the model the instrument's base rates | v1 forecasts expected far more movement than happened. Anchoring on measured frequencies fixed most of that, and gives a fair baseline to beat. |
-| 7 questions per request | Kairos allows up to 8 (Jev limits by tokens: 64k per request, 32k per question); each question carries the full state, so fewer questions means fewer tokens and lower latency. |
+| 7 questions per request | Keep each judgement focused and the state compact. Limits depend on the selected Jev version and OpenRouter's System One service. |
 | Relative, unit-labelled features | "0.6% below EMA50" is informative; a raw MA level is not. The state stays well inside the per-question context budget. |
 | `null` until a window has data | After a restart a 60-minute flow window holds one minute of trades; reporting it as 60 minutes would mislead the model. |
 | Mainnet signals, testnet orders | Testnet flow, OI and funding are synthetic and its prices drift, so signals and labels use mainnet and orders are sized to the testnet book. |
@@ -370,7 +384,7 @@ horizons.
 - **Operations:** errors by kind, contract violations, latency, tokens, retries.
 - **Trading and execution:** net P&L after fees, win rate, profit factor, R, drawdown, exit reasons,
   entry and exit slippage, fill ratio, entry latency.
-- **news_return:** RPS skill and lean vs realised 15-minute return.
+- **Historical news_return:** RPS skill and lean vs realised 15-minute return; no new forecasts in this branch.
 
 Labels use mainnet 1m bars from the first bar after the decision (no look-ahead). A bar touching
 both target and stop counts as a stop. EVAL → EXPORT MINARA REPORT writes a Markdown report, which
@@ -492,8 +506,8 @@ dialog (applies while flat and starts a new run) and in `.env`.
   the two are averaged, `p_long = (p_long(state) + p_short(mirror)) / 2`. A constant long or short
   lean cancels; anything directional in the data survives because the mirror flips the data too.
   Doubles the requests (raise `CTB_KAIROS_MAX_RPH`; 7 symbols on 1m need ~900/h).
-- **Ensemble** (`CTB_ENSEMBLE=kairos`): extra models are asked on the real state and blended;
-  calibration fits one weight per source on the simplex `Σw ≤ 1`, the rest going to the base rates.
+- **Legacy ensembles:** historical multi-source calibration remains readable, but new extra-model
+  requests are disabled in this OpenRouter-only branch.
 - **Trade on events** (`CTB_TRADE_TRIGGER=events`): every bar is still asked and scored, but trades
   happen only on bars with a market event: volume spike (≥ 3σ), close beyond the 60-bar range, rolling
   VWAP cross, outsized bar, net-flow burst (≥ 3σ), flow/price divergence, liquidation burst,
@@ -551,15 +565,14 @@ imbalance, branching ratio, excitation against the fitted baseline), `order_book
 | `CTB_MAX_POSITIONS` / `CTB_MAX_SAME_SIDE` / `CTB_MAX_OPEN_RISK_PCT` | 3 (10 in `.env.example`) / 4 / 2 | Portfolio caps |
 | `CTB_MAX_LEVERAGE` / `CTB_MAX_NOTIONAL_USDT` / `CTB_DAILY_LOSS_LIMIT_PCT` | 3 / 5000 / 3 | Hard caps |
 | `CTB_MAX_ENTRY_SLIP_BP` / `CTB_EXIT_MODE` | 10 / managed | Entry price cap and exit handling |
-| `CTB_MODEL_PROVIDER` | kairos | Which model decides: `kairos` or `jev` (or MODEL in the terminal) |
-| `KAIROS_API_KEY` / `KAIROS_BASE_URL` | – / https://minara.cloud | Kairos credentials |
-| `TYPESAFE_API_KEY` / `CTB_JEV_MODEL` | – / jev-1.14.0 | Jev credentials and pinned model version |
+| `OPENROUTER_API_KEY` | – | The only model credential; create at OpenRouter and save in KEYS |
+| `CTB_OPENROUTER_MODEL` | typesafe/jev-1.14 | Selected Jev version: `typesafe/jev-1.14` or `typesafe/jev-1.13` |
 | `CTB_KAIROS_MAX_RPH` / `CTB_KAIROS_CONCURRENCY` | 120 / 6 | Model request budget and parallelism (any model) |
 | `CTB_BRACKET_MODE` / `CTB_SL_SIGMA` / `CTB_REWARD_RISK` | vol / 1.0 / 1.5 | Volatility bracket |
 | `CTB_MAX_COST_R` / `CTB_AUTO_HORIZON` / `CTB_MAX_HORIZON_MULT` / `CTB_MIN_SL_BP_VOL` | 0.2 / 1 / 6 / 10 | Cost floor and horizon extension |
 | `CTB_ENTRY_MODE` / `CTB_MAKER_WAIT_S` / `CTB_MAKER_FEE_BP` | maker / 20 / 2 | Entries |
 | `CTB_STOP_SLIP_BP` / `CTB_TIME_EXIT_SLIP_BP` | 5 / 2 | Cost defaults until slippage is measured |
-| `CTB_SYMMETRIZE` / `CTB_ENSEMBLE` / `CTB_ENSEMBLE_MAX_RPH` | 1 / – / 120 | Mirror averaging, extra models |
+| `CTB_SYMMETRIZE` | 1 | Mirror averaging; legacy ensembles are disabled |
 | `CTB_TRADE_TRIGGER` / `CTB_DIRECTION_SOURCE` / `CTB_MIN_FLOW_SCORE` | events / model / 0.25 | When and which side to trade |
 | `CTB_REQUIRE_BIG_MOVE` / `CTB_BIG_MOVE_MARGIN` / `CTB_ALLOWED_REGIMES` | 1 / 0.03 / – | Filters |
 | `CTB_VENUE` / `CTB_COST_REALISM` | testnet / 1 | Order venue (`demo` or `testnet`); demo re-booking at real-market cost |
@@ -587,8 +600,8 @@ ctb/                      Python service (internal package name from the project
   analytics.py            per-symbol models kept warm, market-event detection
   costs.py                execution cost per outcome, measured slippage, EV
   ensemble.py             mirror symmetrization, multi-source blending
-  models.py               supported models (Kairos, Jev): endpoint, model id, key, limits, retries
-  kairos/                 System One client, versioned question sets, strict parsing, news_return
+  models.py               Jev versions through OpenRouter: model id, key, limits, retries
+  kairos/                 legacy package name: System One client, question sets, strict parsing, historical news helpers
   calibration.py          source weights on independent windows, shared bracket weight
   policy.py               EV, hard gates, filters, quality gates, dynamic sizing
   broker/                 signed testnet client, private stream, executor
@@ -603,7 +616,7 @@ docs/                     brand assets and demo media
 
 ## Roadmap
 
-- More models next to Kairos and Jev, and side-by-side runs of two models on the same bars
+- More compatible decision models through OpenRouter, and side-by-side runs on the same bars
 - Order-flow screener integration (aggregated multi-venue flow, absorption, icebergs, liquidity
   walls, volume-profile levels) once the current strategy is validated
 - Limit-based exchange backstops so a testnet liquidity hole cannot fill a disaster stop

@@ -9,6 +9,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node --test tests/*.cjs",
     "build:ui": "npm --prefix ../web-next ci && npm --prefix ../web-next run build",
     "build:backend": "node scripts/build-backend.mjs",
     "build:icons": "electron scripts/make-icons.js",

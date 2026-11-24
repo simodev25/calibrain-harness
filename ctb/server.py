@@ -152,10 +152,11 @@ def make_app(engine: Engine) -> web.Application:
     async def decisions(req: web.Request) -> web.Response:
         sym = req.query.get("symbol")
         limit = min(int(req.query.get("limit", 100)), 1000)
-        where = "probe IS NULL" + (" AND symbol=?" if sym else "")
+        where = "probe IS NULL AND model_provider=? AND model_id=?" + (" AND symbol=?" if sym else "")
+        params = [s.model_provider, req.query.get("model_id") or s.model_id]
         rows = engine.db.query(f"SELECT id, ts, symbol, action, decision_json, latency_ms, error_kind, error_msg, issues_json, parsed_json, "
-                               f"price, sl_bp, tp_bp, horizon_min, label_json, probe, qset_version FROM decisions WHERE {where} ORDER BY id DESC LIMIT ?",
-                               ([sym] if sym else []) + [limit])
+                               f"price, sl_bp, tp_bp, horizon_min, label_json, probe, qset_version, model_provider, model_id "
+                               f"FROM decisions WHERE {where} ORDER BY id DESC LIMIT ?", params + ([sym] if sym else []) + [limit])
         return j([engine._decision_view(r) for r in rows])
 
     @routes.get("/api/decision/{id}")

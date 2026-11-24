@@ -21,7 +21,8 @@ for (const ext of [".ts", ".tsx"]) {
 }
 const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
-const { setState } = require("../lib/store.ts");
+const { getState, setState } = require("../lib/store.ts");
+const { loadOverview } = require("../lib/data.ts");
 const { ControlBar, Alerts } = require("../components/TopBar.tsx");
 
 const settings = {
@@ -45,4 +46,22 @@ test("missing model credential directs the user to an OpenRouter key", () => {
   setState({ ov: { settings, kairos: { label: "Jev 1.13", configured: false }, data: {}, account: null } });
   const html = renderToStaticMarkup(React.createElement(Alerts));
   assert.match(html, /OpenRouter.*key not set/);
+});
+
+test("switching model clears the previous model's signal and refreshes its history", async () => {
+  setState({ ov: { settings: { ...settings, model_id: "typesafe/jev-1.14" } },
+    decisions: [{ id: 1 }], latest: { BTCUSDT: { id: 1 } } });
+  const oldFetch = global.fetch;
+  global.fetch = async (url) => {
+    if (url === "/api/overview") return Response.json({ settings });
+    if (url === "/api/decisions?limit=400") return Response.json([]);
+    throw new Error(`Unexpected URL ${url}`);
+  };
+  try {
+    await loadOverview();
+    assert.deepEqual(getState().decisions, []);
+    assert.deepEqual(getState().latest, {});
+  } finally {
+    global.fetch = oldFetch;
+  }
 });
