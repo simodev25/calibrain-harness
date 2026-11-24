@@ -176,11 +176,15 @@ def binary_block(name: str, rows: list[tuple[float, bool]]) -> dict[str, Any]:
 
 
 def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None, decision_tf: str | None = None,
-            qset: str | None = None, run_id: int | None = None, model: str | None = None) -> dict[str, Any]:
+            qset: str | None = None, run_id: int | None = None, model: str | None = None,
+            model_id: str | None = None) -> dict[str, Any]:
     where, params = ["probe IS NULL"], []
     if model:
         where.append("model_provider=?")
         params.append(model)
+    if model_id:
+        where.append("model_id=?")
+        params.append(model_id)
     if run_id:
         where.append("run_id=?")
         params.append(run_id)
@@ -199,7 +203,8 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
     w = " AND ".join(where)
     decs = db.query(f"SELECT id, ts, symbol, parsed_json, issues_json, usage_json, latency_ms, attempts, error_kind, error_msg, "
                     f"decision_json, action, label_json, sl_bp, tp_bp, model_meta_json, request_bytes, qset_version FROM decisions WHERE {w} ORDER BY ts", params)
-    out: dict[str, Any] = {"generated_from": {"decisions": len(decs), "symbol": symbol, "decision_tf": decision_tf, "qset": qset, "run_id": run_id, "model": model}}
+    out: dict[str, Any] = {"generated_from": {"decisions": len(decs), "symbol": symbol, "decision_tf": decision_tf,
+                                           "qset": qset, "run_id": run_id, "model": model, "model_id": model_id}}
 
     # ---------------- ops
     ok = [d for d in decs if not d["error_kind"]]
@@ -355,7 +360,7 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
         "coherence_mean": _r4(statistics.fmean(coh)) if coh else None,
         "both_sides_positive_ev": both_pos,
         "both_targets_above_50pct": contra,
-        **probe_metrics(db),
+        **probe_metrics(db, decision_where=w, params=params),
     }
 
     # ---------------- trading (testnet, actual fills, fees and slippage)
@@ -366,6 +371,9 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
     if run_id:
         tw.append("run_id=?")
         tp.append(run_id)
+    if model or model_id or decision_tf or qset or since_ts:
+        tw.append(f"decision_id IN (SELECT id FROM decisions WHERE {w})")
+        tp.extend(params)
     trades = db.query("SELECT * FROM trades WHERE " + " AND ".join(tw) + " ORDER BY closed_ts", tp)
     tb: dict[str, Any] = {"closed": len(trades)}
     if trades:
@@ -401,13 +409,15 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
     attempts = db.query("SELECT status, COUNT(*) n FROM trades" + (" WHERE " + " AND ".join(aw) if aw else "") + " GROUP BY status", tp)
     tb["attempts_by_status"] = {r["status"]: r["n"] for r in attempts}
     out["trading"] = tb
-    out["news"] = news_metrics(db)
+    out["news"] = ({"requests": 0, "ok": 0, "errors": {}, "labelled": 0, "disabled": True}
+                   if model_id or model == "openrouter" else news_metrics(db))
     return out
 
 
-def probe_metrics(db: DB) -> dict[str, Any]:
+def probe_metrics(db: DB, *, decision_where: str = "1=1", params: list | tuple = ()) -> dict[str, Any]:
     probes = db.query("SELECT p.probe, p.parsed_json AS pp, o.parsed_json AS op FROM decisions p JOIN decisions o ON p.probe_of=o.id "
-                      "WHERE p.probe IS NOT NULL AND p.error_kind IS NULL AND o.error_kind IS NULL")
+                      "WHERE p.probe IS NOT NULL AND p.error_kind IS NULL AND o.error_kind IS NULL "
+                      f"AND o.id IN (SELECT id FROM decisions WHERE {decision_where})", params)
     rep, mir = [], []
     for r in probes:
         pp = json.loads(r["pp"]) if isinstance(r["pp"], str) else (r["pp"] or {})

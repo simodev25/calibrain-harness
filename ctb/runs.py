@@ -55,9 +55,15 @@ def ensure(db: DB, s: Settings) -> dict[str, Any]:
         if isinstance(cfg, str):
             import json
             cfg = json.loads(cfg or "{}")
-        if (cfg.get("venue") or "testnet") == s.venue:
+        if ((cfg.get("venue") or "testnet") == s.venue
+                and cfg.get("model_provider") == s.model_provider
+                and cfg.get("model_id") == s.model_id):
             return cur
-        return start(db, s, notes=f"venue changed {cfg.get('venue') or 'testnet'} -> {s.venue}")
+        if db.one("SELECT id FROM trades WHERE status IN ('open','opening') LIMIT 1"):
+            raise ValueError("close the open bot trades before restarting with a different venue or model")
+        reason = (f"venue changed {cfg.get('venue') or 'testnet'} -> {s.venue}"
+                  if (cfg.get("venue") or "testnet") != s.venue else "model identity changed")
+        return start(db, s, notes=reason)
     return start(db, s)
 
 

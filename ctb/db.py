@@ -185,6 +185,9 @@ class DB:
             # which classification model answered; everything before multi-model support was Kairos
             self.conn.execute("ALTER TABLE decisions ADD COLUMN model_provider TEXT")
             self.conn.execute("UPDATE decisions SET model_provider='kairos' WHERE model_provider IS NULL")
+        if "model_id" not in cols:
+            # Unknown historical identity stays unknown; never label old forecasts as the active model.
+            self.conn.execute("ALTER TABLE decisions ADD COLUMN model_id TEXT")
         tcols = {r[1] for r in self.conn.execute("PRAGMA table_info(trades)")}
         if "run_id" not in tcols:
             self.conn.execute("ALTER TABLE trades ADD COLUMN run_id INTEGER")
@@ -197,6 +200,7 @@ class DB:
             self.conn.execute("ALTER TABLE decisions ADD COLUMN decision_tf TEXT")
             # every decision before this column existed was made on the 5m profile (120 min horizon)
             self.conn.execute("UPDATE decisions SET decision_tf='5' WHERE decision_tf IS NULL AND horizon_min=120")
+        self.conn.execute("CREATE INDEX IF NOT EXISTS ix_dec_model ON decisions(model_provider, model_id, decision_tf)")
 
     @staticmethod
     def _enc(row: dict[str, Any]) -> dict[str, Any]:

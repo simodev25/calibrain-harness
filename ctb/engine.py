@@ -50,13 +50,14 @@ class Engine:
         self.budget = RateBudget(s.kairos_max_requests_per_hour)
         self.news_budget = RateBudget(s.kairos_news_max_per_hour)
         self.inflight: set[str] = set()
+        self.probe_tasks: set[asyncio.Task] = set()
         self.latest_state: dict[str, dict[str, Any]] = {}
         self.probe_rate = 0.05
         self.started_at = time.time()
         self.tasks: list[asyncio.Task] = []
         self.last_decision_error: str | None = None
         self.calibrator = Calibrator(self.db, tf_fn=lambda: self.s.decision_tf, provider_fn=lambda: self.s.model_provider,
-                                     sources_fn=lambda: ("model", *self._ensemble_names()))
+                                     sources_fn=lambda: ("model", *self._ensemble_names()), model_fn=lambda: self.s.model_id)
         self.kairos_sem = asyncio.Semaphore(max(1, s.kairos_concurrency))
         self.models = MarketModels(self.store)
         self.costs = CostModel(s, self.db)
@@ -167,48 +168,39 @@ class Engine:
         return {"ok": True, "equity": wallet.get("equity"), "venue": venue, "active": True}
 
     async def set_kairos_key(self, api_key: str, base_url: str | None = None) -> dict[str, Any]:
-        updates = {"KAIROS_API_KEY": api_key}
-        if base_url:
-            base_url = base_url.strip().rstrip("/")
-            if not base_url.startswith("https://"):
-                raise ValueError("KAIROS_BASE_URL must be an https:// origin without /v1")
-            updates["KAIROS_BASE_URL"] = base_url
-        save_env(updates)
-        if base_url:
-            self.s.kairos_base_url = base_url
-            if self.s.model_provider == "kairos":
-                self.kairos = self._model_client("kairos")
-        self.last_decision_error = None
-        self.emit("event", self.db.event("info", "keys", "Kairos key updated from dashboard"))
-        return await self.test_model("kairos")
+        raise ValueError("Only OpenRouter model keys are supported")
 
-    def _model_client(self, provider: str | None = None) -> SystemOneClient:
+    def _model_client(self, model_id: str | None = None) -> SystemOneClient:
         from .models import get
-        spec = get(provider or self.s.model_provider)
-        base = self.s.kairos_base_url if spec.provider == "kairos" else None
-        return SystemOneClient(spec, self.session, timeout_s=self.s.kairos_timeout_s, base_url=base)
+        spec = get(model_id or self.s.model_id)
+        return SystemOneClient(spec, self.session, timeout_s=self.s.kairos_timeout_s)
 
-    async def set_model(self, provider: str) -> dict[str, Any]:
+    async def set_model(self, model_id: str) -> dict[str, Any]:
         """Switch the classification model. Only while flat: a run never mixes two models, so the
         current run is closed and a new one starts with the new model."""
         from . import runs as runs_mod
         from .models import get
-        spec = get(provider)
-        if provider == self.s.model_provider:
-            return {"ok": True, "unchanged": True, "model_provider": provider}
+        spec = get(model_id)
+        if model_id == self.s.model_id:
+            return {"ok": True, "unchanged": True, "model_provider": "openrouter", "model_id": model_id}
+        if self.inflight or any(not t.done() for t in self.probe_tasks):
+            raise ValueError("wait for in-flight model decisions and probes to finish")
         if self.db.one("SELECT id FROM trades WHERE status IN ('open','opening') LIMIT 1"):
             raise ValueError("close the open bot trades first (KILL, or wait for their exits): a run must not mix two models")
         if not spec.api_key:
             raise ValueError(f"{spec.key_env} is not set; add the {spec.label} key under KEYS first")
-        save_env({"CTB_MODEL_PROVIDER": provider})
-        self.s.model_provider = provider
-        self.kairos = self._model_client(provider)
+        save_env({"CTB_OPENROUTER_MODEL": model_id})
+        self.s.model_id = model_id
+        self.kairos = self._model_client(model_id)
+        self.validation, self.validated, self.drift_state = {}, {}, {}
+        self._drift_noted = False
+        self.calibrator.overrides = {}
         self.calibrator.refit()
         self.run = runs_mod.start(self.db, self.s)
         self.last_decision_error = None
         self.emit("event", self.db.event("warn", "model", f"model switched to {spec.label} ({self.kairos.model}); started {self.run['name']}"))
-        self.emit("settings", {"model_provider": provider})
-        return {"ok": True, "model_provider": provider, "model_id": self.kairos.model, "run": self.run}
+        self.emit("settings", {"model_provider": "openrouter", "model_id": model_id})
+        return {"ok": True, "model_provider": "openrouter", "model_id": model_id, "run": self.run}
 
     async def set_strategy(self, updates: dict[str, Any]) -> dict[str, Any]:
         """Change strategy settings. Only while flat, and a new run starts, so every run's results come
@@ -232,22 +224,22 @@ class Engine:
 
     async def set_model_key(self, provider: str, api_key: str) -> dict[str, Any]:
         """Save a model API key, then test it with one tiny request against that model."""
-        from .models import get
-        spec = get(provider)
-        if provider == "kairos":
-            return await self.set_kairos_key(api_key)
-        save_env({spec.key_env: api_key})
-        if provider == self.s.model_provider:
-            self.kairos = self._model_client(provider)
-        self.emit("event", self.db.event("info", "keys", f"{spec.label} key updated from dashboard"))
-        return await self.test_model(provider)
+        if provider != "openrouter":
+            raise ValueError("Only OpenRouter model keys are supported")
+        if not api_key.strip():
+            raise ValueError("OpenRouter API key is required")
+        save_env({"OPENROUTER_API_KEY": api_key.strip()})
+        self.kairos = self._model_client()
+        self.last_decision_error = None
+        self.emit("event", self.db.event("info", "keys", "OpenRouter key updated from dashboard"))
+        return await self.test_model()
 
     async def test_kairos(self) -> dict[str, Any]:
-        return await self.test_model(self.s.model_provider)
+        return await self.test_model()
 
-    async def test_model(self, provider: str | None = None) -> dict[str, Any]:
+    async def test_model(self, model_id: str | None = None) -> dict[str, Any]:
         """One tiny live request (1 noul question, counts against the hourly budget)."""
-        client = self.kairos if provider in (None, self.s.model_provider) else self._model_client(provider)
+        client = self.kairos if model_id in (None, self.s.model_id) else self._model_client(model_id)
         spec = client.spec
         if not client.configured:
             return {"ok": False, "error": f"{spec.key_env} is not set"}
@@ -292,6 +284,8 @@ class Engine:
             self._stop_task.cancel()
         for t in self.tasks:
             t.cancel()
+        for t in self.probe_tasks:
+            t.cancel()
         if self.session:
             await self.session.close()
 
@@ -322,26 +316,20 @@ class Engine:
         return tuple(m for m in self.s.ensemble if m != self.s.model_provider and m in self.members)
 
     def _build_members(self) -> None:
-        """Extra models asked alongside the primary on the real state (not mirrored, to bound cost)."""
+        """Legacy ensemble settings cannot enable other models or direct providers."""
         self.members = {}
-        for name in self.s.ensemble:
-            if name == self.s.model_provider:
-                continue
-            try:
-                spec = get_model(name)
-            except KeyError:
-                continue
-            if not spec.api_key:
-                continue
-            self.members[name] = SystemOneClient(spec, self.session, timeout_s=self.s.kairos_timeout_s, max_retries=1)
-            self.member_budgets.setdefault(name, RateBudget(self.s.ensemble_max_rph))
+        self.member_budgets = {}
 
     async def _validation_loop(self) -> None:
         """Refresh per-symbol validation and drift for the active model and timeframe every few minutes.
         Validation reads all runs of this model and timeframe: skill is a property of the model, not the run."""
         while True:
             try:
-                v = await asyncio.to_thread(validation.compute, self.db, model=self.s.model_provider, decision_tf=self.s.decision_tf)
+                identity = (self.s.model_id, self.s.decision_tf)
+                v = await asyncio.to_thread(validation.compute, self.db, model=self.s.model_provider,
+                                            model_id=identity[0], decision_tf=identity[1])
+                if identity != (self.s.model_id, self.s.decision_tf):
+                    continue  # a slow result for an old model must never validate the new one
                 self.validation = v
                 self.validated = v["validated"]
                 self.drift_state = {"alarm": v["drift"]["alarm"], "questions": v["drift"]["questions"]}
@@ -429,7 +417,9 @@ class Engine:
             else:
                 self.emit("decision", self._decision_view(row))
             if force_probe or random.random() < self.probe_rate:
-                asyncio.create_task(self._probes(symbol, state, questions, meta, row["id"]))
+                task = asyncio.create_task(self._probes(symbol, state, questions, meta, row["id"]))
+                self.probe_tasks.add(task)
+                task.add_done_callback(self.probe_tasks.discard)
             return row
         finally:
             self.inflight.discard(symbol)
@@ -449,7 +439,8 @@ class Engine:
         row: dict[str, Any] = {
             "ts": time.time(), "symbol": symbol, "bar_time": meta.get("bar_time"), "qset_version": QUESTION_SET_VERSION,
             "probe": probe, "probe_of": probe_of, "decision_tf": self.s.decision_tf, "run_id": self.run["id"],
-            "model_provider": self.s.model_provider, "state_json": state, "questions_json": questions, "price": meta["price"],
+            "model_provider": self.s.model_provider, "model_id": self.s.model_id,
+            "state_json": state, "questions_json": questions, "price": meta["price"],
             "sl_bp": meta["sl_bp"], "tp_bp": meta["tp_bp"], "horizon_min": meta["horizon_min"],
         }
         if out.get("error"):
@@ -466,7 +457,7 @@ class Engine:
         row: dict[str, Any] = {
             "ts": time.time(), "symbol": symbol, "bar_time": meta.get("bar_time"), "qset_version": QUESTION_SET_VERSION,
             "probe": probe, "probe_of": probe_of, "decision_tf": self.s.decision_tf, "run_id": self.run["id"],
-            "model_provider": self.s.model_provider,
+            "model_provider": self.s.model_provider, "model_id": self.s.model_id,
             "state_json": state, "questions_json": questions, "price": meta["price"],
             "testnet_price": meta.get("testnet_price"), "sl_bp": meta["sl_bp"], "tp_bp": meta["tp_bp"], "horizon_min": meta["horizon_min"],
         }
