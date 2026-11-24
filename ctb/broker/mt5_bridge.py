@@ -1,0 +1,260 @@
+"""Native MT5 boundary, loaded only inside the Windows/Wine MCP process.
+
+Every write independently checks the demo account, immutable account identity,
+hedging mode, explicit permission, broker constraints and reserved ownership.
+No credentials or account switching, no naked orders, no automatic write retries.
+"""
+from __future__ import annotations
+
+import hashlib
+import math
+import threading
+import time
+from datetime import datetime, timezone, timedelta
+from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
+from functools import wraps
+from typing import Any
+
+MAGIC = 261124071
+
+
+def row(value: Any) -> dict:
+    if hasattr(value, "_asdict"):
+        return dict(value._asdict())
+    return dict(vars(value))
+
+
+def locked(fn):
+    @wraps(fn)
+    def call(self, *args, **kwargs):
+        with self.lock:
+            return fn(self, *args, **kwargs)
+    return call
+
+
+def positive(value: float, name: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be finite and positive")
+    return float(value)
+
+
+def stepped(value: float, step: float, rounding=ROUND_DOWN) -> float:
+    return float((Decimal(str(value))/Decimal(str(step))).to_integral_value(rounding=rounding)*Decimal(str(step)))
+
+
+class Mt5Bridge:
+    magic = MAGIC
+
+    def __init__(self, sdk, allow_trading: bool = False):
+        self.sdk = sdk
+        self.allow_trading = allow_trading is True
+        self.lock = threading.RLock()
+        self.identity: tuple | None = None
+        self._account()
+
+    def _account(self, write: bool = False):
+        a, terminal = self.sdk.account_info(), self.sdk.terminal_info()
+        if a is None or terminal is None or not terminal.connected:
+            raise RuntimeError("MT5 terminal/account is disconnected")
+        identity = (a.server, a.login)
+        if self.identity is None:
+            self.identity = identity
+        if identity != self.identity:
+            raise RuntimeError("MT5 account changed; restart and re-verify the connection")
+        if write:
+            if not self.allow_trading:
+                raise PermissionError("MT5 MCP is read-only")
+            if a.trade_mode != self.sdk.ACCOUNT_TRADE_MODE_DEMO:
+                raise PermissionError("Only a verified demo account can trade")
+            if a.margin_mode != self.sdk.ACCOUNT_MARGIN_MODE_RETAIL_HEDGING:
+                raise PermissionError("Automatic execution requires a demo hedging account")
+            if not a.trade_allowed or not terminal.trade_allowed:
+                raise PermissionError("MT5 terminal or account disallows trading")
+        return a
+
+    @locked
+    def account(self) -> dict:
+        a = self._account()
+        mode = "demo" if a.trade_mode == self.sdk.ACCOUNT_TRADE_MODE_DEMO else "blocked"
+        hedging = a.margin_mode == self.sdk.ACCOUNT_MARGIN_MODE_RETAIL_HEDGING
+        terminal = self.sdk.terminal_info()
+        return {"account_id": f"{a.server}:{a.login}", "server": a.server, "mode": mode,
+                "hedging": hedging, "currency": a.currency, "balance": a.balance, "equity": a.equity,
+                "profit": a.profit, "margin": a.margin, "free_margin": a.margin_free, "leverage": a.leverage,
+                "can_trade": bool(self.allow_trading and mode == "demo" and hedging and a.trade_allowed and terminal.trade_allowed),
+                "read_only": not self.allow_trading, "connected": True}
+
+    @locked
+    def symbols(self) -> list[dict]:
+        self._account()
+        values = self.sdk.symbols_get()
+        if values is None:
+            raise RuntimeError("MT5 symbol catalogue unavailable")
+        return [{"symbol": x.name, "description": getattr(x, "description", ""),
+                 "path": getattr(x, "path", ""), "trade_mode": x.trade_mode} for x in values]
+
+    @locked
+    def symbol_info(self, symbol: str) -> dict:
+        self._account()
+        info = self.sdk.symbol_info(symbol)
+        if info is None:
+            raise ValueError(f"Unknown exact broker symbol: {symbol}")
+        if not info.visible:
+            if not self.sdk.symbol_select(symbol, True):
+                raise RuntimeError(f"Cannot select broker symbol: {symbol}")
+        return row(info)
+
+    @locked
+    def quote(self, symbol: str) -> dict:
+        self.symbol_info(symbol)
+        tick = self.sdk.symbol_info_tick(symbol)
+        if tick is None:
+            raise RuntimeError(f"No quote for {symbol}")
+        bid, ask = positive(tick.bid, "bid"), positive(tick.ask, "ask")
+        if ask < bid:
+            raise ValueError("Crossed MT5 quote")
+        stamp = getattr(tick, "time_msc", 0) or tick.time*1000
+        age = time.time()-stamp/1000
+        return {"symbol": symbol, "bid": bid, "ask": ask, "last": (bid+ask)/2, "time_ms": stamp,
+                "stale": age > 30 or age < -5, "age_s": age}
+
+    @locked
+    def candles(self, symbol: str, timeframe: str, count: int = 1000,
+                start_ms: int | None = None, end_ms: int | None = None) -> list[dict]:
+        self.symbol_info(symbol)
+        frames = {"1": "TIMEFRAME_M1", "5": "TIMEFRAME_M5", "15": "TIMEFRAME_M15",
+                  "60": "TIMEFRAME_H1", "240": "TIMEFRAME_H4"}
+        if timeframe not in frames or not 1 <= count <= 10000:
+            raise ValueError("Unsupported timeframe or candle count")
+        tf = getattr(self.sdk, frames[timeframe])
+        if start_ms is not None and end_ms is not None:
+            values = self.sdk.copy_rates_range(symbol, tf, datetime.fromtimestamp(start_ms/1000, timezone.utc),
+                                               datetime.fromtimestamp(end_ms/1000, timezone.utc))
+        else:
+            values = self.sdk.copy_rates_from_pos(symbol, tf, 0, count)
+        if values is None:
+            raise RuntimeError(f"MT5 history unavailable for {symbol}")
+        return [{"time": int(x["time"]), "open": float(x["open"]), "high": float(x["high"]),
+                 "low": float(x["low"]), "close": float(x["close"]), "tick_volume": int(x["tick_volume"]),
+                 "real_volume": int(x["real_volume"]), "spread_points": int(x["spread"])} for x in values]
+
+    @locked
+    def positions(self) -> list[dict]:
+        self._account()
+        values = self.sdk.positions_get()
+        if values is None:
+            raise RuntimeError("MT5 positions unavailable")
+        return [{**row(x), "owned": x.magic == self.magic and str(getattr(x, "comment", "")).startswith("cb:")} for x in values]
+
+    @locked
+    def deals(self, since: float) -> list[dict]:
+        self._account()
+        values = self.sdk.history_deals_get(datetime.fromtimestamp(since, timezone.utc),
+                                            datetime.now(timezone.utc)+timedelta(seconds=5))
+        if values is None:
+            raise RuntimeError("MT5 deals unavailable")
+        return [row(x) for x in values]
+
+    def _entry(self, symbol: str, side: str):
+        if side not in ("long", "short"):
+            raise ValueError("side must be long or short")
+        info, tick = self.symbol_info(symbol), self.quote(symbol)
+        if tick["stale"]:
+            raise ValueError("MT5 quote is stale or market is closed")
+        if info["trade_mode"] not in (4, 1 if side == "long" else 2):
+            raise PermissionError("Broker does not allow this direction")
+        return info, tick["ask"] if side == "long" else tick["bid"]
+
+    @locked
+    def size_order(self, symbol: str, side: str, stop_loss: float, risk_amount: float) -> dict:
+        account = self._account()
+        risk_amount = positive(risk_amount, "risk_amount")
+        info, entry = self._entry(symbol, side)
+        stop_loss = positive(stop_loss, "stop_loss")
+        if (side == "long" and stop_loss >= entry) or (side == "short" and stop_loss <= entry):
+            raise ValueError("Stop is on the wrong side")
+        minimum, step = positive(info["volume_min"], "minimum lot"), positive(info["volume_step"], "lot step")
+        typ = self.sdk.ORDER_TYPE_BUY if side == "long" else self.sdk.ORDER_TYPE_SELL
+        loss = self.sdk.order_calc_profit(typ, symbol, minimum, entry, stop_loss)
+        if loss is None or not math.isfinite(loss) or loss >= 0:
+            raise ValueError("Broker cannot calculate stop risk in account currency")
+        volume = stepped(min(risk_amount/(-loss/minimum), positive(info["volume_max"], "maximum lot")), step)
+        if volume < minimum:
+            raise ValueError("Risk budget is below the minimum broker lot")
+        margin = self.sdk.order_calc_margin(typ, symbol, volume, entry)
+        if margin is None or not math.isfinite(margin) or margin < 0 or margin > account.margin_free*0.9:
+            raise ValueError("Insufficient or unknown broker margin")
+        return {"volume": volume, "risk_amount": volume*(-loss/minimum), "margin": margin,
+                "currency": account.currency, "entry": entry}
+
+    def _checked_send(self, request: dict):
+        check = self.sdk.order_check(request)
+        if check is None or check.retcode != 0:
+            raise ValueError(f"MT5 order_check refused: {getattr(check, 'comment', 'no result')}")
+        result = self.sdk.order_send(request)
+        if result is None:
+            raise RuntimeError("Ambiguous MT5 order result; reconcile before any retry")
+        if result.retcode not in (self.sdk.TRADE_RETCODE_DONE, self.sdk.TRADE_RETCODE_DONE_PARTIAL):
+            raise RuntimeError(f"MT5 order refused/uncertain: {result.retcode} {result.comment}")
+        return result
+
+    @locked
+    def place_protected_order(self, symbol: str, side: str, volume: float, stop_loss: float,
+                              take_profit: float, request_id: str) -> dict:
+        self._account(write=True)
+        if not isinstance(request_id, str) or not request_id or len(request_id) > 100:
+            raise ValueError("A bounded request_id is required")
+        comment = "cb:"+hashlib.sha256(request_id.encode()).hexdigest()[:20]
+        matches = [p for p in self.positions() if p["owned"] and p["comment"] == comment]
+        if matches:
+            return {"status": "filled", "ticket": matches[0]["ticket"], "position": matches[0], "duplicate": True}
+        past = self.sdk.history_orders_get(datetime.now(timezone.utc)-timedelta(days=7), datetime.now(timezone.utc))
+        if past is None:
+            raise RuntimeError("Cannot verify request history; refusing possible duplicate")
+        if any(x.magic == self.magic and x.comment == comment for x in past):
+            raise RuntimeError("Request already exists in broker history; reconcile, do not resubmit")
+        if any(p["symbol"] == symbol for p in self.positions()):
+            raise PermissionError("Existing position on symbol; manual positions are not touched")
+        info, entry = self._entry(symbol, side)
+        volume = positive(volume, "volume")
+        step = positive(info["volume_step"], "volume step")
+        if not info["volume_min"] <= volume <= info["volume_max"] or abs(stepped(volume, step)-volume) > 1e-9:
+            raise ValueError("Volume violates broker lot limits/step")
+        tick_size = positive(info["trade_tick_size"], "tick size")
+        sl = stepped(positive(stop_loss, "stop_loss"), tick_size, ROUND_HALF_UP)
+        tp = stepped(positive(take_profit, "take_profit"), tick_size, ROUND_HALF_UP)
+        minimum = max(info["trade_stops_level"], info["trade_freeze_level"])*info["point"]
+        if (side == "long" and not sl < entry < tp) or (side == "short" and not tp < entry < sl):
+            raise ValueError("Invalid protected stop/target geometry")
+        if min(abs(entry-sl), abs(entry-tp)) < minimum:
+            raise ValueError("Stops are too close for this broker")
+        typ = self.sdk.ORDER_TYPE_BUY if side == "long" else self.sdk.ORDER_TYPE_SELL
+        filling = self.sdk.ORDER_FILLING_FOK if info["filling_mode"] & 1 else self.sdk.ORDER_FILLING_IOC
+        request = {"action": self.sdk.TRADE_ACTION_DEAL, "symbol": symbol, "volume": volume, "type": typ,
+                   "price": entry, "sl": sl, "tp": tp, "deviation": 10, "magic": self.magic,
+                   "comment": comment, "type_time": self.sdk.ORDER_TIME_GTC, "type_filling": filling}
+        result = self._checked_send(request)
+        found = [p for p in self.positions() if p["owned"] and p["comment"] == comment]
+        if found and (not found[0].get("sl") or not found[0].get("tp")):
+            self.close_position(found[0]["ticket"])
+            raise RuntimeError("Broker did not retain protection; emergency close submitted, reconciliation required")
+        return {"status": "filled" if found else "submitted", "ticket": found[0]["ticket"] if found else None,
+                "position": found[0] if found else None, "order": result.order, "deal": result.deal,
+                "volume": result.volume, "price": result.price, "request_comment": comment}
+
+    @locked
+    def close_position(self, ticket: int) -> dict:
+        self._account(write=True)
+        positions = [p for p in self.positions() if p["ticket"] == ticket]
+        if not positions or not positions[0]["owned"]:
+            raise PermissionError("Position is not owned by this bot")
+        p = positions[0]
+        side = "short" if p["type"] == self.sdk.ORDER_TYPE_BUY else "long"
+        info, price = self._entry(p["symbol"], side)
+        request = {"action": self.sdk.TRADE_ACTION_DEAL, "position": ticket, "symbol": p["symbol"],
+                   "volume": p["volume"], "type": self.sdk.ORDER_TYPE_SELL if side == "short" else self.sdk.ORDER_TYPE_BUY,
+                   "price": price, "deviation": 10, "magic": self.magic, "comment": p["comment"],
+                   "type_time": self.sdk.ORDER_TIME_GTC,
+                   "type_filling": self.sdk.ORDER_FILLING_FOK if info["filling_mode"] & 1 else self.sdk.ORDER_FILLING_IOC}
+        result = self._checked_send(request)
+        return {"order": result.order, "deal": result.deal, "status": "submitted"}
