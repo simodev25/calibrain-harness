@@ -200,7 +200,7 @@ class Mt5Bridge:
 
     @locked
     def place_protected_order(self, symbol: str, side: str, volume: float, stop_loss: float,
-                              take_profit: float, request_id: str) -> dict:
+                              take_profit: float, request_id: str, max_risk_amount: float | None = None) -> dict:
         self._account(write=True)
         if not isinstance(request_id, str) or not request_id or len(request_id) > 100:
             raise ValueError("A bounded request_id is required")
@@ -229,6 +229,16 @@ class Mt5Bridge:
         if min(abs(entry-sl), abs(entry-tp)) < minimum:
             raise ValueError("Stops are too close for this broker")
         typ = self.sdk.ORDER_TYPE_BUY if side == "long" else self.sdk.ORDER_TYPE_SELL
+        account = self._account(write=True)
+        margin = self.sdk.order_calc_margin(typ, symbol, volume, entry)
+        if margin is None or not math.isfinite(margin) or margin < 0 or margin > account.margin_free*.9:
+            raise ValueError("Insufficient/unknown broker margin")
+        if max_risk_amount is not None:
+            budget = positive(max_risk_amount, "max_risk_amount")
+            worst = entry + (1 if side == "long" else -1)*10*info["point"]
+            loss = self.sdk.order_calc_profit(typ, symbol, volume, worst, sl)
+            if loss is None or not math.isfinite(loss) or loss >= 0 or -loss > budget:
+                raise ValueError("Worst permitted entry exceeds the account-currency risk budget")
         filling = self.sdk.ORDER_FILLING_FOK if info["filling_mode"] & 1 else self.sdk.ORDER_FILLING_IOC
         request = {"action": self.sdk.TRADE_ACTION_DEAL, "symbol": symbol, "volume": volume, "type": typ,
                    "price": entry, "sl": sl, "tp": tp, "deviation": 10, "magic": self.magic,

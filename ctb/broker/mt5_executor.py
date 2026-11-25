@@ -1,0 +1,257 @@
+"""Demo-only MT5 execution with account-currency risk and persistent request ownership."""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import math
+import time
+import uuid
+from datetime import datetime, timezone
+
+from ..policy import risk_pct_for
+
+
+class Mt5Executor:
+    def __init__(self, settings, db, client, emit):
+        self.s, self.db, self.client, self.emit = settings, db, client, emit
+        self.wallet, self.account = {}, {}
+        self.positions, self.open_orders = [], []
+        self.instruments = {}
+        self.sync_error = "MT5 account not synchronized"
+        self.halted_reason = None
+        self.last_sync = 0.
+        self.run_id_fn = lambda: None
+        self.corr_fn = lambda *args: []
+        self._entry_lock, self._sync_lock = asyncio.Lock(), asyncio.Lock()
+        self._managed = {}  # native broker SL/TP; no synthetic mainnet stop watcher
+        self._lev_set = set()  # old API compatibility, never modifies broker leverage
+
+    def active(self):
+        return self.db.query("SELECT * FROM trades WHERE market_id=? AND venue='mt5' "
+                             "AND status IN ('open','opening')", (self.s.market_id,))
+
+    def daily_pnl(self):
+        today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+        return sum(r["realized_pnl"] or 0 for r in self.db.query(
+            "SELECT realized_pnl FROM trades WHERE market_id=? AND venue='mt5' AND status='closed' AND closed_ts>=?",
+            (self.s.market_id, today)))
+
+    def execution_blocker(self):
+        if self.sync_error or not self.client.connected:
+            return self.sync_error or "MT5 MCP disconnected"
+        if self.account.get("mode") != "demo" or not self.account.get("hedging"):
+            return "Only demo hedging accounts may execute"
+        if not self.s.mt5_allow_trading or not self.account.get("can_trade"):
+            return "MT5 MCP read-only; explicit demo execution permission is required"
+        if self.s.mt5_commission_bp is None:
+            return "Broker commission estimate is unknown; configure CTB_MT5_COMMISSION_BP"
+        if self.halted_reason:
+            return self.halted_reason
+        return None
+
+    async def start(self):
+        await self.sync()
+
+    async def sync(self):
+        async with self._sync_lock:
+            try:
+                account = await self.client.call("account")
+                market = "mt5:"+hashlib.sha256(account["account_id"].encode()).hexdigest()[:20]
+                if market != self.s.market_id:
+                    raise RuntimeError("MT5 account identity changed; entries halted")
+                positions = await self.client.call("positions")
+                self.account, self.positions = account, positions
+                self.wallet = {"equity": account["equity"], "balance": account["balance"],
+                               "available": account["free_margin"], "unrealized_pnl": account["profit"],
+                               "margin": account["margin"], "currency": account["currency"]}
+                self.sync_error, self.last_sync = None, time.time()
+                await self._reconcile()
+            except Exception as exc:
+                self.sync_error = str(exc)
+                self.s.trading_enabled = False
+
+    async def _reconcile(self):
+        rows = self.active()
+        if not rows:
+            return
+        deals = None
+        for trade in rows:
+            match = next((p for p in self.positions if p["owned"] and
+                          (p["ticket"] == trade["broker_ticket"] or p["comment"] == trade["entry_link_id"])), None)
+            if match:
+                if trade.get("close_state"):
+                    self.halted_reason = "MT5 close is pending/uncertain; verify at the terminal before any further write"
+                    self.s.trading_enabled = False
+                if not match.get("sl") or not match.get("tp"):
+                    self.halted_reason = "Owned position is missing native protection"
+                    self.s.trading_enabled = False
+                self.db.update("trades", trade["id"], {"status": "open", "broker_ticket": match["ticket"],
+                    "broker_position_id": match["identifier"], "entry_price": match["price_open"],
+                    "qty": match["volume"], "protection": "native SL/TP" if match.get("sl") and match.get("tp") else "MISSING"})
+                continue
+            if deals is None:
+                deals = await self.client.call("deals", {"since": min(t["opened_ts"] or time.time() for t in rows)-86400})
+            position_id = trade["broker_position_id"]
+            owned_deals = [d for d in deals if position_id is not None and d["position_id"] == position_id]
+            exits = [d for d in owned_deals if d["entry"] in (1, 3)]
+            quantity = sum(d["volume"] for d in exits)
+            if not exits or quantity + 1e-8 < (trade["qty"] or 0):
+                self.halted_reason = "Unresolved MT5 trade; reconcile broker tickets before new entries"
+                self.s.trading_enabled = False
+                continue
+            # Do not fabricate an exit or a zero P&L when deal accounting is incomplete.
+            for d in owned_deals:
+                if not all(isinstance(d.get(k), (int, float)) and math.isfinite(d[k])
+                           for k in ("profit", "commission", "fee", "swap", "price", "volume", "time")):
+                    raise RuntimeError("Incomplete MT5 deal accounting")
+            pnl = sum(d["profit"]+d["commission"]+d["fee"]+d["swap"] for d in owned_deals)
+            fees = -sum(d["commission"]+d["fee"] for d in owned_deals)
+            self.db.update("trades", trade["id"], {"status": "closed", "closed_ts": max(d["time"] for d in exits),
+                "realized_pnl": pnl, "fees": fees, "exit_price": sum(d["price"]*d["volume"] for d in exits)/quantity,
+                "r_mult": pnl/trade["risk_usd"] if trade["risk_usd"] else None,
+                "close_reason": trade["close_reason"] or "broker_close"})
+            self.emit("event", self.db.event("trade", "mt5_closed", f"MT5 ticket {trade['broker_ticket']} reconciled", trade["symbol"]))
+
+    async def open(self, *, symbol, side, sl_bp, tp_bp, decision_id, ev_r, exploration,
+                   decision_price, horizon_min, vol_state=None, regime=None, events=None):
+        async with self._entry_lock:
+            if not self.s.trading_enabled:
+                return {"ok": False, "reason": "observe-only"}
+            await self.sync()
+            if reason := self.execution_blocker():
+                return {"ok": False, "reason": reason}
+            if self.s.kill_file.exists():
+                return {"ok": False, "reason": "kill switch"}
+            equity = self.wallet["equity"]
+            if not math.isfinite(equity) or equity <= 0:
+                return {"ok": False, "reason": "invalid equity"}
+            if self.daily_pnl()+min(0., self.wallet["unrealized_pnl"]) <= -equity*self.s.daily_loss_limit_pct/100:
+                return {"ok": False, "reason": "daily loss limit"}
+            rows = self.active()
+            if any(not p["owned"] for p in self.positions):
+                return {"ok": False, "reason": "manual exposure exists; aggregate risk cannot be safely sized"}
+            tracked = {t["broker_ticket"] for t in rows}
+            if any(p["ticket"] not in tracked for p in self.positions):
+                return {"ok": False, "reason": "untracked broker position"}
+            if len(rows) >= self.s.max_positions:
+                return {"ok": False, "reason": "maximum positions"}
+            if any(t["symbol"] == symbol for t in rows):
+                return {"ok": False, "reason": "existing position"}
+            if sum(t["side"] == side for t in rows) >= self.s.max_same_side:
+                return {"ok": False, "reason": "same-direction cap"}
+            if any(t["risk_usd"] is None for t in rows):
+                return {"ok": False, "reason": "unknown open risk"}
+            if side not in ("long", "short") or (side == "short" and not self.s.allow_short):
+                return {"ok": False, "reason": "direction unavailable"}
+            if not all(isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in (sl_bp, tp_bp)):
+                return {"ok": False, "reason": "invalid bracket"}
+            try:
+                quote = await self.client.call("quote", {"symbol": symbol})
+                spread = 10000*(quote["ask"]-quote["bid"])/((quote["ask"]+quote["bid"])/2)
+                if quote["stale"] or spread > self.s.max_spread_bp:
+                    return {"ok": False, "reason": "stale/closed market or spread cap"}
+                entry = quote["ask"] if side == "long" else quote["bid"]
+                sign = 1 if side == "long" else -1
+                sl, tp = entry*(1-sign*sl_bp/10000), entry*(1+sign*tp_bp/10000)
+                pct, sizing = risk_pct_for(self.s, exploration=exploration, ev_r=ev_r, vol_state=vol_state,
+                                           same_side_corr=self.corr_fn(symbol, [r["symbol"] for r in rows if r["side"] == side]))
+                budget = equity*pct/100
+                # Reserve 20% for allowed price movement; bridge checks the worst permitted entry again.
+                sized = await self.client.call("size_order", {"symbol": symbol, "side": side, "stop_loss": sl, "risk_amount": budget*.8})
+                if sized["risk_amount"] > budget or sized["risk_amount"] <= 0:
+                    return {"ok": False, "reason": "unsafe broker risk calculation"}
+                if sum(t["risk_usd"] for t in rows)+budget > equity*self.s.max_open_risk_pct/100:
+                    return {"ok": False, "reason": "portfolio risk cap"}
+                if self.wallet["margin"]+sized["margin"] > equity*self.s.mt5_max_margin_pct/100:
+                    return {"ok": False, "reason": "margin allocation cap"}
+            except Exception as exc:
+                return {"ok": False, "reason": str(exc)}
+            request_id = uuid.uuid4().hex
+            comment = "cb:"+hashlib.sha256(request_id.encode()).hexdigest()[:20]
+            now = time.time()
+            rid = self.db.insert("trades", {"symbol": symbol, "side": side, "decision_id": decision_id,
+                "market_id": self.s.market_id, "venue": "mt5", "currency": self.account["currency"],
+                "request_id": request_id, "entry_link_id": comment, "status": "opening", "qty": sized["volume"],
+                "risk_usd": budget, "entry_price": entry, "sl_price": sl, "tp_price": tp,
+                "opened_ts": now, "deadline_ts": now+horizon_min*60, "run_id": self.run_id_fn(),
+                "entry_mode": "taker", "ev_r": ev_r, "mode": "exploration" if exploration else "strict",
+                "decision_price": decision_price, "sizing_json": sizing})
+            try:
+                result = await self.client.call("place_protected_order", {"symbol": symbol, "side": side,
+                    "volume": sized["volume"], "stop_loss": sl, "take_profit": tp, "request_id": request_id,
+                    "max_risk_amount": budget})
+                position = result.get("position")
+                if not position or not result.get("ticket"):
+                    raise RuntimeError("MT5 entry submitted but not yet reconciled")
+                self.db.update("trades", rid, {"status": "open", "broker_ticket": result["ticket"],
+                    "broker_position_id": position["identifier"], "entry_price": position["price_open"],
+                    "qty": position["volume"], "sl_price": position["sl"], "tp_price": position["tp"],
+                    "protection": "native SL/TP"})
+                await self.sync()
+                return {"ok": True, "trade_id": rid, "ticket": result["ticket"]}
+            except Exception as exc:
+                self.halted_reason = f"Uncertain MT5 entry: {exc}"
+                self.s.trading_enabled = False
+                self.db.update("trades", rid, {"notes": self.halted_reason})
+                return {"ok": False, "reason": self.halted_reason}
+
+    async def close(self, symbol, reason):
+        await self.sync()
+        if self.sync_error:
+            return False
+        rows = [t for t in self.active() if t["symbol"] == symbol and t["broker_ticket"]]
+        tickets = {p["ticket"] for p in self.positions if p["owned"]}
+        sent = False
+        for trade in rows:
+            if trade["broker_ticket"] not in tickets:
+                continue
+            if trade.get("close_state"):
+                return False  # Durable at-most-once submission, including after process restarts.
+            try:
+                self.db.update("trades", trade["id"], {"close_state": "submitting", "close_reason": reason})
+                await self.client.call("close_position", {"ticket": trade["broker_ticket"]})
+                self.db.update("trades", trade["id"], {"close_state": "submitted"})
+                sent = True
+            except Exception as exc:
+                self.halted_reason = f"MT5 close unresolved: {exc}"
+                self.s.trading_enabled = False
+                return False
+        return sent
+
+    async def kill(self, reason):
+        self.s.trading_enabled = False
+        self.halted_reason = reason
+        failures = []
+        for symbol in {t["symbol"] for t in self.active()}:
+            if not await self.close(symbol, "kill"):
+                failures.append(symbol)
+        return {"ok": not failures, "unresolved": failures}
+
+    async def reconcile_loop(self):
+        while True:
+            await self.sync()
+            if self.s.kill_file.exists():
+                await self.kill("kill file")
+            else:
+                for trade in self.active():
+                    if trade["status"] == "open" and trade["deadline_ts"] and time.time() >= trade["deadline_ts"]:
+                        await self.close(trade["symbol"], "time_stop")
+            await asyncio.sleep(5)
+
+    def position_summary(self, symbol):
+        return next(({"side": "long" if p["type"] == 0 else "short", "lots": p["volume"],
+                      "entry": p["price_open"], "sl": p["sl"], "tp": p["tp"], "owned": p["owned"]}
+                     for p in self.positions if p["symbol"] == symbol), None)
+
+    def account_view(self):
+        return {"wallet": self.wallet, "currency": self.account.get("currency"), "unit": "lots",
+                "mode": self.account.get("mode"), "hedging": self.account.get("hedging"),
+                "read_only": self.account.get("read_only", True), "can_trade": not bool(self.execution_blocker()),
+                "positions": [{"ticket": p["ticket"], "symbol": p["symbol"], "side": "long" if p["type"] == 0 else "short",
+                               "size": p["volume"], "entry": p["price_open"], "mark": p.get("price_current"),
+                               "upnl": p["profit"], "sl": p["sl"], "tp": p["tp"], "owned": p["owned"]}
+                              for p in self.positions],
+                "open_orders": sum(t["status"] == "opening" for t in self.active()),
+                "daily_pnl": self.daily_pnl(), "halted_reason": self.halted_reason,
+                "trading_enabled": self.s.trading_enabled, "last_sync": self.last_sync,
+                "sync_error": self.sync_error, "private_stream": False, "venue": "mt5", "cost_realism": False}

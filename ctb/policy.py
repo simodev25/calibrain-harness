@@ -150,6 +150,10 @@ def decide(parsed: dict[str, Any], meta: dict[str, Any], s: Settings, *, has_pos
 
     # ---- hard gates: safety / feasibility, never bypassed
     hard: list[str] = []
+    if meta.get("quote_stale"):
+        hard.append("broker quote stale or market closed")
+    if (meta.get("costs") or {}).get("commission_known") is False:
+        hard.append("broker commission estimate unknown")
     if side == "short" and not s.allow_short:
         hard.append("shorts disabled")
     if has_position:
@@ -159,7 +163,7 @@ def decide(parsed: dict[str, Any], meta: dict[str, Any], s: Settings, *, has_pos
         hard.append(f"testnet/mainnet divergence {div:+.0f}bp > {s.max_venue_divergence_bp}bp")
     spread = meta.get("mainnet_spread_bp")
     if spread is not None and spread > s.max_spread_bp:
-        hard.append(f"liquidity: mainnet spread {spread:.1f}bp > {s.max_spread_bp:g}bp")
+        hard.append(f"liquidity: broker spread {spread:.1f}bp > {s.max_spread_bp:g}bp")
     tspread = meta.get("testnet_spread_bp")
     if tspread is not None and tspread > s.max_testnet_spread_bp:
         hard.append(f"liquidity: testnet spread {tspread:.1f}bp > {s.max_testnet_spread_bp:g}bp")

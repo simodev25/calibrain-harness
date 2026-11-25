@@ -210,19 +210,26 @@ def test_only_openrouter_key_can_be_saved(engine, tmp_path):
 
 def test_legacy_open_positions_start_management_only_and_migrate_after_flat(engine, monkeypatch):
     e = engine
+    e.s.venue, e.s.market_id = "mt5", "mt5:test"
     old_run = e.run["id"]
     e.db.update("runs", old_run, {"config_json": {"venue": e.s.venue, "model_provider": "kairos",
-                                                "model_id": "DMIND/Kairos"}})
-    trade = e.db.insert("trades", {"run_id": old_run, "symbol": "BTCUSDT", "side": "long", "status": "open"})
-    e.s.bybit_keys[e.s.venue] = ("fake-bybit-key", "fake-bybit-secret")
+                                                "model_id": "DMIND/Kairos", "market_id": "mt5:test"}})
+    trade = e.db.insert("trades", {"run_id": old_run, "symbol": "BTCUSDT", "side": "long", "status": "open",
+                                   "market_id": "mt5:test", "venue": "mt5"})
     e.s.trading_enabled = True
     started = []
+    class MCP:
+        connected = True
+        def __init__(self, *args, **kwargs): pass
+        async def start(self): pass
+        async def stop(self): pass
     async def warmup(_feed):
-        pass
+        _feed.store.context.update(market_id="mt5:test", broker_account={"mode": "demo"})
     async def start_executor():
         started.append(True)
         e.executor = SimpleNamespace(sync_error=None)
-    monkeypatch.setattr(engine_mod.BybitPublicFeed, "warmup", warmup)
+    monkeypatch.setattr(engine_mod, "Mt5McpClient", MCP)
+    monkeypatch.setattr(engine_mod.Mt5Feed, "warmup", warmup)
     monkeypatch.setattr(e, "_start_executor", start_executor)
     async def run():
         try:

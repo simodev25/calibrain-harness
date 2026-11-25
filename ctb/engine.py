@@ -12,16 +12,15 @@ from typing import Any
 
 import aiohttp
 
-from .broker.bybit_private_ws import BybitPrivateStream
-from .broker.bybit_rest import BybitClient
+from .broker.mt5_mcp import Mt5McpClient
+from .broker.mt5_executor import Mt5Executor
 from .analytics import MarketModels
-from .broker.executor import Executor
 from . import runs as runs_mod
 from .calibration import Calibrator
 from .costs import CostModel
 from .ensemble import symmetrize
 from .evaluation import validation
-from .config import Settings, bybit_env_names, save_env
+from .config import Settings, save_env
 from .db import DB
 from .evaluation.labeler import Labeler
 from .features import build_state, mirror_state
@@ -29,10 +28,9 @@ from .kairos import news as news_profile
 from .kairos.client import KairosError, RateBudget, SystemOneClient
 from .kairos.parse import validate
 from .kairos.questions import QUESTION_SET_VERSION, build_questions
-from .market.bybit_public import BybitPublicFeed
+from .market.mt5 import Mt5Feed
 from .market.context import ContextFeed
 from .market.store import MarketStore
-from .market.testnet_ws import TestnetTickerStream
 from .models import get as get_model
 from .policy import decide, risk_pct_for
 
@@ -46,7 +44,9 @@ class Engine:
         self.store = MarketStore(s.symbols)
         self.subscribers: set[asyncio.Queue] = set()
         self.session: aiohttp.ClientSession | None = None
-        self.executor: Executor | None = None
+        self.executor: Mt5Executor | None = None
+        self.mcp = None
+        self.mt5_error: str | None = "MT5 MCP not connected"
         self.budget = RateBudget(s.kairos_max_requests_per_hour)
         self.news_budget = RateBudget(s.kairos_news_max_per_hour)
         self.inflight: set[str] = set()
@@ -58,10 +58,12 @@ class Engine:
         self.last_decision_error: str | None = None
         self.model_recovery = False
         self.calibrator = Calibrator(self.db, tf_fn=lambda: self.s.decision_tf, provider_fn=lambda: self.s.model_provider,
-                                     sources_fn=lambda: ("model", *self._ensemble_names()), model_fn=lambda: self.s.model_id)
+                                     sources_fn=lambda: ("model", *self._ensemble_names()), model_fn=lambda: self.s.model_id,
+                                     market_fn=lambda: self.s.market_id)
         self.kairos_sem = asyncio.Semaphore(max(1, s.kairos_concurrency))
         self.models = MarketModels(self.store)
         self.costs = CostModel(s, self.db)
+        self.costs.quote_fn = lambda symbol: self.store[symbol].ticker
         self.validation: dict[str, Any] = {}
         self.validated: dict[str, dict[str, Any]] = {}
         self.drift_state: dict[str, Any] = {}
@@ -77,25 +79,39 @@ class Engine:
 
     # ------------------------------------------------------------------ lifecycle
     async def start(self) -> None:
+        self.s.trading_enabled = False
         self.session = aiohttp.ClientSession()
-        self.feed = BybitPublicFeed(self.store, self.session, self.s.venue_spec.public_rest)
+        self.mcp = Mt5McpClient(self.s.mt5_command, self.s.mt5_args, allow_trading=self.s.mt5_allow_trading)
+        self.feed = Mt5Feed(self.store, self.mcp)
         self.context = ContextFeed(self.store, self.session)
         self.kairos = self._model_client()  # the active classification model (attribute name kept for history)
-        self.labeler = Labeler(self.db, self.session, self.emit)
         self._build_members()
         self.feed.on_bar_close.append(self.on_bar_close)
-        self.testnet_stream = TestnetTickerStream(self.store, self.session, self.s.symbols, self.s.venue_spec.public_ws)
-        self.testnet_stream.on_tick.append(self._on_testnet_tick)
         self.context.on_news.append(self.on_news)
+        try:
+            await self.mcp.start()
+            await self.feed.warmup()
+            self.mt5_error = None
+        except Exception as exc:
+            self.mt5_error = str(exc)
+            self.db.event("error", "mt5_start", self.mt5_error)
+        self.s.market_id = self.store.context.get("market_id") or "mt5:unbound"
+        self.labeler = Labeler(self.db, self.session, self.emit, fetcher=self.feed.fetch_1m, market_id=self.s.market_id)
         # the hourly budget must survive restarts, so seed it from what was actually sent
         hour_ago = time.time() - 3600
         for r in self.db.query("SELECT ts FROM decisions WHERE ts > ? ORDER BY ts", (hour_ago,)):
             self.budget.calls.append(r["ts"])
         for r in self.db.query("SELECT ts FROM news WHERE ts > ? ORDER BY ts", (hour_ago,)):
             self.news_budget.calls.append(r["ts"])
-        self.run = runs_mod.ensure(self.db, self.s, recover_open_trades=True)
+        try:
+            self.run = runs_mod.ensure(self.db, self.s, recover_open_trades=True)
+        except ValueError:
+            self.run = runs_mod.current(self.db)
+            self.model_recovery = True
+            self.db.event("error", "foreign_trade", "Historical trades from another venue/account require external resolution")
         cfg = self.run.get("config_json") or {}
-        self.model_recovery = (cfg.get("model_provider") != self.s.model_provider or cfg.get("model_id") != self.s.model_id)
+        self.model_recovery = (self.model_recovery or cfg.get("model_provider") != self.s.model_provider
+                               or cfg.get("model_id") != self.s.model_id or cfg.get("market_id") != self.s.market_id)
         if self.model_recovery:
             self.s.trading_enabled = False
             self.db.event("warn", "model_recovery", "Managing historical trades only; OpenRouter decisions wait until flat")
@@ -103,13 +119,10 @@ class Engine:
             self.calibrator.refit()
         except Exception as exc:  # noqa: BLE001
             self.db.event("error", "calibration", f"calibration refit failed: {exc}")
-        await self.feed.warmup()
-        if self.s.bybit_api_key and self.s.bybit_api_secret:
+        if self.mcp.connected and self.store.context.get("broker_account", {}).get("mode") == "demo":
             await self._start_executor()
         self._maybe_finish_model_recovery()
         self.tasks = [
-            asyncio.create_task(self.feed.ws_loop(), name="ws"),
-            asyncio.create_task(self.testnet_stream.run(), name="testnet_ws"),
             asyncio.create_task(self.feed.poll_loop(), name="poll"),
             asyncio.create_task(self.context.loop(), name="context"),
             asyncio.create_task(self.labeler.loop(), name="labeler"),
@@ -122,31 +135,15 @@ class Engine:
                                          f"trading={'on' if self.s.trading_enabled else 'observe-only'}")
 
     async def _start_executor(self) -> None:
-        self.executor = Executor(self.s, self.db, BybitClient(self.s.bybit_api_key, self.s.bybit_api_secret, self.session, self.s.venue), self.emit)
+        self.executor = Mt5Executor(self.s, self.db, self.mcp, self.emit)
+        self.executor.run_id_fn = lambda: self.run["id"]
+        self.executor.corr_fn = self.models.corr_with
         try:
             await self.executor.start()
-            for sym, inst in self.executor.instruments.items():
-                self.store[sym].instrument = inst
         except Exception as exc:  # noqa: BLE001
             self.db.event("error", "executor_start", str(exc))
             self.executor.sync_error = str(exc)
         self._reconcile_task = asyncio.create_task(self.executor.reconcile_loop(), name="reconcile")
-        old = getattr(self, "_private_stream", None)
-        if old:
-            old.stop()
-            self._private_task.cancel()
-        self._private_stream = BybitPrivateStream(self.s.bybit_api_key, self.s.bybit_api_secret, self.session, self.executor.on_private,
-                                                  self.s.venue)
-        self.executor.stream = self._private_stream
-        self.executor.run_id_fn = lambda: self.run["id"]
-        self.executor.price_fn = lambda sym: self.store[sym].testnet_ticker
-        self.executor.mainnet_fn = lambda sym: self.store[sym].ticker
-        self.executor.mainnet_age_fn = lambda sym: self.store[sym].last_update
-        self.executor.corr_fn = self.models.corr_with
-        if getattr(self, "_stop_task", None):
-            self._stop_task.cancel()
-        self._stop_task = asyncio.create_task(self._stop_watch(), name="stop_watch")
-        self._private_task = asyncio.create_task(self._private_stream.run(), name="private_ws")
 
     # ------------------------------------------------------------------ keys (set from the dashboard)
     def _maybe_finish_model_recovery(self) -> bool:
@@ -167,29 +164,7 @@ class Engine:
         return True
 
     async def set_bybit_keys(self, api_key: str, api_secret: str, venue: str | None = None) -> dict[str, Any]:
-        """Validate keys against that venue's account and persist them. Keys for the ACTIVE venue also
-        hot-swap the executor; keys for the other venue are just stored, ready for a venue switch."""
-        venue = (venue or self.s.venue).strip().lower()
-        active = venue == self.s.venue
-        if active and self.db.one("SELECT id FROM trades WHERE status IN ('open','opening') LIMIT 1"):
-            raise ValueError("the bot has open trades on the current account; close them (or use the kill switch) before switching keys")
-        probe = BybitClient(api_key, api_secret, self.session, venue)
-        await probe.sync_time()
-        wallet = await probe.wallet()  # raises BybitError on bad key / wrong environment (10003)
-        await probe.positions()  # needs Contract read permission
-        key_env, secret_env = bybit_env_names(venue)
-        save_env({key_env: api_key, secret_env: api_secret})
-        self.s.bybit_keys[venue] = (api_key, api_secret)
-        if not active:
-            self.emit("event", self.db.event("info", "keys", f"Bybit {venue} keys saved (used when the venue is switched to {venue})"))
-            return {"ok": True, "equity": wallet.get("equity"), "venue": venue, "active": False}
-        old_task = getattr(self, "_reconcile_task", None)
-        if old_task:
-            old_task.cancel()
-        self.s.trading_enabled = False  # new account starts observe-only
-        await self._start_executor()
-        self.emit("event", self.db.event("warn", "keys", f"Bybit {self.s.venue} keys updated from dashboard; trading set to observe-only"))
-        return {"ok": True, "equity": wallet.get("equity"), "venue": venue, "active": True}
+        raise ValueError("Bybit was removed; use the existing MT5 demo session through MCP")
 
     async def set_kairos_key(self, api_key: str, base_url: str | None = None) -> dict[str, Any]:
         raise ValueError("Only OpenRouter model keys are supported")
@@ -303,9 +278,10 @@ class Engine:
             await self.executor.on_testnet_tick(symbol, t)
 
     async def stop(self) -> None:
-        self.feed.stop()
-        self.testnet_stream.stop()
-        self.context.stop()
+        if hasattr(self, "feed"):
+            self.feed.stop()
+        if hasattr(self, "context"):
+            self.context.stop()
         if getattr(self, "_reconcile_task", None):
             self._reconcile_task.cancel()
         if getattr(self, "_private_stream", None):
@@ -317,6 +293,11 @@ class Engine:
             t.cancel()
         for t in self.probe_tasks:
             t.cancel()
+        await asyncio.gather(*self.tasks, *self.probe_tasks,
+                             *([self._reconcile_task] if getattr(self, "_reconcile_task", None) else []),
+                             return_exceptions=True)
+        if self.mcp:
+            await self.mcp.stop()
         if self.session:
             await self.session.close()
 
@@ -327,7 +308,8 @@ class Engine:
             for sym in self.s.symbols:
                 try:
                     pos = self.executor.position_summary(sym) if self.executor else None
-                    built = build_state(self.store, sym, self.s, position=pos, models=self.models, costs=self.costs.outcome_costs())
+                    built = build_state(self.store, sym, self.s, position=pos, models=self.models,
+                                        costs=self.costs.outcome_costs(symbol=sym))
                     if built:
                         self.latest_state[sym] = {"state": built[0], "meta": built[1], "ts": time.time()}
                 except Exception as exc:  # noqa: BLE001
@@ -357,10 +339,10 @@ class Engine:
         Validation reads all runs of this model and timeframe: skill is a property of the model, not the run."""
         while True:
             try:
-                identity = (self.s.model_id, self.s.decision_tf)
+                identity = (self.s.model_id, self.s.decision_tf, self.s.market_id)
                 v = await asyncio.to_thread(validation.compute, self.db, model=self.s.model_provider,
-                                            model_id=identity[0], decision_tf=identity[1])
-                if identity != (self.s.model_id, self.s.decision_tf):
+                                            model_id=identity[0], decision_tf=identity[1], market_id=identity[2])
+                if identity != (self.s.model_id, self.s.decision_tf, self.s.market_id):
                     continue  # a slow result for an old model must never validate the new one
                 self.validation = v
                 self.validated = v["validated"]
@@ -380,6 +362,8 @@ class Engine:
             await asyncio.sleep(300)
 
     def _planned_notional(self, sl_bp: float, price: float) -> float | None:
+        if self.s.venue == "mt5":
+            return None  # Broker sizes lots in account currency; price*lots is not USD notional.
         if not self.executor or not self.executor.wallet.get("equity"):
             return None
         eq = float(self.executor.wallet["equity"])
@@ -388,6 +372,9 @@ class Engine:
 
     async def decide(self, symbol: str, *, force_probe: bool = False) -> dict[str, Any] | None:
         if self.model_recovery:
+            return None
+        if self.s.venue == "mt5" and (not self.mcp or not self.mcp.connected or not self.store.ws_connected
+                                     or self.store[symbol].ticker.get("quote_stale", True)):
             return None
         if symbol in self.inflight:
             return None
@@ -399,7 +386,7 @@ class Engine:
         self.inflight.add(symbol)
         try:
             pos = self.executor.position_summary(symbol) if self.executor else None
-            costs = self.costs.outcome_costs()
+            costs = self.costs.outcome_costs(symbol=symbol)
             built = build_state(self.store, symbol, self.s, position=pos, models=self.models, costs=costs)
             if not built:
                 self.db.event("warn", "state", "not enough data to build state", symbol)
@@ -473,7 +460,7 @@ class Engine:
         row: dict[str, Any] = {
             "ts": time.time(), "symbol": symbol, "bar_time": meta.get("bar_time"), "qset_version": QUESTION_SET_VERSION,
             "probe": probe, "probe_of": probe_of, "decision_tf": self.s.decision_tf, "run_id": self.run["id"],
-            "model_provider": self.s.model_provider, "model_id": self.s.model_id,
+            "model_provider": self.s.model_provider, "model_id": self.s.model_id, "market_id": self.s.market_id,
             "state_json": state, "questions_json": questions, "price": meta["price"],
             "sl_bp": meta["sl_bp"], "tp_bp": meta["tp_bp"], "horizon_min": meta["horizon_min"],
         }
@@ -491,7 +478,7 @@ class Engine:
         row: dict[str, Any] = {
             "ts": time.time(), "symbol": symbol, "bar_time": meta.get("bar_time"), "qset_version": QUESTION_SET_VERSION,
             "probe": probe, "probe_of": probe_of, "decision_tf": self.s.decision_tf, "run_id": self.run["id"],
-            "model_provider": self.s.model_provider, "model_id": self.s.model_id,
+            "model_provider": self.s.model_provider, "model_id": self.s.model_id, "market_id": self.s.market_id,
             "state_json": state, "questions_json": questions, "price": meta["price"],
             "testnet_price": meta.get("testnet_price"), "sl_bp": meta["sl_bp"], "tp_bp": meta["tp_bp"], "horizon_min": meta["horizon_min"],
         }
@@ -557,7 +544,7 @@ class Engine:
         dj = d.get("decision_json") or {}
         return {
             "id": d["id"], "ts": d["ts"], "symbol": d["symbol"], "action": d.get("action"), "reason": dj.get("reason"),
-            "model_provider": d.get("model_provider"), "model_id": d.get("model_id"),
+            "model_provider": d.get("model_provider"), "model_id": d.get("model_id"), "market_id": d.get("market_id"),
             "ev_long_r": dj.get("ev_long_r"), "ev_short_r": dj.get("ev_short_r"), "setup_quality": dj.get("setup_quality"),
             "data_sufficient": dj.get("data_sufficient"), "coherence": dj.get("coherence"), "expected_move_in_d": dj.get("expected_move_in_d"),
             "latency_ms": d.get("latency_ms"), "error_kind": d.get("error_kind"), "error_msg": d.get("error_msg"),

@@ -138,3 +138,15 @@ def test_mt5_costs_use_broker_spread_and_do_not_learn_foreign_costs(tmp_path):
     assert result["commission_known"] is False
     assert result["commission_bp"] is None
     assert costs.measured["entry_slip_bp"] is None
+
+
+def test_exploration_cannot_bypass_stale_quote_or_unknown_commission():
+    from ctb.policy import decide
+    from test_v3 import _meta, _parsed
+    settings = Settings(exploration_mode=True)
+    for extra, expected in [({"quote_stale": True}, "stale"),
+                            ({"costs": {"reference_bp": 2, "entry_bp": 1, "target_bp": 2,
+                                        "stop_bp": 2, "time_bp": 2, "commission_known": False}}, "commission")]:
+        result = decide(_parsed(.8, .1, .1, .8), _meta(**extra), settings, has_position=False)
+        assert result.action == "flat"
+        assert any(expected in reason for reason in result.gate_kinds["hard"])
