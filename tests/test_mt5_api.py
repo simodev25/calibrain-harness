@@ -42,6 +42,18 @@ def test_exact_broker_symbols_and_unavailable_market_data(tmp_path, monkeypatch)
     asyncio.run(serve(tmp_path, monkeypatch, check))
 
 
+def test_clock_skew_and_stale_market_are_visible_in_monitor(tmp_path, monkeypatch):
+    async def check(client, engine):
+        st = engine.store["EURUSD.pro"]
+        st.ticker = {"lastPrice": 1.1, "bid1Price": 1.0999, "ask1Price": 1.1001,
+                     "quote_stale": True, "quote_age_s": -3599}
+        mon = await (await client.get("/api/monitor")).json()
+        row = mon["rows"][0]
+        assert row["quote_stale"] is True
+        assert row["quote_age_s"] == -3599
+    asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
 def test_auto_trade_cannot_clear_safety_halts(tmp_path, monkeypatch):
     async def check(client, engine):
         async def sync(): pass

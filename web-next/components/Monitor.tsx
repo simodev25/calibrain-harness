@@ -84,7 +84,7 @@ function Watchlist() {
   if (!mon) return <div className="empty">Loading…</div>;
   return (
     <table className="t">
-      <thead><tr><th>Market</th><th className="r">Last</th><th className="r">24h</th><th className="wl-trend">Trend</th><th className="r wl-fund">Funding</th><th className="r">Signal</th></tr></thead>
+      <thead><tr><th>Market</th><th className="r">Last</th><th className="r">24h</th><th className="wl-trend">Trend</th><th className="r wl-fund">Quote</th><th className="r">Signal</th></tr></thead>
       <tbody>
         {mon.rows.map((r: any) => {
           const t = ticks[r.symbol];
@@ -97,7 +97,7 @@ function Watchlist() {
               <LastCell value={last} />
               <td className={`r ${ud(pct)}`}>{sg(pct, 2, "%")}</td>
               <td className="wl-trend">{spark(r.spark)}</td>
-              <td className={`r wl-fund ${ud(r.funding)}`}>{sg(isNum(r.funding) ? r.funding * 100 : null, 4)}</td>
+               <td className={`r wl-fund ${r.quote_stale ? "dn" : ""}`}>{r.quote_age_s < -5 ? "clock mismatch" : r.quote_stale ? "stale / closed" : age(r.quote_age_s)}</td>
               <td className="r">
                 {!d ? <span className="tag flat">—</span> : d.error_kind ? <span className="tag err" data-tip={d.error_kind}>error</span> : (
                   <span className={`tag ${d.action}`} data-tip={`${d.action}${d.exploration ? " (explore)" : ""}, ${age(Date.now() / 1000 - d.ts)} ago\nEV long ${sg(d.ev_long_r, 3)}R, short ${sg(d.ev_short_r, 3)}R`}>{d.action || "—"}</span>

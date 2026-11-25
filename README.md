@@ -66,6 +66,10 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   relabelled or reconciled through MT5. Foreign open trades block new decisions;
   resolve them at their original venue.
 - Missing terminal, broker history or closed market blocks entries; no fallback.
+- A future-dated broker tick is shown as **clock mismatch** and blocks forecasts/
+  entries. The current terminal's timestamps were about one hour ahead of UTC
+  during the read-only smoke. Verify the terminal/broker clock before using it;
+  this integration does not silently infer a timezone correction.
 
 ## Verification
 

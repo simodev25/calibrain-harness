@@ -148,4 +148,7 @@ test("MT5 account renders lots and account currency, unavailable panels are expl
   assert.match(html, /lots/);
   assert.match(html, /unavailable/i);
   assert.doesNotMatch(html, /USDT|Bybit|testnet/i);
+  setState({ mon: { rows: [{ symbol: "EURUSD.pro", last: 1.1, quote_stale: true, quote_age_s: -3599 }] } });
+  const skewed = renderToStaticMarkup(React.createElement(MonitorView, { hidden: true }));
+  assert.match(skewed, /clock mismatch/i);
 });
