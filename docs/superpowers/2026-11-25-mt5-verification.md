@@ -67,6 +67,14 @@ TypeScript/static production build and whitespace checks pass.
 No second review was dispatched; fixes are author-verified through regressions.
 No minors from this review remain deferred.
 
+Final corrected backend relaunched in explicit read-only mode at
+<http://127.0.0.1:8800>. Health, overview, MT5 status, monitor, metrics, validation,
+symbol catalogue and static UI all returned HTTP 200. Demo hedging/EUR,
+auto-trade off, eight read-only capabilities, 23 watched symbols and 1,759 broker
+catalogue entries were verified. The future-tick clock mismatch remains visible
+and blocks live decisions (zero new requests/decisions). Source tree is left on
+the local feature branch; nothing was merged or pushed.
+
 ## Decisions and external limitations
 
 - Existing checkout/feature branch retained rather than a second worktree:
