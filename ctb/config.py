@@ -147,6 +147,7 @@ class Settings:
     mt5_commission_bp: float | None = field(default_factory=lambda: _optional_commission())
     mt5_max_margin_pct: float = 20.0
     market_id: str | None = None
+    account_currency: str | None = None
     # --- markets ---
     symbols: list[str] = field(default_factory=lambda: _list("CTB_SYMBOLS", "BTCUSDT,ETHUSDT,SOLUSDT,XRPUSDT,DOGEUSDT"))
     decision_tf: str = os.environ.get("CTB_DECISION_TF", "5")  # Bybit interval string, minutes
@@ -362,6 +363,7 @@ class Settings:
             "venue_is_mainnet_book": self.venue_spec.public_rest == "https://api.bybit.com",
             "cost_realism": self.shadow_costs,
             "market_id": self.market_id,
+            "account_currency": self.account_currency,
             "mt5_allow_trading": self.mt5_allow_trading,
             "mt5_commission_bp": self.mt5_commission_bp,
             "taker_fee_bp": self.taker_fee_bp,

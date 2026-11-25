@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { loadNews } from "@/lib/data";
-import { getState, useStore, useVenue } from "@/lib/store";
+import { getState, liveScope, useStore, useVenue } from "@/lib/store";
 import { createRequestGate } from "@/lib/latest-request";
 import { dt, fx, isNum, sg, short, ud } from "@/lib/format";
 import { KV, openDecision } from "./Monitor";
@@ -69,7 +69,7 @@ export function EvalView() {
   const models = useStore((s) => s.ov?.settings.models) || {};
   const runsData = useRuns(0);
   const [m, setM] = useState<any>(null);
-  const requests = useRef(createRequestGate());
+  const requests = useRef(createRequestGate(liveScope));
   const load = useCallback(async () => {
     const current = requests.current.start();
     const active = getState().ov?.settings.model_id;
@@ -84,7 +84,7 @@ export function EvalView() {
     else if (!f.run && active) q.set("model_id", active);
     const result = await api("/api/metrics?" + q);
     if (current() && active === getState().ov?.settings.model_id) setM(result);
-  }, [f, st?.model_id]);
+  }, [f, st?.model_id, st?.market_id, st?.decision_tf]);
   useEffect(() => {
     load().catch(() => {});
     return () => requests.current.cancel();
@@ -241,7 +241,7 @@ function RunPicker({ runs, overall, sel, onSel }: { runs: any[]; overall: any; s
         <span>{when(r)}</span>
         {!isAll && <span>{runModel(r)} · {r.config_json?.exploration_mode ? "explore" : "strict"} · {(r.config_json?.symbols || []).length} sym</span>}
         <span>{r.closed ?? 0} trades{r.open_trades ? ` +${r.open_trades} open` : ""}</span>
-        <span className={ud(r.net_pnl)}>{sg(r.net_pnl)} $</span>
+        <span className={ud(r.net_pnl)}>{sg(r.net_pnl)} {r.currency || "—"}</span>
         <span>win {pct0(r.win_rate)}</span>
       </div>
     </button>
@@ -257,8 +257,8 @@ function RunPicker({ runs, overall, sel, onSel }: { runs: any[]; overall: any; s
           {stat("Period", when(cur))}
           {sel !== null && stat("Model", `${runModel(cur)} · ${cur.config_json?.qset || "—"}`)}
           {stat("Trades", <>{cur.closed ?? 0}{cur.open_trades ? <span className="muted"> +{cur.open_trades}</span> : null}</>)}
-          {stat("Net PnL $", sg(cur.net_pnl), ud(cur.net_pnl))}
-          {stat("Fees $", fx(cur.fees))}
+          {stat(`Net PnL ${cur.currency || "—"}`, sg(cur.net_pnl), ud(cur.net_pnl))}
+          {stat(`Fees ${cur.currency || "—"}`, fx(cur.fees))}
           {stat("Win", pct0(cur.win_rate))}
           {stat("Avg R", sg(cur.avg_r, 2), ud(cur.avg_r))}
           {stat("PF", fx(cur.profit_factor, 2))}
@@ -274,18 +274,32 @@ function RunPicker({ runs, overall, sel, onSel }: { runs: any[]; overall: any; s
 }
 
 export function useRuns(rev: number) {
+  const st = useStore((s) => s.ov?.settings);
+  const requests = useRef(createRequestGate(liveScope));
   const [data, setData] = useState<{ runs: any[]; overall: any } | null>(null);
-  useEffect(() => { api("/api/runs").then(setData).catch(() => {}); }, [rev]);
+  useEffect(() => {
+    const current = requests.current.start();
+    setData(null);
+    api("/api/runs").then(r => { if (current()) setData(r); }).catch(() => {});
+    return () => requests.current.cancel();
+  }, [rev, st?.market_id, st?.model_id, st?.decision_tf]);
   return data;
 }
 
 export function TradesView() {
+  const st = useStore((s) => s.ov?.settings);
+  const requests = useRef(createRequestGate(liveScope));
   const venue = useVenue();
   const rev = useStore((s) => s.rev.trades);
   const [run, setRun] = useState<number | null>(null);
   const [ts, setTs] = useState<any[] | null>(null);
   const runs = useRuns(rev);
-  useEffect(() => { api<any[]>(run ? `/api/trades?run=${run}` : "/api/trades").then(setTs).catch(() => {}); }, [rev, run]);
+  useEffect(() => {
+    const current = requests.current.start();
+    setTs(null);
+    api<any[]>(run ? `/api/trades?run=${run}` : "/api/trades").then(r => { if (current()) setTs(r); }).catch(() => {});
+    return () => requests.current.cancel();
+  }, [rev, run, st?.market_id, st?.model_id, st?.decision_tf]);
   return (
     <main className="view on">
       <section className="pnl" style={{ marginBottom: 4, overflow: "visible" }}>

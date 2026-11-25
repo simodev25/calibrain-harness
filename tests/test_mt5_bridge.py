@@ -129,3 +129,14 @@ def test_risk_sizing_is_rounded_down_in_account_currency():
 def test_below_minimum_risk_is_rejected_not_rounded_up():
     with pytest.raises(ValueError, match="minimum"):
         Mt5Bridge(SDK(), allow_trading=True).size_order("EURUSD.pro", "long", 1.0990, .1)
+
+
+@pytest.mark.parametrize("mode,position_type", [(3, 0), (1, 0), (2, 1)])
+def test_owned_reductions_allow_close_only_and_direction_restricted_symbols(mode, position_type):
+    sdk = SDK()
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+    send(bridge)
+    sdk.info.trade_mode = mode
+    sdk.pos[0].type = position_type
+    bridge.close_position(101)
+    assert sdk.sent[-1]["position"] == 101

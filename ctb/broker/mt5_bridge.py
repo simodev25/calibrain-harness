@@ -18,6 +18,10 @@ from typing import Any
 MAGIC = 261124071
 
 
+class WriteUncertain(RuntimeError):
+    """The native submission boundary was entered; never automatically retry."""
+
+
 def row(value: Any) -> dict:
     if hasattr(value, "_asdict"):
         return dict(value._asdict())
@@ -191,11 +195,14 @@ class Mt5Bridge:
         check = self.sdk.order_check(request)
         if check is None or check.retcode != 0:
             raise ValueError(f"MT5 order_check refused: {getattr(check, 'comment', 'no result')}")
-        result = self.sdk.order_send(request)
+        try:
+            result = self.sdk.order_send(request)
+        except Exception as exc:
+            raise WriteUncertain(f"Native MT5 submission uncertain: {exc}") from exc
         if result is None:
-            raise RuntimeError("Ambiguous MT5 order result; reconcile before any retry")
+            raise WriteUncertain("Ambiguous MT5 order result; reconcile before any retry")
         if result.retcode not in (self.sdk.TRADE_RETCODE_DONE, self.sdk.TRADE_RETCODE_DONE_PARTIAL):
-            raise RuntimeError(f"MT5 order refused/uncertain: {result.retcode} {result.comment}")
+            raise WriteUncertain(f"MT5 order refused/uncertain: {result.retcode} {result.comment}")
         return result
 
     @locked
@@ -260,7 +267,14 @@ class Mt5Bridge:
             raise PermissionError("Position is not owned by this bot")
         p = positions[0]
         side = "short" if p["type"] == self.sdk.ORDER_TYPE_BUY else "long"
-        info, price = self._entry(p["symbol"], side)
+        # Ticket-specific reductions are allowed on close-only / long-only / short-only symbols.
+        # Entry direction restrictions must never prevent reducing existing exposure.
+        info, tick = self.symbol_info(p["symbol"]), self.quote(p["symbol"])
+        if tick["stale"]:
+            raise ValueError("MT5 quote is stale or market is closed")
+        if info["trade_mode"] not in (1, 2, 3, 4):
+            raise PermissionError("Broker disabled symbol trading")
+        price = tick["ask"] if side == "long" else tick["bid"]
         request = {"action": self.sdk.TRADE_ACTION_DEAL, "position": ticket, "symbol": p["symbol"],
                    "volume": p["volume"], "type": self.sdk.ORDER_TYPE_SELL if side == "short" else self.sdk.ORDER_TYPE_BUY,
                    "price": price, "deviation": 10, "magic": self.magic, "comment": p["comment"],
@@ -268,3 +282,13 @@ class Mt5Bridge:
                    "type_filling": self.sdk.ORDER_FILLING_FOK if info["filling_mode"] & 1 else self.sdk.ORDER_FILLING_IOC}
         result = self._checked_send(request)
         return {"order": result.order, "deal": result.deal, "status": "submitted"}
+
+    @locked
+    def close_position_result(self, ticket: int) -> dict:
+        """Structured RPC boundary: only a proven pre-send refusal permits another attempt."""
+        try:
+            return {**self.close_position(ticket), "submission": "submitted"}
+        except WriteUncertain as exc:
+            return {"submission": "uncertain", "error": str(exc)}
+        except (ValueError, PermissionError, RuntimeError) as exc:
+            return {"submission": "not_submitted", "error": str(exc)}

@@ -81,12 +81,13 @@ def observations(m: dict[str, Any]) -> list[str]:
             obs.append(f"{b['name']}: Brier skill vs climatology {_f(b.get('skill_vs_climatology'))}, AUC {_f(b.get('auc'))}, n={b['n']}.")
     tr = m.get("trading", {})
     if tr.get("closed"):
-        obs.append(f"Testnet trading (from Bybit's own closed-P&L records): {tr['closed']} closed, net {tr['net_pnl_usdt']:+.2f} USDT "
-                   f"after {tr['fees_usdt']:.2f} USDT fees, win rate {_f(tr.get('win_rate'))}, mean {_f(tr.get('avg_r'))}R.")
+        currency = tr.get("currency") or "account currency"
+        obs.append(f"Broker trading (actual deal records): {tr['closed']} closed, net {tr['net_pnl_usdt']:+.2f} {currency} "
+                   f"after {tr['fees_usdt']:.2f} {currency} fees, win rate {_f(tr.get('win_rate'))}, mean {_f(tr.get('avg_r'))}R.")
         ex = tr.get("execution") or {}
         es, ss = ex.get("entry_slip_bp"), ex.get("stop_exit_slip_bp")
         if es:
-            obs.append(f"Execution: entry slippage vs best testnet price mean {es['mean']}bp (p90 {es['p90']}bp, n={es['n']}); "
+            obs.append(f"Execution: entry slippage vs broker quote mean {es['mean']}bp (p90 {es['p90']}bp, n={es['n']}); "
                        + (f"stop exits filled {ss['mean']}bp past the trigger on average (worst {ss['max']}bp); " if ss else "")
                        + f"mean fill ratio {_f(ex.get('fill_ratio_mean'))}; {ex.get('multi_fill_exits', 0)} exits filled in several pieces.")
     nq = m.get("news", {}).get("quality")
@@ -101,6 +102,8 @@ def _bracket_line(sv: dict[str, Any]) -> str:
         return (f"- Bracket: stop = {st.get('sl_sigma')} x GARCH(1,1) sigma over the horizon, never below the cost floor "
                 f"(expected cost <= {st.get('max_cost_r')} of the stop; the horizon extends when the floor binds); target = stop x {st.get('reward_risk')}. "
                 f"Entries: {st.get('entry_mode')}. Mirror-symmetrized answers: {st.get('symmetrize')}. Trade trigger: {st.get('trade_trigger')}.")
+    if not all(sv.get(k) is not None for k in ("sl_atr", "atr_tf", "min_sl_bp", "tp_atr", "horizon_minutes", "round_trip_cost_bp")):
+        return "- Bracket: historical configuration was not fully recorded; inspect individual decision snapshots."
     return (f"- Bracket: stop = max({sv['sl_atr']} x ATR({sv['atr_tf']}m), {sv['min_sl_bp']}bp), target = stop x "
             f"{sv['tp_atr'] / sv['sl_atr']:.2f}, horizon {sv['horizon_minutes']} min, round-trip cost {sv['round_trip_cost_bp']}bp.")
 
@@ -149,17 +152,21 @@ def validation_section(v: dict[str, Any] | None) -> list[str]:
 
 def render(m: dict[str, Any], settings_view: dict[str, Any]) -> str:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    mt5 = str(settings_view.get("venue", "")).startswith("mt5")
+    source = ("MT5 broker instruments; quotes, candles and native protected execution via MCP"
+              if mt5 else f"Historical Bybit {settings_view.get('venue', 'venue unrecorded')}; original data source preserved")
     lines = [
-        "# Model evaluation report: perpetual futures trading",
+        "# Model evaluation report: broker trading",
         "",
         f"Generated {now}. Question set `{QUESTION_SET_VERSION}`. Active model `{settings_view.get('model_label', 'Kairos')}` (`{settings_view.get('model_id', settings_view.get('kairos_model'))}`). "
         f"Metrics cover {'model ' + m['generated_from']['model'] if m.get('generated_from', {}).get('model') else 'every model'}.",
         "",
         "## Setup",
-        f"- Instruments: {', '.join(settings_view['symbols'])} (Bybit USDT perpetuals). Signals from mainnet public data; orders on Bybit testnet.",
+        f"- Instruments: {', '.join(settings_view['symbols'])}. Source: {source}.",
+        f"- Account currency: {m.get('trading', {}).get('currency') or settings_view.get('account_currency') or settings_view.get('currency') or 'not recorded'}.",
         f"- One request per closed {settings_view['decision_tf_minutes']}m bar per symbol (7 questions).",
         _bracket_line(settings_view),
-        "- Every prediction is labelled from realised mainnet 1m bars whether or not it was traded, so model skill is measured separately from execution.",
+        "- Every prediction is labelled from complete, contiguous source-scoped 1m bars whether or not traded; gaps stay unknown.",
         "",
         "## Findings",
         "",

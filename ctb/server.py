@@ -197,7 +197,7 @@ def make_app(engine: Engine) -> web.Application:
         return {
             "decisions": ops["requests"], "errors": ops["requests"] - ops["ok"], "labelled": m.get("labelled"),
             "latency_p50_ms": ops.get("latency_ms_p50"),
-            "closed": t.get("closed", 0), "net_pnl": t.get("net_pnl_usdt"), "fees": t.get("fees_usdt"), "win_rate": t.get("win_rate"),
+            "closed": t.get("closed", 0), "currency": t.get("currency"), "net_pnl": t.get("net_pnl_usdt"), "fees": t.get("fees_usdt"), "win_rate": t.get("win_rate"),
             "avg_r": t.get("avg_r"), "profit_factor": t.get("profit_factor"), "max_dd": t.get("max_drawdown_usdt"),
             "by_side": t.get("by_side"), "attempts": t.get("attempts_by_status"),
             "entry_slip_bp": ((t.get("execution") or {}).get("entry_slip_bp") or {}).get("mean"),
@@ -308,7 +308,10 @@ def make_app(engine: Engine) -> web.Application:
         if run:
             historic = engine.db.one("SELECT config_json FROM runs WHERE id=?", (run,))
             cfg = (historic or {}).get("config_json") or {}
-            view["model_id"] = cfg.get("model_id", "unknown historical model")
+            # Do not borrow the live account's instrument, timeframe or venue for an old run.
+            view = {**cfg, "symbols": cfg.get("symbols", ["unknown historical instruments"]),
+                    "decision_tf_minutes": int(cfg["decision_tf"]) if str(cfg.get("decision_tf", "")).isdigit() else None,
+                    "horizon_minutes": cfg.get("horizon_minutes"), "model_id": cfg.get("model_id", "unknown historical model")}
             view["model_label"] = view["model_id"]
         elif model_id:
             view["model_id"] = view["model_label"] = model_id

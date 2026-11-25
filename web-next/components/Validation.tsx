@@ -3,7 +3,7 @@
 // Every model-quality number here uses independent windows only (see /api/validation).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { getState, setState, useStore } from "@/lib/store";
+import { getState, liveScope, setState, useStore } from "@/lib/store";
 import { createRequestGate } from "@/lib/latest-request";
 import { fx, isNum, sg, short, ud } from "@/lib/format";
 import { KV } from "./Monitor";
@@ -80,7 +80,7 @@ export function ValidationView() {
   const [f, setF] = useState({ model: "", run: "", tf: "" });
   const [v, setV] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
-  const requests = useRef(createRequestGate());
+  const requests = useRef(createRequestGate(liveScope));
   const load = useCallback(async () => {
     const current = requests.current.start();
     const active = getState().ov?.settings.model_id;
@@ -96,7 +96,7 @@ export function ValidationView() {
     } catch (e: any) {
       if (current() && active === getState().ov?.settings.model_id) setErr(e.message);
     }
-  }, [f, st?.model_id]);
+  }, [f, st?.model_id, st?.market_id, st?.decision_tf]);
   useEffect(() => {
     load();
     return () => requests.current.cancel();

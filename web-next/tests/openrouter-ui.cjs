@@ -152,3 +152,35 @@ test("MT5 account renders lots and account currency, unavailable panels are expl
   const skewed = renderToStaticMarkup(React.createElement(MonitorView, { hidden: true }));
   assert.match(skewed, /clock mismatch/i);
 });
+
+for (const kind of ["monitor", "perf"]) {
+  test(`late account-A ${kind} response cannot overwrite account B`, async () => {
+    const data = require("../lib/data.ts");
+    const load = kind === "monitor" ? data.loadMonitor : data.loadPerf;
+    const field = kind === "monitor" ? "mon" : "perf";
+    setState({ ov: { settings: { ...settings, market_id: "mt5:A" } }, [field]: null });
+    const oldFetch = global.fetch;
+    let release;
+    global.fetch = async () => new Promise(resolve => { release = resolve; });
+    try {
+      const pending = load();
+      setState({ ov: { settings: { ...settings, market_id: "mt5:B" } }, [field]: { account: "B" } });
+      release(Response.json({ account: "A" }));
+      await pending;
+      assert.deepEqual(getState()[field], { account: "B" });
+    } finally { global.fetch = oldFetch; }
+  });
+}
+
+test("view request gates invalidate same-model account and timeframe changes", () => {
+  const { createRequestGate } = require("../lib/latest-request.ts");
+  const { liveScope } = require("../lib/store.ts");
+  setState({ ov: { settings: { ...settings, market_id: "mt5:A" } } });
+  const gate = createRequestGate(liveScope);
+  const accountA = gate.start();
+  setState({ ov: { settings: { ...settings, market_id: "mt5:B" } } });
+  assert.equal(accountA(), false);
+  const timeframe = gate.start();
+  setState({ ov: { settings: { ...settings, market_id: "mt5:B", decision_tf: "15" } } });
+  assert.equal(timeframe(), false);
+});

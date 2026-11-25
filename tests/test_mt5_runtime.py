@@ -28,3 +28,17 @@ def test_runtime_failure_stays_observe_only_without_any_bybit_fallback(tmp_path,
             await e.stop()
             e.db.conn.close()
     asyncio.run(run())
+
+
+def test_stale_decision_bar_blocks_requests_even_when_quote_is_fresh(tmp_path):
+    import time
+    from types import SimpleNamespace as NS
+    from ctb.market.store import Bar
+    e = module.Engine(Settings(db_path=tmp_path/"stale.db", venue="mt5", symbols=["EURUSD.pro"], decision_tf="1"))
+    e.mcp, e.kairos = NS(connected=True), NS(configured=True)
+    e.store.ws_connected = True
+    e.store["EURUSD.pro"].ticker = {"quote_stale": False}
+    e.store["EURUSD.pro"].bars["1"] = [Bar(int((time.time()-300)*1000), 1, 1, 1, 1, 1, None)]
+    assert asyncio.run(e.decide("EURUSD.pro")) is None
+    assert e.budget.used() == 0
+    e.db.conn.close()

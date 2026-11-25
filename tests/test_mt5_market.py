@@ -150,3 +150,38 @@ def test_exploration_cannot_bypass_stale_quote_or_unknown_commission():
         result = decide(_parsed(.8, .1, .1, .8), _meta(**extra), settings, has_position=False)
         assert result.action == "flat"
         assert any(expected in reason for reason in result.gate_kinds["hard"])
+
+
+def test_incomplete_horizon_and_session_crossing_windows_remain_unknown():
+    from ctb.evaluation.labeler import label_decision
+    from ctb.features import base_rates
+    from ctb.market.store import Bar
+    decision = {"ts": 0, "horizon_min": 120, "price": 1.1, "sl_bp": 20, "tp_bp": 30}
+    bars = [(i*60000, 1.1, 1.101, 1.099, 1.1) for i in range(108)]
+    assert label_decision(decision, bars) is None
+    complete = [(i*60000, 1.1, 1.101, 1.099, 1.1) for i in range(120)]
+    assert label_decision(decision, complete) is not None
+    # Missing interior candles are not repaired by duplicates or a later session.
+    assert label_decision(decision, complete[:60] + complete[61:]) is None
+    sample = [Bar(t=i*60000 if i < 2 else i*60000+48*3600000,
+                  o=1.1, h=1.101, l=1.099, c=1.1, v=100, turnover=None) for i in range(5)]
+    result = base_rates(sample, 2, 20, 30, min_windows=1)
+    assert result is None  # both candidate windows cross the closure
+
+
+def test_delayed_historical_bar_does_not_trigger_live_callback(monkeypatch):
+    async def run():
+        store, client = MarketStore(["EURUSD.pro"]), FeedClient()
+        wall = client.now+1
+        monkeypatch.setattr("ctb.market.mt5.time.time", lambda: wall)
+        client.now -= 10*60
+        feed = Mt5Feed(store, client)
+        seen = []
+        async def callback(*args): seen.append(args)
+        feed.on_bar_close.append(callback)
+        await feed.warmup()
+        client.now += 5*60  # history newly delivered, but its latest close ended five minutes ago
+        await feed._bars("EURUSD.pro", "1")
+        await asyncio.sleep(0)
+        assert seen == []
+    asyncio.run(run())

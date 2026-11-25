@@ -1,10 +1,11 @@
 "use client";
 // Loaders (REST, for slow-changing data) and the live socket (/ws, for everything that moves).
 import { api, WS_URL } from "./api";
-import { getState, pushBar, setState, type Tick } from "./store";
+import { getState, liveScope, pushBar, setState, type Tick } from "./store";
 import { createRequestGate } from "./latest-request";
 
 const overviewRequests = createRequestGate(), decisionRequests = createRequestGate();
+const monitorRequests = createRequestGate(liveScope), performanceRequests = createRequestGate(liveScope);
 
 export async function loadOverview() {
   const current = overviewRequests.start();
@@ -21,7 +22,9 @@ export async function loadOverview() {
   if (changed) await loadDecisions();
 }
 export async function loadMonitor() {
-  setState({ mon: await api("/api/monitor") });
+  const current = monitorRequests.start();
+  const mon = await api("/api/monitor");
+  if (current()) setState({ mon });
 }
 export async function loadMarket() {
   const { symbol, tf, ov } = getState();
@@ -47,7 +50,9 @@ export async function loadDecisions() {
   setState({ decisions, latest });
 }
 export async function loadPerf() {
-  setState({ perf: await api("/api/perf") });
+  const current = performanceRequests.start();
+  const perf = await api("/api/perf");
+  if (current()) setState({ perf });
 }
 export async function loadNews() {
   setState({ news: await api("/api/news") });

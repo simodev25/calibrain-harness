@@ -22,8 +22,8 @@ def main():
         for name in ("account", "symbols", "symbol_info", "quote", "candles", "positions", "deals", "size_order"):
             server.add_tool(getattr(bridge, name), name=name)
         if bridge.allow_trading:
-            for name in ("place_protected_order", "close_position"):
-                server.add_tool(getattr(bridge, name), name=name)
+            server.add_tool(bridge.place_protected_order, name="place_protected_order")
+            server.add_tool(bridge.close_position_result, name="close_position")
         server.run(transport="stdio")
     finally:
         mt5.shutdown()

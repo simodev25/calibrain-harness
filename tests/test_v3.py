@@ -401,8 +401,8 @@ def test_validation_compute_end_to_end(tmp_path):
 # ---------------------------------------------------------------- labeller
 def test_labeller_charges_per_outcome_cost_and_records_markouts():
     from ctb.evaluation.labeler import label_decision
-    t0 = 1_700_000_000_000
-    bars = [(t0 + 60000 * (i + 1), 100.0, 100.0 + (0.8 if i == 3 else 0.05), 99.95, 100.0 + 0.01 * i) for i in range(30)]
+    t0 = 1_700_000_000_000 // 60000 * 60000
+    bars = [(t0 + 60000 * i, 100.0, 100.0 + (0.8 if i == 3 else 0.05), 99.95, 100.0 + 0.01 * i) for i in range(30)]
     costs = {"target_bp": 4.0, "stop_bp": 15.0, "time_bp": 9.5}
     d = {"ts": t0 / 1000, "horizon_min": 30, "price": 100.0, "sl_bp": 50, "tp_bp": 75, "decision_json": {"meta": {"costs": costs}}}
     lab = label_decision(d, bars)

@@ -28,7 +28,7 @@ from .kairos import news as news_profile
 from .kairos.client import KairosError, RateBudget, SystemOneClient
 from .kairos.parse import validate
 from .kairos.questions import QUESTION_SET_VERSION, build_questions
-from .market.mt5 import Mt5Feed
+from .market.mt5 import Mt5Feed, close_is_recent, MAX_CLOSE_LAG_S
 from .market.context import ContextFeed
 from .market.store import MarketStore
 from .models import get as get_model
@@ -96,6 +96,7 @@ class Engine:
             self.mt5_error = str(exc)
             self.db.event("error", "mt5_start", self.mt5_error)
         self.s.market_id = self.store.context.get("market_id") or "mt5:unbound"
+        self.s.account_currency = self.store.context.get("broker_account", {}).get("currency")
         self.labeler = Labeler(self.db, self.session, self.emit, fetcher=self.feed.fetch_1m, market_id=self.s.market_id)
         # the hourly budget must survive restarts, so seed it from what was actually sent
         hour_ago = time.time() - 3600
@@ -376,6 +377,10 @@ class Engine:
         if self.s.venue == "mt5" and (not self.mcp or not self.mcp.connected or not self.store.ws_connected
                                      or self.store[symbol].ticker.get("quote_stale", True)):
             return None
+        if self.s.venue == "mt5":
+            closed = self.store[symbol].closed_bars(self.s.decision_tf)
+            if not closed or not close_is_recent(closed[-1].t, self.s.decision_tf):
+                return None
         if symbol in self.inflight:
             return None
         if not self.kairos.configured:
@@ -432,7 +437,9 @@ class Engine:
                     res = await self.executor.open(symbol=symbol, side=decision.action, sl_bp=meta["sl_bp"], tp_bp=meta["tp_bp"],
                                                    decision_id=row["id"], ev_r=ev or 0.0, exploration=decision.exploration,
                                                    decision_price=meta["price"], horizon_min=meta["horizon_min"],
-                                                   vol_state=meta.get("vol_state"), regime=meta.get("regime"), events=meta.get("events"))
+                                                    vol_state=meta.get("vol_state"), regime=meta.get("regime"), events=meta.get("events"),
+                                                    signal_expires_at=(meta["bar_time"]/1000 + self.s.decision_tf_minutes*60 + MAX_CLOSE_LAG_S)
+                                                    if self.s.venue == "mt5" else None)
                     if not res.get("ok"):
                         self.emit("event", self.db.event("info", "signal_not_traded", f"{decision.action} signal not traded: {res.get('reason')}", symbol))
             else:

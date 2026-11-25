@@ -35,6 +35,7 @@ let state: State = {
 const listeners = new Set<() => void>();
 
 export const getState = () => state;
+export const liveScope = () => JSON.stringify([state.ov?.settings.market_id, state.ov?.settings.model_id, state.ov?.settings.decision_tf]);
 export function setState(patch: Partial<State> | ((s: State) => Partial<State>)) {
   const p = typeof patch === "function" ? patch(state) : patch;
   state = { ...state, ...p };

@@ -126,7 +126,7 @@ CONDITIONAL_MIN_WINDOWS = 30
 
 
 def base_rates(bars: list, horizon_bars: int, sl_bp: float, tp_bp: float, entries: set[int] | None = None,
-               min_windows: int = BASE_RATE_MIN_WINDOWS) -> dict[str, Any] | None:
+               min_windows: int = BASE_RATE_MIN_WINDOWS, interval_ms: int | None = None) -> dict[str, Any] | None:
     """Empirical frequencies of every labelled outcome for THIS bracket and horizon on the
     instrument's own recent history (completed windows only: no look-ahead).
 
@@ -138,6 +138,10 @@ def base_rates(bars: list, horizon_bars: int, sl_bp: float, tp_bp: float, entrie
 
     last = len(bars) - horizon_bars - 1
     idx = [i for i in range(max(0, last - BASE_RATE_MAX_WINDOWS), last) if entries is None or i in entries]
+    interval = interval_ms or min((b.t-a.t for a, b in zip(bars, bars[1:]) if b.t > a.t), default=0)
+    if interval <= 0:
+        return None
+    idx = [i for i in idx if all(bars[j+1].t-bars[j].t == interval for j in range(i, i+horizon_bars))]
     n_win = len(idx)
     if n_win < min_windows:
         return None
@@ -356,7 +360,7 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
     if position:
         state["open_position"] = position
 
-    base = base_rates(dec, horizon_bars, br["sl_bp"], br["tp_bp"])
+    base = base_rates(dec, horizon_bars, br["sl_bp"], br["tp_bp"], interval_ms=s.decision_tf_minutes*60000)
     cond = None
     if models is not None:
         from .analytics import BAR_EVENTS
@@ -364,7 +368,8 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
         if now_bar_events:
             hist = models.bar_event_history(symbol, s.decision_tf)
             entries = {i for i, b in enumerate(dec) if hist.get(b.t, set()) & now_bar_events}
-            cond = base_rates(dec, horizon_bars, br["sl_bp"], br["tp_bp"], entries, min_windows=CONDITIONAL_MIN_WINDOWS)
+            cond = base_rates(dec, horizon_bars, br["sl_bp"], br["tp_bp"], entries,
+                              min_windows=CONDITIONAL_MIN_WINDOWS, interval_ms=s.decision_tf_minutes*60000)
             if cond:
                 cond["given_events"] = sorted(now_bar_events)
     if base:

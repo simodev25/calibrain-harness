@@ -9,6 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 from ..policy import risk_pct_for
+from .mt5_bridge import MAGIC
 
 
 class Mt5Executor:
@@ -79,6 +80,9 @@ class Mt5Executor:
             match = next((p for p in self.positions if p["owned"] and
                           (p["ticket"] == trade["broker_ticket"] or p["comment"] == trade["entry_link_id"])), None)
             if match:
+                if abs(match["volume"]-(trade["qty"] or 0)) > 1e-8:
+                    self.halted_reason = "Position volume changed; partial-deal accounting must settle before new entries"
+                    self.s.trading_enabled = False
                 if trade.get("close_state"):
                     self.halted_reason = "MT5 close is pending/uncertain; verify at the terminal before any further write"
                     self.s.trading_enabled = False
@@ -87,15 +91,26 @@ class Mt5Executor:
                     self.s.trading_enabled = False
                 self.db.update("trades", trade["id"], {"status": "open", "broker_ticket": match["ticket"],
                     "broker_position_id": match["identifier"], "entry_price": match["price_open"],
-                    "qty": match["volume"], "protection": "native SL/TP" if match.get("sl") and match.get("tp") else "MISSING"})
+                    "remaining_qty": match["volume"],
+                    "protection": "native SL/TP" if match.get("sl") and match.get("tp") else "MISSING"})
                 continue
             if deals is None:
                 deals = await self.client.call("deals", {"since": min(t["opened_ts"] or time.time() for t in rows)-86400})
             position_id = trade["broker_position_id"]
+            if position_id is None:
+                identifiers = {d["position_id"] for d in deals
+                               if d.get("entry") == 0 and d.get("magic") == MAGIC
+                               and d.get("comment") == trade["entry_link_id"] and d.get("symbol") == trade["symbol"]}
+                if len(identifiers) == 1:
+                    position_id = identifiers.pop()
+                    self.db.update("trades", trade["id"], {"broker_position_id": position_id})
             owned_deals = [d for d in deals if position_id is not None and d["position_id"] == position_id]
+            entries = [d for d in owned_deals if d["entry"] == 0]
             exits = [d for d in owned_deals if d["entry"] in (1, 3)]
+            filled = sum(d["volume"] for d in entries)
             quantity = sum(d["volume"] for d in exits)
-            if not exits or quantity + 1e-8 < (trade["qty"] or 0):
+            if (not entries or not exits or filled + 1e-8 < (trade["qty"] or 0)
+                    or abs(quantity-filled) > 1e-8):
                 self.halted_reason = "Unresolved MT5 trade; reconcile broker tickets before new entries"
                 self.s.trading_enabled = False
                 continue
@@ -106,17 +121,20 @@ class Mt5Executor:
                     raise RuntimeError("Incomplete MT5 deal accounting")
             pnl = sum(d["profit"]+d["commission"]+d["fee"]+d["swap"] for d in owned_deals)
             fees = -sum(d["commission"]+d["fee"] for d in owned_deals)
-            self.db.update("trades", trade["id"], {"status": "closed", "closed_ts": max(d["time"] for d in exits),
+            self.db.update("trades", trade["id"], {"status": "closed", "remaining_qty": 0, "qty": filled,
+                "closed_ts": max(d["time"] for d in exits),
                 "realized_pnl": pnl, "fees": fees, "exit_price": sum(d["price"]*d["volume"] for d in exits)/quantity,
                 "r_mult": pnl/trade["risk_usd"] if trade["risk_usd"] else None,
                 "close_reason": trade["close_reason"] or "broker_close"})
             self.emit("event", self.db.event("trade", "mt5_closed", f"MT5 ticket {trade['broker_ticket']} reconciled", trade["symbol"]))
 
     async def open(self, *, symbol, side, sl_bp, tp_bp, decision_id, ev_r, exploration,
-                   decision_price, horizon_min, vol_state=None, regime=None, events=None):
+                   decision_price, horizon_min, vol_state=None, regime=None, events=None, signal_expires_at=None):
         async with self._entry_lock:
             if not self.s.trading_enabled:
                 return {"ok": False, "reason": "observe-only"}
+            if signal_expires_at is not None and time.time() > signal_expires_at:
+                return {"ok": False, "reason": "decision bar expired"}
             await self.sync()
             if reason := self.execution_blocker():
                 return {"ok": False, "reason": reason}
@@ -153,8 +171,12 @@ class Mt5Executor:
                 entry = quote["ask"] if side == "long" else quote["bid"]
                 sign = 1 if side == "long" else -1
                 sl, tp = entry*(1-sign*sl_bp/10000), entry*(1+sign*tp_bp/10000)
+                correlations = self.corr_fn(symbol, [r["symbol"] for r in rows if r["side"] == side])
+                values = correlations.values() if isinstance(correlations, dict) else correlations
+                if any(not isinstance(c, (int, float)) or not math.isfinite(c) or not -1 <= c <= 1 for c in values):
+                    raise ValueError("Invalid correlation data")
                 pct, sizing = risk_pct_for(self.s, exploration=exploration, ev_r=ev_r, vol_state=vol_state,
-                                           same_side_corr=self.corr_fn(symbol, [r["symbol"] for r in rows if r["side"] == side]))
+                                           same_side_corr=values)
                 budget = equity*pct/100
                 # Reserve 20% for allowed price movement; bridge checks the worst permitted entry again.
                 sized = await self.client.call("size_order", {"symbol": symbol, "side": side, "stop_loss": sl, "risk_amount": budget*.8})
@@ -166,6 +188,11 @@ class Mt5Executor:
                     return {"ok": False, "reason": "margin allocation cap"}
             except Exception as exc:
                 return {"ok": False, "reason": str(exc)}
+            # No await is allowed between this last control check and submission-intent persistence.
+            # KILL sets these flags immediately, then waits for this lock to drain already-started RPCs.
+            if (not self.s.trading_enabled or self.halted_reason or self.s.kill_file.exists()
+                    or (signal_expires_at is not None and time.time() > signal_expires_at)):
+                return {"ok": False, "reason": self.halted_reason or "trading disabled / kill switch"}
             request_id = uuid.uuid4().hex
             comment = "cb:"+hashlib.sha256(request_id.encode()).hexdigest()[:20]
             now = time.time()
@@ -185,7 +212,8 @@ class Mt5Executor:
                     raise RuntimeError("MT5 entry submitted but not yet reconciled")
                 self.db.update("trades", rid, {"status": "open", "broker_ticket": result["ticket"],
                     "broker_position_id": position["identifier"], "entry_price": position["price_open"],
-                    "qty": position["volume"], "sl_price": position["sl"], "tp_price": position["tp"],
+                    "qty": result.get("volume", position["volume"]), "remaining_qty": position["volume"],
+                    "sl_price": position["sl"], "tp_price": position["tp"],
                     "protection": "native SL/TP"})
                 await self.sync()
                 return {"ok": True, "trade_id": rid, "ticket": result["ticket"]}
@@ -209,7 +237,12 @@ class Mt5Executor:
                 return False  # Durable at-most-once submission, including after process restarts.
             try:
                 self.db.update("trades", trade["id"], {"close_state": "submitting", "close_reason": reason})
-                await self.client.call("close_position", {"ticket": trade["broker_ticket"]})
+                result = await self.client.call("close_position", {"ticket": trade["broker_ticket"]})
+                if result.get("submission") == "not_submitted":
+                    self.db.update("trades", trade["id"], {"close_state": None, "notes": result.get("error")})
+                    return False
+                if result.get("submission") == "uncertain":
+                    raise RuntimeError(result.get("error", "Uncertain close result"))
                 self.db.update("trades", trade["id"], {"close_state": "submitted"})
                 sent = True
             except Exception as exc:
@@ -221,11 +254,14 @@ class Mt5Executor:
     async def kill(self, reason):
         self.s.trading_enabled = False
         self.halted_reason = reason
-        failures = []
-        for symbol in {t["symbol"] for t in self.active()}:
-            if not await self.close(symbol, "kill"):
-                failures.append(symbol)
-        return {"ok": not failures, "unresolved": failures}
+        async with self._entry_lock:
+            # Wait for any already-submitted entry to settle before enumerating owned exposure.
+            await self.sync()
+            for symbol in {t["symbol"] for t in self.active()}:
+                await self.close(symbol, "kill")
+            await self.sync()
+            unresolved = sorted({t["symbol"] for t in self.active()})
+            return {"ok": not unresolved and not self.sync_error, "unresolved": unresolved}
 
     async def reconcile_loop(self):
         while True:

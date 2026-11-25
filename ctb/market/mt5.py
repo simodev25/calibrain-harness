@@ -8,6 +8,15 @@ from typing import Any
 
 from .store import Bar, MarketStore, TIMEFRAMES
 
+MAX_CLOSE_LAG_S = 30
+
+
+def close_is_recent(bar_time_ms: int, timeframe: str, now: float | None = None) -> bool:
+    """Backfill updates history, never emits a live signal for an old candle."""
+    now = time.time() if now is None else now
+    end = bar_time_ms/1000 + int(timeframe)*60
+    return 0 <= now-end <= MAX_CLOSE_LAG_S
+
 
 class Mt5Feed:
     def __init__(self, store: MarketStore, client):
@@ -56,7 +65,7 @@ class Mt5Feed:
         for bar in bars:
             st.upsert_bar(tf, bar)
         newest = max((b.t for b in st.closed_bars(tf)), default=-1)
-        if newest > previous:
+        if newest > previous and close_is_recent(newest, tf, now/1000):
             for callback in self.on_bar_close:
                 task = asyncio.create_task(callback(symbol, tf))
                 self._callbacks.add(task)

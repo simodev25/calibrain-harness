@@ -192,7 +192,7 @@ class DB:
             self.conn.execute("ALTER TABLE decisions ADD COLUMN market_id TEXT")
         trade_cols = {r[1] for r in self.conn.execute("PRAGMA table_info(trades)")}
         for col, typ in {"market_id": "TEXT", "broker_ticket": "INTEGER", "broker_position_id": "INTEGER",
-                         "request_id": "TEXT", "currency": "TEXT", "close_state": "TEXT"}.items():
+                         "request_id": "TEXT", "currency": "TEXT", "close_state": "TEXT", "remaining_qty": "REAL"}.items():
             if col not in trade_cols:
                 self.conn.execute(f"ALTER TABLE trades ADD COLUMN {col} {typ}")
         tcols = {r[1] for r in self.conn.execute("PRAGMA table_info(trades)")}

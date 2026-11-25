@@ -23,6 +23,8 @@ class Client:
         self.calls.append((name, args or {}))
         if name == "place_protected_order" and self.fail_write:
             raise RuntimeError("write result uncertain")
+        if name == "close_position":
+            return self.bridge.close_position_result(**(args or {}))
         return getattr(self.bridge, name)(**(args or {}))
 
 
@@ -170,3 +172,134 @@ def test_uncertain_close_is_persistent_and_never_automatically_retried(executor)
         assert not await restarted.close("EURUSD.pro", "time_stop")
         assert len(closes) == 1
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("stop", ["kill", "disable"])
+def test_disable_or_kill_during_sizing_prevents_submission(executor, stop):
+    async def run():
+        executor.s.trading_enabled = True
+        sized, resume = asyncio.Event(), asyncio.Event()
+        original = executor.client.call
+        async def call(name, args=None):
+            result = await original(name, args)
+            if name == "size_order":
+                sized.set()
+                await resume.wait()
+            return result
+        executor.client.call = call
+        opening = asyncio.create_task(entry(executor))
+        await sized.wait()
+        killing = None
+        if stop == "kill":
+            killing = asyncio.create_task(executor.kill("test kill"))
+            await asyncio.sleep(0)
+        else:
+            executor.s.trading_enabled = False
+        resume.set()
+        assert not (await opening)["ok"]
+        if killing:
+            assert (await killing)["ok"]
+        assert not executor.client.sdk.sent
+    asyncio.run(run())
+
+
+def test_kill_waits_for_inflight_submission_before_reporting_result(executor):
+    async def run():
+        executor.s.trading_enabled = True
+        reached, resume = asyncio.Event(), asyncio.Event()
+        original = executor.client.call
+        async def call(name, args=None):
+            if name == "place_protected_order":
+                reached.set()
+                await resume.wait()
+            return await original(name, args)
+        executor.client.call = call
+        opening = asyncio.create_task(entry(executor))
+        await reached.wait()
+        killing = asyncio.create_task(executor.kill("test"))
+        await asyncio.sleep(0)
+        assert not killing.done()
+        resume.set()
+        await opening
+        result = await killing
+        # Fake broker leaves the position open: KILL must not claim it was closed.
+        assert not result["ok"] and result["unresolved"] == ["EURUSD.pro"]
+        assert any(name == "close_position" for name, _ in executor.client.calls)
+        assert not executor.s.trading_enabled
+    asyncio.run(run())
+
+
+def deal(position_id, entry_type, volume, **kw):
+    return NS(position_id=position_id, entry=entry_type, volume=volume, price=1.1,
+              profit=kw.pop("profit", 0.), commission=-1., fee=0., swap=0., time=time.time(), **kw)
+
+
+def test_partial_close_waits_for_complete_original_fill_accounting(executor):
+    async def run():
+        executor.s.trading_enabled = True
+        assert (await entry(executor))["ok"]
+        original_qty = executor.db.one("SELECT qty FROM trades")["qty"]
+        executor.client.sdk.pos[0].volume = original_qty / 2
+        await executor.sync()
+        assert not executor.s.trading_enabled  # do not ignore realized partial losses in daily risk
+        executor.client.sdk.pos = []
+        history = [deal(101, 0, original_qty), deal(101, 1, original_qty/2, profit=20.)]
+        executor.client.sdk.history_deals_get = lambda *args: tuple(history)
+        await executor.sync()
+        row = executor.db.one("SELECT * FROM trades")
+        assert row["qty"] == original_qty
+        assert row["status"] != "closed" and row["realized_pnl"] is None
+        history.append(deal(101, 1, original_qty/2, profit=-40.))
+        await executor.sync()
+        assert executor.db.one("SELECT realized_pnl FROM trades")["realized_pnl"] == -23.
+    asyncio.run(run())
+
+
+def test_lost_entry_response_recovers_already_closed_position_from_owned_deal(executor):
+    async def run():
+        executor.s.trading_enabled = True
+        executor.client.fail_write = True
+        assert not (await entry(executor))["ok"]
+        trade = executor.db.one("SELECT * FROM trades")
+        history = [deal(555, 0, trade["qty"], magic=executor.client.bridge.magic, comment=trade["entry_link_id"],
+                        symbol=trade["symbol"]),
+                   deal(555, 1, trade["qty"], profit=40., magic=executor.client.bridge.magic, comment="sl",
+                        symbol=trade["symbol"])]
+        executor.client.sdk.history_deals_get = lambda *args: tuple(history)
+        restarted = Mt5Executor(executor.s, executor.db, executor.client, lambda *args: None)
+        await restarted.start()
+        recovered = executor.db.one("SELECT * FROM trades")
+        assert recovered["status"] == "closed"
+        assert recovered["broker_position_id"] == 555
+        assert recovered["realized_pnl"] == 38.
+        assert not executor.client.sdk.sent
+    asyncio.run(run())
+
+
+def test_definite_pre_send_close_rejection_allows_explicit_new_attempt(executor):
+    async def run():
+        executor.s.trading_enabled = True
+        assert (await entry(executor))["ok"]
+        executor.client.sdk.tick.time_msc = int((time.time()-120)*1000)
+        assert not await executor.close("EURUSD.pro", "manual")
+        assert len(executor.client.sdk.sent) == 1
+        executor.client.sdk.tick.time_msc = int(time.time()*1000)
+        assert await executor.close("EURUSD.pro", "manual")
+        assert len(executor.client.sdk.sent) == 2
+    asyncio.run(run())
+
+
+def test_dynamic_sizing_accepts_actual_market_models_correlation_contract(executor):
+    from ctb.analytics import MarketModels
+    from ctb.market.store import MarketStore
+    models = MarketModels(MarketStore(["EURUSD.pro", "GBPUSD.pro"]))
+    models.corr = {("EURUSD.pro", "GBPUSD.pro"): .8}
+    models.corr_at = time.time()
+    # The real callback returns a mapping, even when there are no open positions.
+    executor.corr_fn = models.corr_with
+    executor.s.dynamic_sizing = True
+    # Ensure nonempty same-side input without requiring a second broker symbol in this SDK double.
+    executor.corr_fn = lambda symbol, others: models.corr_with(symbol, ["GBPUSD.pro"])
+    executor.s.trading_enabled = True
+    result = asyncio.run(entry(executor))
+    assert result["ok"], result

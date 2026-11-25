@@ -91,8 +91,9 @@ def label_decision(d: dict[str, Any], bars: list[tuple]) -> dict[str, Any] | Non
     ts_ms = int(d["ts"] * 1000)
     start = ts_ms - ts_ms % 60000 + (60000 if ts_ms % 60000 else 0)
     end = start + d["horizon_min"] * 60000
-    path = [b for b in bars if start <= b[0] < end]
-    if len(path) < d["horizon_min"] * 0.9:
+    path = sorted((b for b in bars if start <= b[0] < end), key=lambda b: b[0])
+    if (len(path) != d["horizon_min"] or
+            any(b[0] != start+i*60000 for i, b in enumerate(path))):
         return None
     entry, sl_bp, tp_bp = d["price"], d["sl_bp"], d["tp_bp"]
     rr = tp_bp / sl_bp

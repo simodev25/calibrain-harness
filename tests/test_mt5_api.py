@@ -98,3 +98,29 @@ def test_old_execution_smoke_is_retired_without_network():
     result = subprocess.run([sys.executable, "scripts/testnet_smoke.py"], capture_output=True, text=True, timeout=5)
     assert result.returncode != 0
     assert "retired" in result.stderr.lower()
+
+
+def test_runs_and_export_keep_broker_currency_and_historical_source(tmp_path, monkeypatch):
+    from ctb import runs
+    async def check(client, engine):
+        engine.s.account_currency = "EUR"
+        engine.run = runs.start(engine.db, engine.s)
+        decision_id = engine.db.insert("decisions", {"ts": 1, "symbol": "EURUSD.pro", "model_provider": "openrouter",
+            "model_id": engine.s.model_id, "market_id": engine.s.market_id, "run_id": engine.run["id"], "request_bytes": 10})
+        engine.db.insert("trades", {"symbol": "EURUSD.pro", "side": "long", "status": "closed", "realized_pnl": 10,
+            "fees": 1, "ev_r": .2, "currency": "EUR", "venue": "mt5", "market_id": engine.s.market_id,
+            "run_id": engine.run["id"], "decision_id": decision_id})
+        results = await (await client.get("/api/runs")).json()
+        current = next(r for r in results["runs"] if r["id"] == engine.run["id"])
+        assert current["currency"] == "EUR"
+        report = await (await client.get("/api/report")).text()
+        assert "EUR" in report and "MT5" in report
+        prose = report.split("## Raw metrics")[0]
+        assert "Bybit" not in prose and "USDT" not in prose and "testnet" not in prose.lower()
+        historical = runs.start(engine.db, engine.s)
+        engine.db.update("runs", historical["id"], {"config_json": {"venue": "demo", "symbols": ["OLDUSDT"],
+            "decision_tf": "5", "model_provider": "openrouter", "model_id": engine.s.model_id}})
+        report = await (await client.get(f"/api/report?run={historical['id']}")).text()
+        assert "OLDUSDT" in report and "Bybit" in report
+        assert "EURUSD.pro" not in report
+    asyncio.run(serve(tmp_path, monkeypatch, check))
