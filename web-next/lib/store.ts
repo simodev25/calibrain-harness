@@ -50,12 +50,10 @@ export function useStore<T>(sel: (s: State) => T): T {
   return useSyncExternalStore(subscribe, () => sel(state), () => sel(state));
 }
 
-/** The order venue (Bybit testnet or Demo Trading). Old servers without venue fields read as testnet. */
+/** Live data and orders share the same MT5 demo broker. */
 export type VenueInfo = { name: string; label: string; short: string; keysUrl: string; demo: boolean; realism: boolean };
 export function venueOf(st: any): VenueInfo {
-  const name = st?.venue_name || "testnet";
-  return { name, label: st?.venue_label || "BYBIT TESTNET", short: name.toUpperCase(), demo: name === "demo",
-           keysUrl: st?.venue_keys_url || "https://testnet.bybit.com/app/user/api-management", realism: !!st?.cost_realism };
+  return { name: "MT5", label: "MT5 Demo", short: "MT5", demo: true, keysUrl: "", realism: false };
 }
 export function useVenue(): VenueInfo {
   return venueOf(useStore((s) => s.ov?.settings));

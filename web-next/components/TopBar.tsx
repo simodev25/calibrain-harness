@@ -31,7 +31,7 @@ function BrandMark() {
   );
 }
 
-const PLACEHOLDER = "Symbol or command (BTC, ASK, EVAL, HELP)";
+const PLACEHOLDER = "Broker symbol or command (EURUSD.pro, ASK, EVAL)";
 
 const VIEWS = [
   ["mon", "F1", "Monitor", LayoutGrid], ["eval", "F2", "Evaluate", ChartNoAxesCombined], ["valid", "F6", "Validation", ShieldCheck],
@@ -57,7 +57,7 @@ export function AppHeader() {
     if (input.current) input.current.value = "";
     if (!raw) return;
     const syms: string[] = ov?.settings.symbols || [];
-    const sym = syms.find((s) => s === raw || s === raw + "USDT");
+    const sym = syms.find((s) => s.toUpperCase() === raw);
     const tfm = ({ "1M": "1", "5M": "5", "15M": "15", "1H": "60", "4H": "240" } as Record<string, string>)[raw];
     const pc = raw.match(/^(?:POS|MAXPOS)\s+(\d+)$/);
     const ttf = raw.match(/^(?:TF|TRADE)\s+(1M|5M|15M|1H)$/);
@@ -117,8 +117,7 @@ async function onTrading(on: boolean) {
   try {
     await post("/api/trading", { enabled: on });
   } catch (err: any) {
-    if (/halted/.test(err.message) && confirm(err.message + "\n\nClear the halt and resume?")) await post("/api/trading", { enabled: true, clear_halt: true });
-    else alert(err.message);
+    alert(err.message);
   }
   loadOverview();
 }
@@ -131,7 +130,8 @@ async function onExplore(on: boolean) {
 async function onKill() {
   const ov = getState().ov;
   if (confirm(`Stop everything: close all bot positions on ${venueOf(ov?.settings).name}, cancel orders and turn auto-trade off?`)) {
-    await post("/api/kill");
+    const result = await post("/api/kill");
+    if (result.result && !result.result.ok) alert("Trading stopped. Some positions could not be closed; check the MT5 terminal.");
     loadOverview();
   }
 }
@@ -197,13 +197,12 @@ export function ControlBar() {
         <Workflow size={14} strokeWidth={1.6} aria-hidden="true" />Strategy
       </button>
       <button className="btn sm" type="button" onClick={() => setState({ modal: { kind: "config" } })}
-        data-tip="Venue (demo / testnet), fees and slippage, risk, signal gates, execution, model budget">
+        data-tip="MT5 broker costs, risk, signal gates and model budget">
         <SlidersHorizontal size={14} strokeWidth={1.6} aria-hidden="true" />Settings
       </button>
       <button type="button" className="venue-chip" onClick={() => setState({ modal: { kind: "config" } })}
-        data-tip={`Orders go to ${v.label}. Signals come from the Bybit mainnet market. Model ${st.model_id}. Click to change the venue.`}>
-        <VenueLogo size={20} />Bybit {v.demo ? "Demo" : "Testnet"}
-        {v.realism && <span className="pill accent" data-tip="Demo fills and fees are re-booked at the worse of Bybit's numbers and the real mainnet book walk, fee schedule and funding">cost realism</span>}
+        data-tip={`Market data and protected orders use MT5 MCP. Model ${st.model_id}. Read-only by default.`}>
+        <VenueLogo size={20} />MT5 Demo
       </button>
     </div>
   );
@@ -245,11 +244,11 @@ export function Alerts() {
   if (!ov) return null;
   const a: React.ReactNode[] = [];
   const keys = (e: React.MouseEvent) => { e.preventDefault(); setState({ modal: { kind: "keys" } }); };
-  if (ov.model_recovery) a.push(<div key="recovery" className="alert"><b>Managing historical positions.</b> New model decisions and auto-trade are paused until existing trades are reconciled and closed. Bybit keys are required; Close and KILL remain available.</div>);
+  if (ov.model_recovery) a.push(<div key="recovery" className="alert"><b>Historical positions block new decisions.</b> Only bot-owned positions on this MT5 account can be managed here; resolve foreign-venue positions externally.</div>);
   if (!ov.kairos.configured) a.push(<div key="k" className="alert"><b>OpenRouter key not set.</b> Market data is live; no decisions are made yet.<a href="#" onClick={keys}>Add key</a></div>);
   if (ov.kairos.last_error) a.push(<div key="ke" className="alert crit"><b>{ov.kairos.label || "Model"} error.</b> {ov.kairos.last_error}</div>);
   if (ov.account?.halted_reason) a.push(<div key="h" className="alert crit"><b>Trading halted.</b> {ov.account.halted_reason}</div>);
-  if (ov.executor_error) a.push(<div key="x" className="alert crit"><b>Bybit {venueOf(ov.settings).demo ? "Demo" : "Testnet"}.</b> {ov.executor_error}<a href="#" onClick={keys}>Open keys</a></div>);
+  if (ov.executor_error) a.push(<div key="x" className="alert crit"><b>MT5 MCP.</b> {ov.executor_error}<a href="#" onClick={keys}>Connection</a></div>);
   if (!sock) a.push(<div key="s" className="alert"><b>Live stream reconnecting.</b> Prices and the account update again as soon as the socket is back.</div>);
   return a.length ? <div className="alerts">{a}</div> : null;
 }
@@ -275,7 +274,7 @@ export function StatusLine() {
   const world = CITIES.map(([c, tz]) => `${c} ${local ? fmt[tz].format(now) : "--:--"}${tz === local ? " (local)" : ""}`).join("\n");
   return (
     <footer className="statusline">
-      <span><Dot c={d.ws_connected ? "ok" : "bad"} />Bybit <b>{d.ws_connected ? "live" : "down"}</b> {Number(d.ws_messages).toLocaleString()} msgs</span>
+      <span><Dot c={d.ws_connected ? "ok" : "bad"} />MT5 MCP <b>{d.ws_connected ? "polling" : "down"}</b> {Number(d.ws_messages).toLocaleString()} quotes</span>
       <span data-tip="Browser ⇄ harness WebSocket. Latency = server push time to screen.">
         <Dot c={sock.connected && stale !== null && stale < 3 ? "ok" : sock.connected ? "warn" : "bad"} />Stream <b>{sock.connected ? "live" : "down"}</b>
         {sock.latencyMs !== null && <> <b>{sock.latencyMs.toFixed(0)}</b> ms</>}

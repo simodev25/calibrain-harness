@@ -73,7 +73,7 @@ function HelpModal() {
     ["PRB", "Ask + repeat & mirror consistency probes (4 requests)"], ["1M 5M 15M 1H 4H", "Chart timeframe (view only)"],
     ["POS 10", "Max open positions (1–50); new entries only"], ["TF 1M · TF 5M · TF 15M · TF 1H", "Trading timeframe: how often the model decides and trades"], ["MODEL", "Choose a Jev version via OpenRouter (starts a new run)"],
     ["UNIV", "Choose the symbols the bot watches and trades"], ["STRAT", "Strategy: brackets, entries, mirror averaging, triggers, filters, sizing"],
-    ["CONFIG · VENUE", "Every other setting: venue (demo / testnet), costs, risk, gates, execution, model budget"],
+    ["CONFIG", "MT5 broker costs, risk, signal gates and model budget"],
     ["MON EVAL VALID TRD NEWS LOG", "Switch screen (F1 F2 F6 F3 F4 F5)"], ["KEYS · HELP", "API keys · this list"], ["/", "Focus the symbol / command field from anywhere"],
   ];
   return (
@@ -147,20 +147,6 @@ function waitForRestart(onFail: (m: string) => void) {
   setTimeout(wait, 4000);
 }
 
-async function switchVenue(target: string, onRestart: () => void, onErr: (m: string) => void) {
-  const warn = target === "demo"
-    ? "Switch to BYBIT DEMO: orders go to your Demo Trading account (demo money, mainnet market)."
-    : "Switch to BYBIT TESTNET: orders go to your testnet account.";
-  if (!confirm(`${warn}\n\nThe service restarts (~15 s), a new run starts and AUTO-TRADE switches off.`)) return;
-  try {
-    await post("/api/config", { venue: target });
-    onRestart();
-    waitForRestart(onErr);
-  } catch (e: any) {
-    onErr(e.message);
-  }
-}
-
 type KeyResult = { ok: boolean; text: string } | null;
 
 /** One provider: logo, name, status and a switch. Switching it on shows the fields to paste keys into. */
@@ -218,47 +204,6 @@ function ModelKeyCard({ id, name, sub, logo, info, k, active, onSaved }: {
   );
 }
 
-function BybitKeyCard({ venue, k, onSaved }: { venue: "demo" | "testnet"; k: any; onSaved: () => void }) {
-  const key = useRef<HTMLInputElement>(null), secret = useRef<HTMLInputElement>(null);
-  const [msg, setMsg] = useState<KeyResult>(null);
-  const [busy, setBusy] = useState(false);
-  const kv = k?.bybit_venues?.[venue];
-  const active = !!kv?.active;
-  const connected = active && !!k?.bybit?.connected;
-  const demo = venue === "demo";
-  return (
-    <Provider logo={<VenueLogo size={24} />} name={`Bybit ${demo ? "Demo" : "Testnet"}`} active={active}
-      sub={demo ? "Demo funds on the real mainnet market" : "Bybit's separate test exchange"} defaultOpen={!!k && !kv?.api_key?.set && active}
-      status={k && <KeyStatus set={!!kv?.api_key?.set} hint={kv?.api_key?.hint} extra={active ? (connected ? "connected" : "not connected") : undefined} bad={active && !connected && !!kv?.api_key?.set} />}>
-      {demo
-        ? <p>On <a href={kv?.keys_url || "https://www.bybit.com/app/user/api-management"} target="_blank" rel="noopener noreferrer">bybit.com</a>, switch to <b>Demo Trading</b> first (avatar menu), then open avatar › <b>API</b>. Allow <b>Contract: Orders and Positions</b> and leave <b>withdrawals off</b>. Testnet keys and normal mainnet keys are rejected. Fills, fees and funding are re-booked at real-market cost.</p>
-        : <p>Create the key at <a href={kv?.keys_url || "https://testnet.bybit.com/app/user/api-management"} target="_blank" rel="noopener noreferrer">testnet.bybit.com › API management</a>. Allow <b>Contract: Orders and Positions</b> and leave <b>withdrawals off</b>. Mainnet keys are rejected.</p>}
-      <label className="fld">API key<input ref={key} type="password" autoComplete="off" spellCheck={false} placeholder={kv?.api_key?.set ? `saved ${kv.api_key.hint}, paste to replace` : `${venue} API key`} /></label>
-      <label className="fld">API secret<input ref={secret} type="password" autoComplete="off" spellCheck={false} placeholder={`${venue} API secret`} /></label>
-      <div className="keyactions">
-        <button className="btn primary" type="button" disabled={busy} onClick={async () => {
-          const a = key.current!.value.trim(), b = secret.current!.value.trim();
-          if (!a || !b) return setMsg({ ok: false, text: "Both the key and the secret are needed." });
-          setBusy(true);
-          try {
-            const r = await post("/api/keys/bybit", { api_key: a, api_secret: b, venue });
-            key.current!.value = secret.current!.value = "";
-            setMsg({ ok: true, text: `Saved. ${demo ? "Demo" : "Testnet"} equity ${fx(r.equity)} USDT${r.active ? ". Now trading on this account (watch mode)." : `. Kept for when you switch to ${venue}.`}` });
-          } catch (e: any) { setMsg({ ok: false, text: e.message }); }
-          setBusy(false);
-          onSaved();
-        }}>{busy ? "Checking…" : "Verify and save"}</button>
-        {!active && <button className="btn" type="button" disabled={busy || !kv?.api_key?.set}
-          data-tip={kv?.api_key?.set ? "Restart on this venue (new run, auto-trade off)" : "Save keys for this venue first"}
-          onClick={() => switchVenue(venue, () => setMsg({ ok: true, text: `Restarting on ${venue}, reconnecting…` }), (m) => setMsg({ ok: false, text: m }))}>
-          Use {demo ? "Demo" : "Testnet"}</button>}
-        <span className="muted">Checked against your {venue} wallet before saving.</span>
-      </div>
-      <div className={`keymsg ${msg ? (msg.ok ? "ok" : "bad") : ""}`} role="status">{msg?.text || (active && k?.bybit?.error) || ""}</div>
-    </Provider>
-  );
-}
-
 function KeysModal() {
   const [k, setK] = useState<any>(null);
   const load = () => api("/api/keys").then(setK);
@@ -274,8 +219,16 @@ function KeysModal() {
       {!k ? <div className="empty">Loading…</div> : <>
         <ModelKeyCard id="openrouter" name="OpenRouter" sub={`Jev · ${k.openrouter?.model_id || "typesafe/jev-1.14"}`} logo={<ModelLogo provider="openrouter" size={26} />} k={k} active onSaved={saved}
           info={<>Create a key at <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">OpenRouter</a>. Select Jev 1.14 or 1.13 with Model under the header. No TypeSafe key is needed. Model calls are billed to your OpenRouter account, even in observe-only mode.</>} />
-        <BybitKeyCard venue="demo" k={k} onSaved={saved} />
-        <BybitKeyCard venue="testnet" k={k} onSaved={saved} />
+        <section className="prov">
+          <div className="prov-head"><VenueLogo size={24} /><b>MT5 Demo · MCP</b>
+            <span className={`pill ${k.mt5?.connected ? "ok" : "bad"}`}>{k.mt5?.connected ? "connected" : "disconnected"}</span></div>
+          <p>Uses the already logged-in terminal; no MT5 password or API key is stored here.
+            Mode: {k.mt5?.mode || "unverified"} · {k.mt5?.read_only ? "read-only" : "writes permitted"} · currency {k.mt5?.currency || "—"}.</p>
+          <p className="muted">Demo hedging only for execution, native SL/TP, lots sized in account currency.
+            Restart always disables auto-trade. Terminal/Wine must be installed separately.</p>
+          {k.mt5?.execution_blocker && <p className="amb">{k.mt5.execution_blocker}</p>}
+          {k.mt5?.error && <p className="dn">{k.mt5.error}</p>}
+        </section>
       </>}
     </Dialog>
   );
@@ -301,8 +254,7 @@ function UniverseModal() {
   const dropped: string[] = u ? u.selected.filter((x: string) => !sel.includes(x)) : [];
   const changed = added.length + dropped.length > 0;
   const typed = q.trim().toUpperCase();
-  const typedSym = typed && !typed.endsWith("USDT") ? typed + "USDT" : typed;
-  const rows = (u?.candidates || []).filter((c: any) => !typed || c.symbol.includes(typed));
+  const rows = (u?.candidates || []).filter((c: any) => !typed || c.symbol.toUpperCase().includes(typed));
   const apply = async (raise: boolean) => {
     setBusy(true);
     setErr(null);
@@ -318,8 +270,9 @@ function UniverseModal() {
   };
   return (
     <Dialog>
-      <div className="ph"><PhIcon code="UNIV" />Markets to trade<span className="ph-r">signals from Bybit mainnet, orders on Bybit {venue.demo ? "Demo" : "Testnet"}</span></div>
-      <p>Pick the perps the bot watches and trades. Each needs ~{u ? fx(u.rph_per_symbol, 1) : "—"} model requests/hour at the current {u?.decision_tf}m trading timeframe (one per bar close, plus consistency probes). Only perps listed on both mainnet and {venue.name} can be chosen. Entries take only {venue.demo ? "mainnet" : "testnet"} liquidity within {u?.max_entry_slip_bp}bp of the best price, so a thin book means small or unfilled orders.</p>
+      <div className="ph"><PhIcon code="UNIV" />MT5 broker symbols</div>
+      <p>Exact names from the connected broker. Each needs ~{u ? fx(u.rph_per_symbol, 1) : "—"} model requests/hour.
+        Markets may close; stale quotes block entries. Volume is ticks, not centralized turnover.</p>
       <div className="unibar">
         <input type="text" placeholder="filter or type a symbol" value={q} onChange={(e) => setQ(e.target.value)} />
         <span className="pill">{sel.length} of {u?.max_symbols ?? 30} selected</span>
@@ -328,30 +281,19 @@ function UniverseModal() {
         <span style={{ marginLeft: "auto" }} />
         <button className="btn sm" onClick={() => u && setSel(u.selected)}>Reset</button>
       </div>
-      {typedSym && u && !u.candidates.some((c: any) => c.symbol === typedSym) && (
-        <div className="unibar">
-          <span className="muted">{typedSym} is not in the top {u.candidates.length} by turnover.</span>
-          <button className="btn sm" onClick={() => !sel.includes(typedSym) && setSel([...sel, typedSym])}>Add {typedSym} (checked on apply)</button>
-        </div>
-      )}
-      {!u ? <div className="empty">{err || `Loading the universe and ${venue.name} books…`}</div> : (
+      {!u ? <div className="empty">{err || "Loading broker catalogue…"}</div> : (
         <div className="unigrid">
           <table className="t">
-            <thead><tr><th /><th>Symbol</th><th className="r">24h turnover $</th><th className="r">24h</th><th>{venue.demo ? "Demo" : "Testnet"}</th><th className="r">{venue.demo ? "Mainnet" : "Testnet"} bid / ask ≤20bp $</th><th className="r">Spread bp</th><th>Note</th></tr></thead>
+            <thead><tr><th /><th>Exact symbol</th><th>Description</th><th>Group</th><th>Status</th></tr></thead>
             <tbody>
               {rows.map((c: any) => {
-                const on = sel.includes(c.symbol), b = c.testnet_book;
-                const can = c.mainnet && c.testnet;
+                const on = sel.includes(c.symbol);
+                const can = c.available;
                 return (
                   <tr key={c.symbol} className={`click ${on ? "on sel" : ""}`} onClick={() => can && toggle(c.symbol)} style={can ? undefined : { opacity: 0.45, cursor: "not-allowed" }}>
                     <td><input type="checkbox" readOnly checked={on} disabled={!can} /></td>
                     <td className="sym"><Sym symbol={c.symbol} /></td>
-                    <td className="r">{usd(c.turnover24h)}</td>
-                    <td className={`r ${ud(c.pct24h)}`}>{sg(c.pct24h, 2, "%")}</td>
-                    <td>{c.testnet ? <span className="tag long">listed</span> : <span className="tag err">not listed</span>}</td>
-                    <td className="r">{b?.ok ? `${usd(b.bid_usd_20bp)} / ${usd(b.ask_usd_20bp)}` : b ? <span className="muted">{b.reason}</span> : "—"}</td>
-                    <td className="r">{b?.ok ? fx(b.spread_bp, 2) : "—"}</td>
-                    <td>{c.asset_type !== "crypto" && <span className="tag amb" data-tip={`Bybit lists this as a ${c.asset_type} perp: it tracks a market with trading hours, so nights and weekends behave unlike crypto and the base rates mix open and closed sessions.`}>{String(c.asset_type).toUpperCase()}</span>} {b?.ok && b.thin ? <span className="tag part" data-tip={`Less than one max-size order ($${usd(u.thin_depth_usd)}) rests within 20bp on one side: entries will be partly filled`}>THIN BOOK</span> : ""}</td>
+                    <td>{c.description}</td><td>{c.path}</td><td>{can ? "listed" : "unavailable"}</td>
                   </tr>
                 );
               })}
@@ -366,7 +308,7 @@ function UniverseModal() {
           ? <button className="btn primary" disabled={busy || !changed} onClick={() => apply(true)}>Apply and raise cap to {need}/h</button>
           : <button className="btn primary" disabled={busy || !changed || !sel.length} onClick={() => apply(false)}>Apply {sel.length} markets</button>}
         <button className="btn ghost" onClick={() => setState({ modal: null })}>Cancel</button>
-        <span className="muted">Applying saves to .env and restarts the service (~15 s). Open positions keep being managed; a symbol with an open bot trade cannot be removed. Auto-trade stays as it is.</span>
+        <span className="muted">Applying saves to .env and restarts with auto-trade OFF. Symbols with open bot positions cannot be removed.</span>
       </div>
     </Dialog>
   );
@@ -380,18 +322,13 @@ const FIELDS: Field[] = [
   { k: "reward_risk", label: "Reward : risk", kind: "num", step: 0.1, help: "Target = stop × this." },
   { k: "max_cost_r", label: "Max cost (share of stop)", kind: "num", step: 0.05, help: "Expected execution cost may be at most this share of the stop. 0.2 = fees and slippage use ≤ 20% of 1R." },
   { k: "auto_horizon", label: "Extend horizon", kind: "bool", help: "When the cost floor makes the stop wider than the volatility stop, hold longer so the target stays reachable." },
-  { k: "entry_mode", label: "Entries", kind: "choice", choices: ["maker", "taker"], help: "maker: post-only limit at the best bid/ask (maker fee, no slippage), cancelled after the wait. taker: capped IOC." },
-  { k: "maker_wait_s", label: "Maker wait (s)", kind: "num", step: 5, help: "How long a maker entry rests before it is cancelled." },
   { k: "symmetrize", label: "Mirror averaging", kind: "bool", help: "Ask every decision on the real and the mirrored market and average: cancels any built-in long/short bias. Doubles requests." },
   { k: "trade_trigger", label: "Trade trigger", kind: "choice", choices: ["events", "every_bar"], help: "events: trade only on bars with a market event (volume spike, range break, VWAP cross, flow burst, liquidation burst…). Decisions are still scored every bar." },
-  { k: "direction_source", label: "Direction from", kind: "choice", choices: ["model", "flow", "agree"], help: "model: the calibrated EV picks the side. flow: order flow picks it. agree: trade only when both agree." },
   { k: "require_big_move", label: "Need a likely move", kind: "bool", help: "Trade only when the calibrated P(move ≥ 1 stop) is above its base rate." },
   { k: "require_validated", label: "Need validated skill", kind: "bool", help: "Strict trades only on symbols whose bracket skill interval is above 0 (VALID screen)." },
   { k: "drift_action", label: "On drift", kind: "choice", choices: ["base", "pause", "alert"], help: "base: drop the model's weight to 0 for that question. pause: stop trading. alert: log only." },
   { k: "dynamic_sizing", label: "Dynamic sizing", kind: "bool", help: "Scale risk by edge, volatility regime, run drawdown and correlation with open same-side positions." },
-  { k: "be_trigger_r", label: "Break-even at (R)", kind: "num", step: 0.25, help: "Move the stop to break-even once the trade is this many R in profit on mainnet. 0 = off." },
-  { k: "max_spread_bp", label: "Max mainnet spread (bp)", kind: "num", step: 1, help: "Liquidity filter." },
-  { k: "min_depth_mult", label: "Min depth × our size", kind: "num", step: 1, help: "Mainnet depth within 10bp must be at least this multiple of our notional." },
+  { k: "max_spread_bp", label: "Max broker spread (bp)", kind: "num", step: 1, help: "Observed MT5 bid/ask spread cap." },
   { k: "allowed_regimes", label: "Allowed regimes", kind: "list", help: "Comma list, e.g. trend_up/normal_vol,range/low_vol. Empty = all." },
 ];
 

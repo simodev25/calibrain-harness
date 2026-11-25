@@ -90,7 +90,7 @@ function Watchlist() {
           const t = ticks[r.symbol];
           const last = t?.last ?? r.last, pct = t?.pct24h ?? r.pct24h;
           const d = latest[r.symbol];
-          const tip = `${r.symbol}\nfunding ${sg(isNum(r.funding) ? r.funding * 100 : null, 4, "%")}\nmark ${px(t?.mark ?? r.mark)} · index ${px(r.index)}\n24h H ${px(r.high24h)} L ${px(r.low24h)}\nturnover $${usd(r.turnover24h)} · OI $${usd(r.oi_value)}\ntestnet ${px(t?.testnet_last ?? r.testnet_last)} (${sg(r.divergence_bp, 1)} bp)`;
+          const tip = `${r.symbol}\nMT5 broker bid ${px(t?.bid ?? r.bid)} · ask ${px(t?.ask ?? r.ask)}\nQuote age ${age(r.age_s)}. Funding, OI and centralized turnover unavailable.`;
           return (
             <tr key={r.symbol} className={`click ${r.symbol === symbol ? "sel" : ""}`} onClick={() => selectSymbol(r.symbol)} data-tip={tip}>
               <td className="sym"><Sym symbol={r.symbol} /></td>
@@ -147,7 +147,7 @@ function ChartHeader() {
         <span style={{ display: "inline-flex", gap: 10, alignItems: "baseline" }}>
           <span className="px">{px(last)}</span><span className={ud(pct)}>{sg(pct, 2, "%")}</span>
         </span>
-        <span className="muted" style={{ fontSize: 11.5 }}>{symbol} perpetual, Bybit mainnet price</span>
+        <span className="muted" style={{ fontSize: 11.5 }}>{symbol} · MT5 broker midpoint · volume in ticks</span>
       </span>
       <span className="seg" role="group" aria-label="Chart timeframe">
         {Object.entries(TFL).map(([k, l]) => <button key={k} type="button" className={k === tf ? "on" : ""} aria-pressed={k === tf} onClick={() => selectTf(k)}>{l.toLowerCase()}</button>)}
@@ -282,12 +282,12 @@ function Account() {
     }
   };
   const vn = venueOf(ov?.settings);
-  const title = <span data-tip={vn.realism ? "Equity is shown as Bybit reports it; trade P&L is re-booked at real-market cost" : undefined}>{vn.demo ? "Demo" : "Testnet"} account</span>;
-  if (!a) return <><Ph code="PRTU">{title}</Ph><div className="empty">{ov?.executor_error || `No Bybit ${vn.name} keys yet.`} <button className="mini" onClick={() => setState({ modal: { kind: "keys" } })}>Add keys</button></div></>;
+  const title = <span>MT5 Demo account · {a?.read_only ? "read-only" : "protected execution"}</span>;
+  if (!a) return <><Ph code="PRTU">{title}</Ph><div className="empty">{ov?.executor_error || "MT5 MCP unavailable"} <button className="mini" onClick={() => setState({ modal: { kind: "keys" } })}>Connection</button></div></>;
   const st = ov.settings;
   const cells: [string, React.ReactNode, string][] = [
-    ["Equity", fx(w.equity), "USDT, unified account"], ["Available", fx(w.available), "USDT"],
-    ["Unrealised", <span key="u" className={ud(w.unrealized_pnl)}>{sg(w.unrealized_pnl)}</span>, "USDT"],
+    ["Equity", `${fx(w.equity)} ${a.currency || "—"}`, "Broker account currency"], ["Available", `${fx(w.available)} ${a.currency || "—"}`, "Free margin"],
+    ["Unrealised", <span key="u" className={ud(w.unrealized_pnl)}>{sg(w.unrealized_pnl)} {a.currency}</span>, "Broker account currency"],
     ["Today P&L", <span key="d" className={ud(a.daily_pnl)}>{sg(a.daily_pnl)}</span>,
       a.cost_realism ? `booked, realism −${fx(a.realism_adj_today ?? 0)}, halts at −${st.daily_loss_limit_pct}%` : `halts at −${st.daily_loss_limit_pct}%`],
     ["Positions", <span key="p">{a.positions.length}/{st.max_positions} <button className="mini" onClick={() => setPosCap()} data-tip="Change the max number of open positions. Applies to new entries only.">Cap</button></span>, `${a.open_orders} open orders`],
@@ -302,13 +302,13 @@ function Account() {
         {a.positions.length ? (
           <ul className="pos-list">
             {a.positions.map((x: any) => (
-              <li key={x.symbol} className="pos">
+              <li key={x.ticket} className="pos">
                 <div className="pos-l1">
                   <Sym symbol={x.symbol} size={18} />
                   <span className={`tag ${x.side}`}>{x.side}</span>
-                  <span className="pos-sz muted">{x.size}</span>
+                  <span className="pos-sz muted">{x.size} lots</span>
                   <b className={`pos-pnl ${ud(x.upnl)}`}>{sg(x.upnl)}</b>
-                  <button className="mini" onClick={() => closePos(x.symbol)} aria-label={`Close ${short(x.symbol)}`}>Close</button>
+                  {x.owned ? <button className="mini" onClick={() => closePos(x.symbol)} aria-label={`Close ${short(x.symbol)}`}>Close bot</button> : <span className="muted">manual</span>}
                 </div>
                 <div className="pos-l2">
                   <span><i>entry</i> {x.entry}</span><span><i>mark</i> {x.mark}</span>
@@ -378,7 +378,8 @@ function MarketMap({ visible }: { visible: boolean }) {
   const n: MapSize = pick ?? (expanded ? "200" : "40");
 
   useEffect(() => {
-    const el = host.current!;
+    const el = host.current;
+    if (!el) return;
     const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
     ro.observe(el);
     const pnl = el.closest(".pnl");
@@ -404,13 +405,12 @@ function MarketMap({ visible }: { visible: boolean }) {
   const title = expanded ? `Market map, 24h${universe.length ? `, top ${universe.length}` : ""}${big?.total && n !== "40" && big.n === n ? ` of ${big.total}` : ""}` : "Market map";
   return (
     <>
-      <Ph code="IMAP" right={<Seg label="How many markets" value={n} onChange={(v) => setPick(v)}
-        options={MAP_SIZES.map((o) => ({ ...o, tip: o.v === "0" ? "Every USDT perpetual on Bybit" : `Top ${o.label} by 24h turnover` }))} />}>
-        <span data-tip="Bybit mainnet USDT perpetuals by 24h turnover. Tile size ∝ √turnover, colour = 24h change; outlined tiles are the markets the bot trades.">{title}</span>
+      <Ph code="IMAP">
+        <span>Market map</span>
       </Ph>
       <div className="pb map-wrap" ref={host}>
         {noEndpoint && n !== "40" && <div className="map-note">This engine only sends the top 40. Restart it to see larger maps.</div>}
-        {!universe.length ? <div className="empty">Loading markets…</div> : visible && (
+        {!universe.length ? <div className="empty">Turnover map unavailable from MT5. Tick volume is not traded currency volume.</div> : visible && (
           <svg viewBox={`0 0 ${size.w} ${size.h}`}>
             {rects.map((r) => {
               const base = baseOf(r.symbol);
@@ -486,8 +486,8 @@ function BookPanel() {
   const now = useNow(500);
   const b = book && book.symbol === symbol ? book : mkt?.symbol === symbol ? mkt?.book : null;
   const d = Math.max(String(mkt?.ticker?.lastPrice ?? "").split(".")[1]?.length || 0, 0);
-  const head = <Ph code="DOM" right={book?.ts ? <span data-tip="Last push from Bybit">{age((now - book.ts) / 1000)}</span> : ""}>Order book</Ph>;
-  if (!b?.bids?.length || !b?.asks?.length) return <>{head}<div className="empty">Book loading…</div></>;
+  const head = <Ph code="DOM">Order book</Ph>;
+  if (!b?.bids?.length || !b?.asks?.length) return <>{head}<div className="empty">Central order book unavailable from MT5. Broker quotes appear above.</div></>;
   const bids = b.bids as [number, number][], asks = b.asks as [number, number][];
   const bb = bids[0][0], ba = asks[0][0], mid = (bb + ba) / 2, spr = (10000 * (ba - bb)) / mid;
   const levels = [...asks.slice(0, BOOK_LEVELS).map((l) => ["ask", ...l] as const), ...bids.slice(0, BOOK_LEVELS).map((l) => ["bid", ...l] as const)];
@@ -580,7 +580,7 @@ function Tape() {
               })}
             </tbody>
           </table>
-        ) : <div className="empty">No liquidations or block prints since the stream started</div>}
+        ) : <div className="empty">Liquidations and block prints unavailable from MT5.</div>}
       </div>
     </>
   );
@@ -596,7 +596,7 @@ export { KV };
 function Stats() {
   const m = useStore((s) => s.mkt);
   const showState = () => m?.state_preview && setState({ modal: { kind: "state", data: { symbol: m.symbol, preview: m.state_preview } } });
-  if (!m) return <><Ph code="DES">Derivatives and flow</Ph><div className="empty">Loading…</div></>;
+  if (!m) return <><Ph code="DES">Broker data</Ph><div className="empty">Derivatives and taker flow unavailable from MT5.</div></>;
   const t = m.ticker, st = m.state_preview?.state || {}, dv = st.derivatives || {}, ob = st.order_book || {}, of = st.order_flow || {};
   const fr = isNum(t.fundingRate) ? 100 * t.fundingRate : null;
   const collecting = <span className="muted">collecting…</span>;
@@ -623,7 +623,7 @@ function Stats() {
             ["Stream coverage", `${of.stream_coverage_minutes ?? "—"} min`],
           ]} /></div>
           <div><div className="colh">Book, volatility, context</div><KV rows={[
-            ["Spread", ob.available === false ? "stale" : `${fx(ob.spread_bp, 2)} bp`],
+             ["Spread", `${fx(m.state_preview?.meta?.broker_spread_bp, 2)} bp`],
             ["Depth ≤10bp B/A", ob.available === false ? "—" : `${usd(ob.bid_depth_within_10bp_usd)} / ${usd(ob.ask_depth_within_10bp_usd)}`],
             ["24h range pos", isNum(st.range_position_24h_0_to_1) ? fx(st.range_position_24h_0_to_1, 2) : "—", "0 = at 24h low, 1 = at high; outside 0..1 = breakout"],
             ["BTC 1h / 4h", st.cross_market?.btc_return_1h_pct !== undefined ? `${sg(st.cross_market.btc_return_1h_pct, 2, "%")} / ${sg(st.cross_market.btc_return_4h_pct, 2, "%")}` : "—"],

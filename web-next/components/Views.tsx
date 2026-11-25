@@ -123,8 +123,8 @@ export function EvalView() {
     ["ρ(EV, realised R)", sg(edge.spearman_ev_vs_realised_r, 3), `n = ${edge.n || 0} side-decisions`],
     ["Strict signals R", sg(edge.strict_signals_mean_r, 3), `n = ${edge.strict_signals_n || 0} · win ${pct(edge.strict_signals_win_rate)}`],
     ["Explore signals R", sg(edge.exploration_signals_mean_r, 3), `n = ${edge.exploration_signals_n || 0} · win ${pct(edge.exploration_signals_win_rate)}`],
-    [`${venue.name === "demo" ? "Demo" : "Testnet"} net PnL`, <span key="p" className={ud(t.net_pnl_usdt)}>{sg(t.net_pnl_usdt)}</span>,
-      t.realism_trades ? `${t.closed} trades · Bybit ${sg(t.venue_pnl_usdt)} − realism ${fx(t.realism_adj_usdt)}` : `${t.closed} trades · from Bybit closed-PnL`],
+    ["Broker net PnL", <span key="p" className={ud(t.net_pnl_usdt)}>{sg(t.net_pnl_usdt)} {t.currency || ""}</span>,
+       `${t.closed} trades · native broker deal history`],
   ];
   const qr = (b: any, k = "brier") => b && b.n ? (
     <tr key={b.name}><td className="amb">{b.name}</td><td className="r">{b.n}</td><td className="r">{fx(b[k], 4)}</td><td className="r">{fx(b[k + "_climatology"], 4)}</td><td className="r">{fx(b[k + "_uniform"], 4)}</td>
@@ -178,20 +178,20 @@ export function EvalView() {
           ["Latency p99", isNum(ops.latency_ms_p99) ? fx(ops.latency_ms_p99, 0) + " ms" : "—"], ["Input tokens mean / max", `${fx(ops.input_tokens_mean, 0)} / ${ops.input_tokens_max ?? "—"}`],
           ["Retried", ops.retried_requests], ["Policy actions", Object.entries<any>(m.policy.actions).map(([k, v]) => `${k} ${v}`).join(", ") || "—"],
         ]} /></Panel>
-        <Panel code="PNL" title={`${venue.label} trading · Bybit closed-PnL, every fill${t.realism_trades ? " · cost realism" : ""}`} tight>{t.closed ? <KV rows={[
-          ["Closed trades", t.closed], ["Net PnL (after fees)", <span key="n" className={ud(t.net_pnl_usdt)}>{sg(t.net_pnl_usdt)} USDT</span>], ["Fees", `${fx(t.fees_usdt)} USDT`],
+        <Panel code="PNL" title="Broker trading · actual deal P&L" tight>{t.closed ? <KV rows={[
+          ["Closed trades", t.closed], ["Net PnL (after fees)", <span key="n" className={ud(t.net_pnl_usdt)}>{sg(t.net_pnl_usdt)} {t.currency || "—"}</span>], ["Fees", `${fx(t.fees_usdt)} ${t.currency || "—"}`],
           ...(t.realism_trades ? [
             ["Bybit-reported PnL", `${sg(t.venue_pnl_usdt)} USDT`, "Demo closed-PnL before re-booking"],
             ["Realism charge", `${fx(t.realism_adj_usdt)} USDT`, `${t.realism_trades} trades · slippage vs mainnet book walk + fee schedule + funding`],
             ["Funding", `${sg(t.funding_usdt)} USDT`, "Mainnet funding settlements held through; + = paid"],
           ] as [string, React.ReactNode, string][] : []),
           ["Win rate", fx(t.win_rate, 3)], ["Profit factor", fx(t.profit_factor, 2)], ["Avg realised R", sg(t.avg_r, 3), "PnL ÷ (qty × |entry − live stop|)"], ["Avg predicted EV", sg(t.avg_predicted_ev_r, 3) + "R"],
-          ["Max drawdown", `${fx(t.max_drawdown_usdt)} USDT`],
+          ["Max drawdown", `${fx(t.max_drawdown_usdt)} ${t.currency || "—"}`],
           ["By mode", Object.entries<any>(t.by_mode || {}).map(([k, v]) => `${k} ${v.n} · ${sg(v.pnl)} · win ${(100 * v.win_rate).toFixed(0)}%`).join(" | ") || "—"],
           ["Exit reasons", Object.entries<any>(t.by_reason).map(([k, v]) => `${k} ${v}`).join(", ")],
         ]} /> : <div className="empty">No closed {venue.name} trades yet</div>}</Panel>
         <Panel code="EXEC" title={`Execution quality · ${venue.name} fills`} tight><KV rows={[
-          ["Entry slippage", dist(ex.entry_slip_bp), venue.demo ? "Booked: worse of the demo fill and the mainnet book walk; + = worse" : "Fill vs best testnet price at order time; + = worse"],
+          ["Entry slippage", dist(ex.entry_slip_bp), "Fill vs broker quote at order time; + = worse"],
           ...(ex.venue_entry_slip_bp ? [["Entry slippage (Bybit)", dist(ex.venue_entry_slip_bp), "Demo fill as Bybit reported it"]] as [string, React.ReactNode, string][] : []),
           ...(Object.keys(ex.maker_fill_check || {}).length ? [["Maker fills", Object.entries<any>(ex.maker_fill_check).map(([k, v]) => `${k} ${v}`).join(" · "), "through = mainnet traded past our price (real fill likely) · touch = queue-dependent"]] as [string, React.ReactNode, string][] : []),
           ...(Object.keys(ex.tp_fill_check || {}).length ? [["Target fills", Object.entries<any>(ex.tp_fill_check).map(([k, v]) => `${k} ${v}`).join(" · "), "same check for resting take-profits"]] as [string, React.ReactNode, string][] : []),
@@ -289,11 +289,11 @@ export function TradesView() {
   return (
     <main className="view on">
       <section className="pnl" style={{ marginBottom: 4, overflow: "visible" }}>
-        <div className="ph"><PhIcon code="RUNS" />Test run<span className="ph-r">PnL from Bybit closed-PnL · signals and skill from mainnet labels</span></div>
+        <div className="ph"><PhIcon code="RUNS" />Test run<span className="ph-r">Broker deal P&L · source-scoped forecasts and labels</span></div>
         {runs ? <RunPicker runs={runs.runs} overall={runs.overall} sel={run} onSel={setRun} /> : <div className="empty">Loading runs…</div>}
       </section>
       <section className="pnl">
-        <div className="ph"><PhIcon code="TRD" />Bot trades · {run ? `Run ${run}` : "all runs"} · {venue.label.toLowerCase().replace("bybit", "Bybit")}<span className="ph-r">P&amp;L, fees and exit price summed from every Bybit closed-PnL row</span></div>
+        <div className="ph"><PhIcon code="TRD" />Bot trades · {run ? `Run ${run}` : "current MT5 account"}<span className="ph-r">P&amp;L and fees from broker deals · lots and account currency shown per trade</span></div>
         <div className="pb tight scroll">
           {!ts ? <div className="empty">Loading…</div> : !ts.length ? <div className="empty">No trades yet. They appear once a model key is set and auto-trade is on.</div> : (
             <table className="t">
@@ -308,12 +308,12 @@ export function TradesView() {
                     <tr key={t.id}>
                       <td className="amb">{t.run_id ?? "—"}</td><td className="muted">{dt(t.opened_ts)}</td><td className="sym"><Sym symbol={t.symbol} size={14} /></td><td><span className={`tag ${t.side}`}>{t.side}</span></td>
                       <td>{mode === "exploration" ? <span className="tag xp">explore</span> : mode === "strict" ? <span className="tag amb">strict</span> : ""}</td>
-                      <td className="r">{t.qty}{partial && <span className="tag part" data-tip={`IOC filled ${t.qty} of ${t.requested_qty}`}> partial</span>}</td>
+                       <td className="r">{t.qty} {t.venue === "mt5" ? "lots" : "units"}{partial && <span className="tag part" data-tip={`IOC filled ${t.qty} of ${t.requested_qty}`}> partial</span>}</td>
                       <td className="r muted">{t.ref_price ?? "—"}</td><td className="r">{t.entry_price ?? "—"}</td><td className={`r ${ud(-(t.entry_slip_bp ?? 0))}`}>{isNum(t.entry_slip_bp) ? sg(t.entry_slip_bp, 1) : "—"}</td>
                       <td className="r">{t.tp_price}</td><td className="r">{t.sl_price}</td>
                       <td>{t.status}</td><td>{t.close_reason || ""}</td><td className="r">{isNum(t.exit_price) ? Number(t.exit_price).toPrecision(8) : "—"}</td>
                       <td className={`r ${ud(-(t.exit_slip_bp ?? 0))}`}>{isNum(t.exit_slip_bp) ? sg(t.exit_slip_bp, 1) : "—"}</td><td className="r">{t.exit_fills ?? "—"}</td>
-                      <td className={`r ${ud(t.realized_pnl)}`}>{sg(t.realized_pnl)}</td><td className="r">{fx(t.fees, 3)}</td><td className={`r ${ud(r)}`}>{sg(r)}</td><td className="r">{sg(t.ev_r, 3)}</td>
+                       <td className={`r ${ud(t.realized_pnl)}`}>{sg(t.realized_pnl)} {t.currency || "USDT"}</td><td className="r">{fx(t.fees, 3)} {t.currency || "USDT"}</td><td className={`r ${ud(r)}`}>{sg(r)}</td><td className="r">{sg(t.ev_r, 3)}</td>
                       <td>{t.decision_id > 0 && <a href="#" onClick={(e) => { e.preventDefault(); openDecision(t.decision_id); }}>#{t.decision_id}</a>}</td>
                     </tr>
                   );

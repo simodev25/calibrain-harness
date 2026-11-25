@@ -24,7 +24,7 @@ if (!existsSync(vpy)) {
   run(py, [...pyArgs, "-m", "venv", venv]);
 }
 run(vpy, ["-m", "pip", "install", "--quiet", "--upgrade", "pip"]);
-run(vpy, ["-m", "pip", "install", "--quiet", "aiohttp>=3.10", "pyinstaller>=6.10"]);
+run(vpy, ["-m", "pip", "install", "--quiet", "-r", path.join(repo, "requirements.txt"), "pyinstaller>=6.10"]);
 
 const out = path.join(desktop, "backend-dist");
 rmSync(path.join(out, "ctb-backend"), { recursive: true, force: true });

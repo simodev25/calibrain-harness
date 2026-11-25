@@ -8,15 +8,15 @@ const overviewRequests = createRequestGate(), decisionRequests = createRequestGa
 
 export async function loadOverview() {
   const current = overviewRequests.start();
-  const previous = getState().ov?.settings.model_id;
+  const previous = getState().ov?.settings;
   const ov = await api("/api/overview");
   if (!current()) return;
-  const changed = !!previous && previous !== ov.settings.model_id;
+  const changed = !!previous && (previous.model_id !== ov.settings.model_id || previous.market_id !== ov.settings.market_id);
   setState((s) => ({
     ov,
-    symbol: s.symbol ?? ov.settings.symbols[0],
+    symbol: ov.settings.symbols.includes(s.symbol) ? s.symbol : ov.settings.symbols[0],
     tf: s.ov ? s.tf : String(ov.settings.decision_tf_minutes),
-    ...(changed ? { decisions: [], latest: {} } : {}),
+    ...(changed ? { decisions: [], latest: {}, mkt: null, ticks: {}, book: null, mon: null, perf: {} } : {}),
   }));
   if (changed) await loadDecisions();
 }
@@ -24,21 +24,24 @@ export async function loadMonitor() {
   setState({ mon: await api("/api/monitor") });
 }
 export async function loadMarket() {
-  const { symbol, tf } = getState();
+  const { symbol, tf, ov } = getState();
   if (!symbol) return;
-  const mkt = await api(`/api/market/${symbol}?tf=${tf}`);
+  const mkt = await api(`/api/market/${encodeURIComponent(symbol)}?tf=${tf}`);
   // drop a stale response if the user switched symbol/timeframe meanwhile
-  if (getState().symbol === mkt.symbol && getState().tf === mkt.tf) setState({ mkt });
+  if (getState().symbol === mkt.symbol && getState().tf === mkt.tf &&
+      getState().ov?.settings.market_id === ov?.settings.market_id) setState({ mkt });
 }
 export async function loadDecisions() {
   const current = decisionRequests.start();
   const modelId = getState().ov?.settings.model_id;
+  const marketId = getState().ov?.settings.market_id;
   const q = new URLSearchParams({ limit: "400" });
   if (modelId) q.set("model_id", modelId);
   const rows = await api<any[]>("/api/decisions?" + q);
-  if (!current() || (modelId && modelId !== getState().ov?.settings.model_id)) return;
+  if (!current() || (modelId && modelId !== getState().ov?.settings.model_id) ||
+      marketId !== getState().ov?.settings.market_id) return;
   const selected = getState().ov?.settings.model_id;
-  const decisions = rows.filter((d) => !selected || d.model_id === selected);
+  const decisions = rows.filter((d) => (!selected || d.model_id === selected) && (!marketId || d.market_id === marketId));
   const latest: Record<string, any> = {};
   for (const d of decisions) if (!latest[d.symbol] && !d.probe) latest[d.symbol] = d;
   setState({ decisions, latest });

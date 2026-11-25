@@ -107,3 +107,45 @@ test("evaluation request gate rejects older requests and invalidates unmounted f
   assert.equal(recent(), false);
   assert.equal(gate.start()(), true);
 });
+
+test("MT5 controls identify the venue and never offer Bybit", () => {
+  setState({ ov: { settings: { ...settings, venue_name: "mt5", market_id: "mt5:A" }, mt5: { read_only: true } } });
+  const html = renderToStaticMarkup(React.createElement(ControlBar));
+  assert.match(html, /MT5 Demo/);
+  assert.doesNotMatch(html, /Bybit|testnet/i);
+});
+
+test("account switch clears foreign signal and market caches even for the same model", async () => {
+  setState({ ov: { settings: { ...settings, market_id: "mt5:A" } },
+    decisions: [{ id: 1 }], latest: { "EURUSD.pro": { id: 1 } },
+    mkt: { symbol: "EURUSD.pro" }, ticks: { "EURUSD.pro": { last: "1.1" } } });
+  const oldFetch = global.fetch;
+  global.fetch = async (url) => {
+    if (url === "/api/overview") return Response.json({ settings: { ...settings, market_id: "mt5:B" } });
+    if (url.startsWith("/api/decisions?")) return Response.json([]);
+    throw new Error(`Unexpected URL ${url}`);
+  };
+  try {
+    await loadOverview();
+    assert.deepEqual(getState().latest, {});
+    assert.equal(getState().mkt, null);
+    assert.deepEqual(getState().ticks, {});
+  } finally { global.fetch = oldFetch; }
+});
+
+test("MT5 account renders lots and account currency, unavailable panels are explicit", () => {
+  // Browser-only canvas library is outside this server-rendered panel test.
+  const chartPath = require.resolve("../components/Charts.tsx");
+  require.cache[chartPath] = { id: chartPath, filename: chartPath, loaded: true,
+    exports: { IndicatorsMenu: () => null, PerfChart: () => null, PerfLegend: () => null, PriceChart: () => null } };
+  const { MonitorView } = require("../components/Monitor.tsx");
+  setState({ symbol: "EURUSD.pro", ov: { settings: { ...settings, venue_name: "mt5" },
+    kairos: {}, data: {}, mt5: { read_only: true }, account: { wallet: { currency: "EUR", equity: 10000 },
+      currency: "EUR", positions: [{ ticket: 1, symbol: "EURUSD.pro", size: .1, side: "long", owned: false }],
+      open_orders: 0 } }, mon: { rows: [] }, mkt: null, decisions: [], latest: {} });
+  const html = renderToStaticMarkup(React.createElement(MonitorView, { hidden: true }));
+  assert.match(html, /EUR/);
+  assert.match(html, /lots/);
+  assert.match(html, /unavailable/i);
+  assert.doesNotMatch(html, /USDT|Bybit|testnet/i);
+});

@@ -78,10 +78,10 @@ export function Sym({ symbol, size = 16, full = false }: { symbol: string; size?
   return <span className="symcell"><CoinLogo symbol={symbol} size={size} /><span>{full ? symbol : symbol.replace(/USDT$/, "")}</span></span>;
 }
 
-/** Bybit mark; Demo / Testnet are told apart by the label next to it. */
+/** Neutral terminal venue badge. */
 export function VenueLogo({ size = 16 }: { size?: number }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className="venue-logo" src="/venue-bybit.svg" width={size} height={size} alt="" aria-hidden="true" />;
+  return <span className="venue-logo" style={{ fontSize: size * .6 }} aria-hidden="true">MT5</span>;
 }
 
 /** On/off switch. A real button with role=switch, so it works with the keyboard and screen readers. */

@@ -379,7 +379,8 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
         tw.append(f"decision_id IN (SELECT id FROM decisions WHERE {w})")
         tp.extend(params)
     trades = db.query("SELECT * FROM trades WHERE " + " AND ".join(tw) + " ORDER BY closed_ts", tp)
-    tb: dict[str, Any] = {"closed": len(trades)}
+    currencies = {t.get("currency") or "USDT" for t in trades}
+    tb: dict[str, Any] = {"closed": len(trades), "currency": next(iter(currencies)) if len(currencies) == 1 else None}
     if trades:
         pnl = [t["realized_pnl"] or 0 for t in trades]
         rs = [t["r_mult"] if t.get("r_mult") is not None else (t["realized_pnl"] or 0) / t["risk_usd"] for t in trades if t.get("r_mult") is not None or t.get("risk_usd")]

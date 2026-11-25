@@ -2,7 +2,7 @@
   "name": "calibrain-harness",
   "productName": "Calibrain Harness",
   "version": "0.2.0",
-  "description": "Calibrain Harness: a crypto perp trading research terminal (Bybit Demo / Testnet only)",
+  "description": "Calibrain Harness: demo-only MT5 MCP research terminal with OpenRouter",
   "author": "Calibrain Harness",
   "license": "SEE LICENSE IN ../LICENSE",
   "private": true,

@@ -388,6 +388,10 @@ class Settings:
 
     def set_strategy(self, updates: dict) -> dict[str, str]:
         """Validate and apply strategy settings; returns the env lines to persist."""
+        if self.venue == "mt5":
+            if (updates.get("entry_mode", "taker") != "taker" or updates.get("direction_source", "model") != "model"
+                    or any(k in updates for k in ("maker_wait_s", "min_depth_mult", "be_trigger_r"))):
+                raise ValueError("MT5 supports taker entries, model direction and fixed native SL/TP only")
         env: dict[str, str] = {}
         for k, v in updates.items():
             if k not in self.STRATEGY_ENV:
@@ -471,18 +475,31 @@ EDITABLE: dict[str, tuple] = {
     "kairos_timeout_s": ("CTB_KAIROS_TIMEOUT_S", "float", 5, 600, _G_MODEL, "Request timeout s", ""),
 }
 RESTART_SETTINGS = {"venue"}
+MT5_UNSUPPORTED = {"venue", "cost_realism", "taker_fee_bp", "maker_fee_bp", "max_leverage", "max_notional_usdt",
+                   "max_testnet_spread_bp", "max_venue_divergence_bp", "max_entry_slip_bp", "exit_mode",
+                   "backstop_mult", "exit_chase_step_bp", "exit_chase_max_bp", "tpsl_trigger", "be_offset_bp",
+                   "dd_throttle_pct"}
+EDITABLE.update({
+    "mt5_commission_bp": ("CTB_MT5_COMMISSION_BP", "float", 0, 100, _G_VENUE, "MT5 round-trip commission bp",
+                          "Explicit broker estimate; unknown blocks execution. Spread is observed separately."),
+    "mt5_max_margin_pct": ("CTB_MT5_MAX_MARGIN_PCT", "float", 1, 90, _G_RISK, "Max allocated margin %",
+                           "Total broker margin after an entry, as a share of equity"),
+})
 
 
 def config_view(s: "Settings") -> dict:
+    editable = {k: v for k, v in EDITABLE.items() if s.venue != "mt5" or k not in MT5_UNSUPPORTED}
     return {"fields": [{"k": k, "env": e[0], "kind": e[1], "min": e[2], "max": e[3], "group": e[4], "label": e[5], "help": e[6],
-                        "choices": list(e[7]) if len(e) > 7 else None, "restart": k in RESTART_SETTINGS} for k, e in EDITABLE.items()],
-            "values": {k: getattr(s, k) for k in EDITABLE}}
+                        "choices": list(e[7]) if len(e) > 7 else None, "restart": k in RESTART_SETTINGS} for k, e in editable.items()],
+            "values": {k: getattr(s, k) for k in editable}}
 
 
 def parse_config(s: "Settings", updates: dict) -> dict:
     """Validate UI edits -> {key: typed value}, only for values that differ. Raises ValueError."""
     out = {}
     for k, v in updates.items():
+        if s.venue == "mt5" and k in MT5_UNSUPPORTED:
+            raise ValueError(f"{k} is not supported by MT5 execution")
         if k not in EDITABLE:
             raise ValueError(f"{k} is not an editable setting")
         env, kind, lo, hi, _g, label, *_rest = EDITABLE[k]
@@ -540,6 +557,8 @@ def load_settings() -> Settings:
     s = Settings()
     s.venue, s.trading_enabled, s.entry_mode, s.exit_mode = "mt5", False, "taker", "exchange"
     s.market_id = "mt5:unbound"
+    s.direction_source, s.be_trigger_r = "model", 0
+    s.mt5_max_margin_pct = _f("CTB_MT5_MAX_MARGIN_PCT", 20.)
     raw = os.environ.get("CTB_MT5_SYMBOLS")
     if raw is not None:
         s.symbols = [x.strip() for x in raw.split(",") if x.strip()]

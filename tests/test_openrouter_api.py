@@ -16,7 +16,7 @@ async def serve(tmp_path, monkeypatch, check):
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-private-123456789")
     monkeypatch.setenv("CTB_OPENROUTER_MODEL", "typesafe/jev-1.14")
     monkeypatch.setattr(engine_mod, "save_env", lambda updates: config.save_env(updates, tmp_path / ".env"))
-    engine = Engine(Settings(db_path=tmp_path / "api.db"))
+    engine = Engine(Settings(db_path=tmp_path / "api.db", venue="mt5", market_id="mt5:test", symbols=["EURUSD.pro"]))
     engine.session = Session(Reply(200, {"model": "typesafe/jev-1.14",
                                         "answers": {"is_check": {"type": "noul", "noul": 1}}, "usage": {}}))
     engine.kairos = SystemOneClient(engine.s.model_spec, engine.session)
@@ -39,7 +39,8 @@ def test_keys_and_overview_expose_only_openrouter_and_never_secrets(tmp_path, mo
         assert keys["openrouter"]["set"] is True
         assert keys["openrouter"]["hint"] == "…6789"
         assert "kairos" not in keys and "jev" not in keys
-        assert set(keys["bybit_venues"]) == {"demo", "testnet"}
+        assert "bybit" not in keys and "bybit_venues" not in keys
+        assert keys["mt5"]["connected"] is False
         overview = await (await client.get("/api/overview")).json()
         settings = overview["settings"]
         assert settings["model_provider"] == "openrouter"
@@ -87,7 +88,7 @@ def test_current_evaluation_defaults_and_historical_run_scope(tmp_path, monkeypa
         engine.db.update("runs", historical["id"], {"config_json": {**historical["config_json"], "model_id": "typesafe/jev-1.13"}})
         for model_id, run_id in [("typesafe/jev-1.14", 99), ("typesafe/jev-1.13", historical["id"])]:
             engine.db.insert("decisions", {"ts": 1, "symbol": "BTCUSDT", "model_provider": "openrouter",
-                                           "model_id": model_id, "run_id": run_id, "request_bytes": 100, "decision_tf": "5",
+                                           "model_id": model_id, "market_id": engine.s.market_id, "run_id": run_id, "request_bytes": 100, "decision_tf": "5",
                                            "parsed_json": {"direction": {"p": 0.5}}})
         m = await (await client.get("/api/metrics")).json()
         assert m["generated_from"]["model_id"] == "typesafe/jev-1.14"
@@ -119,7 +120,7 @@ def test_live_signal_history_does_not_relabel_an_old_model_as_current(tmp_path, 
     async def check(client, engine):
         for model_id in ("typesafe/jev-1.14", "typesafe/jev-1.13"):
             engine.db.insert("decisions", {"ts": 1, "symbol": "BTCUSDT", "model_provider": "openrouter",
-                                           "model_id": model_id, "decision_json": {}})
+                                           "model_id": model_id, "market_id": engine.s.market_id, "decision_json": {}})
         rows = await (await client.get("/api/decisions")).json()
         assert len(rows) == 1
         assert rows[0]["model_id"] == "typesafe/jev-1.14"

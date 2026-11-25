@@ -13,7 +13,6 @@ from typing import Any
 
 from aiohttp import web
 
-from .broker.bybit_rest import BybitError
 from .config import (HOME, ROOT, TF_PROFILES, config_env, config_view, key_hint, load_settings, parse_config,
                      save_env)
 from .engine import Engine
@@ -23,7 +22,6 @@ from .evaluation import validation as validation_mod
 from .market.store import TIMEFRAMES
 from . import runs as runs_mod
 from . import universe as universe_mod
-from .broker.venue import VENUES
 
 log = logging.getLogger("ctb.server")
 NEXT_OUT = Path(os.environ["CTB_UI_DIR"]) if os.environ.get("CTB_UI_DIR") else ROOT / "web-next" / "out"
@@ -94,6 +92,21 @@ def make_app(engine: Engine) -> web.Application:
     routes = web.RouteTableDef()
     open_sockets: set[web.WebSocketResponse] = set()
 
+    def mt5_status() -> dict:
+        mcp, ex = engine.mcp, engine.executor
+        account = ex.account if ex else engine.store.context.get("broker_account", {})
+        return {"connected": bool(mcp and mcp.connected), "market_id": s.market_id,
+                "mode": account.get("mode"), "currency": account.get("currency"),
+                "hedging": account.get("hedging"), "read_only": account.get("read_only", True),
+                "can_trade": bool(ex and not ex.execution_blocker()),
+                "error": (ex.sync_error if ex else None) or (mcp.error if mcp else engine.mt5_error),
+                "execution_blocker": ex.execution_blocker() if ex else "MT5 executor unavailable",
+                "capabilities": sorted(mcp.tools) if mcp else []}
+
+    @routes.get("/api/mt5")
+    async def mt5(_: web.Request) -> web.Response:
+        return j(mt5_status())
+
     @routes.get("/")
     async def index(_: web.Request) -> web.StreamResponse:
         if (NEXT_OUT / "index.html").exists():
@@ -124,13 +137,15 @@ def make_app(engine: Engine) -> web.Application:
                        "budget_per_hour": engine.budget.per_hour, "news_requests_last_hour": engine.news_budget.used(),
                        "last_error": engine.last_decision_error, "probe_rate": engine.probe_rate, "inflight": sorted(engine.inflight)},
             "account": ex.account_view() if ex else None,
-            "executor_error": (ex.sync_error if ex else f"no Bybit {s.venue} keys configured"),
-            "labelled_total": (engine.db.one("SELECT COUNT(*) n FROM decisions WHERE label_json IS NOT NULL") or {}).get("n", 0),
+            "mt5": mt5_status(),
+            "executor_error": (ex.sync_error if ex else engine.mt5_error),
+            "labelled_total": (engine.db.one("SELECT COUNT(*) n FROM decisions WHERE label_json IS NOT NULL AND market_id=?",
+                                             (s.market_id,)) or {}).get("n", 0),
         })
 
     @routes.get("/api/market/{symbol}")
     async def market(req: web.Request) -> web.Response:
-        sym = req.match_info["symbol"].upper()
+        sym = req.match_info["symbol"]
         if sym not in engine.store.state:
             return j({"error": "unknown symbol"}, 404)
         tf = req.query.get("tf", s.decision_tf)
@@ -141,9 +156,10 @@ def make_app(engine: Engine) -> web.Application:
         preview = engine.latest_state.get(sym)
         return j({
             "symbol": sym, "tf": tf, "bars": bars, "ticker": st.ticker, "testnet_ticker": st.testnet_ticker,
-            "book": {"bids": st.bids[:15], "asks": st.asks[:15], "age_s": time.time() - st.book_ts if st.book_ts else None},
-            "flow": {"5m": st.flow_window(5), "15m": st.flow_window(15), "60m": st.flow_window(60)},
-            "liquidations": {"15m": st.liq_window(15), "60m": st.liq_window(60), "recent": list(st.liquidations)[-20:]},
+            "source": "mt5", "volume_unit": "ticks",
+            "book": {"available": False, "bids": [], "asks": [], "age_s": None},
+            "flow": {"available": False, "5m": None, "15m": None, "60m": None},
+            "liquidations": {"available": False, "15m": None, "60m": None, "recent": []},
             "oi_history": st.oi_history[-96:], "ls_ratio": st.ls_ratio[-48:], "funding_history": st.funding_history[-21:],
             "instrument": st.instrument, "state_preview": preview,
             "news": [n for n in engine.store.context.get("news", []) if sym in n["symbols"] or n["market_wide"]][:20],
@@ -153,10 +169,10 @@ def make_app(engine: Engine) -> web.Application:
     async def decisions(req: web.Request) -> web.Response:
         sym = req.query.get("symbol")
         limit = min(int(req.query.get("limit", 100)), 1000)
-        where = "probe IS NULL AND model_provider=? AND model_id=?" + (" AND symbol=?" if sym else "")
-        params = [s.model_provider, req.query.get("model_id") or s.model_id]
+        where = "probe IS NULL AND model_provider=? AND model_id=? AND market_id=?" + (" AND symbol=?" if sym else "")
+        params = [s.model_provider, req.query.get("model_id") or s.model_id, s.market_id]
         rows = engine.db.query(f"SELECT id, ts, symbol, action, decision_json, latency_ms, error_kind, error_msg, issues_json, parsed_json, "
-                               f"price, sl_bp, tp_bp, horizon_min, label_json, probe, qset_version, model_provider, model_id "
+                               f"price, sl_bp, tp_bp, horizon_min, label_json, probe, qset_version, model_provider, model_id, market_id "
                                f"FROM decisions WHERE {where} ORDER BY id DESC LIMIT ?", params + ([sym] if sym else []) + [limit])
         return j([engine._decision_view(r) for r in rows])
 
@@ -174,7 +190,7 @@ def make_app(engine: Engine) -> web.Application:
         run = req.query.get("run")
         if run:
             return j(engine.db.query("SELECT * FROM trades WHERE run_id=? ORDER BY id DESC LIMIT 1000", (int(run),)))
-        return j(engine.db.query("SELECT * FROM trades ORDER BY id DESC LIMIT 1000"))
+        return j(engine.db.query("SELECT * FROM trades WHERE market_id=? ORDER BY id DESC LIMIT 1000", (s.market_id,)))
 
     def run_summary(m: dict[str, Any]) -> dict[str, Any]:
         t, e, mq, ops = m["trading"], m.get("edge") or {}, m.get("model_quality") or {}, m["ops"]
@@ -200,7 +216,7 @@ def make_app(engine: Engine) -> web.Application:
             m = await asyncio.to_thread(metrics_mod.compute, engine.db, run_id=r["id"])
             open_n = (engine.db.one("SELECT COUNT(*) n FROM trades WHERE run_id=? AND status IN ('open','opening')", (r["id"],)) or {}).get("n", 0)
             out.append({**r, "current": r["ended_ts"] is None, "open_trades": open_n, **run_summary(m)})
-        m = await asyncio.to_thread(metrics_mod.compute, engine.db)
+        m = await asyncio.to_thread(metrics_mod.compute, engine.db, market_id=s.market_id)
         overall = {"id": None, "name": "Overall", "started_ts": out[0]["started_ts"] if out else None, "ended_ts": None,
                    "open_trades": (engine.db.one("SELECT COUNT(*) n FROM trades WHERE status IN ('open','opening')") or {}).get("n", 0),
                    **run_summary(m)}
@@ -250,7 +266,7 @@ def make_app(engine: Engine) -> web.Application:
         run, model, model_id = evaluation_filters(req)
         since = time.time() - float(hours) * 3600 if hours else None
         m = await asyncio.to_thread(metrics_mod.compute, engine.db, symbol=sym, since_ts=since, decision_tf=tf,
-                                    qset=qset, run_id=run, model=model, model_id=model_id)
+                                    qset=qset, run_id=run, model=model, model_id=model_id, market_id=None if run else s.market_id)
         m["calibration_weights"] = calibration_view(model, model_id, tf)
         m["observations"] = report_mod.observations(m)
         return j(m)
@@ -262,8 +278,8 @@ def make_app(engine: Engine) -> web.Application:
         run, model, model_id = evaluation_filters(req)
         tf = req.query.get("tf") or (None if run else s.decision_tf)
         v = await asyncio.to_thread(validation_mod.compute, engine.db, run_id=run, model=model,
-                                    model_id=model_id, decision_tf=tf)
-        v["filters"] = {"run": run, "model": model, "model_id": model_id, "tf": tf}
+                                    model_id=model_id, decision_tf=tf, market_id=None if run else s.market_id)
+        v["filters"] = {"run": run, "model": model, "model_id": model_id, "tf": tf, "market_id": None if run else s.market_id}
         v["live_cost_model"] = engine.costs.outcome_costs()
         v["calibration"] = calibration_view(model, model_id, tf)
         return j(v)
@@ -284,8 +300,10 @@ def make_app(engine: Engine) -> web.Application:
     @routes.get("/api/report")
     async def report(req: web.Request) -> web.Response:
         run, model, model_id = evaluation_filters(req)
-        m = await asyncio.to_thread(metrics_mod.compute, engine.db, model=model, model_id=model_id, run_id=run)
-        m["validation"] = await asyncio.to_thread(validation_mod.compute, engine.db, run_id=run, model=model, model_id=model_id)
+        m = await asyncio.to_thread(metrics_mod.compute, engine.db, model=model, model_id=model_id, run_id=run,
+                                    market_id=None if run else s.market_id)
+        m["validation"] = await asyncio.to_thread(validation_mod.compute, engine.db, run_id=run, model=model, model_id=model_id,
+                                                 market_id=None if run else s.market_id)
         view = s.public_view()
         if run:
             historic = engine.db.one("SELECT config_json FROM runs WHERE id=?", (run,))
@@ -303,15 +321,19 @@ def make_app(engine: Engine) -> web.Application:
     @routes.post("/api/trading")
     async def trading(req: web.Request) -> web.Response:
         body = await req.json()
-        enabled = bool(body.get("enabled"))
+        if not isinstance(body, dict) or not isinstance(body.get("enabled"), bool):
+            return j({"error": "enabled must be a boolean"}, 400)
+        enabled = body["enabled"]
         if enabled and engine.model_recovery:
             return j({"error": "historical trades are in management-only recovery; new trading is disabled"}, 409)
         if enabled and not engine.executor:
-            return j({"error": f"no Bybit {s.venue} keys configured"}, 400)
-        if enabled and engine.executor and engine.executor.halted_reason:
-            if not body.get("clear_halt"):
-                return j({"error": f"halted: {engine.executor.halted_reason}. Send clear_halt=true to resume."}, 409)
-            engine.executor.halted_reason = None
+            return j({"error": "MT5 MCP is unavailable"}, 409)
+        if enabled:
+            await engine.executor.sync()
+            if blocker := engine.executor.execution_blocker():
+                return j({"error": blocker}, 409)
+            if s.kill_file.exists():
+                return j({"error": "kill file is present"}, 409)
         s.trading_enabled = enabled
         engine.emit("event", engine.db.event("warn", "trading_toggled", f"{s.venue} trading {'ENABLED' if enabled else 'disabled'} from dashboard"))
         return j({"trading_enabled": s.trading_enabled})
@@ -321,22 +343,21 @@ def make_app(engine: Engine) -> web.Application:
         body = await req.json()
         if not engine.executor:
             return j({"error": "no executor"}, 400)
-        ok = await engine.executor.close(str(body.get("symbol", "")).upper(), "manual")
+        ok = await engine.executor.close(str(body.get("symbol", "")), "manual")
         return j({"closed": ok})
 
     @routes.post("/api/kill")
     async def kill(_: web.Request) -> web.Response:
-        if engine.executor:
-            await engine.executor.kill("dashboard kill switch")
+        result = await engine.executor.kill("dashboard kill switch") if engine.executor else {"ok": False, "unresolved": ["MT5 unavailable"]}
         s.trading_enabled = False
-        return j({"killed": True})
+        return j({"killed": True, "result": result})
 
     @routes.post("/api/decide")
     async def decide_now(req: web.Request) -> web.Response:
         body = await req.json()
         if engine.model_recovery:
             return j({"error": "historical trades are in management-only recovery; new decisions are disabled"}, 409)
-        sym = str(body.get("symbol", "")).upper()
+        sym = str(body.get("symbol", ""))
         if sym not in engine.store.state:
             return j({"error": "unknown symbol"}, 404)
         if not engine.kairos.configured:
@@ -397,9 +418,7 @@ def make_app(engine: Engine) -> web.Application:
 
     # ---------------------------------------------------------------- every other setting (CONFIG dialog)
     def restart(resume: bool) -> None:
-        overrides = {"CTB_TRADING_ENABLED": os.environ.get("CTB_TRADING_ENABLED", "")}
-        if resume:
-            overrides["CTB_RESUME_TRADING"] = "1"  # a restart we asked for must not silently stop the test
+        overrides = {"CTB_TRADING_ENABLED": "0", "CTB_RESUME_TRADING": "0"}
 
         def reexec() -> None:
             if SUPERVISED:
@@ -423,18 +442,14 @@ def make_app(engine: Engine) -> web.Application:
         """Validate, apply and save settings. Most apply at once (new entries and the next decision use
         them); a venue switch needs that venue's keys, no open bot trades, and restarts the service."""
         body = await req.json()
+        if isinstance(body, dict) and "venue" in body:
+            return j({"error": "MT5 is the only venue; terminal account changes require a backend restart"}, 400)
         try:
             ch = parse_config(s, body if isinstance(body, dict) else {})
         except ValueError as exc:
             return j({"error": str(exc)}, 400)
         if not ch:
             return j({**config_view(s), "unchanged": True})
-        if "venue" in ch:
-            target = ch["venue"]
-            if engine.db.one("SELECT id FROM trades WHERE status IN ('open','opening') LIMIT 1"):
-                return j({"error": f"the bot has open trades on {s.venue}; close them (or use KILL) before switching venue"}, 409)
-            if not all(s.bybit_keys.get(target, ("", ""))):
-                return j({"error": f"no Bybit {target} keys saved yet; add them in KEYS first"}, 409)
         for k, v in ch.items():
             setattr(s, k, v)
         save_env(config_env(ch))
@@ -465,7 +480,8 @@ def make_app(engine: Engine) -> web.Application:
         rows, tape = [], []
         latest = {r["symbol"]: r for r in engine.db.query(
             "SELECT d.symbol, d.ts, d.action, d.error_kind, d.decision_json FROM decisions d "
-            "JOIN (SELECT symbol, MAX(id) mid FROM decisions WHERE probe IS NULL GROUP BY symbol) m ON d.id = m.mid")}
+            "JOIN (SELECT symbol, MAX(id) mid FROM decisions WHERE probe IS NULL AND market_id=? AND model_id=? "
+            "AND model_provider=? GROUP BY symbol) m ON d.id = m.mid", (s.market_id, s.model_id, s.model_provider))}
         for sym in s.symbols:
             st = engine.store[sym]
             t = st.ticker
@@ -522,32 +538,12 @@ def make_app(engine: Engine) -> web.Application:
             "storage": "project" if HOME == ROOT else "app",  # where .env lives (no path: the browser needs no more)
             "openrouter": {**key_hint(s.model_spec.api_key), "model_id": s.model_id},
             "active_model": s.model_id,
-            "bybit": {"api_key": key_hint(s.bybit_api_key), "api_secret": key_hint(s.bybit_api_secret),
-                      "connected": bool(engine.executor and not engine.executor.sync_error),
-                      "error": engine.executor.sync_error if engine.executor else None, "venue": s.venue},
-            "bybit_venues": {v: {"label": vs.label, "keys_url": vs.keys_url, "active": v == s.venue,
-                                 "api_key": key_hint(s.bybit_keys.get(v, ("", ""))[0]),
-                                 "api_secret": key_hint(s.bybit_keys.get(v, ("", ""))[1])} for v, vs in VENUES.items()},
+            "mt5": mt5_status(),
         })
 
     @routes.post("/api/keys/bybit")
     async def keys_bybit(req: web.Request) -> web.Response:
-        body = await req.json()
-        key, secret = str(body.get("api_key", "")).strip(), str(body.get("api_secret", "")).strip()
-        venue = str(body.get("venue") or s.venue).strip().lower()
-        if venue not in VENUES:
-            return j({"error": f"venue must be one of {', '.join(VENUES)}"}, 400)
-        if not key or not secret:
-            return j({"error": "both API key and secret are required"}, 400)
-        try:
-            return j(await engine.set_bybit_keys(key, secret, venue))
-        except BybitError as exc:
-            vs = VENUES[venue]
-            hint = (f" (10003 = key not valid on Bybit {venue.upper()}; create it at {vs.keys_url}"
-                    + (" after switching to Demo Trading" if venue == "demo" else "") + ")") if exc.ret_code in (10003, 10004, 33004) else ""
-            return j({"error": f"Bybit rejected the keys: {exc.ret_code} {exc.ret_msg}{hint}"}, 400)
-        except ValueError as exc:
-            return j({"error": str(exc)}, 409)
+        return j({"error": "Bybit was removed; connect the existing MT5 demo terminal"}, 410)
 
     @routes.post("/api/keys/openrouter")
     async def keys_openrouter(req: web.Request) -> web.Response:
@@ -610,8 +606,10 @@ def make_app(engine: Engine) -> web.Application:
     # ---------------------------------------------------------------- symbol universe
     @routes.get("/api/universe")
     async def universe(_: web.Request) -> web.Response:
-        cands = await universe_mod.candidates(engine.session, engine.store.context.get("universe_all", []), s.symbols, s.max_notional_usdt,
-                                              s.venue_spec.public_rest)
+        try:
+            cands = await universe_mod.candidates(engine.mcp, s.symbols)
+        except Exception as exc:
+            return j({"error": str(exc)}, 503)
         per_sym = s.required_rph(probe_rate=engine.probe_rate) / max(1, len(s.symbols))
         return j({"selected": s.symbols, "candidates": cands, "max_symbols": universe_mod.MAX_SYMBOLS,
                   "budget_per_hour": s.kairos_max_requests_per_hour, "rph_per_symbol": round(per_sym, 2),
@@ -623,8 +621,13 @@ def make_app(engine: Engine) -> web.Application:
         """Change the traded universe. Saved to .env, then the service restarts itself (~15 s) so
         every feed, stream, store and instrument filter is rebuilt for the new list."""
         body = await req.json()
-        syms = [str(x).strip().upper() for x in body.get("symbols") or []]
-        errs = await universe_mod.validate(engine.session, syms, s.venue_spec.public_rest, s.venue)
+        if not isinstance(body, dict) or not isinstance(body.get("symbols"), list) or not all(isinstance(x, str) for x in body["symbols"]):
+            return j({"error": "symbols must be an array of exact broker names"}, 400)
+        syms = [x.strip() for x in body["symbols"]]
+        try:
+            errs = await universe_mod.validate(engine.mcp, syms)
+        except Exception as exc:
+            return j({"error": str(exc)}, 503)
         if errs:
             return j({"error": "; ".join(errs)}, 400)
         open_syms = {r["symbol"] for r in engine.db.query("SELECT symbol FROM trades WHERE status IN ('open','opening')")}
@@ -632,7 +635,7 @@ def make_app(engine: Engine) -> web.Application:
             return j({"error": f"{', '.join(dropped)} still has an open bot trade; close it (or wait for its exit) before removing it"}, 409)
         minutes = s.decision_tf_minutes
         need = int(round(len(syms) * (60 / minutes) * (1 + 3 * engine.probe_rate)))
-        updates = {"CTB_SYMBOLS": ",".join(syms)}
+        updates = {"CTB_MT5_SYMBOLS": ",".join(syms)}
         if need > s.kairos_max_requests_per_hour:
             if not body.get("raise_budget"):
                 return j({"error": f"{len(syms)} symbols on {minutes}m bars need ~{need} Kairos requests/hour; the cap is "
@@ -640,10 +643,10 @@ def make_app(engine: Engine) -> web.Application:
                           "need": need}, 409)
             updates["CTB_KAIROS_MAX_RPH"] = str(need)
         save_env(updates)
-        resume = bool(s.trading_enabled)
+        s.trading_enabled = False
         engine.emit("event", engine.db.event("warn", "symbols", f"universe set to {len(syms)} symbols ({', '.join(syms)}); "
-                                             f"~{need} Kairos req/h; restarting{' (auto-trade resumes)' if resume else ''}"))
-        restart(resume)
+                                             f"~{need} model req/h; restarting with auto-trade off"))
+        restart(False)
         return j({"ok": True, "symbols": syms, "need_rph": need, "restarting": True})
 
     @routes.get("/ws")
@@ -805,8 +808,7 @@ def main() -> None:
         if sys.stdin is not None:
             _stdin_lifeline()
     s = load_settings()
-    if os.environ.pop("CTB_RESUME_TRADING", None) == "1":
-        s.trading_enabled = True  # restart requested by the symbol picker while auto-trade was on
+    os.environ.pop("CTB_RESUME_TRADING", None)
     engine = Engine(s)
     print(f"Calibrain Harness: http://{s.host}:{s.port}  (venue: {s.venue_spec.label}{' + cost realism' if s.shadow_costs else ''}, "
           f"model {s.model_spec.label} ({s.model_spec.model}) key {'set' if s.model_spec.api_key else 'NOT set'}, "
