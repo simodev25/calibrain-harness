@@ -44,7 +44,7 @@ def test_model_smoke_uses_readonly_mt5_and_preserves_exact_symbol(monkeypatch):
     from ctb.kairos.client import KairosError
     clients = []
     class MCP(FeedClient):
-        def __init__(self, command, args, allow_trading):
+        def __init__(self, command, args, allow_trading, *, timezone_name="UTC", timezone_server=""):
             super().__init__()
             assert allow_trading is False
             self.stopped = False

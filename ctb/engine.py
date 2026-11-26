@@ -81,7 +81,8 @@ class Engine:
     async def start(self) -> None:
         self.s.trading_enabled = False
         self.session = aiohttp.ClientSession()
-        self.mcp = Mt5McpClient(self.s.mt5_command, self.s.mt5_args, allow_trading=self.s.mt5_allow_trading)
+        self.mcp = Mt5McpClient(self.s.mt5_command, self.s.mt5_args, allow_trading=self.s.mt5_allow_trading,
+                               timezone_name=self.s.mt5_timezone, timezone_server=self.s.mt5_timezone_server)
         self.feed = Mt5Feed(self.store, self.mcp)
         self.context = ContextFeed(self.store, self.session)
         self.kairos = self._model_client()  # the active classification model (attribute name kept for history)

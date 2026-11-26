@@ -146,6 +146,8 @@ class Settings:
     mt5_allow_trading: bool = field(default_factory=lambda: _b("CTB_MT5_ALLOW_TRADING", False))
     mt5_commission_bp: float | None = field(default_factory=lambda: _optional_commission())
     mt5_max_margin_pct: float = 20.0
+    mt5_timezone: str = field(default_factory=lambda: os.environ.get("CTB_MT5_TIMEZONE", "UTC").strip())
+    mt5_timezone_server: str = field(default_factory=lambda: os.environ.get("CTB_MT5_TIMEZONE_SERVER", "").strip())
     market_id: str | None = None
     account_currency: str | None = None
     # --- markets ---
@@ -259,6 +261,10 @@ class Settings:
     db_path: Path = Path(os.environ.get("CTB_DB_PATH", str(HOME / "data" / "ctb.db")))
     kill_file: Path = HOME / "KILL"
 
+    def __post_init__(self) -> None:
+        from .broker.mt5_clock import BrokerClock
+        BrokerClock(self.mt5_timezone, self.mt5_timezone_server)
+
     @property
     def kairos_api_key(self) -> str:
         # Historical attribute; all new model credentials are OpenRouter credentials.
@@ -366,6 +372,8 @@ class Settings:
             "account_currency": self.account_currency,
             "mt5_allow_trading": self.mt5_allow_trading,
             "mt5_commission_bp": self.mt5_commission_bp,
+            "mt5_timezone": self.mt5_timezone,
+            "mt5_timezone_server": self.mt5_timezone_server,
             "taker_fee_bp": self.taker_fee_bp,
             "maker_fee_bp": self.maker_fee_bp,
             "strategy": self.strategy_view(),

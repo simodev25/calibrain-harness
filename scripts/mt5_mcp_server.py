@@ -17,7 +17,9 @@ def main():
     if not mt5.initialize(terminal, timeout=15000):
         raise RuntimeError(f"Cannot attach to existing MT5 terminal: {mt5.last_error()}")
     try:
-        bridge = Mt5Bridge(mt5, allow_trading=os.environ.get("MT5_ALLOW_TRADING") == "1")
+        bridge = Mt5Bridge(mt5, allow_trading=os.environ.get("MT5_ALLOW_TRADING") == "1",
+                          timezone_name=os.environ.get("MT5_TIMEZONE", "UTC"),
+                          timezone_server=os.environ.get("MT5_TIMEZONE_SERVER", ""))
         server = FastMCP("Calibrain MT5 Demo")
         for name in ("account", "symbols", "symbol_info", "quote", "candles", "positions", "deals", "size_order"):
             server.add_tool(getattr(bridge, name), name=name)

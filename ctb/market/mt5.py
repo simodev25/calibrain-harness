@@ -53,6 +53,8 @@ class Mt5Feed:
 
     async def _bars(self, symbol: str, tf: str, *, warmup: bool = False) -> None:
         raw = await self.client.call("candles", {"symbol": symbol, "timeframe": tf, "count": 1000 if warmup else 3})
+        if raw and raw[0].get("clock_warning"):
+            self.store.record_error(f"mt5_clock:{symbol}:{tf}", "History truncated after DST uncertainty: "+raw[0]["clock_warning"])
         now = int(time.time()*1000)
         st = self.store[symbol]
         previous = max((b.t for b in st.closed_bars(tf)), default=-1)

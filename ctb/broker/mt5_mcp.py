@@ -10,16 +10,19 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 
-def subprocess_env(allow_trading: bool) -> dict[str, str]:
+def subprocess_env(allow_trading: bool, *, timezone_name: str = "UTC", timezone_server: str = "") -> dict[str, str]:
     allowed = {"PATH", "HOME", "USER", "LANG", "LC_ALL", "SYSTEMROOT", "WINDIR", "TEMP", "TMP",
                "APPDATA", "LOCALAPPDATA", "MT5_WINEPREFIX", "MT5_TERMINAL_PATH", "MT5_RUNTIME_ROOT"}
     return {**{k: v for k, v in os.environ.items() if k in allowed},
-            "MT5_ALLOW_TRADING": "1" if allow_trading else "0", "PYTHONUNBUFFERED": "1"}
+            "MT5_ALLOW_TRADING": "1" if allow_trading else "0", "PYTHONUNBUFFERED": "1",
+            "MT5_TIMEZONE": timezone_name, "MT5_TIMEZONE_SERVER": timezone_server}
 
 
 class Mt5McpClient:
-    def __init__(self, command: str, args: list[str], allow_trading: bool = False):
+    def __init__(self, command: str, args: list[str], allow_trading: bool = False, *,
+                 timezone_name: str = "UTC", timezone_server: str = ""):
         self.command, self.args, self.allow_trading = command, args, allow_trading
+        self.timezone_name, self.timezone_server = timezone_name, timezone_server
         self.connected = False
         self.error: str | None = None
         self._task: asyncio.Task | None = None
@@ -40,7 +43,8 @@ class Mt5McpClient:
     async def _run(self) -> None:
         current = None
         try:
-            params = StdioServerParameters(command=self.command, args=self.args, env=subprocess_env(self.allow_trading))
+            params = StdioServerParameters(command=self.command, args=self.args,
+                env=subprocess_env(self.allow_trading, timezone_name=self.timezone_name, timezone_server=self.timezone_server))
             async with stdio_client(params) as (reader, writer):
                 async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=30)) as session:
                     await session.initialize()

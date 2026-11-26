@@ -11,7 +11,8 @@ from ctb.config import load_settings
 
 async def main():
     settings = load_settings()
-    client = Mt5McpClient(settings.mt5_command, settings.mt5_args, allow_trading=False)
+    client = Mt5McpClient(settings.mt5_command, settings.mt5_args, allow_trading=False,
+                         timezone_name=settings.mt5_timezone, timezone_server=settings.mt5_timezone_server)
     try:
         await client.start()
         account = await client.call("account")

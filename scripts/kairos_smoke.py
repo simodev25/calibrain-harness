@@ -33,7 +33,8 @@ async def main(symbol: str, model_id: str | None) -> None:
     # CLI symbol overrides the market list for this disposable process only; never saves .env.
     os.environ["CTB_MT5_SYMBOLS"] = symbol
     s = load_settings()
-    mcp = Mt5McpClient(s.mt5_command, s.mt5_args, allow_trading=False)
+    mcp = Mt5McpClient(s.mt5_command, s.mt5_args, allow_trading=False,
+                      timezone_name=s.mt5_timezone, timezone_server=s.mt5_timezone_server)
     store = MarketStore([symbol])
     feed = Mt5Feed(store, mcp)
     try:

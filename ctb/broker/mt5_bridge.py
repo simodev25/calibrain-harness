@@ -10,10 +10,12 @@ import hashlib
 import math
 import threading
 import time
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 from functools import wraps
 from typing import Any
+
+from .mt5_clock import BrokerClock, ClockConversionError
 
 MAGIC = 261124071
 
@@ -49,8 +51,10 @@ def stepped(value: float, step: float, rounding=ROUND_DOWN) -> float:
 class Mt5Bridge:
     magic = MAGIC
 
-    def __init__(self, sdk, allow_trading: bool = False):
+    def __init__(self, sdk, allow_trading: bool = False, *,
+                 timezone_name: str = "UTC", timezone_server: str = ""):
         self.sdk = sdk
+        self.clock = BrokerClock(timezone_name, timezone_server)
         self.allow_trading = allow_trading is True
         self.lock = threading.RLock()
         self.identity: tuple | None = None
@@ -60,6 +64,7 @@ class Mt5Bridge:
         a, terminal = self.sdk.account_info(), self.sdk.terminal_info()
         if a is None or terminal is None or not terminal.connected:
             raise RuntimeError("MT5 terminal/account is disconnected")
+        self.clock.verify_server(a.server)
         identity = (a.server, a.login)
         if self.identity is None:
             self.identity = identity
@@ -86,7 +91,8 @@ class Mt5Bridge:
                 "hedging": hedging, "currency": a.currency, "balance": a.balance, "equity": a.equity,
                 "profit": a.profit, "margin": a.margin, "free_margin": a.margin_free, "leverage": a.leverage,
                 "can_trade": bool(self.allow_trading and mode == "demo" and hedging and a.trade_allowed and terminal.trade_allowed),
-                "read_only": not self.allow_trading, "connected": True}
+                "read_only": not self.allow_trading, "connected": True,
+                "time_basis": {"timezone": self.clock.zone_name, "server": self.clock.expected_server}}
 
     @locked
     def symbols(self) -> list[dict]:
@@ -106,7 +112,7 @@ class Mt5Bridge:
         if not info.visible:
             if not self.sdk.symbol_select(symbol, True):
                 raise RuntimeError(f"Cannot select broker symbol: {symbol}")
-        return row(info)
+        return self.clock.normalize_row(row(info))
 
     @locked
     def quote(self, symbol: str) -> dict:
@@ -117,10 +123,12 @@ class Mt5Bridge:
         bid, ask = positive(tick.bid, "bid"), positive(tick.ask, "ask")
         if ask < bid:
             raise ValueError("Crossed MT5 quote")
-        stamp = getattr(tick, "time_msc", 0) or tick.time*1000
+        raw_stamp = getattr(tick, "time_msc", 0) or tick.time*1000
+        stamp = round(self.clock.to_utc(raw_stamp/1000)*1000)
         age = time.time()-stamp/1000
         return {"symbol": symbol, "bid": bid, "ask": ask, "last": (bid+ask)/2, "time_ms": stamp,
-                "stale": age > 30 or age < -5, "age_s": age}
+                "stale": age > 30 or age < -5, "age_s": age,
+                "raw_time_ms": raw_stamp, "broker_timezone": self.clock.zone_name}
 
     @locked
     def candles(self, symbol: str, timeframe: str, count: int = 1000,
@@ -132,15 +140,31 @@ class Mt5Bridge:
             raise ValueError("Unsupported timeframe or candle count")
         tf = getattr(self.sdk, frames[timeframe])
         if start_ms is not None and end_ms is not None:
-            values = self.sdk.copy_rates_range(symbol, tf, datetime.fromtimestamp(start_ms/1000, timezone.utc),
-                                               datetime.fromtimestamp(end_ms/1000, timezone.utc))
+            values = self.sdk.copy_rates_range(symbol, tf,
+                datetime.fromtimestamp(self.clock.from_utc(start_ms/1000), timezone.utc),
+                datetime.fromtimestamp(self.clock.from_utc(end_ms/1000), timezone.utc))
         else:
             values = self.sdk.copy_rates_from_pos(symbol, tf, 0, count)
         if values is None:
             raise RuntimeError(f"MT5 history unavailable for {symbol}")
-        return [{"time": int(x["time"]), "open": float(x["open"]), "high": float(x["high"]),
-                 "low": float(x["low"]), "close": float(x["close"]), "tick_volume": int(x["tick_volume"]),
-                 "real_volume": int(x["real_volume"]), "spread_points": int(x["spread"])} for x in values]
+        result, warning, cutoff = [], None, None
+        for x in values:
+            native = {"time": int(x["time"]), "open": float(x["open"]), "high": float(x["high"]),
+                      "low": float(x["low"]), "close": float(x["close"]), "tick_volume": int(x["tick_volume"]),
+                      "real_volume": int(x["real_volume"]), "spread_points": int(x["spread"])}
+            try:
+                result.append(self.clock.normalize_row(native))
+            except ClockConversionError as exc:
+                # Retain only the unambiguous suffix. Never invent a fold or bridge
+                # an uncertain historical hour into a model's feature window.
+                result, warning, cutoff = [], str(exc), native["time"]
+        if warning and not result:
+            raise ClockConversionError(warning)
+        if start_ms is not None and end_ms is not None:
+            result = [x for x in result if start_ms <= x["time"]*1000 <= end_ms]
+        if warning and result:
+            result[0].update(clock_warning=warning, clock_history_truncated_before_raw_time=cutoff)
+        return result
 
     @locked
     def positions(self) -> list[dict]:
@@ -148,16 +172,19 @@ class Mt5Bridge:
         values = self.sdk.positions_get()
         if values is None:
             raise RuntimeError("MT5 positions unavailable")
-        return [{**row(x), "owned": x.magic == self.magic and str(getattr(x, "comment", "")).startswith("cb:")} for x in values]
+        return [{**self.clock.normalize_row(row(x)), "owned": x.magic == self.magic and str(getattr(x, "comment", "")).startswith("cb:")} for x in values]
 
     @locked
     def deals(self, since: float) -> list[dict]:
         self._account()
-        values = self.sdk.history_deals_get(datetime.fromtimestamp(since, timezone.utc),
-                                            datetime.now(timezone.utc)+timedelta(seconds=5))
+        end = time.time()+5
+        values = self.sdk.history_deals_get(
+            datetime.fromtimestamp(self.clock.from_utc(since), timezone.utc),
+            datetime.fromtimestamp(self.clock.from_utc(end), timezone.utc))
         if values is None:
             raise RuntimeError("MT5 deals unavailable")
-        return [row(x) for x in values]
+        result = [self.clock.normalize_row(row(x)) for x in values]
+        return [x for x in result if since <= x["time"] <= end]
 
     def _entry(self, symbol: str, side: str):
         if side not in ("long", "short"):
@@ -215,7 +242,10 @@ class Mt5Bridge:
         matches = [p for p in self.positions() if p["owned"] and p["comment"] == comment]
         if matches:
             return {"status": "filled", "ticket": matches[0]["ticket"], "position": matches[0], "duplicate": True}
-        past = self.sdk.history_orders_get(datetime.now(timezone.utc)-timedelta(days=7), datetime.now(timezone.utc))
+        now = time.time()
+        past = self.sdk.history_orders_get(
+            datetime.fromtimestamp(self.clock.from_utc(now-7*86400), timezone.utc),
+            datetime.fromtimestamp(self.clock.from_utc(now+5), timezone.utc))
         if past is None:
             raise RuntimeError("Cannot verify request history; refusing possible duplicate")
         if any(x.magic == self.magic and x.comment == comment for x in past):
