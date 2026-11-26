@@ -101,6 +101,7 @@ def make_app(engine: Engine) -> web.Application:
                 "can_trade": bool(ex and not ex.execution_blocker()),
                 "error": (ex.sync_error if ex else None) or (mcp.error if mcp else engine.mt5_error),
                 "execution_blocker": ex.execution_blocker() if ex else "MT5 executor unavailable",
+                "time_basis": account.get("time_basis", {}),
                 "capabilities": sorted(mcp.tools) if mcp else []}
 
     @routes.get("/api/mt5")

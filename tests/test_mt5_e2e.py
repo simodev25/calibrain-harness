@@ -88,6 +88,11 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                         assert decision.status == 200
                         result = await decision.json()
                         assert result["action"] == "long", result
+                        events = await (await client.get("/api/events")).json()
+                        model_kinds = [ev["kind"] for ev in reversed(events) if ev["kind"] in
+                                       ("model_request", "model_response", "model_decision")]
+                        assert model_kinds == ["model_request", "model_response", "model_decision"]
+                        assert all(ev["symbol"] == "EURUSD.pro" for ev in events if ev["kind"].startswith("model_"))
                         assert len(model_requests) == 1
                         assert model_requests[0]["model"] == "typesafe/jev-1.14"
                         assert model_requests[0]["state"]["market_data"]["source"] == "MT5 broker"

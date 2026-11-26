@@ -50,6 +50,7 @@ class Engine:
         self.budget = RateBudget(s.kairos_max_requests_per_hour)
         self.news_budget = RateBudget(s.kairos_news_max_per_hour)
         self.inflight: set[str] = set()
+        self._analysis_blocks: dict[str, tuple] = {}
         self.probe_tasks: set[asyncio.Task] = set()
         self.latest_state: dict[str, dict[str, Any]] = {}
         self.probe_rate = 0.05
@@ -93,6 +94,14 @@ class Engine:
             await self.mcp.start()
             await self.feed.warmup()
             self.mt5_error = None
+            basis = self.store.context.get("broker_account", {}).get("time_basis", {})
+            self.emit("event", self.db.event("info", "broker_clock",
+                f"MT5 timestamps normalized to UTC; source timezone={basis.get('timezone', 'UTC')}; "
+                f"server pin={basis.get('server') or 'UTC default'}"))
+            for warning in self.store.data_errors:
+                if warning["source"].startswith("mt5_clock:"):
+                    self.emit("event", self.db.event("warn", "broker_clock_history",
+                        f"{warning['source']}: {warning['error']}"))
         except Exception as exc:
             self.mt5_error = str(exc)
             self.db.event("error", "mt5_start", self.mt5_error)
@@ -309,6 +318,7 @@ class Engine:
             self._maybe_finish_model_recovery()
             for sym in self.s.symbols:
                 try:
+                    self._analysis_ready(sym)  # observability only; never schedules a model request
                     pos = self.executor.position_summary(sym) if self.executor else None
                     built = build_state(self.store, sym, self.s, position=pos, models=self.models,
                                         costs=self.costs.outcome_costs(symbol=sym))
@@ -319,6 +329,43 @@ class Engine:
             await asyncio.sleep(5)
 
     # ------------------------------------------------------------------ decisions
+    def _analysis_blocked(self, symbol: str, code: str, detail: str, *, waiting: bool = False) -> bool:
+        signature = (self.s.market_id, self.s.model_id, self.s.decision_tf, code)
+        if self._analysis_blocks.get(symbol) != signature:
+            self._analysis_blocks[symbol] = signature
+            self.emit("event", self.db.event("info" if waiting else "warn",
+                "model_waiting" if waiting else "model_blocked",
+                f"{self.s.model_spec.label} [{code}] {detail}; no model request sent", symbol))
+        return False
+
+    def _analysis_ready(self, symbol: str) -> bool:
+        if self.model_recovery:
+            return self._analysis_blocked(symbol, "recovery", "historical account/model recovery")
+        if self.s.venue == "mt5":
+            if not self.mcp or not self.mcp.connected or not self.store.ws_connected:
+                return self._analysis_blocked(symbol, "mt5_disconnected", "MT5 polling unavailable")
+            ticker = self.store[symbol].ticker
+            if ticker.get("quote_stale", True):
+                age = ticker.get("quote_age_s")
+                code = "future_quote" if isinstance(age, (int, float)) and age < -5 else "stale_quote"
+                return self._analysis_blocked(symbol, code, f"MT5 quote rejected (age={age}s)")
+        if not getattr(getattr(self, "kairos", None), "configured", False):
+            return self._analysis_blocked(symbol, "not_configured", "OpenRouter credential missing")
+        if symbol in self.inflight:
+            return False  # a real model_request event already explains the in-flight work
+        if self.s.venue == "mt5":
+            closed = self.store[symbol].closed_bars(self.s.decision_tf)
+            if not closed:
+                return self._analysis_blocked(symbol, "no_closed_bars", "waiting for usable closed history")
+            if not close_is_recent(closed[-1].t, self.s.decision_tf, now=time.time()):
+                return self._analysis_blocked(symbol, "next_bar",
+                    f"waiting for the next {self.s.decision_tf}m close; last closed bar starts "
+                    f"{datetime.fromtimestamp(closed[-1].t/1000, timezone.utc).isoformat()}", waiting=True)
+        if self._analysis_blocks.pop(symbol, None) is not None:
+            self.emit("event", self.db.event("info", "model_ready",
+                f"{self.s.model_spec.label}: data checks recovered; awaiting the closed-bar decision trigger", symbol))
+        return True
+
     async def on_bar_close(self, symbol: str, tf: str) -> None:
         if tf == "1":
             self.emit("bar", {"symbol": symbol})
@@ -373,18 +420,7 @@ class Engine:
         return min(eq * pct / 100 / (sl_bp / 10000), self.s.max_notional_usdt, eq * self.s.max_leverage * 0.9)
 
     async def decide(self, symbol: str, *, force_probe: bool = False) -> dict[str, Any] | None:
-        if self.model_recovery:
-            return None
-        if self.s.venue == "mt5" and (not self.mcp or not self.mcp.connected or not self.store.ws_connected
-                                     or self.store[symbol].ticker.get("quote_stale", True)):
-            return None
-        if self.s.venue == "mt5":
-            closed = self.store[symbol].closed_bars(self.s.decision_tf)
-            if not closed or not close_is_recent(closed[-1].t, self.s.decision_tf):
-                return None
-        if symbol in self.inflight:
-            return None
-        if not self.kairos.configured:
+        if not self._analysis_ready(symbol):
             return None
         if not self.budget.try_take():
             self.emit("event", self.db.event("warn", "budget", f"model hourly budget ({self.s.kairos_max_requests_per_hour}) exhausted; skipped {symbol}", symbol))
@@ -395,7 +431,7 @@ class Engine:
             costs = self.costs.outcome_costs(symbol=symbol)
             built = build_state(self.store, symbol, self.s, position=pos, models=self.models, costs=costs)
             if not built:
-                self.db.event("warn", "state", "not enough data to build state", symbol)
+                self._analysis_blocked(symbol, "insufficient_history", "not enough history to build the model state")
                 return None
             state, meta = built
             if meta.get("testnet_price"):
@@ -407,8 +443,8 @@ class Engine:
 
             mirror_task = None
             if self.s.symmetrize and self.budget.try_take():
-                mirror_task = asyncio.create_task(self._ask_raw(mirror_state(state), questions))
-            member_tasks = {name: asyncio.create_task(self._ask_raw(state, questions, client=c))
+                mirror_task = asyncio.create_task(self._ask_raw(mirror_state(state), questions, symbol=symbol, role="mirror"))
+            member_tasks = {name: asyncio.create_task(self._ask_raw(state, questions, client=c, symbol=symbol, role=name))
                             for name, c in self.members.items() if self.member_budgets[name].try_take()}
             row = await self._ask(symbol, state, questions, meta, probe=None)
             mirror_parsed, members = None, {}
@@ -433,6 +469,9 @@ class Engine:
                 self.db.update("decisions", row["id"], {"decision_json": dj, "action": decision.action})
                 row.update(decision_json=dj, action=decision.action)
                 self.emit("decision", self._decision_view(row))
+                self.emit("event", self.db.event("info", "model_decision",
+                    f"{self.s.model_spec.label} {decision.action.upper()}: {decision.reason}; "
+                    f"EV long={decision.ev_long_r}R, short={decision.ev_short_r}R", symbol))
                 if decision.action in ("long", "short") and self.executor:
                     ev = decision.ev_long_r if decision.action == "long" else decision.ev_short_r
                     res = await self.executor.open(symbol=symbol, side=decision.action, sl_bp=meta["sl_bp"], tp_bp=meta["tp_bp"],
@@ -453,15 +492,22 @@ class Engine:
         finally:
             self.inflight.discard(symbol)
 
-    async def _ask_raw(self, state: dict, questions: dict, client: SystemOneClient | None = None) -> dict[str, Any]:
+    async def _ask_raw(self, state: dict, questions: dict, client: SystemOneClient | None = None, *,
+                       symbol: str | None = None, role: str = "mirror") -> dict[str, Any]:
         """One request whose answer is used inside a decision (mirror leg, ensemble member)."""
         client = client or self.kairos
         try:
             async with self.kairos_sem:
+                self.emit("event", self.db.event("info", "model_request",
+                    f"{self.s.model_spec.label}: sending {role} analysis ({len(questions)} questions)", symbol))
                 res = await client.ask(state, questions)
             parsed, issues = validate(res.answers, questions)
+            self.emit("event", self.db.event("warn" if issues else "info", "model_response",
+                f"{self.s.model_spec.label}: {role} response in {res.latency_ms:.0f}ms; validation issues={len(issues)}", symbol))
             return {"res": res, "parsed": parsed if all(q in parsed for q in ("long_bracket", "short_bracket")) else None, "issues": issues}
         except KairosError as exc:
+            self.emit("event", self.db.event("error", "model_error",
+                f"{self.s.model_spec.label}: {role} analysis failed ({exc.kind})", symbol))
             return {"error": exc}
 
     async def _store_probe(self, symbol: str, state: dict, questions: dict, meta: dict, out: dict[str, Any], *, probe: str, probe_of: int) -> None:
@@ -492,8 +538,13 @@ class Engine:
         }
         try:
             async with self.kairos_sem:
+                self.emit("event", self.db.event("info", "model_request",
+                    f"{self.s.model_spec.label}: sending {probe or 'primary'} analysis ({len(questions)} questions)", symbol))
                 res = await self.kairos.ask(state, questions)
             parsed, issues = validate(res.answers, questions)
+            self.emit("event", self.db.event("warn" if issues else "info", "model_response",
+                f"{self.s.model_spec.label}: {probe or 'primary'} response in {res.latency_ms:.0f}ms; "
+                f"validation issues={len(issues)}", symbol))
             row.update(answers_json=res.answers, parsed_json=parsed, issues_json=issues, usage_json=res.usage,
                        model_meta_json=res.metadata, latency_ms=round(res.latency_ms, 1), attempts=res.attempts,
                        request_bytes=res.request_bytes, request_id=res.metadata.get("request_id"))
