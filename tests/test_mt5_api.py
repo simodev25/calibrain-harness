@@ -1,6 +1,7 @@
 import asyncio
 from types import SimpleNamespace as NS
 
+from ctb.market.store import Bar, SymbolState
 from test_openrouter_api import serve
 
 
@@ -51,6 +52,49 @@ def test_clock_skew_and_stale_market_are_visible_in_monitor(tmp_path, monkeypatc
         row = mon["rows"][0]
         assert row["quote_stale"] is True
         assert row["quote_age_s"] == -3599
+    asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
+def test_mt5_market_map_uses_exact_24h_closed_bar_returns_in_watchlist_order(tmp_path, monkeypatch):
+    from ctb import server
+
+    end = 1795700400
+    now = end + 20
+    # The bar's timestamp describes its opening, not its closing.
+    def candle(close_time, price, *, closed=True, end_t=None):
+        return Bar((close_time - 300)*1000, price, price, price, price, 900, None, closed, end_t)
+
+    async def check(client, engine):
+        monkeypatch.setattr(server, "time", NS(time=lambda: now))
+        anchor = end - 86400
+        fixture = {
+            "EURUSD.pro": [candle(anchor, 100), candle(end, 102), candle(end+300, 120, closed=False)],
+            "GOLD.pro": [candle(anchor, 200), candle(end, 196), candle(end+300, 250)],
+            "GBPJPY.pro": [candle(anchor, 100), candle(end, 100)],
+            "BTCUSD": [candle(anchor-300, 100), candle(end, 110)],  # missing exact anchor
+            "DE30.pro": [candle(anchor-600, 100), candle(end-600, 110)],  # 620s-old last close
+            "SILVER.pro": [candle(anchor, 0), candle(end, 110)],  # invalid denominator
+            "ADAUSD": [],
+            "XPTEST.pro": [candle(anchor-3600, 100, end_t=anchor*1000), candle(end, 105)],
+        }
+        engine.s.symbols[:] = fixture
+        for symbol, bars in fixture.items():
+            engine.store.state[symbol] = SymbolState(symbol, source="mt5")
+            engine.store[symbol].bars["5"] = bars
+        engine.store.context["universe"] = [{"symbol": "OLDUSDT", "turnover24h": 123}]
+
+        expected = [("EURUSD.pro", 2.0), ("GOLD.pro", -2.0), ("GBPJPY.pro", 0.0),
+                    ("BTCUSD", None), ("DE30.pro", None), ("SILVER.pro", None), ("ADAUSD", None), ("XPTEST.pro", 5.0)]
+        monitor = await (await client.get("/api/monitor")).json()
+        full = await (await client.get("/api/market-map?n=0")).json()
+        subset = await (await client.get("/api/market-map?n=2")).json()
+        rows = monitor["universe"]
+        assert [r["symbol"] for r in rows] == list(fixture)
+        assert [(r["symbol"], r["pct24h"]) for r in rows] == expected
+        assert [r["as_of"] for r in rows] == [end, end, end, None, None, None, None, end]
+        assert all("turnover24h" not in r for r in rows)
+        assert full["total"] == subset["total"] == len(expected)
+        assert full["universe"] == rows and subset["universe"] == rows[:2]
     asyncio.run(serve(tmp_path, monkeypatch, check))
 
 

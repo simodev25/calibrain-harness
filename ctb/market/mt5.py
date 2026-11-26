@@ -3,12 +3,16 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import math
 import time
 from typing import Any
 
 from .store import Bar, MarketStore, TIMEFRAMES
 
 MAX_CLOSE_LAG_S = 30
+_MAP_MAX_LAG_MS = 10 * 60 * 1000
+_M5_MS = 5 * 60 * 1000
+_DAY_MS = 24 * 60 * 60 * 1000
 
 
 def close_is_recent(bar_time_ms: int, timeframe: str, now: float | None = None, *,
@@ -17,6 +21,32 @@ def close_is_recent(bar_time_ms: int, timeframe: str, now: float | None = None, 
     now = time.time() if now is None else now
     end = close_time_ms/1000 if close_time_ms is not None else bar_time_ms/1000 + int(timeframe)*60
     return 0 <= now-end <= MAX_CLOSE_LAG_S
+
+
+def mt5_market_map(store: MarketStore, now: float) -> list[dict[str, Any]]:
+    """Watchlist moves between observed MT5 closes exactly one UTC day apart."""
+    rows = []
+    now_ms = int(now * 1000)
+    for symbol in store.symbols:
+        row = {"symbol": symbol, "pct24h": None, "as_of": None}
+        state = store[symbol]
+        closes = {}
+        if state.source == "mt5":
+            for bar in state.closed_bars("5"):
+                end = bar.end_t if bar.end_t is not None else bar.t + _M5_MS
+                if end <= now_ms:
+                    closes[end] = bar.c
+        if closes:
+            latest = max(closes)
+            base, price = closes.get(latest - _DAY_MS), closes[latest]
+            if now_ms - latest <= _MAP_MAX_LAG_MS and base is not None and all(
+                math.isfinite(v) and v > 0 for v in (base, price)
+            ):
+                move = 100 * (price / base - 1)
+                if math.isfinite(move):
+                    row.update(pct24h=round(move, 4), as_of=latest // 1000)
+        rows.append(row)
+    return rows
 
 
 class Mt5Feed:

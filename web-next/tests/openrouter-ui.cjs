@@ -139,7 +139,7 @@ test("MT5 account renders lots and account currency, unavailable panels are expl
   require.cache[chartPath] = { id: chartPath, filename: chartPath, loaded: true,
     exports: { IndicatorsMenu: () => null, PerfChart: () => null, PerfLegend: () => null, PriceChart: () => null } };
   const { MonitorView } = require("../components/Monitor.tsx");
-  setState({ symbol: "EURUSD.pro", ov: { settings: { ...settings, venue_name: "mt5" },
+  setState({ symbol: "EURUSD.pro", ov: { settings: { ...settings, venue_name: "mt5", symbols: ["EURUSD.pro"] },
     kairos: {}, data: {}, mt5: { read_only: true }, account: { wallet: { currency: "EUR", equity: 10000 },
       currency: "EUR", positions: [{ ticket: 1, symbol: "EURUSD.pro", size: .1, side: "long", owned: false }],
       open_orders: 0 } }, mon: { rows: [] }, mkt: null, decisions: [], latest: {} });
@@ -151,6 +151,30 @@ test("MT5 account renders lots and account currency, unavailable panels are expl
   setState({ mon: { rows: [{ symbol: "EURUSD.pro", last: 1.1, quote_stale: true, quote_age_s: -3599 }] } });
   const skewed = renderToStaticMarkup(React.createElement(MonitorView, { hidden: true }));
   assert.match(skewed, /clock mismatch/i);
+});
+
+test("MT5 Market map renders the watchlist with signed or unavailable returns", () => {
+  const { MonitorView } = require("../components/Monitor.tsx");
+  const symbols = ["EURUSD.pro", "GOLD.pro", "GBPJPY.pro", "BTCUSD", "ADAUSD"];
+  setState({ symbol: symbols[0], ov: { settings: { ...settings, venue_name: "mt5", symbols },
+    kairos: {}, data: {}, mt5: { read_only: true }, account: null },
+    mon: { rows: [], universe: [
+      { symbol: symbols[0], pct24h: 2, as_of: 1795700400 },
+      { symbol: symbols[1], pct24h: -2, as_of: 1795700400 },
+      { symbol: symbols[2], pct24h: 0, as_of: 1795700400 },
+      { symbol: symbols[3], pct24h: null, as_of: null },
+      { symbol: "OLDUSDT", turnover24h: 1234 },
+    ] }, mkt: null, decisions: [], latest: {} });
+  const html = renderToStaticMarkup(React.createElement(MonitorView, { hidden: false }));
+  const map = html.match(/<section class="pnl a-map">(.*?)<\/section>/s)[1];
+  const tiles = [...map.matchAll(/<button[^>]*class="map-tile"[^>]*>(.*?)<\/button>/gs)];
+  assert.equal(tiles.length, 5);
+  for (const [i, [tone, value]] of [["up", "+2.00%"], ["down", "−2.00%"], ["flat", "0.00%"], ["unknown", "—"], ["unknown", "—"]].entries()) {
+    assert.match(tiles[i][0], new RegExp(`data-change="${tone}"`));
+    assert.ok(tiles[i][1].includes(symbols[i]) && tiles[i][1].includes(value));
+  }
+  assert.match(tiles[0][0], /aria-pressed="true"/);
+  assert.doesNotMatch(map, /OLDUSDT|Bybit|Turnover map unavailable/);
 });
 
 for (const kind of ["monitor", "perf"]) {

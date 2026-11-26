@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 import time
 import urllib.request
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 
 def check_perf_panel(page, expected_series: int) -> None:
@@ -55,6 +55,36 @@ def check_perf_panel(page, expected_series: int) -> None:
             button.click()
             page.keyboard.press("Escape")
             expect(panel).to_have_class("pnl a-perf")
+    finally:
+        page.set_viewport_size(viewport)
+
+
+def check_market_map(page, symbols: list[str]) -> None:
+    from playwright.sync_api import expect
+
+    panel = page.locator(".pnl.a-map")
+    legend = panel.locator(".map-symbol")
+    assert symbols, "The Market map check needs a nonempty watchlist"
+    expect(legend).to_have_text(symbols)
+    viewport = page.viewport_size
+    assert viewport is not None
+    try:
+        for width in (1600, 390):
+            page.set_viewport_size({**viewport, "width": width})
+            sizes = panel.locator(".map-tile").evaluate_all("tiles => tiles.map(t => [t.offsetWidth, t.offsetHeight])")
+            assert min(x for x, _ in sizes) > 0 and max(x for x, _ in sizes)-min(x for x, _ in sizes) <= 1
+            assert len({y for _, y in sizes}) == 1
+        target = panel.locator('.map-tile[aria-pressed="false"]').last
+        if target.count():
+            name = target.locator(".map-symbol").inner_text()
+            panel.get_by_role("button", name="Expand or collapse this panel", exact=True).click()
+            expect(panel).to_have_class("pnl a-map expanded")
+            target.focus()
+            with page.expect_response(lambda r: unquote(urlsplit(r.url).path) == f"/api/market/{name}" and r.status == 200):
+                page.keyboard.press("Enter")
+            expect(panel).to_have_class("pnl a-map")
+            expect(page.locator(".a-chart .chart-head")).to_contain_text(name)
+            expect(panel.locator('.map-tile[aria-pressed="true"] .map-symbol')).to_have_text(name)
     finally:
         page.set_viewport_size(viewport)
 
@@ -112,6 +142,8 @@ def run(base: str, output: Path, chrome: str | None) -> dict:
         report["checks"].append("monitor_and_chart")
         check_perf_panel(page, min(5, len(settings["symbols"])))
         report["checks"].append("performance_panel_expand_and_collapse")
+        check_market_map(page, settings["symbols"])
+        report["checks"].append("mt5_market_map_tiles_and_chart_navigation")
 
         for tab, title, endpoint in (
             ("Evaluate", "Model evaluation", "/api/metrics"),

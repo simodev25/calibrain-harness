@@ -19,6 +19,7 @@ from .engine import Engine
 from .evaluation import metrics as metrics_mod
 from .evaluation import report as report_mod
 from .evaluation import validation as validation_mod
+from .market.mt5 import mt5_market_map
 from .market.store import TIMEFRAMES
 from . import runs as runs_mod
 from . import universe as universe_mod
@@ -515,8 +516,9 @@ def make_app(engine: Engine) -> web.Application:
                 tape.append({"ts": ts / 1000, "symbol": sym, "kind": "BLOCK", "side": "BUY" if side == "Buy" else "SELL", "notional": notional, "price": px, "qty": qty})
         tape.sort(key=lambda x: x["ts"], reverse=True)
         ctx = engine.store.context
-        return j({"rows": rows, "tape": tape[:80], "universe": ctx.get("universe", []), "universe_ts": ctx.get("universe_ts"),
-                  "news": ctx.get("news", [])[:40], "macro": ctx.get("macro", {}), "fear_greed": ctx.get("fear_greed"), "server_ts": time.time()})
+        now = time.time()
+        return j({"rows": rows, "tape": tape[:80], "universe": mt5_market_map(engine.store, now), "universe_ts": now,
+                  "news": ctx.get("news", [])[:40], "macro": ctx.get("macro", {}), "fear_greed": ctx.get("fear_greed"), "server_ts": now})
 
     @routes.get("/api/perf")
     async def perf(req: web.Request) -> web.Response:
@@ -599,14 +601,14 @@ def make_app(engine: Engine) -> web.Application:
 
     @routes.get("/api/market-map")
     async def market_map(req: web.Request) -> web.Response:
-        """Mainnet USDT perps by 24h turnover for the market map: top n (default 200), or every one with n=0."""
+        """MT5 watchlist moves, in watchlist order; n=0 returns the full list."""
         try:
             n = max(0, min(int(req.query.get("n", "200")), 2000))
         except ValueError:
             n = 200
-        ctx = engine.store.context
-        uni = ctx.get("universe_map") or ctx.get("universe", [])
-        return j({"universe": uni[:n] if n else uni, "total": len(uni), "ts": ctx.get("universe_ts")})
+        now = time.time()
+        uni = mt5_market_map(engine.store, now)
+        return j({"universe": uni[:n] if n else uni, "total": len(uni), "ts": now})
 
     # ---------------------------------------------------------------- symbol universe
     @routes.get("/api/universe")

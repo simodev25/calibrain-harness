@@ -1,13 +1,12 @@
 "use client";
-import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useLayoutEffect, useRef } from "react";
 import { api, post } from "@/lib/api";
 import { loadOverview, selectSymbol, selectTf } from "@/lib/data";
 import { setState, useModelLabel, useStore, venueOf } from "@/lib/store";
 import { age, cssVar, dt, fx, hhmm, hhmmss, isNum, px, sg, short, TFL, ud, usd } from "@/lib/format";
 import { IndicatorsMenu, PerfChart, PerfLegend, PriceChart } from "./Charts";
 import { ask, setPosCap, useNow } from "./TopBar";
-import { baseOf, CoinLogo, ExpandBtn, ModelLogo, Ph, PhIcon, Seg, Sym } from "./ui";
-import { COIN_LOGOS } from "@/lib/coins";
+import { CoinLogo, ExpandBtn, ModelLogo, Ph, PhIcon, Sym, setExpanded } from "./ui";
 import { CircleCheck, CircleSlash, Minus, Radar, TrendingDown, TrendingUp } from "lucide-react";
 
 
@@ -36,7 +35,7 @@ export function MonitorView({ hidden }: { hidden: boolean }) {
           <PerfChart />
         </section>
         <section className="pnl a-map">
-          <MarketMap visible={!hidden} />
+          <MarketMap />
         </section>
         <section className="pnl a-book"><BookPanel /></section>
         <section className="pnl a-news">
@@ -325,116 +324,38 @@ function Account() {
 }
 
 /* ---------------------------------------------------------------- market map */
-type Node = { symbol: string; value: number; area: number; x: number; y: number; w: number; h: number; [k: string]: any };
-function squarify(items: any[], x: number, y: number, w: number, h: number): Node[] {
-  const total = items.reduce((a, b) => a + b.value, 0);
-  if (!total) return [];
-  const nodes = items.map((i) => ({ ...i, area: (i.value * w * h) / total }));
-  const out: Node[] = [];
-  let row: any[] = [], rect = { x, y, w, h };
-  const worst = (r: any[], len: number) => {
-    const s = r.reduce((a, b) => a + b.area, 0), mx = Math.max(...r.map((q) => q.area)), mn = Math.min(...r.map((q) => q.area));
-    return Math.max((len * len * mx) / (s * s), (s * s) / (len * len * mn));
-  };
-  const lay = (r: any[], rc: typeof rect) => {
-    const s = r.reduce((a, b) => a + b.area, 0);
-    if (rc.w >= rc.h) {
-      const cw = s / rc.h;
-      let cy = rc.y;
-      for (const q of r) { const qh = q.area / cw; out.push({ ...q, x: rc.x, y: cy, w: cw, h: qh }); cy += qh; }
-      return { x: rc.x + cw, y: rc.y, w: rc.w - cw, h: rc.h };
-    }
-    const rh = s / rc.w;
-    let cx = rc.x;
-    for (const q of r) { const qw = q.area / rh; out.push({ ...q, x: cx, y: rc.y, w: qw, h: rh }); cx += qw; }
-    return { x: rc.x, y: rc.y + rh, w: rc.w, h: rc.h - rh };
-  };
-  for (const n of nodes) {
-    const len = Math.min(rect.w, rect.h);
-    if (!row.length || worst([...row, n], len) <= worst(row, len)) row.push(n);
-    else { rect = lay(row, rect); row = [n]; }
-  }
-  if (row.length) lay(row, rect);
-  return out;
-}
-function heat(p: number) {
-  // diverging: red ← neutral grey → green, saturates at ±6%; the signed % label carries the value
-  const t = Math.min(Math.abs(p) / 6, 1), n = [36, 38, 43], g = [34, 150, 106], r = [190, 68, 72], c = p >= 0 ? g : r;
-  return `rgb(${n.map((v, i) => Math.round(v + (c[i] - v) * Math.pow(t, 0.75))).join(",")})`;
-}
-type MapSize = "40" | "100" | "200" | "0";
-const MAP_SIZES: { v: MapSize; label: string }[] = [{ v: "40", label: "40" }, { v: "100", label: "100" }, { v: "200", label: "200" }, { v: "0", label: "All" }];
+type MarketMapRow = { symbol: string; pct24h: number | null; as_of: number | null };
 
-/** Treemap of mainnet USDT perps: area ∝ √(24h turnover), colour = 24h change, coin logo on every tile that has room.
- * The panel shows the top 40; expanded it shows the top 200, and the selector goes up to every listed perp. */
-function MarketMap({ visible }: { visible: boolean }) {
-  const host = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  const [pick, setPick] = useState<MapSize | null>(null); // null = follow the panel (40 small, 200 expanded)
-  const [expanded, setExpandedState] = useState(false);
-  const [big, setBig] = useState<{ n: MapSize; rows: any[]; total: number } | null>(null);
-  const [noEndpoint, setNoEndpoint] = useState(false);
-  const small: any[] = useStore((s) => s.mon?.universe) || [];
+function MarketMap() {
+  const rows: MarketMapRow[] = useStore((s) => s.mon?.universe) || [];
   const tracked: string[] = useStore((s) => s.ov?.settings.symbols) || [];
-  const n: MapSize = pick ?? (expanded ? "200" : "40");
-
-  useEffect(() => {
-    const el = host.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
-    ro.observe(el);
-    const pnl = el.closest(".pnl");
-    const mo = new MutationObserver(() => setExpandedState(!!pnl?.classList.contains("expanded")));
-    if (pnl) mo.observe(pnl, { attributes: true, attributeFilter: ["class"] });
-    return () => { ro.disconnect(); mo.disconnect(); };
-  }, []);
-
-  // more than the 40 the monitor poll carries: ask the engine for the bigger list, refreshed every 10 s while shown
-  useEffect(() => {
-    if (n === "40" || !visible) return;
-    let stop = false;
-    const load = () => api(`/api/market-map?n=${n}`)
-      .then((r: any) => { if (!stop) { setBig({ n, rows: r.universe, total: r.total }); setNoEndpoint(false); } })
-      .catch(() => { if (!stop) setNoEndpoint(true); });
-    load();
-    const id = setInterval(() => { if (!document.hidden) load(); }, 10_000);
-    return () => { stop = true; clearInterval(id); };
-  }, [n, visible]);
-
-  const universe = n !== "40" && big?.n === n ? big.rows : small;
-  const rects = useMemo(() => (size.w && size.h ? squarify(universe.map((x) => ({ ...x, value: Math.sqrt(x.turnover24h) })), 0, 0, size.w, size.h) : []), [universe, size]);
-  const title = expanded ? `Market map, 24h${universe.length ? `, top ${universe.length}` : ""}${big?.total && n !== "40" && big.n === n ? ` of ${big.total}` : ""}` : "Market map";
+  const current = useStore((s) => s.symbol);
+  const bySymbol = new Map(rows.map((row) => [row.symbol, row]));
   return (
     <>
-      <Ph code="IMAP">
-        <span>Market map</span>
-      </Ph>
-      <div className="pb map-wrap" ref={host}>
-        {noEndpoint && n !== "40" && <div className="map-note">This engine only sends the top 40. Restart it to see larger maps.</div>}
-        {!universe.length ? <div className="empty">Turnover map unavailable from MT5. Tick volume is not traded currency volume.</div> : visible && (
-          <svg viewBox={`0 0 ${size.w} ${size.h}`}>
-            {rects.map((r) => {
-              const base = baseOf(r.symbol);
-              const room = Math.min(r.w, r.h);
-              const ls = room >= 44 && r.w >= 52 ? Math.round(Math.min(34, Math.max(14, room * 0.2))) : 0; // logo size, 0 = no room
-              const ty = r.y + 8 + (ls ? ls + 13 : 9);
-              const mine = tracked.includes(r.symbol);
-              return (
-                <g key={r.symbol} data-tip={`${r.symbol} · ${px(r.last)}\n24h ${sg(r.pct24h, 2, "%")}\nturnover $${usd(r.turnover24h)} · OI $${usd(r.oi_value)}\nfunding ${sg(r.funding * 100, 4, "%")}`}
-                  onClick={() => { if (mine) selectSymbol(r.symbol); }} style={mine ? { cursor: "pointer" } : undefined}>
-                  <rect className={mine ? "trk" : ""} x={r.x} y={r.y} width={Math.max(r.w, 0)} height={Math.max(r.h, 0)} rx={room > 24 ? 7 : 3} fill={heat(r.pct24h)} />
-                  {ls > 0 && (COIN_LOGOS[base]
-                    ? <image href={`/${COIN_LOGOS[base]}`} x={r.x + 8} y={r.y + 8} width={ls} height={ls} />
-                    : <g><circle cx={r.x + 8 + ls / 2} cy={r.y + 8 + ls / 2} r={ls / 2} fill="rgba(0,0,0,.28)" />
-                        <text className="mono" x={r.x + 8 + ls / 2} y={r.y + 8 + ls / 2 + ls * 0.16} textAnchor="middle" style={{ fontSize: ls * 0.42 }}>{base.slice(0, 2)}</text></g>)}
-                  {r.w > 34 && r.h > (ls ? ls + 22 : 15) && <text x={r.x + 8} y={ty}>{short(r.symbol)}</text>}
-                  {r.w > 46 && r.h > (ls ? ls + 36 : 30) && <text className="p" x={r.x + 8} y={ty + 14}>{sg(r.pct24h, 2, "%")}</text>}
-                  {r.w > 90 && r.h > (ls ? ls + 52 : 46) && <text className="p" x={r.x + 8} y={ty + 28}>${usd(r.turnover24h)}</text>}
-                </g>
-              );
-            })}
-          </svg>
-        )}
+      <Ph code="IMAP" right={<span data-tip="Change between closed MT5 5-minute candles exactly 24 hours apart">24h</span>}>Market map</Ph>
+      <div className="pb scroll map-wrap">
+        {tracked.length ? <div className="map-grid">
+          {tracked.map((symbol) => {
+            const row = bySymbol.get(symbol);
+            const pct = row?.pct24h ?? null;
+            const known = pct !== null && Number.isFinite(pct);
+            const value = known ? sg(pct, 2, "%") : "—";
+            const tone = !known ? "unknown" : pct > 0 ? "up" : pct < 0 ? "down" : "flat";
+            return (
+              <button key={symbol} type="button" className="map-tile" data-change={tone} aria-pressed={current === symbol}
+                aria-label={`${symbol}: ${known ? `${value} over 24 hours` : "24-hour change unavailable"}. Show chart`}
+                data-tip={`${symbol} · ${known ? `${value} over 24h` : "No recent pair of closes 24h apart"}${known && row?.as_of ? `\n${dt(row.as_of)} · MT5 close` : ""}`}
+                onClick={(e) => {
+                  if (e.currentTarget.closest(".pnl.expanded")) setExpanded(null);
+                  selectSymbol(symbol);
+                  e.currentTarget.closest(".grid-mon")?.querySelector(".a-chart")?.scrollIntoView({ block: "nearest" });
+                }}>
+                <span className="map-symbol">{symbol}</span><span className="map-change">{value}</span>
+              </button>
+            );
+          })}
+        </div> : <div className="empty">No watched symbols</div>}
       </div>
     </>
   );
