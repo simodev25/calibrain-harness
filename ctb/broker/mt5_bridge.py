@@ -153,7 +153,9 @@ class Mt5Bridge:
                       "low": float(x["low"]), "close": float(x["close"]), "tick_volume": int(x["tick_volume"]),
                       "real_volume": int(x["real_volume"]), "spread_points": int(x["spread"])}
             try:
-                result.append(self.clock.normalize_row(native))
+                normalized = self.clock.normalize_row(native)
+                normalized["close_time"] = round(self.clock.to_utc(native["time"]+int(timeframe)*60))
+                result.append(normalized)
             except ClockConversionError as exc:
                 # Retain only the unambiguous suffix. Never invent a fold or bridge
                 # an uncertain historical hour into a model's feature window.

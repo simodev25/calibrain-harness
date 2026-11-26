@@ -203,3 +203,69 @@ def test_history_bounds_accept_system_clock_submicrosecond_precision():
     from ctb.broker.mt5_clock import BrokerClock
     clock = BrokerClock("Europe/Warsaw", "Broker-Demo")
     assert clock.from_utc(1795698057.1234567) == pytest.approx(1795701657.1234567, abs=1e-6, rel=0)
+
+
+def test_autumn_h4_bar_is_not_closed_an_hour_early(monkeypatch):
+    import asyncio
+    import ctb.market.mt5 as feed_mod
+    from ctb.market.store import MarketStore
+    sdk = SDK()
+    sdk.copy_rates_from_pos = lambda *args: [
+        dict(time=int(epoch("2026-10-25T00:00:00")), open=1.1, high=1.2, low=1., close=1.15,
+             tick_volume=10, real_volume=0, spread=2)]
+    bridge = configured(sdk)
+    clock = NS(value=epoch("2026-10-25T02:00:01"))
+    monkeypatch.setattr(feed_mod, "time", NS(time=lambda: clock.value))
+    class Client:
+        async def call(self, name, args):
+            return getattr(bridge, name)(**args)
+    async def run():
+        store = MarketStore(["EURUSD.pro"])
+        feed = feed_mod.Mt5Feed(store, Client())
+        seen = []
+        async def close(*args):
+            seen.append(args)
+        feed.on_bar_close.append(close)
+        await feed._bars("EURUSD.pro", "240", warmup=True)
+        assert store["EURUSD.pro"].closed_bars("240") == []
+        await feed._bars("EURUSD.pro", "240")
+        await asyncio.gather(*feed._callbacks)
+        assert seen == []
+        clock.value = epoch("2026-10-25T03:00:01")
+        await feed._bars("EURUSD.pro", "240")
+        await asyncio.gather(*feed._callbacks)
+        assert seen == [("EURUSD.pro", "240")]
+    asyncio.run(run())
+
+
+def test_live_dst_truncation_resets_cached_feature_history_without_a_signal(monkeypatch):
+    import asyncio
+    import ctb.market.mt5 as feed_mod
+    from ctb.market.store import Bar, MarketStore
+    sdk = SDK()
+    sdk.copy_rates_from_pos = lambda *args: [
+        dict(time=int(epoch(stamp)), open=1.1, high=1.2, low=1., close=1.15,
+             tick_volume=10, real_volume=0, spread=2)
+        for stamp in ("2026-10-25T02:45:00", "2026-10-25T03:00:00", "2026-10-25T03:15:00")]
+    bridge = configured(sdk)
+    monkeypatch.setattr(feed_mod, "time", NS(time=lambda: epoch("2026-10-25T02:15:01")))
+    class Client:
+        async def call(self, name, args):
+            return getattr(bridge, name)(**args)
+    async def run():
+        store = MarketStore(["EURUSD.pro"])
+        previous = epoch("2026-10-24T23:45:00")
+        store["EURUSD.pro"].bars["15"] = [
+            Bar(int((previous-i*900)*1000), 1., 1., 1., 1., 1, None) for i in range(59, -1, -1)]
+        feed = feed_mod.Mt5Feed(store, Client())
+        seen = []
+        async def close(*args):
+            seen.append(args)
+        feed.on_bar_close.append(close)
+        await feed._bars("EURUSD.pro", "15")
+        await asyncio.gather(*feed._callbacks)
+        assert len(store["EURUSD.pro"].bars["15"]) == 2
+        assert store["EURUSD.pro"].bars["15"][0].t == epoch("2026-10-25T02:00:00")*1000
+        assert not seen
+        assert len(store.data_errors) == 1
+    asyncio.run(run())

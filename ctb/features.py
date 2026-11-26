@@ -433,6 +433,7 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
         "price": price,
         "testnet_price": float(st.testnet_ticker["lastPrice"]) if st.testnet_ticker.get("lastPrice") else None,
         "bar_time": dec[-1].t,
+        "bar_close_time": dec[-1].end_t if dec[-1].end_t is not None else dec[-1].t+s.decision_tf_minutes*60000,
         "sl_bp": br["sl_bp"],
         "tp_bp": br["tp_bp"],
         "atr_pct": br["atr_pct"],

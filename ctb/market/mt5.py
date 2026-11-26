@@ -11,10 +11,11 @@ from .store import Bar, MarketStore, TIMEFRAMES
 MAX_CLOSE_LAG_S = 30
 
 
-def close_is_recent(bar_time_ms: int, timeframe: str, now: float | None = None) -> bool:
+def close_is_recent(bar_time_ms: int, timeframe: str, now: float | None = None, *,
+                    close_time_ms: int | None = None) -> bool:
     """Backfill updates history, never emits a live signal for an old candle."""
     now = time.time() if now is None else now
-    end = bar_time_ms/1000 + int(timeframe)*60
+    end = close_time_ms/1000 if close_time_ms is not None else bar_time_ms/1000 + int(timeframe)*60
     return 0 <= now-end <= MAX_CLOSE_LAG_S
 
 
@@ -25,6 +26,7 @@ class Mt5Feed:
         self._stop = asyncio.Event()
         self._callbacks: set[asyncio.Task] = set()
         self._last_minute: int | None = None
+        self._clock_warnings: set[tuple] = set()
 
     async def warmup(self) -> None:
         account = await self.client.call("account")
@@ -53,21 +55,26 @@ class Mt5Feed:
 
     async def _bars(self, symbol: str, tf: str, *, warmup: bool = False) -> None:
         raw = await self.client.call("candles", {"symbol": symbol, "timeframe": tf, "count": 1000 if warmup else 3})
-        if raw and raw[0].get("clock_warning"):
-            self.store.record_error(f"mt5_clock:{symbol}:{tf}", "History truncated after DST uncertainty: "+raw[0]["clock_warning"])
+        truncated = bool(raw and raw[0].get("clock_warning"))
+        if truncated:
+            key = (symbol, tf, raw[0].get("clock_history_truncated_before_raw_time"))
+            if key not in self._clock_warnings:
+                self._clock_warnings.add(key)
+                self.store.record_error(f"mt5_clock:{symbol}:{tf}", "History truncated after DST uncertainty: "+raw[0]["clock_warning"])
         now = int(time.time()*1000)
         st = self.store[symbol]
         previous = max((b.t for b in st.closed_bars(tf)), default=-1)
         bars = [Bar(int(r["time"])*1000, r["open"], r["high"], r["low"], r["close"],
-                    r["tick_volume"], None, closed=int(r["time"])*1000+int(tf)*60000 <= now)
+                    r["tick_volume"], None, closed=int(r.get("close_time", r["time"]+int(tf)*60))*1000 <= now,
+                    end_t=int(r.get("close_time", r["time"]+int(tf)*60))*1000)
                 for r in sorted(raw, key=lambda r: r["time"])]
-        if warmup:
+        if warmup or truncated:  # discard pre-uncertainty cache; this reload cannot create a signal
             st.bars[tf] = bars
             return
         for bar in bars:
             st.upsert_bar(tf, bar)
-        newest = max((b.t for b in st.closed_bars(tf)), default=-1)
-        if newest > previous and close_is_recent(newest, tf, now/1000):
+        newest = max(st.closed_bars(tf), key=lambda b: b.t, default=None)
+        if newest and newest.t > previous and close_is_recent(newest.t, tf, now/1000, close_time_ms=newest.end_t):
             for callback in self.on_bar_close:
                 task = asyncio.create_task(callback(symbol, tf))
                 self._callbacks.add(task)

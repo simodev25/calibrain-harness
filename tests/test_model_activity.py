@@ -72,3 +72,26 @@ def test_block_dedup_does_not_hide_a_new_account_or_model(tmp_path):
         assert e.db.one("SELECT count(*) n FROM events WHERE kind='model_blocked'")["n"] == 3
     finally:
         e.db.conn.close()
+
+
+def test_insufficient_history_does_not_emit_false_recovery_or_consume_more_budget(tmp_path, monkeypatch):
+    e = mod.Engine(Settings(db_path=tmp_path/"history.db", venue="mt5", symbols=["EURUSD.pro"], decision_tf="1"))
+    now = 1795698001
+    monkeypatch.setattr(mod, "time", NS(time=lambda: now))
+    e.mcp, e.kairos = NS(connected=True), NS(configured=True)
+    e.store.ws_connected = True
+    st = e.store["EURUSD.pro"]
+    st.ticker = {"quote_stale": False, "lastPrice": 1.1}
+    st.bars["1"] = [Bar((now-61)*1000, 1., 1., 1., 1., 1, None)]
+    async def run():
+        assert await e.decide("EURUSD.pro") is None
+        used = e.budget.used()
+        assert not e._analysis_ready("EURUSD.pro")
+        assert await e.decide("EURUSD.pro") is None
+        assert e.budget.used() == used
+        assert e.db.one("SELECT count(*) n FROM events WHERE kind='model_blocked'")["n"] == 1
+        assert e.db.one("SELECT count(*) n FROM events WHERE kind='model_ready'")["n"] == 0
+    try:
+        asyncio.run(run())
+    finally:
+        e.db.conn.close()

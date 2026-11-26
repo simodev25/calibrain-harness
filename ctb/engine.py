@@ -318,12 +318,14 @@ class Engine:
             self._maybe_finish_model_recovery()
             for sym in self.s.symbols:
                 try:
-                    self._analysis_ready(sym)  # observability only; never schedules a model request
+                    ready = self._analysis_ready(sym)  # observability only; never schedules a model request
                     pos = self.executor.position_summary(sym) if self.executor else None
                     built = build_state(self.store, sym, self.s, position=pos, models=self.models,
                                         costs=self.costs.outcome_costs(symbol=sym))
                     if built:
                         self.latest_state[sym] = {"state": built[0], "meta": built[1], "ts": time.time()}
+                    elif ready:
+                        self._analysis_blocked(sym, "insufficient_history", "not enough history to build the model state")
                 except Exception as exc:  # noqa: BLE001
                     self.store.record_error(f"preview:{sym}", repr(exc))
             await asyncio.sleep(5)
@@ -357,10 +359,16 @@ class Engine:
             closed = self.store[symbol].closed_bars(self.s.decision_tf)
             if not closed:
                 return self._analysis_blocked(symbol, "no_closed_bars", "waiting for usable closed history")
-            if not close_is_recent(closed[-1].t, self.s.decision_tf, now=time.time()):
+            if not close_is_recent(closed[-1].t, self.s.decision_tf, now=time.time(), close_time_ms=closed[-1].end_t):
                 return self._analysis_blocked(symbol, "next_bar",
                     f"waiting for the next {self.s.decision_tf}m close; last closed bar starts "
                     f"{datetime.fromtimestamp(closed[-1].t/1000, timezone.utc).isoformat()}", waiting=True)
+        previous = self._analysis_blocks.get(symbol)
+        if previous and previous[-1] == "insufficient_history":
+            pos = self.executor.position_summary(symbol) if self.executor else None
+            if build_state(self.store, symbol, self.s, position=pos, models=self.models,
+                           costs=self.costs.outcome_costs(symbol=symbol)) is None:
+                return False
         if self._analysis_blocks.pop(symbol, None) is not None:
             self.emit("event", self.db.event("info", "model_ready",
                 f"{self.s.model_spec.label}: data checks recovered; awaiting the closed-bar decision trigger", symbol))
@@ -478,7 +486,7 @@ class Engine:
                                                    decision_id=row["id"], ev_r=ev or 0.0, exploration=decision.exploration,
                                                    decision_price=meta["price"], horizon_min=meta["horizon_min"],
                                                     vol_state=meta.get("vol_state"), regime=meta.get("regime"), events=meta.get("events"),
-                                                    signal_expires_at=(meta["bar_time"]/1000 + self.s.decision_tf_minutes*60 + MAX_CLOSE_LAG_S)
+                                                     signal_expires_at=(meta["bar_close_time"]/1000 + MAX_CLOSE_LAG_S)
                                                     if self.s.venue == "mt5" else None)
                     if not res.get("ok"):
                         self.emit("event", self.db.event("info", "signal_not_traded", f"{decision.action} signal not traded: {res.get('reason')}", symbol))
