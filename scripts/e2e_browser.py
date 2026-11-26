@@ -15,6 +15,50 @@ import urllib.request
 from urllib.parse import parse_qs, urlsplit
 
 
+def check_perf_panel(page, expected_series: int) -> None:
+    """Exercise the actual hit target: a button can exist yet be clipped by the legend."""
+    from playwright.sync_api import expect
+
+    panel = page.locator(".pnl.a-perf")
+    title = panel.get_by_text("Relative performance, 24h", exact=True)
+    button = panel.get_by_role("button", name="Expand or collapse this panel", exact=True)
+    chart = panel.locator(".chart-host")
+    legend_items = panel.locator(".legend > span")
+    viewport = page.viewport_size
+    assert viewport is not None
+    try:
+        expect(legend_items).to_have_count(expected_series)
+        for width in (1600, 1440, 1024, 390):
+            page.set_viewport_size({**viewport, "width": width})
+            panel.scroll_into_view_if_needed()
+            assert button.evaluate("""button => {
+                const box = button.getBoundingClientRect();
+                return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+            }"""), f"Performance expand button is clipped at {width}px"
+            assert title.evaluate("title => title.clientWidth > 0 && title.scrollWidth <= title.clientWidth"), \
+                f"Performance panel title is clipped at {width}px"
+            assert panel.evaluate("""panel => {
+                const bounds = panel.getBoundingClientRect();
+                const header = panel.querySelector('.ph').getBoundingClientRect();
+                return [...panel.querySelectorAll('.legend > span')].every(item => {
+                    const box = item.getBoundingClientRect();
+                    return box.top >= header.bottom && box.left >= bounds.left && box.right <= bounds.right;
+                });
+            }"""), f"Performance legend does not fit below the header at {width}px"
+            normal_height = chart.bounding_box()["height"]
+            assert normal_height > 0
+            button.click()
+            expect(panel).to_have_class("pnl a-perf expanded")
+            assert chart.bounding_box()["height"] > normal_height
+            button.click()
+            expect(panel).to_have_class("pnl a-perf")
+            button.click()
+            page.keyboard.press("Escape")
+            expect(panel).to_have_class("pnl a-perf")
+    finally:
+        page.set_viewport_size(viewport)
+
+
 def run(base: str, output: Path, chrome: str | None) -> dict:
     from playwright.sync_api import sync_playwright, expect
     expect.set_options(timeout=30000)
@@ -66,6 +110,8 @@ def run(base: str, output: Path, chrome: str | None) -> dict:
         expect(page.get_by_role("button", name="Edit list", exact=True)).to_be_visible(timeout=30000)
         expect(page.locator("canvas").first).to_be_visible()
         report["checks"].append("monitor_and_chart")
+        check_perf_panel(page, min(5, len(settings["symbols"])))
+        report["checks"].append("performance_panel_expand_and_collapse")
 
         for tab, title, endpoint in (
             ("Evaluate", "Model evaluation", "/api/metrics"),

@@ -317,7 +317,7 @@ export function PerfLegend() {
         const v = perf[s]?.[perf[s].length - 1]?.[1];
         return (
           <span key={s}>
-            <span style={{ color: `var(${SERIES_C[i % 5]})` }}>●</span> <span className="w">{short(s)}</span> <span className={ud(v)}>{sg(v, 2, "%")}</span>&nbsp;&nbsp;
+            <span style={{ color: `var(${SERIES_C[i % 5]})` }}>●</span> <span className="w">{short(s)}</span> <span className={ud(v)}>{sg(v, 2, "%")}</span>
           </span>
         );
       })}

@@ -31,7 +31,8 @@ export function MonitorView({ hidden }: { hidden: boolean }) {
         </section>
         <section className="pnl a-acct"><Account /></section>
         <section className="pnl a-perf">
-          <Ph code="COMP" right={<PerfLegend />}>Relative performance, 24h</Ph>
+          <Ph code="COMP">Relative performance, 24h</Ph>
+          <PerfLegend />
           <PerfChart />
         </section>
         <section className="pnl a-map">
