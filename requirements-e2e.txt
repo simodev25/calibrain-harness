@@ -1,0 +1,2 @@
+# Optional browser checks; install the matching browser with `python -m playwright install chromium`.
+playwright==1.65.2

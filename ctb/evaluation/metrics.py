@@ -269,7 +269,8 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
         rets = [d["label_json"]["return_pct"] / (d["sl_bp"] / 100) for d in lab if "return_distribution" in d["parsed_json"]]
         pairs = [(a, b) for a, b in zip(em, rets) if a is not None]
         rb["spearman_expected_vs_realised"] = _r4(spearman([a for a, _ in pairs], [b for _, b in pairs]))
-        rb["directional_hit_rate"] = _r4(statistics.fmean(1.0 if (a > 0) == (b > 0) else 0.0 for a, b in pairs if a != 0 and b != 0)) if pairs else None
+        directional = [1.0 if (a > 0) == (b > 0) else 0.0 for a, b in pairs if a != 0 and b != 0]
+        rb["directional_hit_rate"] = _r4(statistics.fmean(directional)) if directional else None
     blocks["return_distribution"] = rb
     rows_r = [(d["parsed_json"]["regime"]["probs"], d["label_json"]["regime"]) for d in lab if "regime" in d["parsed_json"] and "regime" in d["label_json"]]
     if rows_r:

@@ -88,6 +88,27 @@ Offline tests use fake SDKs/MCP processes. They do not certify broker execution,
 fees, protection behavior or fills. The old `testnet_smoke.py` and
 `backfill_trades.py` are retired and cannot contact Bybit.
 
+### End-to-end checks (no live orders)
+
+```sh
+.venv/bin/pip install -r requirements-e2e.txt
+.venv/bin/python -m playwright install chromium
+# Requires a running local demo backend, with Auto-trade OFF:
+.venv/bin/python scripts/e2e_browser.py
+# Fully isolated HTTP/model/stdio-MCP/protected-order/close/P&L/label tests:
+.venv/bin/python -m pytest -q tests/test_mt5_e2e.py
+```
+
+The browser test reads real API/WebSocket data and navigates all screens, symbol
+selection, settings readback and chart timeframes. Browser mutation requests are
+blocked; settings are compared before/after. Artifacts go into ignored
+`data/e2e-20261126/`. Use the matching Playwright Chromium for reproducibility;
+`--chrome /absolute/path/to/Chrome` optionally tests an installed browser.
+The native SDK and model service are replaced only in the isolated order-path
+tests; neither real MT5 orders nor real model billing are possible there.
+`scripts/kairos_smoke.py EURUSD.pro` is a separate **paid** model-state probe:
+MT5 is read-only and stale/future-dated quotes are rejected before any model request.
+
 ## Desktop builds and history
 
 Electron still hosts the local backend/UI, but neither MT5, Wine nor a Windows
