@@ -166,6 +166,43 @@ def test_first_repeated_reason_in_new_context_or_symbol_is_visible(tmp_path, cha
         e.db.conn.close()
 
 
+@pytest.mark.parametrize("changed,temporary", [
+    ("market_id", "mt5:temporary"), ("model_id", "typesafe/jev-1.13"), ("decision_tf", "5"),
+])
+def test_ready_check_in_another_context_resets_repeat_window(tmp_path, monkeypatch, changed, temporary):
+    symbol = "ADAUSD"
+    e = mod.Engine(Settings(db_path=tmp_path/"round-trip.db", venue="mt5", symbols=[symbol], decision_tf="15"))
+    now = 1795699801
+    clock = NS(elapsed=0)
+    monkeypatch.setattr(mod, "time", NS(time=lambda: now+clock.elapsed))
+    monkeypatch.setattr(mod, "monotonic", lambda: clock.elapsed)
+    e.mcp, e.kairos = NS(connected=True), NS(configured=True)
+    e.store.ws_connected = True
+    st = e.store[symbol]
+    original = getattr(e.s, changed)
+    try:
+        st.ticker = {"quote_stale": True, "quote_age_s": 34}
+        assert not e._analysis_ready(symbol)
+
+        clock.elapsed = 5
+        setattr(e.s, changed, temporary)
+        st.ticker = {"quote_stale": False, "quote_age_s": 0.5}
+        tf = e.s.decision_tf
+        st.bars[tf] = [Bar((now-1-60*int(tf))*1000, 1, 1, 1, 1, 1, None)]
+        assert e._analysis_ready(symbol)
+
+        clock.elapsed = 10
+        setattr(e.s, changed, original)
+        st.ticker = {"quote_stale": True, "quote_age_s": 35}
+        assert not e._analysis_ready(symbol)
+        rows = e.db.query("SELECT kind, message FROM events ORDER BY id")
+        assert [r["kind"] for r in rows] == ["model_blocked", "model_ready", "model_blocked"]
+        assert "[stale_quote]" in rows[-1]["message"]
+        assert e.budget.used() == 0
+    finally:
+        e.db.conn.close()
+
+
 def test_future_quotes_and_disconnects_are_not_grouped(tmp_path):
     symbol = "ADAUSD"
     e = mod.Engine(Settings(db_path=tmp_path/"other-blockers.db", venue="mt5", symbols=[symbol]))

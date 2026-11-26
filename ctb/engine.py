@@ -335,12 +335,15 @@ class Engine:
             await asyncio.sleep(5)
 
     # ------------------------------------------------------------------ decisions
-    def _analysis_blocked(self, symbol: str, code: str, detail: str, *, waiting: bool = False) -> bool:
+    def _sync_analysis_log_context(self) -> tuple[str | None, str, str]:
         context = (self.s.market_id, self.s.model_id, self.s.decision_tf)
-        signature = (*context, code)
         if self._analysis_log_context != context:
             self._analysis_log_context = context
             self._analysis_log_windows.clear()
+        return context
+
+    def _analysis_blocked(self, symbol: str, code: str, detail: str, *, waiting: bool = False) -> bool:
+        signature = (*self._sync_analysis_log_context(), code)
         if self._analysis_blocks.get(symbol) == signature:
             return False
         self._analysis_blocks[symbol] = signature
@@ -362,6 +365,7 @@ class Engine:
         return False
 
     def _analysis_ready(self, symbol: str) -> bool:
+        self._sync_analysis_log_context()  # a ready check can be the only observation of a new context
         if self.model_recovery:
             return self._analysis_blocked(symbol, "recovery", "historical account/model recovery")
         if self.s.venue == "mt5":

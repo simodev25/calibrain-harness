@@ -34,3 +34,8 @@
 - [x] Implement a reporting window using `monotonic`, independent of the current `_analysis_blocks` signatures. Update the signature even when the emission is skipped.
 - [x] Run `.venv/bin/python -m pytest -q tests --tb=short`. Result: 230 passed, including the existing decision-path E2E. UI/desktop: 12 + 1 passed.
 - [x] Commit the local change after checking `git diff --check`.
+
+## Review follow-up
+
+- [x] Reset regrouping on an observed context change even when the readiness check emits no blocker. All three round trips (account, model, timeframe) failed before the fix; the full suite now passes with 233 tests.
+- Deferred, non-blocking: persistence failure can consume a journal slot; the timer test does not simulate a wall-clock jump independently.
