@@ -8,6 +8,7 @@ import logging
 import random
 import time
 from datetime import datetime, timezone
+from time import monotonic
 from typing import Any
 
 import aiohttp
@@ -35,6 +36,7 @@ from .models import get as get_model
 from .policy import decide, risk_pct_for
 
 log = logging.getLogger("ctb.engine")
+_ANALYSIS_LOG_REPEAT_S = 120
 
 
 class Engine:
@@ -51,6 +53,8 @@ class Engine:
         self.news_budget = RateBudget(s.kairos_news_max_per_hour)
         self.inflight: set[str] = set()
         self._analysis_blocks: dict[str, tuple] = {}
+        self._analysis_log_context: tuple[str | None, str, str] | None = None
+        self._analysis_log_windows: dict[tuple[str, str], tuple[float, int]] = {}
         self.probe_tasks: set[asyncio.Task] = set()
         self.latest_state: dict[str, dict[str, Any]] = {}
         self.probe_rate = 0.05
@@ -332,12 +336,29 @@ class Engine:
 
     # ------------------------------------------------------------------ decisions
     def _analysis_blocked(self, symbol: str, code: str, detail: str, *, waiting: bool = False) -> bool:
-        signature = (self.s.market_id, self.s.model_id, self.s.decision_tf, code)
-        if self._analysis_blocks.get(symbol) != signature:
-            self._analysis_blocks[symbol] = signature
-            self.emit("event", self.db.event("info" if waiting else "warn",
-                "model_waiting" if waiting else "model_blocked",
-                f"{self.s.model_spec.label} [{code}] {detail}; no model request sent", symbol))
+        context = (self.s.market_id, self.s.model_id, self.s.decision_tf)
+        signature = (*context, code)
+        if self._analysis_log_context != context:
+            self._analysis_log_context = context
+            self._analysis_log_windows.clear()
+        if self._analysis_blocks.get(symbol) == signature:
+            return False
+        self._analysis_blocks[symbol] = signature
+        # Sparse ticks can bounce between these two states. Only throttle the
+        # journal, not the current readiness state or the refusal to analyze.
+        if code in ("stale_quote", "next_bar"):
+            key = (symbol, code)
+            now = monotonic()
+            last, grouped = self._analysis_log_windows.get(key, (float("-inf"), 0))
+            if now - last < _ANALYSIS_LOG_REPEAT_S:
+                self._analysis_log_windows[key] = (last, grouped + 1)
+                return False
+            self._analysis_log_windows[key] = (now, 0)
+            if grouped:
+                detail += f" ({grouped} repeated transitions grouped)"
+        self.emit("event", self.db.event("info" if waiting else "warn",
+            "model_waiting" if waiting else "model_blocked",
+            f"{self.s.model_spec.label} [{code}] {detail}; no model request sent", symbol))
         return False
 
     def _analysis_ready(self, symbol: str) -> bool:
