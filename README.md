@@ -67,9 +67,23 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   resolve them at their original venue.
 - Missing terminal, broker history or closed market blocks entries; no fallback.
 - A future-dated broker tick is shown as **clock mismatch** and blocks forecasts/
-  entries. The current terminal's timestamps were about one hour ahead of UTC
-  during the read-only smoke. Verify the terminal/broker clock before using it;
-  this integration does not silently infer a timezone correction.
+  entries. Default `CTB_MT5_TIMEZONE=UTC` preserves native UTC timestamps.
+  For a **verified server-local timestamp convention**, explicitly set an IANA
+  timezone and exact `CTB_MT5_TIMEZONE_SERVER` pin. The local OANDATMS-MT5
+  installation was verified as `Europe/Warsaw` using live ticks plus winter,
+  summer and mismatched US/EU DST-week equity sessions. This is not a universal
+  OANDA setting; do not apply it to another server without verification.
+  Quotes, bars and transaction/history times are normalized at the bridge;
+  raw timestamps are retained. No offset is inferred from a stale tick.
+  Install `tzdata` in the **Windows bridge Python** as well as the backend.
+  Ambiguous/nonexistent current times fail closed. Historical candle batches
+  containing an uncertain DST hour retain only the unambiguous suffix, with an
+  explicit warning in System events; older SQLite history is not rewritten.
+- System events now records `model_waiting`, `model_blocked`, `model_ready`,
+  `model_request`, `model_response` and `model_decision`. Request/response events
+  distinguish primary/mirror analysis; responses include actual latency and
+  schema validation status. Decisions include action, reason and EV. Waiting
+  for a new bar is not advertised as an analysis or a paid request.
 
 ## Verification
 
