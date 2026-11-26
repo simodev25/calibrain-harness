@@ -31,7 +31,7 @@ export default function Terminal() {
         connectSocket(),
         every(10_000, loadOverview), // settings, budgets, labelled count (account itself is pushed)
         every(5_000, loadMonitor), // universe map, macro, tape, headlines, sparklines (ticks are pushed)
-        every(10_000, loadMarket), // state preview + derivatives block (candles/book are pushed)
+        every(10_000, loadMarket), // state preview + market snapshot; candles also arrive over the socket
         every(30_000, loadPerf),
         every(60_000, loadNews),
         every(60_000, loadDecisions), // labels land in the background

@@ -89,6 +89,22 @@ def check_market_map(page, symbols: list[str]) -> None:
         page.set_viewport_size(viewport)
 
 
+def check_order_book(page, symbol: str, *, available: bool) -> None:
+    from playwright.sync_api import expect
+
+    panel = page.locator(".pnl.a-book")
+    expect(panel.get_by_text("Order book", exact=True)).to_be_visible()
+    expect(panel.locator(".book-source")).to_contain_text(symbol)
+    if available:
+        expect(panel.locator(".book-source")).to_contain_text("MT5 broker depth")
+        expect(panel.get_by_role("columnheader", name="Broker size")).to_be_visible()
+        assert panel.locator("tbody tr.bid").count() and panel.locator("tbody tr.ask").count()
+    else:
+        expect(panel.locator(".book-source")).to_contain_text("Quotes only")
+        expect(panel.locator(".kv .k")).to_have_text(["Bid", "Ask", "Spread"])
+        expect(panel.locator("tbody tr")).to_have_count(0)
+
+
 def run(base: str, output: Path, chrome: str | None) -> dict:
     from playwright.sync_api import sync_playwright, expect
     expect.set_options(timeout=30000)

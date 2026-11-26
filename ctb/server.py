@@ -20,6 +20,7 @@ from .evaluation import metrics as metrics_mod
 from .evaluation import report as report_mod
 from .evaluation import validation as validation_mod
 from .market.mt5 import mt5_market_map
+from .market.mt5_depth import Mt5Depth, unavailable_depth
 from .market.store import TIMEFRAMES
 from . import runs as runs_mod
 from . import universe as universe_mod
@@ -92,6 +93,7 @@ def make_app(engine: Engine) -> web.Application:
     app = web.Application(middlewares=[dev_cors, same_origin_only])
     routes = web.RouteTableDef()
     open_sockets: set[web.WebSocketResponse] = set()
+    depth = Mt5Depth(s)
 
     def mt5_status() -> dict:
         mcp, ex = engine.mcp, engine.executor
@@ -166,6 +168,22 @@ def make_app(engine: Engine) -> web.Application:
             "instrument": st.instrument, "state_preview": preview,
             "news": [n for n in engine.store.context.get("news", []) if sym in n["symbols"] or n["market_wide"]][:20],
         })
+
+    @routes.get("/api/order-book/{symbol}")
+    async def order_book(req: web.Request) -> web.Response:
+        symbol = req.match_info["symbol"]
+        if symbol not in s.symbols:
+            return j({"error": "unknown symbol"}, 404)
+        account = engine.store.context.get("broker_account", {})
+        account_id = account.get("account_id")
+        market_id = s.market_id
+        book = unavailable_depth(symbol)
+        if engine.mcp and engine.mcp.connected and account.get("mode") == "demo" and account_id:
+            book = await depth.snapshot(symbol, account_id)
+            if (s.market_id != market_id or not engine.mcp.connected or
+                    engine.store.context.get("broker_account", {}).get("account_id") != account_id):
+                book = unavailable_depth(symbol)
+        return j({**book, "market_id": market_id, "broker": account.get("server")})
 
     @routes.get("/api/decisions")
     async def decisions(req: web.Request) -> web.Response:
@@ -756,7 +774,10 @@ def make_app(engine: Engine) -> web.Application:
         await engine.start()
 
     async def on_cleanup(_: web.Application) -> None:
-        await engine.stop()
+        try:
+            await depth.close()
+        finally:
+            await engine.stop()
 
     async def on_shutdown(_: web.Application) -> None:
         # close live sockets so a stop (restart, quit) does not wait out the shutdown timeout

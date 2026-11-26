@@ -109,6 +109,58 @@ def test_auto_trade_cannot_clear_safety_halts(tmp_path, monkeypatch):
     asyncio.run(serve(tmp_path, monkeypatch, check))
 
 
+def test_order_book_uses_a_separate_read_only_client_and_never_feeds_model_book(tmp_path, monkeypatch):
+    from ctb.market import mt5_depth
+
+    async def check(client, engine):
+        account = {"mode": "demo", "account_id": "Broker-Demo:42", "server": "Broker-Demo", "read_only": True}
+        RPC = []
+
+        class DisplayClient:
+            connected = False
+            tools = {"account", "market_depth", "release_depth"}
+            def __init__(self, command, args, allow_trading, **kwargs):
+                assert not allow_trading
+            async def start(self):
+                self.connected = True
+            async def stop(self):
+                self.connected = False
+            async def call(self, name, args=None, **kwargs):
+                RPC.append(name)
+                if name == "account":
+                    return account
+                if name == "release_depth":
+                    return {"released": True}
+                assert name == "market_depth" and args == {"symbol": "EURUSD.pro"}
+                return {"symbol": "EURUSD.pro", "available": True,
+                        "bids": [[1.099, 100000]], "asks": [[1.100, 200000]],
+                        "size_unit": "broker", "sampled_at": 1795700400}
+
+        monkeypatch.setattr(mt5_depth, "Mt5McpClient", DisplayClient)
+        engine.mcp = NS(connected=True)  # deliberately no API for native tool calls
+        engine.store.context["broker_account"] = account
+        assert (await client.get("/api/order-book/UNKNOWN")).status == 404
+        assert RPC == []
+        response = await client.get("/api/order-book/EURUSD.pro")
+        assert response.status == 200
+        book = await response.json()
+        assert book["available"] and book["bids"] == [[1.099, 100000]]
+        assert book["market_id"] == "mt5:test" and book["broker"] == "Broker-Demo"
+        market = await (await client.get("/api/market/EURUSD.pro")).json()
+        assert market["book"]["available"] is False
+        assert engine.store["EURUSD.pro"].bids == engine.store["EURUSD.pro"].asks == []
+        assert RPC == ["account", "market_depth"]
+        engine.store.context["broker_account"] = {**account, "account_id": "Broker-Demo:99"}
+        mismatched = await (await client.get("/api/order-book/EURUSD.pro")).json()
+        assert not mismatched["available"] and mismatched["asks"] == []
+        assert RPC == ["account", "market_depth", "release_depth", "account", "release_depth"]
+        engine.mcp.connected = False
+        fallback = await (await client.get("/api/order-book/EURUSD.pro")).json()
+        assert not fallback["available"] and not fallback["bids"]
+        assert RPC == ["account", "market_depth", "release_depth", "account", "release_depth"]
+    asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
 def test_live_history_and_monitor_do_not_mix_account_sources(tmp_path, monkeypatch):
     async def check(client, engine):
         for source in ("mt5:test", "mt5:other", None):

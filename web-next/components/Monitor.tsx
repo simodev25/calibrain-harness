@@ -5,6 +5,7 @@ import { loadOverview, selectSymbol, selectTf } from "@/lib/data";
 import { setState, useModelLabel, useStore, venueOf } from "@/lib/store";
 import { age, cssVar, dt, fx, hhmm, hhmmss, isNum, px, sg, short, TFL, ud, usd } from "@/lib/format";
 import { IndicatorsMenu, PerfChart, PerfLegend, PriceChart } from "./Charts";
+import { BrokerBookPanel } from "./BrokerBook";
 import { ask, setPosCap, useNow } from "./TopBar";
 import { CoinLogo, ExpandBtn, ModelLogo, Ph, PhIcon, Sym, setExpanded } from "./ui";
 import { CircleCheck, CircleSlash, Minus, Radar, TrendingDown, TrendingUp } from "lucide-react";
@@ -37,7 +38,7 @@ export function MonitorView({ hidden }: { hidden: boolean }) {
         <section className="pnl a-map">
           <MarketMap />
         </section>
-        <section className="pnl a-book"><BookPanel /></section>
+        <section className="pnl a-book"><BrokerBookPanel visible={!hidden} /></section>
         <section className="pnl a-news">
           <Ph code="TOP" right="CoinDesk, Cointelegraph, Decrypt">News</Ph>
           <div className="pb tight scroll"><NewsMini /></div>
@@ -356,99 +357,6 @@ function MarketMap() {
             );
           })}
         </div> : <div className="empty">No watched symbols</div>}
-      </div>
-    </>
-  );
-}
-
-/* ---------------------------------------------------------------- order book (pushed) */
-const BOOK_LEVELS = 6;
-
-/** Cumulative depth: bids step down-left from the mid, asks step up-right. Area = resting notional. */
-function DepthChart({ bids, asks, d }: { bids: [number, number][]; asks: [number, number][]; d: number }) {
-  const W = 360, H = 64, PAD = 2;
-  let cb = 0, ca = 0;
-  const bPts = bids.map(([p, q]) => ({ p, c: (cb += p * q) }));
-  const aPts = asks.map(([p, q]) => ({ p, c: (ca += p * q) }));
-  const lo = bids[bids.length - 1][0], hi = asks[asks.length - 1][0];
-  const mid = (bids[0][0] + asks[0][0]) / 2;
-  const span = Math.max(mid - lo, hi - mid) || 1; // symmetric around the mid so sides compare fairly
-  const x = (p: number) => PAD + ((p - (mid - span)) / (2 * span)) * (W - 2 * PAD);
-  const mx = Math.max(cb, ca) || 1;
-  const y = (c: number) => H - 12 - (c / mx) * (H - 18);
-  const step = (pts: { p: number; c: number }[], start: number) => {
-    let path = `M${x(start).toFixed(1)},${y(0).toFixed(1)}`;
-    let prev = 0;
-    for (const pt of pts) path += ` L${x(pt.p).toFixed(1)},${y(prev).toFixed(1)} L${x(pt.p).toFixed(1)},${y(pt.c).toFixed(1)}`, (prev = pt.c);
-    return path;
-  };
-  const bidLine = step(bPts, bids[0][0]), askLine = step(aPts, asks[0][0]);
-  const close = (line: string, end: number) => `${line} L${x(end).toFixed(1)},${y(0).toFixed(1)} Z`;
-  return (
-    <svg className="depth" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
-      aria-label={`Depth: bids $${usd(cb)} vs asks $${usd(ca)} across ${bids.length} levels`}>
-      <path d={close(bidLine, bPts[bPts.length - 1].p)} fill="var(--up)" fillOpacity={0.14} />
-      <path d={bidLine} fill="none" stroke="var(--up)" strokeWidth={1.5} />
-      <path d={close(askLine, aPts[aPts.length - 1].p)} fill="var(--down)" fillOpacity={0.14} />
-      <path d={askLine} fill="none" stroke="var(--down)" strokeWidth={1.5} />
-      <line x1={x(mid)} x2={x(mid)} y1={2} y2={H - 12} stroke="var(--muted)" strokeDasharray="2 3" />
-      {bPts.map((pt) => <rect key={"b" + pt.p} x={x(pt.p) - 3} y={0} width={6} height={H - 12} fill="transparent" data-tip={`≥ ${fx(pt.p, d)}: $${usd(pt.c)} bid`} />)}
-      {aPts.map((pt) => <rect key={"a" + pt.p} x={x(pt.p) - 3} y={0} width={6} height={H - 12} fill="transparent" data-tip={`≤ ${fx(pt.p, d)}: $${usd(pt.c)} ask`} />)}
-      <text x={PAD} y={H - 2} className="dl">{fx(mid - span, d)}</text>
-      <text x={W / 2} y={H - 2} textAnchor="middle" className="dl">mid {fx(mid, d + 1)}</text>
-      <text x={W - PAD} y={H - 2} textAnchor="end" className="dl">{fx(mid + span, d)}</text>
-    </svg>
-  );
-}
-
-function BookPanel() {
-  const book = useStore((s) => s.book);
-  const mkt = useStore((s) => s.mkt);
-  const symbol = useStore((s) => s.symbol);
-  const now = useNow(500);
-  const b = book && book.symbol === symbol ? book : mkt?.symbol === symbol ? mkt?.book : null;
-  const d = Math.max(String(mkt?.ticker?.lastPrice ?? "").split(".")[1]?.length || 0, 0);
-  const head = <Ph code="DOM">Order book</Ph>;
-  if (!b?.bids?.length || !b?.asks?.length) return <>{head}<div className="empty">Central order book unavailable from MT5. Broker quotes appear above.</div></>;
-  const bids = b.bids as [number, number][], asks = b.asks as [number, number][];
-  const bb = bids[0][0], ba = asks[0][0], mid = (bb + ba) / 2, spr = (10000 * (ba - bb)) / mid;
-  const levels = [...asks.slice(0, BOOK_LEVELS).map((l) => ["ask", ...l] as const), ...bids.slice(0, BOOK_LEVELS).map((l) => ["bid", ...l] as const)];
-  const maxLvl = Math.max(...levels.map(([, p, q]) => p * q));
-  let ca = 0, cb2 = 0;
-  const askRows = asks.slice(0, BOOK_LEVELS).map(([p, q]) => ({ p, q, n: p * q, c: (ca += p * q) }));
-  const bidRows = bids.slice(0, BOOK_LEVELS).map(([p, q]) => ({ p, q, n: p * q, c: (cb2 += p * q) }));
-  const allBid = bids.reduce((a, [p, q]) => a + p * q, 0), allAsk = asks.reduce((a, [p, q]) => a + p * q, 0);
-  const imb = (allBid - allAsk) / (allBid + allAsk);
-  const Row = ({ side, r }: { side: "ask" | "bid"; r: { p: number; q: number; n: number; c: number } }) => {
-    const wall = r.n >= maxLvl * 0.999 && levels.length > 2;
-    return (
-      <tr className={side} data-tip={`${side === "ask" ? "Ask" : "Bid"} ${fx(r.p, d)} · ${r.q.toLocaleString("en-US", { maximumFractionDigits: 4 })} · $${usd(r.n)}\n${(((r.p - mid) / mid) * 1e4).toFixed(1)} bp from mid · cumulative $${usd(r.c)}`}>
-        <td className={side === "ask" ? "dn" : "up"}>{fx(r.p, d)}</td>
-        <td className="r">{r.q.toLocaleString("en-US", { maximumFractionDigits: 4 })}</td>
-        <td className="r lvl">{wall && <span className="wall">wall</span>}{usd(r.n)}<span className="bar" style={{ width: `${((100 * r.n) / maxLvl).toFixed(1)}%` }} /></td>
-        <td className="r muted">{usd(r.c)}</td>
-      </tr>
-    );
-  };
-  return (
-    <>
-      {head}
-      <div className="pb tight scroll ladder">
-        <DepthChart bids={bids} asks={asks} d={d} />
-        <div className="imb" data-tip={`All ${bids.length + asks.length} pushed levels: bids $${usd(allBid)} vs asks $${usd(allAsk)}`}>
-          <span className="up">bid ${usd(allBid)}</span>
-          <span className="imb-bar"><span style={{ width: `${(50 + 50 * imb).toFixed(1)}%` }} /></span>
-          <span className="dn">${usd(allAsk)} ask</span>
-          <span className="muted">{sg(imb * 100, 0, "%")}</span>
-        </div>
-        <table className="t">
-          <thead><tr><th>Price</th><th className="r">Size</th><th className="r">Level $</th><th className="r">Cum $</th></tr></thead>
-          <tbody>
-            {[...askRows].reverse().map((r) => <Row key={"a" + r.p} side="ask" r={r} />)}
-            <tr className="mid"><td colSpan={4}>spread {fx(ba - bb, d)} ({fx(spr, 2)} bp), mid {fx(mid, d + 1)}</td></tr>
-            {bidRows.map((r) => <Row key={"b" + r.p} side="bid" r={r} />)}
-          </tbody>
-        </table>
       </div>
     </>
   );

@@ -4,7 +4,10 @@
 import { useSyncExternalStore } from "react";
 
 export type Tick = { last?: string; mark?: string; bid?: string; ask?: string; testnet_last?: string; pct24h?: number | null; ts: number };
-export type Book = { symbol: string; bids: [number, number][]; asks: [number, number][]; ts: number };
+export type Book = {
+  symbol: string; market_id: string; broker: string | null; available: boolean;
+  bids: [number, number][]; asks: [number, number][]; size_unit: "broker"; sampled_at: number | null; ts: number;
+};
 export type Bar = { symbol: string; tf: string; time: number; open: number; high: number; low: number; close: number; volume: number };
 
 export type State = {

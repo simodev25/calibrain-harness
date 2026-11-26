@@ -177,6 +177,59 @@ test("MT5 Market map renders the watchlist with signed or unavailable returns", 
   assert.doesNotMatch(map, /OLDUSDT|Bybit|Turnover map unavailable/);
 });
 
+test("Order book shows broker sizes only for the selected, current depth; otherwise quotes", () => {
+  const { MonitorView } = require("../components/Monitor.tsx");
+  const symbol = "EURUSD.pro";
+  setState({ symbol, ov: { settings: { ...settings, symbols: [symbol], market_id: "mt5:A", venue_name: "mt5" },
+    kairos: {}, data: {}, mt5: {}, account: null }, ticks: {},
+    mon: { rows: [] }, mkt: { symbol, ticker: { bid1Price: 1.09725, ask1Price: 1.09733 }, instrument: { digits: 5 } },
+    book: null, decisions: [], latest: {} });
+  const renderBook = () => renderToStaticMarkup(React.createElement(MonitorView, { hidden: false }))
+    .match(/<section class="pnl a-book">(.*?)<\/section>/s)[1];
+  const depth = { symbol, market_id: "mt5:A", broker: "OANDATMS-MT5", available: true, size_unit: "broker",
+    sampled_at: 1795700400, ts: Date.now(), bids: [[1.09725, 1000000.25]], asks: [[1.09733, 2500000]] };
+  setState({ book: depth });
+  const visible = renderBook();
+  assert.match(visible, /MT5 broker depth/);
+  assert.match(visible, /OANDATMS-MT5/);
+  assert.match(visible, /1,000,000\.25/);
+  assert.match(visible, /Broker size/);
+  assert.doesNotMatch(visible.replace(/<[^>]*>/g, " "), /Level \$|Cum \$|\blots\b/i);
+  for (const book of [null, { ...depth, symbol: "GOLD.pro" }, { ...depth, market_id: "mt5:B" },
+                      { ...depth, ts: Date.now() - 20000 }, { ...depth, available: false }]) {
+    setState({ book });
+    const fallback = renderBook();
+    assert.match(fallback, /Quotes only/);
+    assert.match(fallback, /1\.09725/);
+    assert.match(fallback, /1\.09733/);
+    assert.match(fallback, /0\.00008/);
+    assert.doesNotMatch(fallback, /1,000,000|Broker size/);
+  }
+});
+
+test("late or aborted broker depth never replaces the displayed symbol's book", async () => {
+  const { loadBook } = require("../lib/data.ts");
+  const symbols = ["EURUSD.pro", "GOLD.pro"];
+  const previousFetch = global.fetch;
+  let resolve;
+  global.fetch = () => new Promise((done) => { resolve = done; });
+  try {
+    setState({ ov: { settings: { ...settings, symbols, market_id: "mt5:A" } }, symbol: symbols[0], book: null });
+    const busy = loadBook(new AbortController().signal);
+    const active = { symbol: symbols[1], market_id: "mt5:A", available: true };
+    setState({ symbol: symbols[1], book: active });
+    resolve(Response.json({ symbol: symbols[0], market_id: "mt5:A", available: true }));
+    await busy;
+    assert.deepEqual(getState().book, active);
+    const controller = new AbortController();
+    const cancelled = loadBook(controller.signal);
+    controller.abort();
+    resolve(Response.json({ ...active, available: false }));
+    await cancelled;
+    assert.deepEqual(getState().book, active);
+  } finally { global.fetch = previousFetch; }
+});
+
 for (const kind of ["monitor", "perf"]) {
   test(`late account-A ${kind} response cannot overwrite account B`, async () => {
     const data = require("../lib/data.ts");

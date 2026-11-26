@@ -1,11 +1,12 @@
 "use client";
 // Loaders (REST, for slow-changing data) and the live socket (/ws, for everything that moves).
 import { api, WS_URL } from "./api";
-import { getState, liveScope, pushBar, setState, type Tick } from "./store";
+import { getState, liveScope, pushBar, setState, type Book, type Tick } from "./store";
 import { createRequestGate } from "./latest-request";
 
 const overviewRequests = createRequestGate(), decisionRequests = createRequestGate();
 const monitorRequests = createRequestGate(liveScope), performanceRequests = createRequestGate(liveScope);
+const bookRequests = createRequestGate(() => JSON.stringify([getState().ov?.settings.market_id, getState().symbol]));
 
 export async function loadOverview() {
   const current = overviewRequests.start();
@@ -13,6 +14,7 @@ export async function loadOverview() {
   const ov = await api("/api/overview");
   if (!current()) return;
   const changed = !!previous && (previous.model_id !== ov.settings.model_id || previous.market_id !== ov.settings.market_id);
+  if (changed) bookRequests.cancel();
   setState((s) => ({
     ov,
     symbol: ov.settings.symbols.includes(s.symbol) ? s.symbol : ov.settings.symbols[0],
@@ -58,8 +60,23 @@ export async function loadNews() {
   setState({ news: await api("/api/news") });
 }
 
+export async function loadBook(signal: AbortSignal) {
+  const { symbol, ov } = getState();
+  const marketId = ov?.settings.market_id;
+  if (!symbol || !marketId || signal.aborted) return;
+  const current = bookRequests.start();
+  try {
+    const book = await api<Omit<Book, "ts">>(`/api/order-book/${encodeURIComponent(symbol)}`, { signal });
+    if (!current() || signal.aborted) return;
+    setState({ book: book?.symbol === symbol && book.market_id === marketId ? { ...book, ts: Date.now() } : null });
+  } catch {
+    if (!signal.aborted && current()) setState({ book: null });
+  }
+}
+
 export function selectSymbol(symbol: string) {
-  setState({ symbol, mkt: null });
+  bookRequests.cancel();
+  setState({ symbol, mkt: null, book: null });
   sendWatch();
   loadMarket().catch(() => {});
 }
@@ -103,7 +120,6 @@ export function connectSocket() {
             for (const [sym, t] of Object.entries<Tick>(d.ticks)) ticks[sym] = { ...ticks[sym], ...t, ts: now };
             patch.ticks = ticks;
           }
-          if (d.book && d.book.symbol === s.symbol) patch.book = { ...d.book, ts: now };
           return patch;
         });
         if (d.bar) pushBar(d.bar);

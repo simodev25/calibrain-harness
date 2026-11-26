@@ -289,17 +289,8 @@ table.t { width: 100%; border-collapse: separate; border-spacing: 0; }
 /* order book */
 .ladder .t td { padding: 3px 14px; position: relative; }
 .ladder .t th { padding: 7px 14px; }
-.ladder .bar { position: absolute; top: 2px; bottom: 2px; right: 0; border-radius: 4px 0 0 4px; opacity: .5; pointer-events: none; }
-.ladder .ask .bar { background: repeating-linear-gradient(135deg, rgba(255, 107, 107, .55) 0 1.5px, transparent 1.5px 5px); }
-.ladder .bid .bar { background: repeating-linear-gradient(135deg, rgba(61, 220, 151, .55) 0 1.5px, transparent 1.5px 5px); }
+.book-source { padding: 8px 14px; font: 11px/1.5 var(--mono); color: var(--muted); border-bottom: 1px solid var(--line-2); }
 .ladder .mid td { background: rgba(255, 255, 255, .025); color: var(--text-2); text-align: center; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); padding: 6px; }
-.ladder .depth { display: block; width: 100%; height: 70px; border-bottom: 1px solid var(--line-2); }
-.ladder .depth .dl { fill: var(--muted); font: 9px var(--mono); }
-.ladder .imb { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 11.5px; border-bottom: 1px solid var(--line-2); }
-.ladder .imb-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--down); opacity: .85; position: relative; overflow: hidden; }
-.ladder .imb-bar span { position: absolute; inset: 0 auto 0 0; background: var(--up); }
-.ladder td.lvl { position: relative; }
-.ladder .wall { color: var(--accent); font-size: 9.5px; margin-right: 6px; }
 .depthbar { display: flex; height: 6px; margin: 4px 8px; } .depthbar span { display: block; height: 100%; }
 
 /* tiles (eval + account) */

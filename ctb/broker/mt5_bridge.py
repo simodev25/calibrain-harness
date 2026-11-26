@@ -58,6 +58,7 @@ class Mt5Bridge:
         self.allow_trading = allow_trading is True
         self.lock = threading.RLock()
         self.identity: tuple | None = None
+        self._depth_symbol: str | None = None
         self._account()
 
     def _account(self, write: bool = False):
@@ -129,6 +130,47 @@ class Mt5Bridge:
         return {"symbol": symbol, "bid": bid, "ask": ask, "last": (bid+ask)/2, "time_ms": stamp,
                 "stale": age > 30 or age < -5, "age_s": age,
                 "raw_time_ms": raw_stamp, "broker_timezone": self.clock.zone_name}
+
+    @locked
+    def release_depth(self) -> dict:
+        if self._depth_symbol is None:
+            return {"released": True}
+        released = bool(self.sdk.market_book_release(self._depth_symbol))
+        if released:
+            self._depth_symbol = None
+        return {"released": released}
+
+    @locked
+    def market_depth(self, symbol: str) -> dict:
+        """Broker DOM snapshot; raw size is not the account's lot size or a notional."""
+        unavailable = {"symbol": symbol, "available": False, "bids": [], "asks": [], "size_unit": "broker", "sampled_at": None}
+        if self._account().trade_mode != self.sdk.ACCOUNT_TRADE_MODE_DEMO:
+            return unavailable
+        if self._depth_symbol is not None and self._depth_symbol != symbol and not self.release_depth()["released"]:
+            return unavailable
+        info = self.sdk.symbol_info(symbol)
+        if info is None or not info.visible or getattr(info, "ticks_bookdepth", 0) <= 0:
+            return unavailable
+        if self._depth_symbol != symbol:
+            if not self.sdk.market_book_add(symbol):
+                return unavailable
+            self._depth_symbol = symbol
+        bids, asks = [], []
+        for level in self.sdk.market_book_get(symbol) or ():
+            if level.type not in (self.sdk.BOOK_TYPE_BUY, self.sdk.BOOK_TYPE_SELL):
+                continue  # market orders are not priced depth
+            try:
+                price = positive(level.price, "level price")
+                size = positive(getattr(level, "volume_dbl", getattr(level, "volume", None)), "broker size")
+            except (AttributeError, ValueError):
+                return unavailable
+            (bids if level.type == self.sdk.BOOK_TYPE_BUY else asks).append([price, size])
+        bids.sort(key=lambda p: -p[0])
+        asks.sort(key=lambda p: p[0])
+        if not bids or not asks or bids[0][0] >= asks[0][0]:
+            return unavailable
+        self._account()  # identity must still match the subscription after reading it
+        return {**unavailable, "available": True, "bids": bids[:15], "asks": asks[:15], "sampled_at": time.time()}
 
     @locked
     def candles(self, symbol: str, timeframe: str, count: int = 1000,

@@ -82,6 +82,60 @@ def test_read_only_and_changed_accounts_are_blocked():
     assert not sdk.sent
 
 
+class DepthSDK(SDK):
+    BOOK_TYPE_SELL, BOOK_TYPE_BUY, BOOK_TYPE_BUY_MARKET = 1, 2, 4
+
+    def __init__(self):
+        super().__init__()
+        self.info.ticks_bookdepth = 5
+        self.depth_calls = []
+        self.levels = []
+
+    def symbol_info(self, symbol):
+        return self.info if symbol in {"EURUSD.pro", "GOLD.pro"} else None
+
+    def market_book_add(self, symbol):
+        self.depth_calls.append(("add", symbol))
+        return True
+
+    def market_book_get(self, symbol):
+        self.depth_calls.append(("get", symbol))
+        return self.levels
+
+    def market_book_release(self, symbol):
+        self.depth_calls.append(("release", symbol))
+        return True
+
+
+def test_mt5_depth_preserves_real_sizes_and_owns_one_subscription():
+    sdk = DepthSDK()
+    sdk.levels = [NS(type=1, price=1.101, volume=1, volume_dbl=1.25),
+                  NS(type=2, price=1.098, volume=2, volume_dbl=2.5),
+                  NS(type=4, price=0, volume=100, volume_dbl=100),
+                  NS(type=2, price=1.099, volume=3, volume_dbl=3.75),
+                  NS(type=1, price=1.100, volume=4)]
+    bridge = Mt5Bridge(sdk)
+    book = bridge.market_depth("EURUSD.pro")
+    assert book["available"] and book["symbol"] == "EURUSD.pro"
+    assert book["bids"] == [[1.099, 3.75], [1.098, 2.5]]
+    assert book["asks"] == [[1.100, 4.0], [1.101, 1.25]]
+    assert book["size_unit"] == "broker" and book["sampled_at"] > 0
+    bridge.market_depth("EURUSD.pro")
+    bridge.market_depth("GOLD.pro")
+    bridge.release_depth()
+    assert sdk.depth_calls == [("add", "EURUSD.pro"), ("get", "EURUSD.pro"), ("get", "EURUSD.pro"),
+                               ("release", "EURUSD.pro"), ("add", "GOLD.pro"), ("get", "GOLD.pro"), ("release", "GOLD.pro")]
+    assert not sdk.sent and not sdk.checked
+
+
+@pytest.mark.parametrize("bids,asks", [([], [1.10]), ([1.11], [1.10]), ([1.09], [float("nan")])])
+def test_unusable_mt5_depth_contains_no_levels(bids, asks):
+    sdk = DepthSDK()
+    sdk.levels = [NS(type=t, price=p, volume_dbl=2) for t, side in ((1, asks), (2, bids)) for p in side]
+    result = Mt5Bridge(sdk).market_depth("EURUSD.pro")
+    assert not result["available"] and result["bids"] == result["asks"] == []
+
+
 def test_protected_order_is_atomic_owned_and_not_duplicated():
     sdk = SDK()
     bridge = Mt5Bridge(sdk, allow_trading=True)

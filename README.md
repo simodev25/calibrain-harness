@@ -60,6 +60,9 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   entry, flow direction or break-even modification in this version.
 - Tick volume is **ticks**, not USD turnover or actual traded quantity. Central
   book, taker flow, liquidation tape, funding and open interest are unavailable.
+  The Monitor's Order book can show the selected symbol's separate MT5 broker
+  depth display (raw broker sizes, not lots or currency value). If unavailable,
+  it shows bid, ask and spread instead. This display never feeds the model or executor.
   Cross-asset/news panels remain separately attributed public context, not broker prices.
 - Forecasts, calibration, validation and new runs are scoped by broker/account
   source and model. Old Bybit data stays accessible by historical run, but is not
