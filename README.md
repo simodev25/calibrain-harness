@@ -63,6 +63,9 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   The Monitor's Order book can show the selected symbol's separate MT5 broker
   depth display (raw broker sizes, not lots or currency value). If unavailable,
   it shows bid, ask and spread instead. This display never feeds the model or executor.
+- **MT5 Activity** replaces the old liquidation/block tape. It reports moves,
+  spread widening and tick-count spikes from closed broker M1 bars over the
+  last 60 minutes. These are quote observations, not executions or liquidations.
   Cross-asset/news panels remain separately attributed public context, not broker prices.
 - Forecasts, calibration, validation and new runs are scoped by broker/account
   source and model. Old Bybit data stays accessible by historical run, but is not

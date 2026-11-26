@@ -50,6 +50,7 @@ def test_feed_orders_bars_preserves_ticks_and_only_dispatches_new_closes(monkeyp
         assert not bars[-1].closed and bars[-2].closed
         assert bars[-1].v == 100
         assert bars[-1].turnover is None
+        assert bars[-1].spread_points == 20
         assert store["EURUSD.pro"].source == "mt5"
         assert store.context["market_id"].startswith("mt5:")
         client.now += 60

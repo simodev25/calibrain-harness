@@ -96,7 +96,7 @@ class Mt5Feed:
         previous = max((b.t for b in st.closed_bars(tf)), default=-1)
         bars = [Bar(int(r["time"])*1000, r["open"], r["high"], r["low"], r["close"],
                     r["tick_volume"], None, closed=int(r.get("close_time", r["time"]+int(tf)*60))*1000 <= now,
-                    end_t=int(r.get("close_time", r["time"]+int(tf)*60))*1000)
+                    end_t=int(r.get("close_time", r["time"]+int(tf)*60))*1000, spread_points=r.get("spread_points"))
                 for r in sorted(raw, key=lambda r: r["time"])]
         if warmup or truncated:  # discard pre-uncertainty cache; this reload cannot create a signal
             st.bars[tf] = bars

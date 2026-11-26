@@ -177,6 +177,32 @@ test("MT5 Market map renders the watchlist with signed or unavailable returns", 
   assert.doesNotMatch(map, /OLDUSDT|Bybit|Turnover map unavailable/);
 });
 
+test("MT5 Activity shows quote observations in their own units, never trades", () => {
+  const { MonitorView } = require("../components/Monitor.tsx");
+  const symbol = "EURUSD.pro";
+  const ts = 1795700400;
+  setState({ symbol, ov: { settings: { ...settings, venue_name: "mt5", symbols: [symbol] },
+    kairos: {}, data: {}, mt5: {}, account: null }, mkt: null, decisions: [], latest: {} });
+  const panel = () => renderToStaticMarkup(React.createElement(MonitorView, { hidden: false }))
+    .match(/<section class="pnl a-tape">(.*?)<\/section>/s)[1];
+  setState({ mon: { rows: [], activity: { source: "mt5", window_min: 60, available: true, events: [
+    { symbol, kind: "price_move", ts, value: -10 },
+    { symbol, kind: "spread_widening", ts, value: 7, baseline: 4 },
+    { symbol, kind: "tick_spike", ts, value: 50, baseline: 20 },
+  ] }, tape: [{ symbol, kind: "BLOCK", ts, notional: 12345 }] } });
+  const html = panel();
+  assert.match(html, /MT5 Activity/);
+  assert.match(html, /Price move.*−10\.0 bp/s);
+  assert.match(html, /Spread widening.*4.*7.*pts/s);
+  assert.match(html, /Tick spike.*50 ticks/s);
+  assert.match(html, /not trades/i);
+  assert.doesNotMatch(html, /BLOCK|LIQ|Notional \$/);
+  setState({ mon: { rows: [], activity: { source: "mt5", window_min: 60, available: true, events: [] } } });
+  assert.match(panel(), /No notable quote activity/);
+  setState({ mon: { rows: [], activity: { source: "mt5", window_min: 60, available: false, events: [] } } });
+  assert.match(panel(), /Quote activity unavailable/);
+});
+
 test("Order book shows broker sizes only for the selected, current depth; otherwise quotes", () => {
   const { MonitorView } = require("../components/Monitor.tsx");
   const symbol = "EURUSD.pro";

@@ -24,6 +24,7 @@ class Bar:
     turnover: float | None
     closed: bool = True
     end_t: int | None = None  # explicit UTC close time; broker-wall intervals may span DST
+    spread_points: int | None = None  # native bar spread in broker points, display only
 
     def as_dict(self) -> dict[str, Any]:
         return {"time": self.t // 1000, "open": self.o, "high": self.h, "low": self.l, "close": self.c, "volume": self.v}

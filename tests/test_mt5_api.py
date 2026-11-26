@@ -98,6 +98,56 @@ def test_mt5_market_map_uses_exact_24h_closed_bar_returns_in_watchlist_order(tmp
     asyncio.run(serve(tmp_path, monkeypatch, check))
 
 
+def test_mt5_activity_uses_only_recent_contiguous_closed_broker_bars(tmp_path, monkeypatch):
+    from ctb import server
+
+    end = 1795700400
+    def candle(ts, price=100, ticks=20, spread=4, closed=True):
+        return Bar((ts-60)*1000, price, price, price, price, ticks, None, closed=closed,
+                   end_t=ts*1000, spread_points=spread)
+
+    async def check(client, engine):
+        monkeypatch.setattr(server, "time", NS(time=lambda: end+10))
+        prior = [candle(end - i*60) for i in range(20, 0, -1)]
+        fixtures = {
+            "EURUSD.pro": ("mt5", [*prior, candle(end, 100.1, 50, 7), candle(end+60, 102, 80, 12, closed=False)]),
+            "GOLD.pro": ("mt5", [*prior, candle(end, 99.9, 20, 0), candle(end+60, 101, 80, 7)]),
+            "SILVER.pro": ("mt5", [*prior[:-1], candle(end, 101, 60, 9)]),
+            "ADAUSD": ("mt5", [*prior[:10], *prior[11:], candle(end, 100, 50, 4)]),
+            "GB100.pro": ("mt5", [candle(end-3660), candle(end-3600, 101, 60, 9)]),
+            "GBPJPY.pro": ("mt5", [*(candle(end-i*60, ticks=0, spread=0) for i in range(20, 0, -1)), candle(end, 100, 20, 6)]),
+            "OLDUSDT": ("bybit", [*prior, candle(end, 102, 70, 14)]),
+        }
+        engine.s.symbols[:] = fixtures
+        for sym, (source, bars) in fixtures.items():
+            state = engine.store.state[sym] = SymbolState(sym, source=source)
+            state.bars["1"] = bars
+        engine.store["EURUSD.pro"].liquidations.append((end*1000, "Buy", 10000))
+        monitor = await (await client.get("/api/monitor")).json()
+        assert monitor["tape"] == []
+        activity = monitor["activity"]
+        assert activity["source"] == "mt5" and activity["window_min"] == 60
+        assert activity["available"] is True
+        items = {(e["symbol"], e["kind"]): e for e in activity["events"]}
+        assert len(items) == len(activity["events"]) == 4
+        assert items["EURUSD.pro", "price_move"]["value"] == 10.0
+        assert items["GOLD.pro", "price_move"]["value"] == -10.0
+        assert items["EURUSD.pro", "spread_widening"]["value"] == 7
+        assert items["EURUSD.pro", "spread_widening"]["baseline"] == 4
+        assert items["EURUSD.pro", "tick_spike"]["value"] == 50
+        assert items["EURUSD.pro", "tick_spike"]["baseline"] == 20
+        assert all(e["ts"] == end and "notional" not in e for e in items.values())
+
+        engine.s.symbols[:] = ["EURUSD.pro"]
+        engine.store["EURUSD.pro"].bars["1"] = prior
+        quiet = (await (await client.get("/api/monitor")).json())["activity"]
+        assert quiet["available"] is True and quiet["events"] == []
+        engine.store["EURUSD.pro"].bars["1"] = [candle(end)]
+        missing = (await (await client.get("/api/monitor")).json())["activity"]
+        assert missing["available"] is False and missing["events"] == []
+    asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
 def test_auto_trade_cannot_clear_safety_halts(tmp_path, monkeypatch):
     async def check(client, engine):
         async def sync(): pass

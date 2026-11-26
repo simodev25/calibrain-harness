@@ -20,6 +20,7 @@ from .evaluation import metrics as metrics_mod
 from .evaluation import report as report_mod
 from .evaluation import validation as validation_mod
 from .market.mt5 import mt5_market_map
+from .market.mt5_activity import mt5_quote_activity
 from .market.mt5_depth import Mt5Depth, unavailable_depth
 from .market.store import TIMEFRAMES
 from . import runs as runs_mod
@@ -500,7 +501,7 @@ def make_app(engine: Engine) -> web.Application:
     @routes.get("/api/monitor")
     async def monitor(_: web.Request) -> web.Response:
         """Everything the always-on panels need, in one poll."""
-        rows, tape = [], []
+        rows = []
         latest = {r["symbol"]: r for r in engine.db.query(
             "SELECT d.symbol, d.ts, d.action, d.error_kind, d.decision_json FROM decisions d "
             "JOIN (SELECT symbol, MAX(id) mid FROM decisions WHERE probe IS NULL AND market_id=? AND model_id=? "
@@ -528,14 +529,10 @@ def make_app(engine: Engine) -> web.Application:
                 "decision": {"ts": d["ts"], "action": d["action"], "error": d["error_kind"],
                              "ev_long": (d["decision_json"] or {}).get("ev_long_r"), "ev_short": (d["decision_json"] or {}).get("ev_short_r")} if d else None,
             })
-            for ts, side, notional in list(st.liquidations)[-40:]:
-                tape.append({"ts": ts / 1000, "symbol": sym, "kind": "LIQ", "side": "LONG" if side == "Buy" else "SHORT", "notional": notional})
-            for ts, side, qty, px, notional in list(st.large_trades)[-40:]:
-                tape.append({"ts": ts / 1000, "symbol": sym, "kind": "BLOCK", "side": "BUY" if side == "Buy" else "SELL", "notional": notional, "price": px, "qty": qty})
-        tape.sort(key=lambda x: x["ts"], reverse=True)
         ctx = engine.store.context
         now = time.time()
-        return j({"rows": rows, "tape": tape[:80], "universe": mt5_market_map(engine.store, now), "universe_ts": now,
+        return j({"rows": rows, "tape": [], "activity": mt5_quote_activity(engine.store, now),
+                  "universe": mt5_market_map(engine.store, now), "universe_ts": now,
                   "news": ctx.get("news", [])[:40], "macro": ctx.get("macro", {}), "fear_greed": ctx.get("fear_greed"), "server_ts": now})
 
     @routes.get("/api/perf")

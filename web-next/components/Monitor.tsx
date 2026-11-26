@@ -43,7 +43,7 @@ export function MonitorView({ hidden }: { hidden: boolean }) {
           <Ph code="TOP" right="CoinDesk, Cointelegraph, Decrypt">News</Ph>
           <div className="pb tight scroll"><NewsMini /></div>
         </section>
-        <section className="pnl a-tape"><Tape /></section>
+        <section className="pnl a-tape"><Mt5Activity /></section>
         <section className="pnl a-stats"><Stats /></section>
         <section className="pnl a-log">
           <Ph code="BLTR" right="click a row for the full request and response">Decisions, <ModelName /></Ph>
@@ -390,27 +390,41 @@ function NewsMini() {
   );
 }
 
-function Tape() {
-  const t: any[] = useStore((s) => s.mon?.tape) || [];
+type ActivityEvent = { symbol: string; ts: number } & (
+  { kind: "price_move"; value: number } |
+  { kind: "spread_widening" | "tick_spike"; value: number; baseline: number }
+);
+
+function Mt5Activity() {
+  const activity = useStore((s) => s.mon?.activity);
+  const events: ActivityEvent[] = activity?.source === "mt5" ? activity.events : [];
+  const ready = activity?.source === "mt5" && activity.available;
   return (
     <>
-      <Ph code="ALRT" right={`${t.length} events`}>Liquidations and block prints</Ph>
+      <Ph code="ACT" right="60 min">MT5 Activity</Ph>
       <div className="pb tight scroll">
-        {t.length ? (
+        <p className="book-source" data-tip="Price move: ≥5 bp. Spread widening: ≥1.5× and +2 broker points. Tick spike: ≥2× the preceding 20-minute median and +10 ticks.">
+          Closed 1-minute MT5 bars · quote updates, not trades
+        </p>
+        {events.length ? (
           <table className="t">
-            <thead><tr><th>Time</th><th>Market</th><th>Type</th><th>Side</th><th className="r">Notional $</th><th className="r">Price</th></tr></thead>
+            <thead><tr><th>Time</th><th>Market</th><th>Observation</th><th className="r">Value</th></tr></thead>
             <tbody>
-              {t.map((e, i) => {
-                const bull = e.side === "BUY" || e.side === "SHORT"; // a short liquidation is forced buying
+              {events.map((e) => {
+                const label = e.kind === "price_move" ? "Price move" : e.kind === "spread_widening" ? "Spread widening" : "Tick spike";
+                const value = e.kind === "price_move" ? sg(e.value, 1, " bp") : e.kind === "spread_widening"
+                  ? `${fx(e.baseline, 0)} → ${fx(e.value, 0)} pts` : `${fx(e.value, 0)} ticks`;
+                const tip = e.kind === "tick_spike" ? `Median over the preceding 20 minutes: ${fx(e.baseline, 1)} ticks per minute` : undefined;
                 return (
-                  <tr key={i}><td className="muted">{hhmmss(e.ts)}</td><td className="sym"><Sym symbol={e.symbol} size={14} /></td>
-                    <td>{e.kind === "LIQ" ? <span className="tag amb">LIQ</span> : <span className="tag flat">BLOCK</span>}</td>
-                    <td className={bull ? "up" : "dn"}>{e.kind === "LIQ" ? `${e.side} LIQ` : e.side}</td><td className="r">{usd(e.notional)}</td><td className="r muted">{e.price ? px(e.price) : ""}</td></tr>
+                  <tr key={`${e.ts}-${e.symbol}-${e.kind}`} data-kind={e.kind}>
+                    <td className="muted">{hhmmss(e.ts)}</td><td className="sym">{e.symbol}</td>
+                    <td>{label}</td><td className={`r ${e.kind === "price_move" ? ud(e.value) : "amb"}`} data-tip={tip}>{value}</td>
+                  </tr>
                 );
               })}
             </tbody>
           </table>
-        ) : <div className="empty">Liquidations and block prints unavailable from MT5.</div>}
+        ) : <div className="empty">{ready ? "No notable quote activity in the last 60 minutes." : "Quote activity unavailable. Waiting for recent closed bars."}</div>}
       </div>
     </>
   );
