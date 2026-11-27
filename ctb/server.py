@@ -27,6 +27,7 @@ from .market.mt5 import mt5_market_map, quote_display
 from .market.mt5_activity import mt5_quote_activity
 from .market.mt5_depth import Mt5Depth, unavailable_depth
 from .market.store import TIMEFRAMES
+from .market.relevance import relevant_headlines
 from . import runs as runs_mod
 from . import universe as universe_mod
 
@@ -174,7 +175,7 @@ def make_app(engine: Engine) -> web.Application:
             "liquidations": {"available": False, "15m": None, "60m": None, "recent": []},
             "oi_history": st.oi_history[-96:], "ls_ratio": st.ls_ratio[-48:], "funding_history": st.funding_history[-21:],
             "instrument": st.instrument, "state_preview": preview,
-            "news": [n for n in engine.store.context.get("news", []) if sym in n["symbols"] or n["market_wide"]][:20],
+            "news": relevant_headlines(engine.store.context.get("news", []), sym, st.instrument, now=time.time(), limit=20),
         })
 
     @routes.get("/api/order-book/{symbol}")

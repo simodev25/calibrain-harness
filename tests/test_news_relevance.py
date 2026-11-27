@@ -1,0 +1,118 @@
+import asyncio
+import time
+
+import pytest
+
+
+@pytest.mark.parametrize("symbol,kind,currencies", [
+    ("EURUSD.pro", "fx", ["EUR", "USD"]), ("EURJPY.pro", "fx", ["EUR", "JPY"]),
+    ("GBPJPY.pro", "fx", ["GBP", "JPY"]), ("EURGBP.pro", "fx", ["EUR", "GBP"]),
+    ("AUDCAD.pro", "fx", ["AUD", "CAD"]), ("GBPAUD.pro", "fx", ["GBP", "AUD"]),
+    ("DE30.pro", "index", ["EUR", "USD"]), ("GB100.pro", "index", ["GBP", "USD"]),
+    ("JP225.pro", "index", ["JPY", "USD"]),
+    *[(s, "index", ["USD"]) for s in ("US30.pro", "US100.pro", "US500.pro")],
+    *[(s, "commodity", ["USD"]) for s in ("GOLD.pro", "SILVER.pro", "OILWTI.pro", "OILBRNT.pro", "NATGAS.pro")],
+    *[(s, "crypto", ["USD"]) for s in ("BTCUSD", "ETHUSD", "BCHUSD", "LTCUSD", "ADAUSD")],
+])
+def test_current_watchlist_profiles(symbol, kind, currencies):
+    from ctb.market.relevance import instrument_profile
+    profile = instrument_profile(symbol)
+    assert profile["kind"] == kind and profile["currencies"] == currencies
+
+
+def test_unknown_mapping_and_broker_metadata():
+    from ctb.market.relevance import instrument_profile
+    assert instrument_profile("MYSTERY") is None
+    assert instrument_profile("PAIR.custom", {"currency_base": "EUR", "currency_profit": "CHF"})["currencies"] == ["EUR", "CHF"]
+    assert instrument_profile("BTCUSD", {"currency_base": "BTC", "currency_profit": "USD"})["kind"] == "crypto"
+
+
+@pytest.mark.parametrize("title,symbol,relevant", [
+    ("Bitcoin ETF approved by SEC", "GBPJPY.pro", False),
+    ("Crypto market liquidation wave", "GBPJPY.pro", False),
+    ("Bitcoin ETF approved", "BTCUSD", True),
+    ("Bitcoin ETF approved", "ADAUSD", False),
+    ("Crypto market liquidation wave", "ADAUSD", True),
+    ("Fed interest rate decision next week", "EURUSD.pro", True),
+    ("Fed interest rate decision next week", "JP225.pro", True),
+    ("Fed interest rate decision next week", "GBPJPY.pro", False),
+    ("ECB inflation outlook", "EURJPY.pro", True),
+    ("BOJ policy decision", "GBPJPY.pro", True),
+    ("Security firm reports crypto ETF hack", "EURUSD.pro", False),
+    ("Crude oil inventories surprise", "OILWTI.pro", True),
+    ("Crude oil inventories surprise", "NATGAS.pro", False),
+])
+def test_headlines_have_scoped_relevance(title, symbol, relevant):
+    from ctb.market.relevance import headline_relevance
+    assert bool(headline_relevance(title, "", symbol)) is relevant
+
+
+def test_publication_age_order_and_deduplication():
+    from ctb.market.relevance import relevant_headlines
+    now = 1_800_000_000
+    def item(key, age):
+        return {"id": key, "title": "Bitcoin rises", "source": "RSS",
+                "published_ts": None if age is None else now-age, "first_seen_ts": now}
+    items = [item("old", 21601), item("missing", None), item("future", -1),
+             item("edge", 21600), item("recent", 60), item("now", 0), item("now", 0)]
+    result = relevant_headlines(items, "BTCUSD", now=now)
+    assert [i["id"] for i in result] == ["now", "recent", "edge"]
+    assert all(i["relevance_reasons"] for i in result)
+    assert relevant_headlines(items, "EURUSD.pro", now=now) == []
+
+
+def test_model_and_feed_routing_ignore_legacy_global_flag():
+    from ctb.config import Settings
+    from ctb.features import build_state
+    from ctb.market.context import match_symbols
+    from ctb.market.mt5 import Mt5Feed
+    from ctb.market.store import MarketStore
+    from test_mt5_market import FeedClient
+    async def run():
+        store = MarketStore(["EURUSD.pro"])
+        feed = Mt5Feed(store, FeedClient())
+        await feed.warmup()
+        store.context["news"] = [
+            {"id": "crypto", "title": "Bitcoin ETF", "summary": "", "source": "RSS",
+             "published_ts": time.time()-60, "market_wide": True, "symbols": ["EURUSD.pro"]},
+            {"id": "fed", "title": "Fed interest rate decision", "summary": "", "source": "RSS",
+             "published_ts": time.time()-30, "market_wide": False, "symbols": []},
+        ]
+        state, _ = build_state(store, "EURUSD.pro", Settings(symbols=["EURUSD.pro"]))
+        assert [n["title"] for n in state["recent_headlines"]] == ["Fed interest rate decision"]
+        assert state["recent_headlines"][0]["published_at"]
+        assert match_symbols("Bitcoin ETF", "", ["BTCUSD", "EURUSD.pro"])[0] == ["BTCUSD"]
+        feed.stop()
+    asyncio.run(run())
+
+
+def test_per_symbol_http_news_matches_model_titles(tmp_path, monkeypatch):
+    from aiohttp.test_utils import TestClient, TestServer
+    from ctb.config import Settings
+    from ctb.engine import Engine
+    from ctb.features import build_state
+    from ctb.market.mt5 import Mt5Feed
+    from ctb.server import make_app
+    from test_mt5_market import FeedClient
+    async def run():
+        engine = Engine(Settings(db_path=tmp_path/"news.db", symbols=["EURUSD.pro"]))
+        async def no_lifecycle(): pass
+        monkeypatch.setattr(engine, "start", no_lifecycle)
+        monkeypatch.setattr(engine, "stop", no_lifecycle)
+        feed = Mt5Feed(engine.store, FeedClient())
+        await feed.warmup()
+        engine.store.context["news"] = [
+            {"id": key, "title": title, "summary": "", "source": "RSS",
+             "published_ts": time.time()-60, "market_wide": True, "symbols": []}
+            for key, title in [("btc", "Bitcoin ETF"), ("fed", "Fed interest rate decision")]]
+        try:
+            state, _ = build_state(engine.store, "EURUSD.pro", engine.s)
+            async with TestClient(TestServer(make_app(engine))) as client:
+                response = await client.get("/api/market/EURUSD.pro")
+                assert response.status == 200
+                body = await response.json()
+                assert [n["title"] for n in body["news"]] == [n["title"] for n in state["recent_headlines"]] == ["Fed interest rate decision"]
+        finally:
+            feed.stop()
+            engine.db.conn.close()
+    asyncio.run(run())

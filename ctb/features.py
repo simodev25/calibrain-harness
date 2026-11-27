@@ -19,6 +19,7 @@ from typing import Any
 from . import indicators as ind
 from .config import Settings
 from .market.store import MarketStore, SymbolState
+from .market.relevance import relevant_headlines
 
 TF_LABEL = {"1": "1m", "5": "5m", "15": "15m", "60": "1h", "240": "4h"}
 
@@ -349,11 +350,12 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
 
     if include_news:
         now = time.time()
-        rel = [n for n in store.context.get("news", [])
-               if (symbol in n["symbols"] or n["market_wide"]) and now - (n.get("published_ts") or n["first_seen_ts"]) < 6 * 3600][:3]
+        rel = relevant_headlines(store.context.get("news", []), symbol, st.instrument, now=now)
         if rel:
             state["recent_headlines"] = [
-                {"minutes_ago": int((now - (n.get("published_ts") or n["first_seen_ts"])) / 60), "source": n["source"], "title": n["title"][:160]}
+                {"minutes_ago": int((now - n["published_ts"]) / 60), "source": n["source"], "title": n["title"][:160],
+                 "published_at": datetime.fromtimestamp(n["published_ts"], timezone.utc).isoformat(),
+                 "relevance_reasons": n["relevance_reasons"], "content_type": "untrusted news headline"}
                 for n in rel
             ]
 

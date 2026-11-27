@@ -16,6 +16,7 @@ from typing import Any
 import aiohttp
 
 from .store import MarketStore
+from .relevance import headline_relevance
 
 log = logging.getLogger("ctb.context")
 
@@ -26,17 +27,6 @@ RSS_FEEDS = {
 }
 MACRO_TICKERS = {"SPX_fut": "ES=F", "NDX_fut": "NQ=F", "DXY": "DX-Y.NYB", "Gold": "GC=F", "US10Y": "^TNX", "VIX": "^VIX"}
 
-# Which headlines map to which perp. Market-wide words map to every symbol.
-SYMBOL_KEYWORDS = {
-    "BTCUSDT": ["bitcoin", "btc"],
-    "ETHUSDT": ["ethereum", "ether", "eth"],
-    "SOLUSDT": ["solana", "sol"],
-    "XRPUSDT": ["xrp", "ripple"],
-    "DOGEUSDT": ["dogecoin", "doge"],
-    "BNBUSDT": ["bnb", "binance"],
-    "ADAUSDT": ["cardano", "ada"],
-}
-MARKET_WIDE = ["crypto", "sec", "fed", "etf", "stablecoin", "tariff", "inflation", "cpi", "rate cut", "liquidat"]
 UA = {"User-Agent": "Mozilla/5.0 (compatible; classifier-trading-bot/0.1)"}
 
 
@@ -45,15 +35,7 @@ def _strip(text: str) -> str:
 
 
 def match_symbols(title: str, summary: str, symbols: list[str]) -> tuple[list[str], bool]:
-    text = f" {title} {summary} ".lower()
-    hits = []
-    for s in symbols:
-        for kw in SYMBOL_KEYWORDS.get(s, [s.replace("USDT", "").lower()]):
-            if re.search(rf"\b{re.escape(kw)}\b", text):
-                hits.append(s)
-                break
-    market_wide = any(kw in text for kw in MARKET_WIDE)
-    return hits, market_wide
+    return [s for s in symbols if headline_relevance(title, summary, s)], False
 
 
 class ContextFeed:
@@ -118,12 +100,13 @@ class ContextFeed:
                     if not title or nid in self._seen:
                         continue
                     self._seen.add(nid)
-                    syms, wide = match_symbols(title, summary, self.store.symbols)
+                    syms = [s for s in self.store.symbols if headline_relevance(
+                        title, summary, s, self.store[s].instrument)]
                     fresh.append({
                         "id": nid, "source": source, "title": title, "summary": summary, "link": link,
                         "published_at": published.isoformat().replace("+00:00", "Z") if published else None,
                         "published_ts": published.timestamp() if published else None,
-                        "first_seen_ts": time.time(), "symbols": syms, "market_wide": wide,
+                        "first_seen_ts": time.time(), "symbols": syms, "market_wide": False,
                     })
             except Exception as exc:  # noqa: BLE001
                 self.store.record_error(f"news:{source}", str(exc))
