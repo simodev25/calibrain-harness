@@ -42,6 +42,12 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
         slippage_bp=.1, stop_slip_bp=.1, time_exit_slip_bp=.1,
     )
     engine = engine_mod.Engine(settings)
+    from ctb.market.economic_calendar import parse_weekly
+    from datetime import datetime, timezone
+    engine.calendar.install(parse_weekly([{
+        "title": "Offline future fixture", "country": "EUR", "impact": "Low",
+        "date": datetime.fromtimestamp(epoch, timezone.utc).isoformat(), "forecast": "", "previous": "",
+    }], fetched_at=epoch), now=epoch)
     engine.probe_rate = 0
     model_requests = []
     async def model(request):

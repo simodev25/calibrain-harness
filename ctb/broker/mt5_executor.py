@@ -33,6 +33,8 @@ class Mt5Executor:
         self.last_sync = 0.
         self.run_id_fn = lambda: None
         self.corr_fn = lambda *args: []
+        self.entry_guard = None  # must be explicitly wired; never assume missing calendar means clear
+        self._calendar_block_states = {}
         self._entry_lock, self._sync_lock = asyncio.Lock(), asyncio.Lock()
         self._managed = {}  # native broker SL/TP; no synthetic mainnet stop watcher
         self._lev_set = set()  # old API compatibility, never modifies broker leverage
@@ -150,11 +152,25 @@ class Mt5Executor:
                 "close_reason": reason})
             self.emit("event", self.db.event("trade", "mt5_closed", f"MT5 ticket {trade['broker_ticket']} reconciled", trade["symbol"]))
 
+    def _entry_guard_reason(self, symbol):
+        try:
+            risk = self.entry_guard(symbol) if callable(self.entry_guard) else None
+            reason = (None if isinstance(risk, dict) and risk.get("blocked") is False else
+                      (risk.get("reason") if isinstance(risk, dict) else None) or "economic calendar unavailable")
+        except Exception:
+            reason = "economic calendar evaluator unavailable"
+        if reason and self._calendar_block_states.get(symbol) != reason:
+            self.emit("event", self.db.event("warn", "calendar_entry_blocked", str(reason)[:500], symbol))
+        self._calendar_block_states[symbol] = reason
+        return reason
+
     async def open(self, *, symbol, side, sl_bp, tp_bp, decision_id, ev_r, exploration,
                    decision_price, horizon_min, vol_state=None, regime=None, events=None, signal_expires_at=None):
         async with self._entry_lock:
             if not self.s.trading_enabled:
                 return {"ok": False, "reason": "observe-only"}
+            if reason := self._entry_guard_reason(symbol):
+                return {"ok": False, "reason": reason}
             if signal_expires_at is not None and time.time() > signal_expires_at:
                 return {"ok": False, "reason": "decision bar expired"}
             await self.sync()
@@ -210,6 +226,8 @@ class Mt5Executor:
                     return {"ok": False, "reason": "margin allocation cap"}
             except Exception as exc:
                 return {"ok": False, "reason": str(exc)}
+            if reason := self._entry_guard_reason(symbol):
+                return {"ok": False, "reason": reason}
             # No await is allowed between this last control check and submission-intent persistence.
             # KILL sets these flags immediately, then waits for this lock to drain already-started RPCs.
             if (not self.s.trading_enabled or self.halted_reason or self.s.kill_file.exists()

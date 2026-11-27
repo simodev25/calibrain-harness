@@ -239,7 +239,8 @@ def flow_score(state: dict[str, Any]) -> float | None:
 
 
 def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[str, Any] | None = None, include_news: bool = True,
-                models: Any = None, costs: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]] | None:
+                models: Any = None, costs: dict[str, Any] | None = None,
+                calendar_risk: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]] | None:
     """Return (kairos_state, meta). meta holds numbers the policy/labeler need (not sent)."""
     st = store[symbol]
     dec = st.closed_bars(s.decision_tf)
@@ -361,6 +362,8 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
 
     if position:
         state["open_position"] = position
+    if calendar_risk is not None:
+        state["economic_calendar"] = calendar_risk
 
     base = base_rates(dec, horizon_bars, br["sl_bp"], br["tp_bp"], interval_ms=s.decision_tf_minutes*60000)
     cond = None
@@ -453,6 +456,9 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
         "hour_utc": hour,
         "flow_score": flow_score(state),
     }
+    if calendar_risk is not None:
+        meta["calendar_risk"] = calendar_risk
+        meta["context_version"] = calendar_risk["context_version"]
     if st.bids and st.asks and now_s - st.book_ts < 30:
         mid = (st.bids[0][0] + st.asks[0][0]) / 2
         meta["mainnet_spread_bp"] = round(10000 * (st.asks[0][0] - st.bids[0][0]) / mid, 3)
@@ -540,6 +546,7 @@ def mirror_state(state: dict[str, Any]) -> dict[str, Any]:
             pat = re.compile("|".join(sorted(_EVENT_FLIP, key=len, reverse=True)))
             hb["what_this_is"] = pat.sub(lambda mt: _EVENT_FLIP[mt.group(0)], hb["what_this_is"])
     m.pop("recent_headlines", None)  # text cannot be mirrored
+    m.pop("economic_calendar", None)
     m.pop("open_position", None)
     m["last_price"] = state["last_price"]
     return m

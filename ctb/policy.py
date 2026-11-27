@@ -150,6 +150,9 @@ def decide(parsed: dict[str, Any], meta: dict[str, Any], s: Settings, *, has_pos
 
     # ---- hard gates: safety / feasibility, never bypassed
     hard: list[str] = []
+    calendar = meta.get("calendar_risk")
+    if calendar is not None and calendar.get("blocked") is not False:
+        hard.append(calendar.get("reason") or "economic calendar unavailable")
     if meta.get("quote_stale"):
         hard.append("broker quote stale or market closed")
     if (meta.get("costs") or {}).get("commission_known") is False:

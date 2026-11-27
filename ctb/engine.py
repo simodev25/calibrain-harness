@@ -182,6 +182,7 @@ class Engine:
 
     async def _start_executor(self) -> None:
         self.executor = Mt5Executor(self.s, self.db, self.mcp, self.emit)
+        self.executor.entry_guard = self.calendar_risk
         self.executor.run_id_fn = lambda: self.run["id"]
         self.executor.corr_fn = self.models.corr_with
         try:
@@ -359,7 +360,7 @@ class Engine:
                     ready = self._analysis_ready(sym)  # observability only; never schedules a model request
                     pos = self.executor.position_summary(sym) if self.executor else None
                     built = build_state(self.store, sym, self.s, position=pos, models=self.models,
-                                        costs=self.costs.outcome_costs(symbol=sym))
+                                        costs=self.costs.outcome_costs(symbol=sym), calendar_risk=self.calendar_risk(sym))
                     if built:
                         self.latest_state[sym] = {"state": built[0], "meta": built[1], "ts": time.time()}
                     elif ready:
@@ -426,7 +427,7 @@ class Engine:
         if previous and previous[-1] == "insufficient_history":
             pos = self.executor.position_summary(symbol) if self.executor else None
             if build_state(self.store, symbol, self.s, position=pos, models=self.models,
-                           costs=self.costs.outcome_costs(symbol=symbol)) is None:
+                           costs=self.costs.outcome_costs(symbol=symbol), calendar_risk=self.calendar_risk(symbol)) is None:
                 return False
         if self._analysis_blocks.pop(symbol, None) is not None:
             self.emit("event", self.db.event("info", "model_ready",
@@ -496,7 +497,8 @@ class Engine:
         try:
             pos = self.executor.position_summary(symbol) if self.executor else None
             costs = self.costs.outcome_costs(symbol=symbol)
-            built = build_state(self.store, symbol, self.s, position=pos, models=self.models, costs=costs)
+            built = build_state(self.store, symbol, self.s, position=pos, models=self.models, costs=costs,
+                                calendar_risk=self.calendar_risk(symbol))
             if not built:
                 self._analysis_blocked(symbol, "insufficient_history", "not enough history to build the model state")
                 return None
@@ -530,6 +532,8 @@ class Engine:
                     weights = self.calibrator.weights
                     self.db.event("error", "calibration", f"calibration refit failed: {exc}", symbol)
                 used = symmetrize(row["parsed_json"], mirror_parsed)
+                # Model/queue awaits may have crossed a release or cache-age boundary.
+                meta["calendar_risk"] = self.calendar_risk(symbol)
                 decision = decide(used, meta, self.s, has_position=pos is not None, weights=weights, members=members)
                 dj = {**decision.as_dict(), "analysis_only": not execute, "cost_bp": meta["cost_bp"], "meta": meta, "parsed_used": used,
                       "symmetrized": mirror_parsed is not None, "members": members}
@@ -636,7 +640,7 @@ class Engine:
             return  # every decision already has its mirrored pair
         if not (self.budget.try_take() and self.budget.try_take()):
             return
-        base = {k: v for k, v in state.items() if k not in ("recent_headlines", "open_position")}
+        base = {k: v for k, v in state.items() if k not in ("recent_headlines", "economic_calendar", "open_position")}
         base_row = await self._ask(symbol, base, questions, meta, probe="mirror_base", probe_of=live_id)
         await self._ask(symbol, mirror_state(state), questions, meta, probe="mirror", probe_of=base_row["id"])
         self.emit("probe", {"symbol": symbol, "live_id": live_id})

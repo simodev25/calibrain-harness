@@ -36,6 +36,7 @@ def executor(tmp_path):
                  mt5_commission_bp=1, dynamic_sizing=False)
     db = DB(tmp_path / "mt5.db")
     ex = Mt5Executor(s, db, client, lambda *args: None)
+    ex.entry_guard = lambda _: {"blocked": False}  # explicit isolated clear calendar
     ex.run_id_fn = lambda: 1
     yield ex
     db.conn.close()
