@@ -7,9 +7,19 @@ import math
 import time
 import uuid
 from datetime import datetime, timezone
+from time import monotonic
 
 from ..policy import risk_pct_for
 from .mt5_bridge import MAGIC
+
+
+def _slippage_bp(side, price, reference, *, entry):
+    """Signed adverse basis points; absent historical references stay unknown."""
+    if side not in ("long", "short") or not all(
+            isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in (price, reference)):
+        return None
+    sign = 1 if side == "long" else -1
+    return sign * (1 if entry else -1) * (price-reference)/reference*10000
 
 
 class Mt5Executor:
@@ -91,6 +101,7 @@ class Mt5Executor:
                     self.s.trading_enabled = False
                 self.db.update("trades", trade["id"], {"status": "open", "broker_ticket": match["ticket"],
                     "broker_position_id": match["identifier"], "entry_price": match["price_open"],
+                    "entry_slip_bp": _slippage_bp(trade["side"], match["price_open"], trade["ref_price"], entry=True),
                     "remaining_qty": match["volume"],
                     "protection": "native SL/TP" if match.get("sl") and match.get("tp") else "MISSING"})
                 continue
@@ -121,11 +132,22 @@ class Mt5Executor:
                     raise RuntimeError("Incomplete MT5 deal accounting")
             pnl = sum(d["profit"]+d["commission"]+d["fee"]+d["swap"] for d in owned_deals)
             fees = -sum(d["commission"]+d["fee"] for d in owned_deals)
+            entry_price = sum(d["price"]*d["volume"] for d in entries)/filled
+            exit_price = sum(d["price"]*d["volume"] for d in exits)/quantity
+            # Native MT5 DEAL_REASON_SL=4 / DEAL_REASON_TP=5. A mixed exit is not
+            # confidently attributable to a single stop/target; never infer it from price.
+            reasons = {d.get("reason") for d in exits}
+            native_reason = {4: "stop_loss", 5: "take_profit"}.get(next(iter(reasons))) if len(reasons) == 1 else None
+            reason = native_reason or trade["close_reason"] or "broker_close"
+            trigger = trade["sl_price"] if native_reason == "stop_loss" else trade["tp_price"] if native_reason == "take_profit" else None
             self.db.update("trades", trade["id"], {"status": "closed", "remaining_qty": 0, "qty": filled,
+                "entry_price": entry_price,
+                "entry_slip_bp": _slippage_bp(trade["side"], entry_price, trade["ref_price"], entry=True),
                 "closed_ts": max(d["time"] for d in exits),
-                "realized_pnl": pnl, "fees": fees, "exit_price": sum(d["price"]*d["volume"] for d in exits)/quantity,
+                "realized_pnl": pnl, "fees": fees, "exit_price": exit_price, "exit_fills": len(exits),
+                "exit_slip_bp": _slippage_bp(trade["side"], exit_price, trigger, entry=False),
                 "r_mult": pnl/trade["risk_usd"] if trade["risk_usd"] else None,
-                "close_reason": trade["close_reason"] or "broker_close"})
+                "close_reason": reason})
             self.emit("event", self.db.event("trade", "mt5_closed", f"MT5 ticket {trade['broker_ticket']} reconciled", trade["symbol"]))
 
     async def open(self, *, symbol, side, sl_bp, tp_bp, decision_id, ev_r, exploration,
@@ -199,19 +221,25 @@ class Mt5Executor:
             rid = self.db.insert("trades", {"symbol": symbol, "side": side, "decision_id": decision_id,
                 "market_id": self.s.market_id, "venue": "mt5", "currency": self.account["currency"],
                 "request_id": request_id, "entry_link_id": comment, "status": "opening", "qty": sized["volume"],
+                "requested_qty": sized["volume"], "ref_price": entry,
                 "risk_usd": budget, "entry_price": entry, "sl_price": sl, "tp_price": tp,
                 "opened_ts": now, "deadline_ts": now+horizon_min*60, "run_id": self.run_id_fn(),
                 "entry_mode": "taker", "ev_r": ev_r, "mode": "exploration" if exploration else "strict",
                 "decision_price": decision_price, "sizing_json": sizing})
             try:
+                rpc_started = monotonic()
                 result = await self.client.call("place_protected_order", {"symbol": symbol, "side": side,
                     "volume": sized["volume"], "stop_loss": sl, "take_profit": tp, "request_id": request_id,
                     "max_risk_amount": budget})
+                # Client-side RPC confirmation latency, not the broker's actual fill time.
+                rpc_latency_ms = (monotonic()-rpc_started)*1000
                 position = result.get("position")
                 if not position or not result.get("ticket"):
                     raise RuntimeError("MT5 entry submitted but not yet reconciled")
                 self.db.update("trades", rid, {"status": "open", "broker_ticket": result["ticket"],
                     "broker_position_id": position["identifier"], "entry_price": position["price_open"],
+                    "entry_slip_bp": _slippage_bp(side, position["price_open"], entry, entry=True),
+                    "entry_latency_ms": rpc_latency_ms,
                     "qty": result.get("volume", position["volume"]), "remaining_qty": position["volume"],
                     "sl_price": position["sl"], "tp_price": position["tp"],
                     "protection": "native SL/TP"})
@@ -287,7 +315,8 @@ class Mt5Executor:
                                "size": p["volume"], "entry": p["price_open"], "mark": p.get("price_current"),
                                "upnl": p["profit"], "sl": p["sl"], "tp": p["tp"], "owned": p["owned"]}
                               for p in self.positions],
-                "open_orders": sum(t["status"] == "opening" for t in self.active()),
+                "opening_intents": sum(t["status"] == "opening" for t in self.active()),
+                "pending_orders": None, "open_orders": None,  # broker pending orders are not monitored
                 "daily_pnl": self.daily_pnl(), "halted_reason": self.halted_reason,
                 "trading_enabled": self.s.trading_enabled, "last_sync": self.last_sync,
                 "sync_error": self.sync_error, "private_stream": False, "venue": "mt5", "cost_realism": False}

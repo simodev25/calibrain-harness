@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { loadBook } from "@/lib/data";
-import { fx, hhmmss, isNum } from "@/lib/format";
+import { fx, hhmmss, isNum, quoteStatus } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useNow } from "./TopBar";
 import { Ph } from "./ui";
@@ -42,7 +42,7 @@ export function BrokerBookPanel({ visible }: { visible: boolean }) {
   const head = <Ph code="DOM">Order book</Ph>;
   if (!b) {
     const spread = isNum(bid) && isNum(ask) && Number(bid) > 0 && Number(ask) >= Number(bid) ? Number(ask) - Number(bid) : null;
-    const stale = quote?.quote_stale ?? snapshot?.ticker?.quote_stale;
+    const stale = quoteStatus(quote ?? snapshot?.ticker, now).stale;
     return <>{head}<div className="pb tight scroll ladder">
       <div className="book-source">{symbol || "No symbol"} · Quotes only{stale ? " · stale quote" : ""}</div>
       <div className="kv"><div className="k">Bid</div><div className="v up">{fx(bid, d)}</div>

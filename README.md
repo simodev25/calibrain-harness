@@ -56,6 +56,11 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   closed. **Stop all never closes manual positions.** Read-only mode cannot
   close any position: inspect the response and use the terminal if necessary.
   A manual position blocks new entries because aggregate risk is not known.
+- **Analyze now is analysis-only**, including consistency probes, even when
+  Auto-trade is ON. Automatic closed-bar decisions can still execute. Additional
+  mirror/probe model requests share the hourly budget. Stop all stops Auto-trade
+  and closes tracked bot positions; it does not cancel broker pending orders.
+  The local opening-intent count is not a broker pending-order count.
 - Native fixed SL/TP and taker entries only. No synthetic stop watcher, maker
   entry, flow direction or break-even modification in this version.
 - Tick volume is **ticks**, not USD turnover or actual traded quantity. Central
@@ -63,6 +68,16 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   The Monitor's Order book can show the selected symbol's separate MT5 broker
   depth display (raw broker sizes, not lots or currency value). If unavailable,
   it shows bid, ask and spread instead. This display never feeds the model or executor.
+- Markets, the chart header and Market map share a measured 24h candle return.
+  Missing history stays unknown. Relative performance omits incompatible
+  histories rather than failing every series or retaining old curves.
+- Evaluation downloads apply the same symbol, timeframe, time window, model,
+  question-set and run filters as the screen, including embedded validation.
+  Downloading a report no longer overwrites `data/model_report.md`.
+- New MT5 entries record requested lots, a reference quote, signed slippage and
+  RPC confirmation latency (not exact broker fill time). Complete exit deals
+  provide VWAP, fill counts and native SL/TP reasons. Old measurements that were
+  never recorded stay unknown; the dashboard displays “Not measured”.
 - **MT5 Activity** replaces the old liquidation/block tape. It reports moves,
   spread widening and tick-count spikes from closed broker M1 bars over the
   last 60 minutes. These are quote observations, not executions or liquidations.
@@ -115,6 +130,8 @@ fees, protection behavior or fills. The old `testnet_smoke.py` and
 .venv/bin/python -m playwright install chromium
 # Requires a running local demo backend, with Auto-trade OFF:
 .venv/bin/python scripts/e2e_browser.py
+# Full read-only desktop/mobile dashboard pass; preserves enabled Auto-trade:
+.venv/bin/python scripts/dashboard_audit.py --output data/dashboard-audit
 # Fully isolated HTTP/model/stdio-MCP/protected-order/close/P&L/label tests:
 .venv/bin/python -m pytest -q tests/test_mt5_e2e.py
 ```

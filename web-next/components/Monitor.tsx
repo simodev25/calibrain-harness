@@ -3,7 +3,7 @@ import { Fragment, memo, useLayoutEffect, useRef } from "react";
 import { api, post } from "@/lib/api";
 import { loadOverview, selectSymbol, selectTf } from "@/lib/data";
 import { setState, useModelLabel, useStore, venueOf } from "@/lib/store";
-import { age, cssVar, dt, fx, hhmm, hhmmss, isNum, px, sg, short, TFL, ud, usd } from "@/lib/format";
+import { age, cssVar, dt, fx, hhmm, hhmmss, isNum, px, quoteStatus, sg, short, TFL, ud, usd } from "@/lib/format";
 import { IndicatorsMenu, PerfChart, PerfLegend, PriceChart } from "./Charts";
 import { BrokerBookPanel } from "./BrokerBook";
 import { ask, setPosCap, useNow } from "./TopBar";
@@ -16,7 +16,7 @@ export function MonitorView({ hidden }: { hidden: boolean }) {
     <main className="view on" style={hidden ? { display: "none" } : undefined}>
       <div className="grid-mon">
         <section className="pnl a-mon">
-          <Ph code="MON" right={<><span className="live"><span className="pulse" />live</span><button className="mini" onClick={() => setState({ modal: { kind: "universe" } })} data-tip="Choose which perps the bot watches and trades (UNIV)">Edit list</button></>}>Markets</Ph>
+          <Ph code="MON" right={<><span className="live"><span className="pulse" />live</span><button className="mini" onClick={() => setState({ modal: { kind: "universe" } })} data-tip="Choose which broker symbols the bot watches and trades (UNIV)">Edit list</button></>}>Markets</Ph>
           <div className="pb tight scroll watch-scroll"><Watchlist /></div>
           <Ph code="WEI" sub right="Yahoo, alternative.me">Cross-asset</Ph>
           <div className="pb tight scroll macro"><Macro /></div>
@@ -26,7 +26,7 @@ export function MonitorView({ hidden }: { hidden: boolean }) {
           <PriceChart />
         </section>
         <section className="pnl a-kai">
-          <Ph code="KRS" right={<><button className="mini" onClick={() => ask(false)} data-tip="Ask the model now (1 request)">Ask now</button><button className="mini" onClick={() => ask(true)} aria-label="Ask with consistency probes" data-tip="Ask + repeat and mirror consistency probes (3 extra requests)"><Radar size={13} strokeWidth={1.7} /></button></>}><ModelBadge /> signal</Ph>
+          <Ph code="KRS" right={<><button className="mini" onClick={() => ask(false)} data-tip="Analysis only, no order. May include mirror analysis and sampled probes; subject to freshness and model budget.">Analyze now</button><button className="mini" onClick={() => ask(true)} aria-label="Analyze with consistency probes" data-tip="Analysis only, no order. Includes extra repeat/mirror calls within the model budget."><Radar size={13} strokeWidth={1.7} /></button></>}><ModelBadge /> signal</Ph>
           <div className="pb scroll"><KairosPanel /></div>
         </section>
         <section className="pnl a-acct"><Account /></section>
@@ -78,6 +78,7 @@ const LastCell = memo(function LastCell({ value }: { value?: string }) {
 });
 
 function Watchlist() {
+  const now = useNow();
   const mon = useStore((s) => s.mon);
   const ticks = useStore((s) => s.ticks);
   const symbol = useStore((s) => s.symbol);
@@ -89,19 +90,20 @@ function Watchlist() {
       <tbody>
         {mon.rows.map((r: any) => {
           const t = ticks[r.symbol];
-          const last = t?.last ?? r.last, pct = t?.pct24h ?? r.pct24h;
+          const freshness = quoteStatus(r, now);
+          const last = t?.last ?? r.last, pct = r.pct24h;
           const d = latest[r.symbol];
-          const tip = `${r.symbol}\nMT5 broker bid ${px(t?.bid ?? r.bid)} · ask ${px(t?.ask ?? r.ask)}\nQuote age ${age(r.age_s)}. Funding, OI and centralized turnover unavailable.`;
+          const tip = `${r.symbol}\nMT5 broker bid ${px(t?.bid ?? r.bid)} · ask ${px(t?.ask ?? r.ask)}\nQuote age ${age(r.quote_age_s)}. 24h: closed MT5 candles exactly 24 hours apart.`;
           return (
             <tr key={r.symbol} className={`click ${r.symbol === symbol ? "sel" : ""}`} onClick={() => selectSymbol(r.symbol)} data-tip={tip}>
               <td className="sym"><Sym symbol={r.symbol} /></td>
               <LastCell value={last} />
               <td className={`r ${ud(pct)}`}>{sg(pct, 2, "%")}</td>
               <td className="wl-trend">{spark(r.spark)}</td>
-               <td className={`r wl-fund ${r.quote_stale ? "dn" : ""}`}>{r.quote_age_s < -5 ? "clock mismatch" : r.quote_stale ? "stale / closed" : age(r.quote_age_s)}</td>
+               <td className={`r wl-fund ${freshness.stale ? "dn" : ""}`}>{freshness.age_s !== null && freshness.age_s < -5 ? "clock mismatch" : freshness.stale ? "stale / closed" : age(freshness.age_s)}</td>
               <td className="r">
                 {!d ? <span className="tag flat">—</span> : d.error_kind ? <span className="tag err" data-tip={d.error_kind}>error</span> : (
-                  <span className={`tag ${d.action}`} data-tip={`${d.action}${d.exploration ? " (explore)" : ""}, ${age(Date.now() / 1000 - d.ts)} ago\nEV long ${sg(d.ev_long_r, 3)}R, short ${sg(d.ev_short_r, 3)}R`}>{d.action || "—"}</span>
+                  <span className={`tag ${d.action}`} data-tip={`${d.action}${d.analysis_only ? " (analysis only, no order)" : ""}${d.exploration ? " (explore)" : ""}, ${age(Date.now() / 1000 - d.ts)} ago\nEV long ${sg(d.ev_long_r, 3)}R, short ${sg(d.ev_short_r, 3)}R`}>{d.action || "—"}</span>
                 )}
               </td>
             </tr>
@@ -135,9 +137,11 @@ function ChartHeader() {
   const symbol = useStore((s) => s.symbol);
   const tf = useStore((s) => s.tf);
   const tick = useStore((s) => (symbol ? s.ticks[symbol] : undefined));
+  const monitor = useStore((s) => s.mon);
   const maxDiv = useStore((s) => s.ov?.settings.max_venue_divergence_bp ?? 150);
   const last = tick?.last ?? mkt?.ticker?.lastPrice;
-  const pct = tick?.pct24h ?? (isNum(mkt?.ticker?.price24hPcnt) ? 100 * mkt.ticker.price24hPcnt : null);
+  const row = monitor?.rows.find((r: { symbol: string }) => r.symbol === symbol);
+  const pct = row ? row.pct24h : mkt?.symbol === symbol ? mkt.pct24h : null;
   const tn = tick?.testnet_last ?? mkt?.testnet_ticker?.lastPrice;
   const div = tn && last ? 10000 * (Number(tn) / Number(last) - 1) : null;
   const venueName = useStore((s) => venueOf(s.ov?.settings).demo ? "Demo" : "Testnet");
@@ -291,8 +295,8 @@ function Account() {
     ["Unrealised", <span key="u" className={ud(w.unrealized_pnl)}>{sg(w.unrealized_pnl)} {a.currency}</span>, "Broker account currency"],
     ["Today P&L", <span key="d" className={ud(a.daily_pnl)}>{sg(a.daily_pnl)}</span>,
       a.cost_realism ? `booked, realism −${fx(a.realism_adj_today ?? 0)}, halts at −${st.daily_loss_limit_pct}%` : `halts at −${st.daily_loss_limit_pct}%`],
-    ["Positions", <span key="p">{a.positions.length}/{st.max_positions} <button className="mini" onClick={() => setPosCap()} data-tip="Change the max number of open positions. Applies to new entries only.">Cap</button></span>, `${a.open_orders} open orders`],
-    ["Risk per trade", `${st.exploration_mode ? Math.min(st.explore_risk_pct, st.risk_per_trade_pct) : st.risk_per_trade_pct}%`, `entry cap ${st.max_entry_slip_bp} bp, up to ${st.max_leverage}× leverage`],
+    ["Positions", <span key="p">{a.positions.length}/{st.max_positions} <button className="mini" onClick={() => setPosCap()} data-tip="Change the max number of open positions. Applies to new entries only.">Cap</button></span>, `${a.opening_intents ?? "—"} opening intents · broker pending orders not monitored`],
+    ["Risk per trade", `${st.exploration_mode ? Math.min(st.explore_risk_pct, st.risk_per_trade_pct) : st.risk_per_trade_pct}%`, `native SL/TP · risk in ${a.currency || "account currency"}`],
   ];
   return (
     <>
@@ -438,45 +442,48 @@ const KV = ({ rows }: { rows: [string, React.ReactNode, string?][] }) => (
 export { KV };
 
 function Stats() {
+  const now = useNow();
   const m = useStore((s) => s.mkt);
+  const mon = useStore((s) => s.mon);
   const showState = () => m?.state_preview && setState({ modal: { kind: "state", data: { symbol: m.symbol, preview: m.state_preview } } });
-  if (!m) return <><Ph code="DES">Broker data</Ph><div className="empty">Derivatives and taker flow unavailable from MT5.</div></>;
-  const t = m.ticker, st = m.state_preview?.state || {}, dv = st.derivatives || {}, ob = st.order_book || {}, of = st.order_flow || {};
-  const fr = isNum(t.fundingRate) ? 100 * t.fundingRate : null;
-  const collecting = <span className="muted">collecting…</span>;
-  const flow = (f: any, lab: string): [string, React.ReactNode, string?] => f
-    ? [lab, <span key={lab}><span className={ud(f.net_taker_flow_usd)}>{sg(f.net_taker_flow_usd / 1e3, 1, "K")}</span> · {fx(100 * f.taker_buy_share, 1)}% buy</span>]
-    : [lab, collecting, "Not enough stream history yet: reported as unknown, never as zero"];
-  const liq = (a: any, b: any) => (a === null || a === undefined ? collecting : <><span className="dn">{usd(a)}</span> / <span className="up">{usd(b)}</span></>);
+  if (!m) return <><Ph code="DES">Broker data</Ph><div className="empty">Waiting for the selected broker quote and candle history.</div></>;
+  const t = m.ticker, st = m.state_preview?.state || {};
+  const quote = mon?.rows?.find((r: { symbol: string }) => r.symbol === m.symbol);
+  const bid = quote?.bid ?? t.bid1Price, ask = quote?.ask ?? t.ask1Price;
+  const spread = isNum(bid) && isNum(ask) && Number(bid) > 0 && Number(ask) >= Number(bid)
+    ? 20000 * (Number(ask) - Number(bid)) / (Number(ask) + Number(bid)) : null;
+  const lastBar = m.bars?.at(-1);
+  const freshness = quoteStatus(quote ?? t, now);
   const n = m.state_preview ? JSON.stringify(m.state_preview.state).length : 0;
   return (
     <>
-      <Ph code="DES" right={n ? <button className="mini" onClick={showState}>Model input, ≈{Math.round(n / 3.6)} tokens</button> : ""}><Sym symbol={m.symbol} size={16} /> derivatives, flow and trend</Ph>
+      <Ph code="DES" right={n ? <button className="mini" onClick={showState}>Model input, ≈{Math.round(n / 3.6)} tokens</button> : ""}><Sym symbol={m.symbol} size={16} /> broker data and trend</Ph>
       <div className="pb tight scroll">
         <div className="kvcols">
-          <div><div className="colh">Derivatives</div><KV rows={[
-            ["Funding 8h", <span key="f" className={ud(fr)}>{sg(fr, 4, "%")}</span>, "Positive: longs pay shorts"], ["Annualised", sg(isNum(fr) ? fr * 3 * 365 : null, 1, "%")],
-            ["Mark − index", sg(dv.mark_minus_index_bp, 2, " bp")], ["Open interest", "$" + usd(Number(t.openInterestValue))],
-            ["OI Δ 1h / 4h", <span key="oi"><span className={ud(dv.open_interest_change_1h_pct)}>{sg(dv.open_interest_change_1h_pct, 2, "%")}</span> / <span className={ud(dv.open_interest_change_4h_pct)}>{sg(dv.open_interest_change_4h_pct, 2, "%")}</span></span>],
-            ["Accounts long", isNum(dv.accounts_long_share) ? `${fx(100 * dv.accounts_long_share, 1)}% (${sg(100 * (dv.accounts_long_share_change_1h || 0), 1)} 1h)` : "—"],
+          <div><div className="colh">Broker quote</div><KV rows={[
+            ["Bid", px(bid)], ["Ask", px(ask)],
+            ["Spread", `${fx(spread, 2)} bp`],
+            ["Quote age", age(freshness.age_s)],
+            ["Status", freshness.age_s === null ? "Unavailable" : freshness.stale ? "Stale / market closed" : "Fresh"],
+            ["24h change", sg(quote ? quote.pct24h : m.pct24h, 2, "%"), "Closed MT5 candles exactly 24 hours apart"],
           ]} /></div>
-          <div><div className="colh">Taker flow and liquidations</div><KV rows={[
-            flow(of.last_5m, "Net taker 5m"), flow(of.last_15m, "Net taker 15m"), flow(of.last_60m, "Net taker 60m"),
-            ["Liq L/S 15m", liq(dv.long_liquidations_15m_usd, dv.short_liquidations_15m_usd), "Long liquidations (forced selling) / short liquidations (forced buying)"],
-            ["Liq L/S 60m", liq(dv.long_liquidations_60m_usd, dv.short_liquidations_60m_usd)],
-            ["Stream coverage", `${of.stream_coverage_minutes ?? "—"} min`],
+          <div><div className="colh">Data availability</div><KV rows={[
+            ["Source", "MT5 broker"],
+            ["Candle volume", "ticks, not traded quantity"],
+            ["Latest bar ticks", fx(lastBar?.volume, 0), "Tick count in the latest displayed candle, possibly still forming"],
+            ["Broker depth", "Separate Order book panel", "Display only; not a central market book"],
+            ["Funding / OI", "Unavailable from this feed"],
+            ["Taker flow / liquidations", "Unavailable from this feed"],
           ]} /></div>
-          <div><div className="colh">Book, volatility, context</div><KV rows={[
-             ["Spread", `${fx(m.state_preview?.meta?.broker_spread_bp, 2)} bp`],
-            ["Depth ≤10bp B/A", ob.available === false ? "—" : `${usd(ob.bid_depth_within_10bp_usd)} / ${usd(ob.ask_depth_within_10bp_usd)}`],
+          <div><div className="colh">Volatility, context and strategy</div><KV rows={[
             ["24h range pos", isNum(st.range_position_24h_0_to_1) ? fx(st.range_position_24h_0_to_1, 2) : "—", "0 = at 24h low, 1 = at high; outside 0..1 = breakout"],
             ["BTC 1h / 4h", st.cross_market?.btc_return_1h_pct !== undefined ? `${sg(st.cross_market.btc_return_1h_pct, 2, "%")} / ${sg(st.cross_market.btc_return_4h_pct, 2, "%")}` : "—"],
-            ["Bracket SL / TP", m.state_preview ? `${fx(m.state_preview.meta.sl_bp / 100, 2)}% / ${fx(m.state_preview.meta.tp_bp / 100, 2)}%` : "—"],
-            ["Horizon / cost", m.state_preview ? `${m.state_preview.meta.horizon_min}m / ${fx(m.state_preview.meta.cost_bp, 1)}bp` : "—"],
+            ["Bracket SL / TP", m.state_preview?.meta ? `${fx(m.state_preview.meta.sl_bp / 100, 2)}% / ${fx(m.state_preview.meta.tp_bp / 100, 2)}%` : "Unavailable"],
+            ["Horizon / cost", m.state_preview?.meta ? `${m.state_preview.meta.horizon_min}m / ${fx(m.state_preview.meta.cost_bp, 1)}bp` : "Unavailable"],
           ]} /></div>
         </div>
         <table className="t">
-          <thead><tr><th>TF</th><th className="r">Ret 12b %</th><th className="r">vs EMA20</th><th className="r">vs EMA50</th><th className="r">vs EMA200</th><th className="r">RSI14</th><th className="r">ADX14</th><th className="r">+DI − −DI</th><th className="r">ATR %</th><th className="r">BB pos</th><th className="r">Vol ×</th></tr></thead>
+          <thead><tr><th>TF</th><th className="r">Ret 12b %</th><th className="r">vs EMA20</th><th className="r">vs EMA50</th><th className="r">vs EMA200</th><th className="r">RSI14</th><th className="r">ADX14</th><th className="r">+DI − −DI</th><th className="r">ATR %</th><th className="r">BB pos</th><th className="r">Ticks ×</th></tr></thead>
           <tbody>
             {Object.entries<any>(st.trend_by_timeframe || {}).map(([tf, b]) => (
               <tr key={tf}><td className="amb">{tf}</td>
@@ -512,7 +519,7 @@ function Blotter() {
           return (
             <tr key={d.id} className={`click ${d.symbol === symbol ? "sel" : ""}`} onClick={() => openDecision(d.id)}>
               <td className="muted">{dt(d.ts)}</td><td className="sym"><Sym symbol={d.symbol} size={14} /></td>
-              <td>{d.error_kind ? <span className="tag err">{d.error_kind}</span> : <><span className={`tag ${d.action}`}>{d.action || "—"}</span>{d.exploration && <> <span className="tag xp">explore</span></>}{d.probe && <> <span className="tag flat">{d.probe}</span></>}</>}</td>
+              <td>{d.error_kind ? <span className="tag err">{d.error_kind}</span> : <><span className={`tag ${d.action}`}>{d.action || "—"}</span>{d.analysis_only && <> <span className="tag flat">analysis only</span></>}{d.exploration && <> <span className="tag xp">explore</span></>}{d.probe && <> <span className="tag flat">{d.probe}</span></>}</>}</td>
               <td className="r">{isNum(d.price) ? String(d.price) : "—"}</td>
               <td className={`r ${ud(d.ev_long_r)}`}>{sg(d.ev_long_r, 3)}</td><td className={`r ${ud(d.ev_short_r)}`}>{sg(d.ev_short_r, 3)}</td>
               <td className="r">{fx(d.setup_quality, 2)}</td><td className="r">{fx(d.sl_bp / 100, 2)}/{fx(d.tp_bp / 100, 2)}</td><td className="r">{fx(d.latency_ms, 0)}</td>

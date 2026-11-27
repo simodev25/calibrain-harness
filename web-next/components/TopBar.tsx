@@ -6,7 +6,7 @@ import {
 import { post } from "@/lib/api";
 import { loadOverview, selectSymbol, selectTf } from "@/lib/data";
 import { getState, setState, useStore, venueOf } from "@/lib/store";
-import { age, short } from "@/lib/format";
+import { age, quoteStatus, short } from "@/lib/format";
 import { CoinLogo, ModelLogo, Seg, Switch, VenueLogo } from "./ui";
 
 const CITIES: [string, string][] = [["New York", "America/New_York"], ["London", "Europe/London"], ["Dubai", "Asia/Dubai"], ["Mumbai", "Asia/Kolkata"],
@@ -103,7 +103,7 @@ export function AppHeader() {
         <button className="iconbtn" type="button" onClick={() => setState({ modal: { kind: "keys" } })} aria-label="API keys" data-tip="API keys">
           <KeyRound size={16} strokeWidth={1.6} />
         </button>
-        <button className="btn danger" type="button" onClick={onKill} data-tip="Close bot positions, cancel orders, stop trading">
+        <button className="btn danger" type="button" onClick={onKill} data-tip="Stop Auto-trade and close tracked bot positions only. Manual positions and broker pending orders are not changed.">
           <OctagonX size={15} strokeWidth={1.7} aria-hidden="true" />Stop all
         </button>
       </div>
@@ -129,7 +129,7 @@ async function onExplore(on: boolean) {
 }
 async function onKill() {
   const ov = getState().ov;
-  if (confirm(`Stop everything: close all bot positions on ${venueOf(ov?.settings).name}, cancel orders and turn auto-trade off?`)) {
+  if (confirm(`Stop Auto-trade and close tracked bot positions on ${venueOf(ov?.settings).name}?\nManual positions and broker pending orders are not changed.`)) {
     const result = await post("/api/kill");
     if (result.result && !result.result.ok) alert("Trading stopped. Some positions could not be closed; check the MT5 terminal.");
     loadOverview();
@@ -141,11 +141,16 @@ export async function ask(probe: boolean) {
   if (!sym) return;
   setState({ cmdHint: `Asking the model about ${short(sym)}${probe ? " with probes" : ""}…` });
   try {
-    await post("/api/decide", { symbol: sym, probe });
+    const result = await post("/api/decide", { symbol: sym, probe });
+    if (result.skipped) {
+      setState({ cmdHint: "Analysis skipped: check the Log for freshness, bar-close or budget limits. No order sent." });
+      return;
+    }
+    setState({ cmdHint: "Analysis complete. No order sent (manual analysis only)." });
   } catch (e: any) {
     alert(e.message);
+    setState({ cmdHint: null });
   }
-  setState({ cmdHint: null });
 }
 
 export async function setPosCap(v?: number) {
@@ -266,9 +271,7 @@ export function StatusLine() {
   if (!ov) return <footer className="statusline" />;
   const d = ov.data, k = ov.kairos, a = ov.account, st = ov.settings;
   const row = mon?.rows.find((r: any) => r.symbol === symbol);
-  const fund = row?.next_funding_ms ? Math.max(0, row.next_funding_ms - now) / 1000 : null;
-  const two = (n: number) => String(n | 0).padStart(2, "0");
-  const fundTxt = fund === null ? "—" : `${two(fund / 3600)}:${two((fund % 3600) / 60)}:${two(fund % 60)}`;
+  const quote = quoteStatus(row, now);
   const Dot = ({ c }: { c: string }) => <span className={`dot ${c}`} />;
   const stale = sock.lastMsg ? (now - sock.lastMsg) / 1000 : null;
   const world = CITIES.map(([c, tz]) => `${c} ${local ? fmt[tz].format(now) : "--:--"}${tz === local ? " (local)" : ""}`).join("\n");
@@ -284,7 +287,7 @@ export function StatusLine() {
       {ov.run && <span data-tip={ov.run.name}>Run <b>{ov.run.id}</b></span>}
       <span>Mode <b className={a?.trading_enabled ? "up" : ""}>{a?.trading_enabled ? "auto-trade" : "watching"}</b>{st.exploration_mode && <b style={{ color: "var(--accent)" }}>+ explore</b>}</span>
       <span>Labelled <b>{ov.labelled_total}</b></span>
-      <span>{short(symbol || "")} funding in <b>{fundTxt}</b></span>
+       <span>{short(symbol || "")} quote <b>{!row ? "unavailable" : quote.stale ? "stale / closed" : age(quote.age_s)}</b></span>
       <span className="clocks-mini" data-tip={world} suppressHydrationWarning>
         <span>NY <b>{local ? fmt["America/New_York"].format(now) : "--:--"}</b></span>
         <span>LDN <b>{local ? fmt["Europe/London"].format(now) : "--:--"}</b></span>

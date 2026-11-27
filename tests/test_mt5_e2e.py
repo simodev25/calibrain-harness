@@ -88,6 +88,9 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                         assert decision.status == 200
                         result = await decision.json()
                         assert result["action"] == "long", result
+                        assert await (await client.get("/api/trades")).json() == [], "Manual analysis must never trade with Auto-trade ON"
+                        assert (await engine.mcp.call("audit"))["submissions"] == []
+                        assert result["analysis_only"] is True
                         events = await (await client.get("/api/events")).json()
                         model_kinds = [ev["kind"] for ev in reversed(events) if ev["kind"] in
                                        ("model_request", "model_response", "model_decision")]
@@ -96,6 +99,7 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                         assert len(model_requests) == 1
                         assert model_requests[0]["model"] == "typesafe/jev-1.14"
                         assert model_requests[0]["state"]["market_data"]["source"] == "MT5 broker"
+                        await engine.on_bar_close("EURUSD.pro", "1")  # only the automatic trigger may execute
                         trades = await (await client.get("/api/trades")).json()
                         assert len(trades) == 1 and trades[0]["status"] == "open"
                         assert trades[0]["currency"] == "EUR" and trades[0]["market_id"] == engine.s.market_id
@@ -119,9 +123,9 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                     audit = await engine.mcp.call("audit")
                     assert len(audit["submissions"]) == 2 and audit["positions"] == 0
                     clock.value += result["horizon_min"]*60+180
-                    assert await engine.labeler.run_once() == 1
+                    assert await engine.labeler.run_once() == 2
                     metrics = await (await client.get("/api/metrics")).json()
-                    assert metrics["labelled"] == 1 and metrics["trading"]["closed"] == 1
+                    assert metrics["labelled"] == 2 and metrics["trading"]["closed"] == 1
                     assert metrics["trading"]["currency"] == "EUR"
                     assert metrics["model_quality"]["return_distribution"]["directional_hit_rate"] is None
                     report = await (await client.get("/api/report")).text()

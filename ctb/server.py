@@ -5,9 +5,12 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
+import math
 import os
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +22,8 @@ from .engine import Engine
 from .evaluation import metrics as metrics_mod
 from .evaluation import report as report_mod
 from .evaluation import validation as validation_mod
-from .market.mt5 import mt5_market_map
+from .kairos.questions import QUESTION_SET_VERSION
+from .market.mt5 import mt5_market_map, quote_display
 from .market.mt5_activity import mt5_quote_activity
 from .market.mt5_depth import Mt5Depth, unavailable_depth
 from .market.store import TIMEFRAMES
@@ -160,7 +164,10 @@ def make_app(engine: Engine) -> web.Application:
         bars = [b.as_dict() for b in st.bars[tf][-300:]]
         preview = engine.latest_state.get(sym)
         return j({
-            "symbol": sym, "tf": tf, "bars": bars, "ticker": st.ticker, "testnet_ticker": st.testnet_ticker,
+            "symbol": sym, "tf": tf, "bars": bars,
+            "ticker": quote_display(st, time.time(), bool(engine.mcp and engine.mcp.connected and engine.store.ws_connected)),
+            "testnet_ticker": st.testnet_ticker,
+            "pct24h": next((r["pct24h"] for r in mt5_market_map(engine.store, time.time()) if r["symbol"] == sym), None),
             "source": "mt5", "volume_unit": "ticks",
             "book": {"available": False, "bids": [], "asks": [], "age_s": None},
             "flow": {"available": False, "5m": None, "15m": None, "60m": None},
@@ -262,14 +269,67 @@ def make_app(engine: Engine) -> web.Application:
     async def events(_: web.Request) -> web.Response:
         return j(engine.db.query("SELECT * FROM events ORDER BY id DESC LIMIT 200"))
 
-    def evaluation_filters(req: web.Request) -> tuple[int | None, str | None, str | None]:
-        run = int(req.query["run"]) if req.query.get("run") else None
-        provider = req.query.get("model") or None  # historical provider filter
-        model_id = req.query.get("model_id") or None
-        if not run and provider in (None, "openrouter"):
-            provider = "openrouter"
+    def evaluation_filters(req: web.Request, *, validation_defaults: bool = False) -> tuple[dict, dict]:
+        """One validated scope for metrics, downloads and their embedded validation."""
+        def invalid(message: str):
+            raise web.HTTPBadRequest(text=json.dumps({"error": message}), content_type="application/json")
+
+        values = {}
+        for key in ("run", "model", "model_id", "symbol", "tf", "qset", "hours"):
+            if len(req.query.getall(key, [])) > 1:
+                invalid(f"{key} must be specified only once")
+            values[key] = req.query.get(key) or None
+        run, historic = None, {}
+        if values["run"]:
+            try:
+                run = int(values["run"])
+            except ValueError:
+                invalid("run must be a positive integer")
+            record = engine.db.one("SELECT config_json FROM runs WHERE id=?", (run,)) if 0 < run <= 2**63 - 1 else None
+            if not record:
+                invalid("unknown run")
+            historic = record.get("config_json") or {}
+        hours = None
+        if values["hours"]:
+            try:
+                hours = float(values["hours"])
+            except ValueError:
+                invalid("hours must be a finite positive number")
+            if not math.isfinite(hours) or hours <= 0 or not math.isfinite(hours * 3600):
+                invalid("hours must be a finite positive number")
+        tf = values["tf"] or (s.decision_tf if validation_defaults and not run else None)
+        if tf and tf not in TIMEFRAMES:
+            invalid("unknown timeframe")
+        # Historical identities/instruments remain selectable even when retired from live settings.
+        for key, col, known in (
+            ("symbol", "symbol", [*s.symbols, *(historic.get("symbols") or [])]),
+            ("model", "model_provider", ("openrouter", "kairos", "jev", historic.get("model_provider"))),
+            ("model_id", "model_id", [*s.public_view()["models"], historic.get("model_id")]),
+            ("qset", "qset_version", ("perp-v1", "perp-v2", QUESTION_SET_VERSION, historic.get("qset"))),
+        ):
+            value = values[key]
+            if value and (len(value) > 256 or
+                          (value not in known and not engine.db.one(f"SELECT id FROM decisions WHERE {col}=? LIMIT 1", (value,)))):
+                invalid(f"unknown {key}")
+        qset = values["qset"]
+        if qset and any(c in qset for c in ("%", "_", "\\")):
+            invalid("qset must be a literal question-set version")
+        provider, model_id = values["model"], values["model_id"]
+        if not run and provider in (None, s.model_provider):
+            provider = s.model_provider
             model_id = model_id or s.model_id
-        return run, provider, model_id
+        since = time.time() - hours * 3600 if hours is not None else None
+        if since is not None:
+            try:
+                datetime.fromtimestamp(since, timezone.utc)
+            except (ValueError, OverflowError, OSError):
+                invalid("hours is outside the supported date range")
+        filters = {"run": run, "model": provider, "model_id": model_id, "symbol": values["symbol"],
+                   "tf": tf, "qset": qset, "hours": hours, "since_ts": since,
+                   "market_id": None if run else s.market_id}
+        kwargs = {"run_id": run, "model": provider, "model_id": model_id, "symbol": values["symbol"],
+                  "decision_tf": tf, "qset": qset, "since_ts": since, "market_id": filters["market_id"]}
+        return kwargs, filters
 
     def calibration_view(provider: str | None, model_id: str | None, tf: str | None) -> dict:
         # Do not present the active model's weights as a historical model's calibration.
@@ -280,15 +340,10 @@ def make_app(engine: Engine) -> web.Application:
 
     @routes.get("/api/metrics")
     async def metrics(req: web.Request) -> web.Response:
-        sym = req.query.get("symbol") or None
-        hours = req.query.get("hours")
-        tf = req.query.get("tf") or None
-        qset = req.query.get("qset") or None
-        run, model, model_id = evaluation_filters(req)
-        since = time.time() - float(hours) * 3600 if hours else None
-        m = await asyncio.to_thread(metrics_mod.compute, engine.db, symbol=sym, since_ts=since, decision_tf=tf,
-                                    qset=qset, run_id=run, model=model, model_id=model_id, market_id=None if run else s.market_id)
-        m["calibration_weights"] = calibration_view(model, model_id, tf)
+        kwargs, filters = evaluation_filters(req)
+        m = await asyncio.to_thread(metrics_mod.compute, engine.db, **kwargs)
+        m["filters"] = filters
+        m["calibration_weights"] = calibration_view(filters["model"], filters["model_id"], filters["tf"])
         m["observations"] = report_mod.observations(m)
         return j(m)
 
@@ -296,13 +351,11 @@ def make_app(engine: Engine) -> web.Application:
     async def validation(req: web.Request) -> web.Response:
         """Per-symbol skill with intervals, time-of-day / session / regime / event splits, drift,
         walk-forward, edge vs cost and execution quality (independent windows only)."""
-        run, model, model_id = evaluation_filters(req)
-        tf = req.query.get("tf") or (None if run else s.decision_tf)
-        v = await asyncio.to_thread(validation_mod.compute, engine.db, run_id=run, model=model,
-                                    model_id=model_id, decision_tf=tf, market_id=None if run else s.market_id)
-        v["filters"] = {"run": run, "model": model, "model_id": model_id, "tf": tf, "market_id": None if run else s.market_id}
+        kwargs, filters = evaluation_filters(req, validation_defaults=True)
+        v = await asyncio.to_thread(validation_mod.compute, engine.db, **kwargs)
+        v["filters"] = filters
         v["live_cost_model"] = engine.costs.outcome_costs()
-        v["calibration"] = calibration_view(model, model_id, tf)
+        v["calibration"] = calibration_view(filters["model"], filters["model_id"], filters["tf"])
         return j(v)
 
     @routes.get("/api/strategy")
@@ -320,11 +373,12 @@ def make_app(engine: Engine) -> web.Application:
 
     @routes.get("/api/report")
     async def report(req: web.Request) -> web.Response:
-        run, model, model_id = evaluation_filters(req)
-        m = await asyncio.to_thread(metrics_mod.compute, engine.db, model=model, model_id=model_id, run_id=run,
-                                    market_id=None if run else s.market_id)
-        m["validation"] = await asyncio.to_thread(validation_mod.compute, engine.db, run_id=run, model=model, model_id=model_id,
-                                                 market_id=None if run else s.market_id)
+        kwargs, filters = evaluation_filters(req)
+        run, model_id = filters["run"], filters["model_id"]
+        m = await asyncio.to_thread(metrics_mod.compute, engine.db, **kwargs)
+        m["filters"] = filters
+        m["validation"] = await asyncio.to_thread(validation_mod.compute, engine.db, **kwargs)
+        m["validation"]["filters"] = filters
         view = s.public_view()
         if run:
             historic = engine.db.one("SELECT config_json FROM runs WHERE id=?", (run,))
@@ -332,14 +386,14 @@ def make_app(engine: Engine) -> web.Application:
             # Do not borrow the live account's instrument, timeframe or venue for an old run.
             view = {**cfg, "symbols": cfg.get("symbols", ["unknown historical instruments"]),
                     "decision_tf_minutes": int(cfg["decision_tf"]) if str(cfg.get("decision_tf", "")).isdigit() else None,
-                    "horizon_minutes": cfg.get("horizon_minutes"), "model_id": cfg.get("model_id", "unknown historical model")}
+                    "horizon_minutes": cfg.get("horizon_minutes"),
+                    "model_id": cfg.get("model_id") or cfg.get("model_provider") or "unknown historical model"}
             view["model_label"] = view["model_id"]
         elif model_id:
             view["model_id"] = view["model_label"] = model_id
         md = report_mod.render(m, view)
-        out = s.db_path.parent / "model_report.md"
-        out.write_text(md, encoding="utf-8")
-        return web.Response(text=md, content_type="text/markdown")
+        return web.Response(text=md, content_type="text/markdown",
+                            headers={"Content-Disposition": 'attachment; filename="model_report.md"'})
 
     # ---------------------------------------------------------------- controls
     @routes.post("/api/trading")
@@ -386,7 +440,7 @@ def make_app(engine: Engine) -> web.Application:
             return j({"error": "unknown symbol"}, 404)
         if not engine.kairos.configured:
             return j({"error": f"{engine.kairos.spec.key_env} is not set"}, 400)
-        row = await engine.decide(sym, force_probe=bool(body.get("probe")))
+        row = await engine.decide(sym, force_probe=bool(body.get("probe")), execute=False)
         return j(engine._decision_view(row) if row else {"skipped": True})
 
     @routes.post("/api/decision-tf")
@@ -502,13 +556,16 @@ def make_app(engine: Engine) -> web.Application:
     async def monitor(_: web.Request) -> web.Response:
         """Everything the always-on panels need, in one poll."""
         rows = []
+        now = time.time()
+        universe = mt5_market_map(engine.store, now)
+        changes = {r["symbol"]: r["pct24h"] for r in universe}
         latest = {r["symbol"]: r for r in engine.db.query(
             "SELECT d.symbol, d.ts, d.action, d.error_kind, d.decision_json FROM decisions d "
             "JOIN (SELECT symbol, MAX(id) mid FROM decisions WHERE probe IS NULL AND market_id=? AND model_id=? "
             "AND model_provider=? GROUP BY symbol) m ON d.id = m.mid", (s.market_id, s.model_id, s.model_provider))}
         for sym in s.symbols:
             st = engine.store[sym]
-            t = st.ticker
+            t = quote_display(st, now, bool(engine.mcp and engine.mcp.connected and engine.store.ws_connected))
             c15 = st.closes("15")[-96:]  # 24h of 15m closes
             last = t.get("lastPrice")
             tn = st.testnet_ticker.get("lastPrice")
@@ -516,7 +573,7 @@ def make_app(engine: Engine) -> web.Application:
             rows.append({
                 "symbol": sym, "last": last, "mark": t.get("markPrice"), "index": t.get("indexPrice"),
                 "bid": t.get("bid1Price"), "ask": t.get("ask1Price"),
-                "pct24h": 100 * float(t["price24hPcnt"]) if t.get("price24hPcnt") else None,
+                "pct24h": changes.get(sym),
                 "high24h": t.get("highPrice24h"), "low24h": t.get("lowPrice24h"),
                 "turnover24h": float(t["turnover24h"]) if t.get("turnover24h") else None,
                 "oi_value": float(t["openInterestValue"]) if t.get("openInterestValue") else None,
@@ -526,13 +583,13 @@ def make_app(engine: Engine) -> web.Application:
                 "divergence_bp": round(10000 * (float(tn) / float(last) - 1), 1) if tn and last else None,
                 "spark": c15, "age_s": round(time.time() - st.last_update, 1) if st.last_update else None,
                 "quote_stale": t.get("quote_stale", True), "quote_age_s": t.get("quote_age_s"),
+                "quote_time_s": t.get("quote_time_s"), "feed_connected": t.get("feed_connected"),
                 "decision": {"ts": d["ts"], "action": d["action"], "error": d["error_kind"],
                              "ev_long": (d["decision_json"] or {}).get("ev_long_r"), "ev_short": (d["decision_json"] or {}).get("ev_short_r")} if d else None,
             })
         ctx = engine.store.context
-        now = time.time()
         return j({"rows": rows, "tape": [], "activity": mt5_quote_activity(engine.store, now),
-                  "universe": mt5_market_map(engine.store, now), "universe_ts": now,
+                  "universe": universe, "universe_ts": now,
                   "news": ctx.get("news", [])[:40], "macro": ctx.get("macro", {}), "fear_greed": ctx.get("fear_greed"), "server_ts": now})
 
     @routes.get("/api/perf")
@@ -542,15 +599,22 @@ def make_app(engine: Engine) -> web.Application:
         for sym in s.symbols:
             bars = engine.store[sym].closed_bars("5")[-288:]
             if bars:
-                out[sym] = [(b.t // 1000, b.c) for b in bars]
+                points = {b.t // 1000: b.c for b in bars if isinstance(b.c, (int, float)) and math.isfinite(b.c) and b.c > 0}
+                if points:
+                    out[sym] = points
         if not out:
             return j({})
-        start = max(v[0][0] for v in out.values())
+        start = max(min(v) for v in out.values())
+        out = {sym: pts for sym, pts in out.items() if max(pts) >= start}
+        common = sorted(set.intersection(*(set(pts) for pts in out.values())))
+        if not common:
+            return j({})
         res = {}
         for sym, pts in out.items():
-            pts = [p for p in pts if p[0] >= start]
-            base = pts[0][1]
-            res[sym] = [[t, round(100 * (c / base - 1), 4)] for t, c in pts]
+            base = pts[common[0]]
+            returns = [[t, round(100 * (pts[t] / base - 1), 4)] for t in common]
+            if all(math.isfinite(c) for _, c in returns):
+                res[sym] = returns
         return j(res)
 
     # ---------------------------------------------------------------- keys

@@ -147,13 +147,17 @@ def _dist(xs: list[float]) -> dict[str, Any] | None:
 def execution_quality(trades: list[dict[str, Any]]) -> dict[str, Any]:
     """How far real testnet fills were from the prices the strategy assumed."""
     filled = [t for t in trades if t.get("requested_qty")]
+    measured_exits = [t for t in trades if isinstance(t.get("exit_fills"), int) and t["exit_fills"] > 0]
+    venues = {t.get("venue") or "unrecorded" for t in trades if t.get("entry_latency_ms") is not None}
     return {
         "entry_slip_bp": _dist([t.get("entry_slip_bp") for t in trades]),
         "stop_exit_slip_bp": _dist([t.get("exit_slip_bp") for t in trades if t.get("close_reason") == "stop_loss"]),
         "target_exit_slip_bp": _dist([t.get("exit_slip_bp") for t in trades if t.get("close_reason") == "take_profit"]),
         "entry_latency_ms": _dist([t.get("entry_latency_ms") for t in trades]),
         "fill_ratio_mean": round(statistics.fmean(t["qty"] / t["requested_qty"] for t in filled), 4) if filled else None,
-        "multi_fill_exits": sum(1 for t in trades if (t.get("exit_fills") or 1) > 1),
+        "multi_fill_exits": sum(t["exit_fills"] > 1 for t in measured_exits) if measured_exits else None,
+        "exit_fill_count_measured": len(measured_exits), "exit_fill_count_total": len(trades),
+        "entry_latency_kind": "rpc_confirmation" if venues == {"mt5"} else "order_to_fill" if venues and "mt5" not in venues and "unrecorded" not in venues else "mixed_or_unrecorded",
         "worst_r": round(min((t["r_mult"] for t in trades if t.get("r_mult") is not None), default=0), 3),
         # Demo Trading only: venue-reported numbers before the cost-realism re-booking, and whether
         # resting fills were ones a real queue would have given (through / touch / none / unverified)

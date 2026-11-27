@@ -41,8 +41,8 @@ def executor(tmp_path):
     db.conn.close()
 
 
-async def entry(ex):
-    return await ex.open(symbol="EURUSD.pro", side="long", sl_bp=20, tp_bp=30, decision_id=1,
+async def entry(ex, side="long"):
+    return await ex.open(symbol="EURUSD.pro", side=side, sl_bp=20, tp_bp=30, decision_id=1,
                          ev_r=.4, exploration=False, decision_price=1.1001, horizon_min=120)
 
 
@@ -249,6 +249,7 @@ def test_partial_close_waits_for_complete_original_fill_accounting(executor):
         row = executor.db.one("SELECT * FROM trades")
         assert row["qty"] == original_qty
         assert row["status"] != "closed" and row["realized_pnl"] is None
+        assert row["exit_price"] is None and row["exit_fills"] is None and row["exit_slip_bp"] is None
         history.append(deal(101, 1, original_qty/2, profit=-40.))
         await executor.sync()
         assert executor.db.one("SELECT realized_pnl FROM trades")["realized_pnl"] == -23.
@@ -303,3 +304,196 @@ def test_dynamic_sizing_accepts_actual_market_models_correlation_contract(execut
     executor.s.trading_enabled = True
     result = asyncio.run(entry(executor))
     assert result["ok"], result
+
+
+@pytest.mark.parametrize("side,fill,slip", [
+    ("long", 1.10031002, 1.), ("long", 1.10008998, -1.),
+    ("short", 1.09989, 1.), ("short", 1.10011, -1.),
+])
+def test_entry_measures_requested_lots_quote_signed_slip_and_rpc_latency(executor, monkeypatch, side, fill, slip):
+    # Moving the wall clock during RPC must not affect confirmation latency.
+    clock = NS(monotonic=100., wall=time.time())
+    monkeypatch.setattr("ctb.broker.mt5_executor.time", NS(time=lambda: clock.wall))
+    monkeypatch.setattr("ctb.broker.mt5_executor.monotonic", lambda: clock.monotonic)
+    original = executor.client.call
+
+    async def call(name, args=None):
+        if name == "size_order":
+            clock.monotonic += 20  # sizing is not entry RPC confirmation time
+        result = await original(name, args)
+        if name == "place_protected_order":
+            clock.monotonic += .125
+            clock.wall -= 3600
+            executor.client.sdk.pos[0].price_open = fill
+            result["position"]["price_open"] = fill
+        if name == "account" and executor.client.sdk.sent:
+            clock.monotonic += 10  # follow-up sync is not part of the RPC
+        return result
+
+    executor.client.call = call
+    executor.s.trading_enabled = True
+    assert asyncio.run(entry(executor, side))["ok"]
+    row = executor.db.one("SELECT * FROM trades")
+    assert row["requested_qty"] == executor.client.sdk.sent[0]["volume"]
+    assert row["ref_price"] == (1.1002 if side == "long" else 1.1)
+    assert row["entry_price"] == fill
+    assert row["entry_slip_bp"] == pytest.approx(slip)
+    assert row["entry_latency_ms"] == pytest.approx(125.)
+
+
+@pytest.mark.parametrize("missing_position", [False, True])
+def test_uncertain_entry_keeps_request_measurements_but_not_confirmed_metrics(executor, missing_position):
+    original = executor.client.call
+
+    async def call(name, args=None):
+        if name == "place_protected_order":
+            if missing_position:
+                return {"ticket": None, "position": None}
+            raise RuntimeError("response lost")
+        return await original(name, args)
+
+    executor.client.call = call
+    executor.s.trading_enabled = True
+    assert not asyncio.run(entry(executor))["ok"]
+    row = executor.db.one("SELECT * FROM trades")
+    assert row["requested_qty"] == row["qty"] > 0
+    assert row["ref_price"] == 1.1002
+    assert row["status"] == "opening"
+    assert row["entry_latency_ms"] is None
+    assert row["entry_slip_bp"] is None
+    assert executor.halted_reason and not executor.s.trading_enabled
+    assert not asyncio.run(entry(executor))["ok"]
+
+
+@pytest.mark.parametrize("side,reason,trigger,exit_prices,slip", [
+    ("long", 4, 1., (.9997, .9999), 2.),
+    ("short", 4, 1., (1.0003, 1.0001), 2.),
+    ("long", 5, 1., (1.0003, 1.0001), -2.),
+    ("short", 5, 1., (.9997, .9999), -2.),
+])
+def test_complete_deals_supply_entry_and_exit_vwap_native_reason_and_signed_slip(
+        executor, side, reason, trigger, exit_prices, slip):
+    executor.db.insert("trades", {
+        "symbol": "EURUSD.pro", "side": side, "status": "open", "market_id": executor.s.market_id,
+        "venue": "mt5", "broker_ticket": 101, "broker_position_id": 101, "qty": .4,
+        "entry_price": 9., "risk_usd": 10.,
+        "sl_price": trigger if reason == 4 else 1.2,
+        "tp_price": trigger if reason == 5 else .9,
+        "opened_ts": time.time()-60, "close_reason": "time_stop",
+    })
+    history = [
+        NS(position_id=101, entry=0, volume=.1, price=1.1, profit=0., commission=-1., fee=-.2, swap=0., time=time.time()),
+        NS(position_id=101, entry=0, volume=.3, price=1.2, profit=0., commission=-1., fee=0., swap=0., time=time.time()),
+        NS(position_id=101, entry=1, volume=.2, price=exit_prices[0], profit=20., commission=-1., fee=0., swap=-.5, time=time.time(), reason=reason),
+        NS(position_id=101, entry=1, volume=.2, price=exit_prices[1], profit=30., commission=-1., fee=0., swap=0., time=time.time(), reason=reason),
+    ]
+    # An unrelated position must not enter the VWAP or the P&L.
+    history.append(NS(**{**vars(history[-1]), "position_id": 999, "volume": 100., "profit": 999.}))
+    executor.client.sdk.history_deals_get = lambda *args: tuple(history)
+    asyncio.run(executor.sync())
+    row = executor.db.one("SELECT * FROM trades")
+    assert row["status"] == "closed"
+    assert row["qty"] == pytest.approx(.4) and row["remaining_qty"] == 0
+    assert row["entry_price"] == pytest.approx(1.175)
+    assert row["exit_price"] == pytest.approx(1.0002 if exit_prices[0] > 1 else .9998)
+    assert row["close_reason"] == ("stop_loss" if reason == 4 else "take_profit")
+    assert row["exit_slip_bp"] == pytest.approx(slip)
+    assert row["exit_fills"] == 2
+    assert row["realized_pnl"] == pytest.approx(45.3)
+    assert row["fees"] == pytest.approx(4.2)
+    assert row["r_mult"] == pytest.approx(4.53)
+    for key in ("requested_qty", "ref_price", "entry_slip_bp", "entry_latency_ms"):
+        assert row[key] is None  # broker history cannot reconstruct old request measurements
+
+
+@pytest.mark.parametrize("reasons", [(None, None), (4, 5), (4, 0)])
+def test_exit_reason_is_not_guessed_from_prices_or_mixed_native_reasons(executor, reasons):
+    executor.db.insert("trades", {
+        "symbol": "EURUSD.pro", "side": "long", "status": "open", "market_id": executor.s.market_id,
+        "venue": "mt5", "broker_position_id": 101, "qty": .2, "risk_usd": 10.,
+        "sl_price": 1.1, "tp_price": 1.2, "opened_ts": time.time()-60,
+    })
+    history = [deal(101, 0, .2), deal(101, 1, .1, reason=reasons[0]),
+               deal(101, 1, .1, reason=reasons[1])]
+    executor.client.sdk.history_deals_get = lambda *args: tuple(history)
+    asyncio.run(executor.sync())
+    row = executor.db.one("SELECT * FROM trades")
+    assert row["status"] == "closed"
+    assert row["close_reason"] == "broker_close"
+    assert row["exit_slip_bp"] is None
+    assert row["exit_fills"] == 2
+
+
+def test_legacy_live_position_does_not_backfill_request_measurements(executor):
+    executor.s.trading_enabled = True
+    assert asyncio.run(entry(executor))["ok"]
+    executor.db.conn.execute("UPDATE trades SET requested_qty=NULL,ref_price=NULL,entry_slip_bp=NULL,entry_latency_ms=NULL")
+    asyncio.run(executor.sync())
+    row = executor.db.one("SELECT * FROM trades")
+    assert row["entry_price"] == 1.1002
+    for key in ("requested_qty", "ref_price", "entry_slip_bp", "entry_latency_ms"):
+        assert row[key] is None
+
+
+def test_lost_response_recovery_derives_slippage_without_inventing_latency(executor):
+    executor.s.trading_enabled = True
+    executor.client.fail_write = True
+    assert not asyncio.run(entry(executor))["ok"]
+    row = executor.db.one("SELECT * FROM trades")
+    history = [deal(555, 0, row["qty"], magic=executor.client.bridge.magic,
+                    comment=row["entry_link_id"], symbol=row["symbol"]),
+               deal(555, 1, row["qty"], profit=20., reason=4)]
+    history[0].price = 1.10031002
+    executor.client.sdk.history_deals_get = lambda *args: tuple(history)
+    asyncio.run(executor.sync())
+    recovered = executor.db.one("SELECT * FROM trades")
+    assert recovered["status"] == "closed"
+    assert recovered["entry_price"] == 1.10031002
+    assert recovered["entry_slip_bp"] == pytest.approx(1.)
+    assert recovered["entry_latency_ms"] is None
+    assert recovered["requested_qty"] == row["qty"]
+    assert not executor.s.trading_enabled
+
+
+def test_account_view_distinguishes_local_intents_from_unknown_broker_orders(executor):
+    executor.db.insert("trades", {"symbol": "EURUSD.pro", "side": "long", "status": "opening",
+                                 "market_id": executor.s.market_id, "venue": "mt5"})
+    view = executor.account_view()
+    assert view.get("opening_intents") == 1
+    assert "pending_orders" in view and view["pending_orders"] is None
+    assert view.get("open_orders") is None
+    assert not executor.client.calls
+
+
+def test_requested_lots_remain_distinct_from_confirmed_partial_fill(executor):
+    original = executor.client.call
+
+    async def call(name, args=None):
+        result = await original(name, args)
+        if name == "place_protected_order":
+            result["volume"] /= 2
+            result["position"]["volume"] /= 2
+            executor.client.sdk.pos[0].volume /= 2
+        return result
+
+    executor.client.call = call
+    executor.s.trading_enabled = True
+    assert asyncio.run(entry(executor))["ok"]
+    row = executor.db.one("SELECT * FROM trades")
+    assert row["requested_qty"] == .18
+    assert row["qty"] == .09 and row["remaining_qty"] == .09
+    from ctb.evaluation.metrics import execution_quality
+    assert execution_quality([row])["fill_ratio_mean"] == .5
+
+
+def test_recovered_position_uses_saved_quote_without_backfilling_latency(executor):
+    executor.s.trading_enabled = True
+    assert asyncio.run(entry(executor))["ok"]
+    executor.db.conn.execute("UPDATE trades SET status='opening',broker_ticket=NULL,broker_position_id=NULL,entry_latency_ms=NULL")
+    executor.client.sdk.pos[0].price_open = 1.10031002
+    asyncio.run(executor.sync())
+    row = executor.db.one("SELECT * FROM trades")
+    assert row["status"] == "open"
+    assert row["entry_slip_bp"] == pytest.approx(1.)
+    assert row["entry_latency_ms"] is None
+    assert len(executor.client.sdk.sent) == 1

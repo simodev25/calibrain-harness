@@ -7,11 +7,8 @@ and the sample size. Below MIN_N samples a finding is reported as 'insufficient 
 from __future__ import annotations
 
 import json
-import time
 from datetime import datetime, timezone
 from typing import Any
-
-from ..kairos.questions import QUESTION_SET_VERSION
 
 MIN_N = 100
 
@@ -155,11 +152,22 @@ def render(m: dict[str, Any], settings_view: dict[str, Any]) -> str:
     mt5 = str(settings_view.get("venue", "")).startswith("mt5")
     source = ("MT5 broker instruments; quotes, candles and native protected execution via MCP"
               if mt5 else f"Historical Bybit {settings_view.get('venue', 'venue unrecorded')}; original data source preserved")
+    scope = m.get("filters") or {}
+    since = scope.get("since_ts")
+    start = datetime.fromtimestamp(since, timezone.utc).isoformat() if since is not None else None
     lines = [
         "# Model evaluation report: broker trading",
         "",
-        f"Generated {now}. Question set `{QUESTION_SET_VERSION}`. Active model `{settings_view.get('model_label', 'Kairos')}` (`{settings_view.get('model_id', settings_view.get('kairos_model'))}`). "
-        f"Metrics cover {'model ' + m['generated_from']['model'] if m.get('generated_from', {}).get('model') else 'every model'}.",
+        f"Generated {now}. Setup model `{settings_view.get('model_label') or settings_view.get('model_id') or 'not recorded'}`.",
+        "",
+        "## Evaluation scope",
+        f"- Run: {scope.get('run') or 'all runs'}.",
+        f"- Model provider: {scope.get('model') or 'all recorded providers'}; model ID: {scope.get('model_id') or 'all recorded identities in scope (including unknown)'}.",
+        f"- Market/source identity: {scope.get('market_id') or 'original run sources (not restricted to the live market)'}.",
+        f"- Symbol: {scope.get('symbol') or 'all instruments in scope'}; decision timeframe: {scope.get('tf') or 'all recorded timeframes'}.",
+        f"- Question set: {scope.get('qset') or 'all recorded question sets'} (version-prefix match).",
+        f"- Time: {'last ' + str(scope['hours']) + ' hours; since ' + str(start) if scope.get('hours') is not None else 'all recorded time'}.",
+        "- Metrics and validation use this same scope; validation requires successful parsed decisions and independent labelled windows.",
         "",
         "## Setup",
         f"- Instruments: {', '.join(settings_view['symbols'])}. Source: {source}.",

@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { loadNews } from "@/lib/data";
 import { getState, liveScope, useStore, useVenue } from "@/lib/store";
 import { createRequestGate } from "@/lib/latest-request";
+import { evaluationQuery } from "@/lib/evaluation-filters";
 import { dt, fx, isNum, sg, short, ud } from "@/lib/format";
 import { KV, openDecision } from "./Monitor";
 import { ExpandBtn, PhIcon, Sym } from "./ui";
@@ -60,7 +61,7 @@ const Panel = ({ code, title, span2, tight, children }: { code: string; title: s
   <section className={`pnl${span2 ? " span2" : ""}`}><div className="ph"><PhIcon code={code} /><span className="ph-title">{title}</span><span className="ph-r"><ExpandBtn /></span></div><div className={`pb${tight ? " tight" : ""}`}>{children}</div></section>
 );
 
-const dist = (d: any, unit = "bp") => (d ? `${sg(d.mean, 1)}${unit} mean · p90 ${sg(d.p90, 1)} · max ${sg(d.max, 1)} (n=${d.n})` : "—");
+const dist = (d: any, unit = "bp") => (d?.n > 0 && isNum(d.mean) ? `${sg(d.mean, 1)}${unit} mean · p90 ${sg(d.p90, 1)} · max ${sg(d.max, 1)} (n=${d.n})` : "Not measured");
 
 export function EvalView() {
   const st = useStore((s) => s.ov?.settings);
@@ -69,19 +70,13 @@ export function EvalView() {
   const models = useStore((s) => s.ov?.settings.models) || {};
   const runsData = useRuns(0);
   const [m, setM] = useState<any>(null);
+  const [reportError, setReportError] = useState<string | null>(null);
   const requests = useRef(createRequestGate(liveScope));
   const load = useCallback(async () => {
     const current = requests.current.start();
     const active = getState().ov?.settings.model_id;
     setM(null);
-    const q = new URLSearchParams();
-    if (f.tf) q.set("tf", f.tf);
-    if (f.symbol) q.set("symbol", f.symbol);
-    if (f.hours) q.set("hours", f.hours);
-    if (f.qset) q.set("qset", f.qset);
-    if (f.run) q.set("run", f.run);
-    if (f.model) q.set("model_id", f.model);
-    else if (!f.run && active) q.set("model_id", active);
+    const q = evaluationQuery(f, active);
     const result = await api("/api/metrics?" + q);
     if (current() && active === getState().ov?.settings.model_id) setM(result);
   }, [f, st?.model_id, st?.market_id, st?.decision_tf]);
@@ -90,14 +85,25 @@ export function EvalView() {
     return () => requests.current.cancel();
   }, [load]);
   const report = async () => {
-    const q = new URLSearchParams();
-    if (f.model) q.set("model_id", f.model);
-    if (f.run) q.set("run", f.run);
-    const md = await api<string>("/api/report?" + q);
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
-    a.download = `model-report-${(f.model || st?.model_id || "historical").replaceAll("/", "-")}-${new Date().toISOString().slice(0, 16)}.md`;
-    a.click();
+    setReportError(null);
+    try {
+      const active = getState().ov?.settings.model_id;
+      const q = evaluationQuery(f, active);
+      const md = await api<string>("/api/report?" + q);
+      const a = document.createElement("a");
+      const url = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+      try {
+        a.href = url;
+        const identity = f.model || (f.run ? `run-${f.run}` : active) || "historical";
+        a.download = `model-report-${identity.replaceAll("/", "-")}-${new Date().toISOString().slice(0, 16)}.md`;
+        a.click();
+      } finally {
+        // Let the browser begin the download before releasing its backing blob.
+        setTimeout(() => URL.revokeObjectURL(url), 0);
+      }
+    } catch (error) {
+      setReportError(error instanceof Error ? error.message : "Report export failed");
+    }
   };
   const toolbar = (
     <div className="toolbar">
@@ -110,6 +116,7 @@ export function EvalView() {
       <select value={f.hours} onChange={(e) => setF({ ...f, hours: e.target.value })}><option value="">All time</option><option value="24">Last 24 h</option><option value="6">Last 6 h</option><option value="4">Last 4 h</option></select>
       <button className="btn" onClick={() => load()}><RefreshCw size={14} strokeWidth={1.7} aria-hidden="true" />Refresh</button>
       <button className="btn primary" onClick={report}><Download size={14} strokeWidth={1.8} aria-hidden="true" />Export report</button>
+      {reportError && <span role="alert">Export failed: {reportError}</span>}
     </div>
   );
   if (!m) return <main className="view on">{toolbar}<div className="empty">Computing metrics…</div></main>;
@@ -197,9 +204,15 @@ export function EvalView() {
           ...(Object.keys(ex.tp_fill_check || {}).length ? [["Target fills", Object.entries<any>(ex.tp_fill_check).map(([k, v]) => `${k} ${v}`).join(" · "), "same check for resting take-profits"]] as [string, React.ReactNode, string][] : []),
           ["Stop exit slippage", dist(ex.stop_exit_slip_bp), "Stop fill vs trigger; + = worse"],
           ["Target exit slippage", dist(ex.target_exit_slip_bp), "Target fill vs trigger; + = worse"],
-          ["Entry latency", ex.entry_latency_ms ? `${fx(ex.entry_latency_ms.p50, 0)} ms p50 · p90 ${fx(ex.entry_latency_ms.p90, 0)}` : "—", "Order sent → fill confirmed"],
-          ["Fill ratio", isNum(ex.fill_ratio_mean) ? `${fx(100 * ex.fill_ratio_mean, 1)}%` : "—", "Filled ÷ requested (IOC takes only liquidity inside the cap)"],
-          ["Multi-fill exits", ex.multi_fill_exits ?? "—"], ["Worst trade", isNum(ex.worst_r) ? sg(ex.worst_r, 2) + "R" : "—"],
+          [ex.entry_latency_kind === "order_to_fill" ? "Historical entry fill latency" :
+            ex.entry_latency_kind === "mixed_or_unrecorded" && ex.entry_latency_ms?.n ? "Entry latency (mixed / unrecorded source)" : "RPC confirmation latency",
+            ex.entry_latency_ms?.n > 0 && isNum(ex.entry_latency_ms.p50) ? `${fx(ex.entry_latency_ms.p50, 0)} ms p50 · p90 ${fx(ex.entry_latency_ms.p90, 0)}` : "Not measured",
+            ex.entry_latency_kind === "order_to_fill" ? "Historical order-to-fill observation, including maker waiting time" :
+            ex.entry_latency_kind === "mixed_or_unrecorded" && ex.entry_latency_ms?.n ? "Mixed timing definitions; inspect source-scoped runs" : "Order request → RPC confirmation; not exact broker fill time"],
+          ["Fill ratio", isNum(ex.fill_ratio_mean) ? `${fx(100 * ex.fill_ratio_mean, 1)}%` : "Not measured", "Filled ÷ measured requested volume (IOC takes only liquidity inside the cap)"],
+          ["Multi-fill exits", ex.multi_fill_exits ?? "Not measured",
+            ex.exit_fill_count_measured != null ? `${ex.exit_fill_count_measured} of ${ex.exit_fill_count_total} closed trades have a measured exit-fill count` : "Measurement coverage unavailable"],
+          ["Worst trade", isNum(ex.worst_r) ? sg(ex.worst_r, 2) + "R" : "—"],
           ["Entry attempts", Object.entries<any>(t.attempts_by_status || {}).map(([k, v]) => `${k} ${v}`).join(", ") || "—"],
         ]} /></Panel>
         <Panel code="RAW" title="Raw metrics" span2><details><summary>show JSON</summary><pre className="code">{JSON.stringify(m, null, 1)}</pre></details></Panel>

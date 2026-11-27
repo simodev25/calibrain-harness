@@ -46,14 +46,17 @@ def _brier(vec: list[float], k: int) -> float:
 
 def load(db: DB, *, run_id: int | None = None, model: str | None = None, decision_tf: str | None = None,
          symbol: str | None = None, since_ts: float | None = None, model_id: str | None = None,
-         market_id: str | None = None) -> list[dict[str, Any]]:
+         market_id: str | None = None, qset: str | None = None) -> list[dict[str, Any]]:
     where, params = ["probe IS NULL", "error_kind IS NULL", "parsed_json IS NOT NULL"], []
     for col, val in (("run_id", run_id), ("model_provider", model), ("model_id", model_id), ("market_id", market_id),
                      ("decision_tf", decision_tf), ("symbol", symbol)):
         if val:
             where.append(f"{col}=?")
             params.append(val)
-    if since_ts:
+    if qset:
+        where.append("qset_version LIKE ?")
+        params.append(qset + "%")
+    if since_ts is not None:
         where.append("ts>=?")
         params.append(since_ts)
     return db.query(f"SELECT id, ts, symbol, horizon_min, sl_bp, tp_bp, parsed_json, label_json, decision_json, action "
@@ -341,8 +344,10 @@ def validated_symbols(per_symbol: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def compute(db: DB, *, run_id: int | None = None, model: str | None = None, decision_tf: str | None = None,
-            since_ts: float | None = None, model_id: str | None = None, market_id: str | None = None) -> dict[str, Any]:
-    decs = load(db, run_id=run_id, model=model, model_id=model_id, market_id=market_id, decision_tf=decision_tf, since_ts=since_ts)
+            since_ts: float | None = None, model_id: str | None = None, market_id: str | None = None,
+            symbol: str | None = None, qset: str | None = None) -> dict[str, Any]:
+    decs = load(db, run_id=run_id, model=model, model_id=model_id, market_id=market_id,
+                decision_tf=decision_tf, since_ts=since_ts, symbol=symbol, qset=qset)
     lab = labelled(decs)
     ind = independent(lab)
     where = "WHERE run_id=?" if run_id else ""
@@ -376,5 +381,5 @@ def compute(db: DB, *, run_id: int | None = None, model: str | None = None, deci
         "walk_forward": walk_forward(ind),
         "edge_vs_cost": edge_vs_cost(lab, set(by_dec)),
         "execution": execution(db, run_id, {d["id"]: d for d in decs},
-                               filtered=bool(model or model_id or market_id or decision_tf or since_ts)),
+                               filtered=bool(model or model_id or market_id or decision_tf or since_ts is not None or symbol or qset)),
     }

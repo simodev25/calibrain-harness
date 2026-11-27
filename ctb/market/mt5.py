@@ -7,12 +7,21 @@ import math
 import time
 from typing import Any
 
-from .store import Bar, MarketStore, TIMEFRAMES
+from .store import Bar, MarketStore, SymbolState, TIMEFRAMES
 
 MAX_CLOSE_LAG_S = 30
 _MAP_MAX_LAG_MS = 10 * 60 * 1000
 _M5_MS = 5 * 60 * 1000
 _DAY_MS = 24 * 60 * 60 * 1000
+
+
+def quote_display(state: SymbolState, now: float, connected: bool) -> dict[str, Any]:
+    """Re-age cached broker quotes for the dashboard, without mutating trading inputs."""
+    stamp = state.last_update if math.isfinite(state.last_update) and state.last_update > 0 else None
+    age = now - stamp if stamp is not None else state.ticker.get("quote_age_s")
+    stale = (not connected or stamp is None or not isinstance(age, (int, float))
+             or not math.isfinite(age) or age > 30 or age < -5 or bool(state.ticker.get("quote_stale", True)))
+    return {**state.ticker, "quote_time_s": stamp, "quote_age_s": age, "quote_stale": stale, "feed_connected": connected}
 
 
 def close_is_recent(bar_time_ms: int, timeframe: str, now: float | None = None, *,

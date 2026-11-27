@@ -279,15 +279,16 @@ export function PerfChart() {
   useEffect(() => {
     if (!chart.current) return;
     for (const [sym, ser] of Object.entries(series.current)) {
-      if (!order.includes(sym)) { chart.current.removeSeries(ser); delete series.current[sym]; }
+      if (!order.includes(sym) || !perf[sym]?.length) { chart.current.removeSeries(ser); delete series.current[sym]; }
     }
     order.forEach((sym, i) => {
-      if (!perf[sym]) return;
+      if (!perf[sym]?.length) return;
       if (!series.current[sym])
         series.current[sym] = chart.current!.addSeries(LineSeries, {
           color: cssVar(SERIES_C[i % 5]), lineWidth: 2, title: short(sym), priceLineVisible: false, crosshairMarkerRadius: 3,
           priceFormat: { type: "custom", minMove: 0.01, formatter: (v: number) => sg(v, 2, "%") },
         });
+      series.current[sym].applyOptions({ color: cssVar(SERIES_C[i % 5]) });
       series.current[sym].setData(perf[sym].map(([t, v]) => ({ time: t as UTCTimestamp, value: v })));
     });
     chart.current.timeScale().fitContent();

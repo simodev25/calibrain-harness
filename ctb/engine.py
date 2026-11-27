@@ -452,7 +452,7 @@ class Engine:
         pct, _ = risk_pct_for(self.s, exploration=self.s.exploration_mode)
         return min(eq * pct / 100 / (sl_bp / 10000), self.s.max_notional_usdt, eq * self.s.max_leverage * 0.9)
 
-    async def decide(self, symbol: str, *, force_probe: bool = False) -> dict[str, Any] | None:
+    async def decide(self, symbol: str, *, force_probe: bool = False, execute: bool = True) -> dict[str, Any] | None:
         if not self._analysis_ready(symbol):
             return None
         if not self.budget.try_take():
@@ -497,7 +497,7 @@ class Engine:
                     self.db.event("error", "calibration", f"calibration refit failed: {exc}", symbol)
                 used = symmetrize(row["parsed_json"], mirror_parsed)
                 decision = decide(used, meta, self.s, has_position=pos is not None, weights=weights, members=members)
-                dj = {**decision.as_dict(), "cost_bp": meta["cost_bp"], "meta": meta, "parsed_used": used,
+                dj = {**decision.as_dict(), "analysis_only": not execute, "cost_bp": meta["cost_bp"], "meta": meta, "parsed_used": used,
                       "symmetrized": mirror_parsed is not None, "members": members}
                 self.db.update("decisions", row["id"], {"decision_json": dj, "action": decision.action})
                 row.update(decision_json=dj, action=decision.action)
@@ -505,7 +505,10 @@ class Engine:
                 self.emit("event", self.db.event("info", "model_decision",
                     f"{self.s.model_spec.label} {decision.action.upper()}: {decision.reason}; "
                     f"EV long={decision.ev_long_r}R, short={decision.ev_short_r}R", symbol))
-                if decision.action in ("long", "short") and self.executor:
+                if not execute:
+                    self.emit("event", self.db.event("info", "analysis_only",
+                        "Manual analysis only; no order submitted, regardless of Auto-trade", symbol))
+                if execute and decision.action in ("long", "short") and self.executor:
                     ev = decision.ev_long_r if decision.action == "long" else decision.ev_short_r
                     res = await self.executor.open(symbol=symbol, side=decision.action, sl_bp=meta["sl_bp"], tp_bp=meta["tp_bp"],
                                                    decision_id=row["id"], ev_r=ev or 0.0, exploration=decision.exploration,
@@ -636,6 +639,7 @@ class Engine:
         dj = d.get("decision_json") or {}
         return {
             "id": d["id"], "ts": d["ts"], "symbol": d["symbol"], "action": d.get("action"), "reason": dj.get("reason"),
+            "analysis_only": dj.get("analysis_only", False),
             "model_provider": d.get("model_provider"), "model_id": d.get("model_id"), "market_id": d.get("market_id"),
             "ev_long_r": dj.get("ev_long_r"), "ev_short_r": dj.get("ev_short_r"), "setup_quality": dj.get("setup_quality"),
             "data_sufficient": dj.get("data_sufficient"), "coherence": dj.get("coherence"), "expected_move_in_d": dj.get("expected_move_in_d"),

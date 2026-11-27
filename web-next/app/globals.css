@@ -233,6 +233,8 @@ table.t { width: 100%; border-collapse: separate; border-spacing: 0; }
 .kv > .v { text-align: right; padding-right: 14px; }
 .kvcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .kvcols > div { border-right: 1px solid var(--line-2); min-width: 0; } .kvcols > div:last-child { border-right: 0; }
+.a-stats .kv { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.a-stats .kv .k, .a-stats .kv .v { white-space: normal; overflow-wrap: anywhere; }
 .kvcols .colh { color: var(--text-2); font: 500 11.5px var(--mono); padding: 9px 14px; border-bottom: 1px solid var(--line-2); background: rgba(255, 255, 255, .015); }
 @media (max-width: 760px) { .kvcols { grid-template-columns: minmax(0, 1fr); } .kvcols > div { border-right: 0; } }
 

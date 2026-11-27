@@ -153,6 +153,47 @@ test("MT5 account renders lots and account currency, unavailable panels are expl
   assert.match(skewed, /clock mismatch/i);
 });
 
+test("broker dashboard shows measured 24h returns and no collecting or funding countdown", () => {
+  const { MonitorView } = require("../components/Monitor.tsx");
+  const { StatusLine, AppHeader } = require("../components/TopBar.tsx");
+  const symbol = "EURUSD.pro";
+  setState({ symbol, ticks: { [symbol]: { last: "1.1", pct24h: 999, ts: Date.now() } },
+    ov: { settings: { ...settings, symbols: [symbol], market_id: "mt5:A" }, kairos: {}, data: {},
+      account: { wallet: {}, positions: [], opening_intents: 2, pending_orders: null, currency: "EUR" } },
+    mon: { rows: [{ symbol, last: 1.1, pct24h: 2.5, quote_age_s: 1, quote_stale: false, bid: 1.0999, ask: 1.1001 }] },
+    mkt: { symbol, pct24h: 2.5, ticker: { lastPrice: 1.1, price24hPcnt: 999, bid1Price: 1.0999, ask1Price: 1.1001 },
+      bars: [], instrument: {}, state_preview: null }, decisions: [], latest: {} });
+  const html = renderToStaticMarkup(React.createElement(MonitorView, { hidden: false }));
+  const watchlist = html.match(/<section class="pnl a-mon">(.*?)<\/section>/s)[1];
+  const chart = html.match(/<section class="pnl a-chart">(.*?)<\/section>/s)[1];
+  const stats = html.match(/<section class="pnl a-stats">(.*?)<\/section>/s)[1];
+  const acct = html.match(/<section class="pnl a-acct">(.*?)<\/section>/s)[1];
+  assert.match(watchlist, /\+2\.50%/);
+  assert.match(chart, /\+2\.50%/);
+  assert.doesNotMatch(watchlist+chart, /999\.00%/);
+  assert.match(stats, /Broker quote/);
+  assert.match(stats, /ticks/);
+  assert.match(stats, /unavailable/i);
+  assert.doesNotMatch(stats, /collecting|Open interest|\$—|Funding 8h/);
+  assert.match(acct, /2 opening intents/);
+  assert.match(acct, /pending orders not monitored/i);
+  const footer = renderToStaticMarkup(React.createElement(StatusLine));
+  assert.doesNotMatch(footer, /funding in/i);
+  assert.match(footer, /quote/i);
+  const header = renderToStaticMarkup(React.createElement(AppHeader));
+  assert.doesNotMatch(header, /cancel orders/i);
+  assert.match(html, /Analyze now/);
+  assert.match(html, /no order/i);
+  setState({ mon: { rows: [{ symbol, bid: 1.0999, ask: 1.1001, quote_stale: false,
+    quote_age_s: 0.1, quote_time_s: Date.now()/1000 - 3600 }] } });
+  const old = renderToStaticMarkup(React.createElement(MonitorView, { hidden: false }));
+  const statsOld = old.match(/<section class="pnl a-stats">(.*?)<\/section>/s)[1];
+  assert.match(statsOld, /Stale \/ market closed/);
+  assert.doesNotMatch(statsOld, />Fresh</);
+  const footerOld = renderToStaticMarkup(React.createElement(StatusLine));
+  assert.match(footerOld, /stale \/ closed/);
+});
+
 test("MT5 Market map renders the watchlist with signed or unavailable returns", () => {
   const { MonitorView } = require("../components/Monitor.tsx");
   const symbols = ["EURUSD.pro", "GOLD.pro", "GBPJPY.pro", "BTCUSD", "ADAUSD"];

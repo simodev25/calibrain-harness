@@ -42,6 +42,14 @@ export const age = (s: Num): string => {
   const n = Number(s);
   return n < 1 ? "<1s" : n < 60 ? `${n | 0}s` : n < 3600 ? `${(n / 60) | 0}m` : `${(n / 3600).toFixed(1)}h`;
 };
+/** Cached quote flags cannot stay fresh after the price source stops updating. */
+export function quoteStatus(row: { quote_time_s?: number | null; quote_age_s?: number | null;
+  quote_stale?: boolean; feed_connected?: boolean } | null | undefined, nowMs = Date.now()) {
+  const age_s = isNum(row?.quote_time_s) ? nowMs / 1000 - Number(row!.quote_time_s) :
+    isNum(row?.quote_age_s) ? Number(row!.quote_age_s) : null;
+  return { age_s, stale: !row || row.feed_connected === false || row.quote_stale !== false ||
+    age_s === null || age_s > 30 || age_s < -5 };
+}
 export const hrs = (m: number) => (m >= 60 ? `${m / 60}h` : `${m}m`);
 export const short = (sym: string) => sym.replace("USDT", "");
 export const TFL: Record<string, string> = { "1": "1M", "5": "5M", "15": "15M", "60": "1H", "240": "4H" };
