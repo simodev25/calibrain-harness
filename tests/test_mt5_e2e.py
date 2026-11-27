@@ -106,6 +106,24 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                         assert len(model_requests) == 1
                         assert model_requests[0]["model"] == "typesafe/jev-1.14"
                         assert model_requests[0]["state"]["market_data"]["source"] == "MT5 broker"
+                        assert model_requests[0]["state"]["economic_calendar"]["actuals_available"] is False
+                        # Same real engine and fake broker: no order during a real guard pause.
+                        engine.calendar.install(parse_weekly([{
+                            "title": "CPI y/y", "country": "USD", "impact": "High",
+                            "date": datetime.fromtimestamp(epoch+600, timezone.utc).isoformat(),
+                            "forecast": "0.3%", "previous": "0.2%",
+                        }], fetched_at=epoch), now=epoch)
+                        await engine.on_bar_close("EURUSD.pro", "1")
+                        assert (await engine.mcp.call("audit"))["submissions"] == []
+                        blocked = engine.db.one("SELECT decision_json FROM decisions WHERE probe IS NULL ORDER BY id DESC LIMIT 1")
+                        assert blocked["decision_json"]["meta"]["calendar_risk"]["blocked"]
+                        status = await (await client.get("/api/calendar")).json()
+                        assert status["symbols"]["EURUSD.pro"]["blocked"]
+                        # Restore only the isolated fixture; never changes the running user's feed.
+                        engine.calendar.install(parse_weekly([{
+                            "title": "Offline fixture", "country": "USD", "impact": "Low",
+                            "date": datetime.fromtimestamp(epoch, timezone.utc).isoformat(), "forecast": "", "previous": "",
+                        }], fetched_at=epoch), now=epoch)
                         await engine.on_bar_close("EURUSD.pro", "1")  # only the automatic trigger may execute
                         trades = await (await client.get("/api/trades")).json()
                         assert len(trades) == 1 and trades[0]["status"] == "open"
@@ -115,6 +133,8 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                         native = audit["submissions"][0]
                         assert native["sl"] > 0 and native["tp"] > 0
                         assert native["volume"] == trades[0]["qty"]
+                        from ctb.market.economic_calendar import EconomicCalendar
+                        engine.calendar = EconomicCalendar()  # unavailable calendar must not prevent the exit
                         closed = await client.post("/api/close", json={"symbol": "EURUSD.pro"})
                         assert (await closed.json())["closed"]
                         async def closed_event():
@@ -130,9 +150,9 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                     audit = await engine.mcp.call("audit")
                     assert len(audit["submissions"]) == 2 and audit["positions"] == 0
                     clock.value += result["horizon_min"]*60+180
-                    assert await engine.labeler.run_once() == 2
+                    assert await engine.labeler.run_once() == 3
                     metrics = await (await client.get("/api/metrics")).json()
-                    assert metrics["labelled"] == 2 and metrics["trading"]["closed"] == 1
+                    assert metrics["labelled"] == 3 and metrics["trading"]["closed"] == 1
                     assert metrics["trading"]["currency"] == "EUR"
                     assert metrics["model_quality"]["return_distribution"]["directional_hit_rate"] is None
                     report = await (await client.get("/api/report")).text()

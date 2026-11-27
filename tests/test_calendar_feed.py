@@ -149,3 +149,53 @@ def test_engine_calendar_transition_logs_deduplicate_without_toggling(tmp_path, 
         assert any(e["kind"] == "calendar_risk" for e in engine.db.query("SELECT * FROM events"))
     finally:
         engine.db.conn.close()
+
+
+@pytest.mark.parametrize("status", [200, 429])
+def test_restart_preserves_attempt_spacing_and_retry_after(status, tmp_path, monkeypatch):
+    from ctb.market import calendar_feed as mod
+    from ctb.market.economic_calendar import EconomicCalendar
+    async def run():
+        state = {"status": 200, "retry": None}
+        calls = []
+        async def serve(request):
+            calls.append(1)
+            return web.json_response([row()], status=state["status"],
+                headers={"Retry-After": state["retry"]} if state["retry"] else {})
+        app = web.Application()
+        app.router.add_get("/", serve)
+        async with TestServer(app) as server, aiohttp.ClientSession() as session:
+            monkeypatch.setattr(mod, "SOURCE_URL", str(server.make_url("/")))
+            path = tmp_path/"cache.json"
+            feed = mod.CalendarFeed(EconomicCalendar(), session, path, lambda: None)
+            assert await feed.refresh(now=NOW)
+            state.update(status=status, retry="9000")
+            assert bool(await feed.refresh(now=NOW+3600)) is (status == 200)
+            restarted = mod.CalendarFeed(EconomicCalendar(), session, path, lambda: None)
+            restarted.load_cache(now=NOW+3601)
+            assert not await restarted.refresh(now=NOW+3601)
+            assert not await restarted.refresh(now=NOW+12599)
+            assert len(calls) == 2
+    asyncio.run(run())
+
+
+def test_failed_initial_attempt_keeps_hourly_spacing_after_restart(tmp_path, monkeypatch):
+    from ctb.market import calendar_feed as mod
+    from ctb.market.economic_calendar import EconomicCalendar
+    async def run():
+        calls = []
+        async def serve(request):
+            calls.append(1)
+            return web.Response(status=503)
+        app = web.Application()
+        app.router.add_get("/", serve)
+        async with TestServer(app) as server, aiohttp.ClientSession() as session:
+            monkeypatch.setattr(mod, "SOURCE_URL", str(server.make_url("/")))
+            path = tmp_path/"c.json"
+            feed = mod.CalendarFeed(EconomicCalendar(), session, path, lambda: None)
+            assert not await feed.refresh(now=NOW)
+            restarted = mod.CalendarFeed(EconomicCalendar(), session, path, lambda: None)
+            restarted.load_cache(now=NOW+1)
+            assert not await restarted.refresh(now=NOW+3599)
+            assert len(calls) == 1
+    asyncio.run(run())

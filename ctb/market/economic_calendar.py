@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import math
 from zoneinfo import ZoneInfo
+from time import monotonic
 
 from .relevance import FIAT, instrument_profile
 
@@ -52,11 +53,14 @@ def parse_weekly(payload: object, *, fetched_at: float) -> dict:
         normalized_date = date.astimezone(timezone.utc).isoformat()
         title = row["title"].strip()
         eid = hashlib.sha256(f"{normalized_date}|{row['country']}|{title}".encode()).hexdigest()[:20]
-        events[eid] = {
+        event = {
             "id": eid, "title": title, "country": row["country"], "date": normalized_date,
             "time": stamp, "impact": row["impact"], "forecast": row["forecast"],
             "previous": row["previous"], "actual": None, "source": SOURCE,
         }
+        if eid in events and events[eid] != event:
+            raise ValueError("conflicting duplicate calendar event")
+        events[eid] = event
     return {"source": SOURCE, "fetched_at": fetched_at, "coverage_start": begin,
             "coverage_end": end, "events": sorted(events.values(), key=lambda e: (e["time"], e["id"]))}
 
@@ -76,6 +80,25 @@ class EconomicCalendar:
         self._snapshot = None
         self.last_error = None
         self.cache_error = None
+        self._clock_anchor = None
+        self._last_wall = None
+
+    def _clock_ok(self, now: float) -> bool:
+        if not _number(now):
+            return False
+        mono = monotonic()
+        if self._clock_anchor is not None:
+            wall, before = self._clock_anchor
+            projected = wall+max(0., mono-before)
+            if now < self._last_wall or now < projected-2:
+                return False
+            # Do not move the trusted wall/monotonic lower bound backward.
+            now_anchor = max(now, projected)
+        else:
+            now_anchor = now
+        self._last_wall = now
+        self._clock_anchor = (now_anchor, mono)
+        return True
 
     @property
     def snapshot(self) -> dict | None:
@@ -91,13 +114,17 @@ class EconomicCalendar:
         if (snapshot != clean or _week(now) != (clean["coverage_start"], clean["coverage_end"])):
             raise ValueError("calendar cache is inconsistent or wrong week")
         self._snapshot = clean
+        self._clock_ok(now)
 
     def status(self, *, now: float) -> dict:
         snap = self._snapshot
         age = now-snap["fetched_at"] if snap else None
         status = "unavailable"
+        clock_ok = self._clock_ok(now)
         if snap:
-            if not _number(now) or age < 0 or age > MAX_AGE_S:
+            if not clock_ok:
+                status = "clock_mismatch"
+            elif age < 0 or age > MAX_AGE_S:
                 status = "stale"
             elif not snap["coverage_start"] <= now-WINDOW_S or not now+WINDOW_S < snap["coverage_end"]:
                 status = "uncovered"

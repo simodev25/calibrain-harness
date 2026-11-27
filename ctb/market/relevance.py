@@ -42,7 +42,9 @@ def instrument_profile(symbol: str, instrument: dict | None = None) -> dict | No
         return {"kind": kind, "currencies": list(currencies), "crypto_asset": None, "commodity": commodity}
     info = instrument or {}
     pair = [str(info.get("currency_base", "")).upper(), str(info.get("currency_profit", "")).upper()]
-    if not all(c in FIAT for c in pair):
+    # Two fiat currency fields also occur on non-FX CFDs. Require a broker
+    # FOREX/FOREX_NO_LEVERAGE calculation mode for metadata-only aliases.
+    if info.get("trade_calc_mode") not in (0, 5) or not all(c in FIAT for c in pair):
         pair = [base[:3], base[3:]] if len(base) == 6 else []
     if len(pair) == 2 and all(c in FIAT for c in pair) and pair[0] != pair[1]:
         return {"kind": "fx", "currencies": pair, "crypto_asset": None, "commodity": None}

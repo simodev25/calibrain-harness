@@ -140,6 +140,7 @@ def make_app(engine: Engine) -> web.Application:
             "data": {
                 "ws_connected": st.ws_connected, "ws_messages": st.ws_messages, "ws_last_msg_age_s": time.time() - st.ws_last_msg if st.ws_last_msg else None,
                 "errors": list(st.data_errors)[-15:], "fear_greed": st.context.get("fear_greed"), "macro": st.context.get("macro"),
+                "economic_calendar": engine.calendar_status(),
             },
             # "kairos" = the ACTIVE classification model's status (key name kept for older clients)
             "kairos": {"provider": engine.kairos.provider, "label": engine.kairos.spec.label, "model_id": engine.kairos.model,
@@ -176,7 +177,13 @@ def make_app(engine: Engine) -> web.Application:
             "oi_history": st.oi_history[-96:], "ls_ratio": st.ls_ratio[-48:], "funding_history": st.funding_history[-21:],
             "instrument": st.instrument, "state_preview": preview,
             "news": relevant_headlines(engine.store.context.get("news", []), sym, st.instrument, now=time.time(), limit=20),
+            "economic_calendar": engine.calendar_risk(sym),
         })
+
+    @routes.get("/api/calendar")
+    async def calendar(_: web.Request) -> web.Response:
+        return j({"status": engine.calendar_status(),
+                  "symbols": {symbol: engine.calendar_risk(symbol) for symbol in s.symbols}})
 
     @routes.get("/api/order-book/{symbol}")
     async def order_book(req: web.Request) -> web.Response:

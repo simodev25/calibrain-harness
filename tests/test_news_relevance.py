@@ -23,8 +23,15 @@ def test_current_watchlist_profiles(symbol, kind, currencies):
 def test_unknown_mapping_and_broker_metadata():
     from ctb.market.relevance import instrument_profile
     assert instrument_profile("MYSTERY") is None
-    assert instrument_profile("PAIR.custom", {"currency_base": "EUR", "currency_profit": "CHF"})["currencies"] == ["EUR", "CHF"]
+    assert instrument_profile("PAIR.custom", {"currency_base": "EUR", "currency_profit": "CHF", "trade_calc_mode": 0})["currencies"] == ["EUR", "CHF"]
     assert instrument_profile("BTCUSD", {"currency_base": "BTC", "currency_profit": "USD"})["kind"] == "crypto"
+
+
+@pytest.mark.parametrize("mode", [1, 2, 3, 4, None])
+def test_non_fx_fiat_metadata_does_not_resolve_unknown_instrument(mode):
+    from ctb.market.relevance import instrument_profile
+    assert instrument_profile("MYSTERY.pro", {"currency_base": "EUR", "currency_profit": "USD",
+                                             "trade_calc_mode": mode}) is None
 
 
 @pytest.mark.parametrize("title,symbol,relevant", [

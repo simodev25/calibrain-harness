@@ -93,6 +93,7 @@ def test_missing_stale_negative_age_unknown_mapping_and_recovery():
     assert cal.risk("EURUSD.pro", now=NOW+7200.01)["status"] == "stale"
     assert cal.risk("EURUSD.pro", now=NOW-1)["blocked"]
     assert cal.risk("MYSTERY", now=NOW)["status"] == "unmapped"
+    cal = calendar([row(country="JPY")])  # independent healthy-cache/error case, no simulated rollback
     cal.last_error = "source unavailable"
     risk = cal.risk("EURUSD.pro", now=NOW)
     assert not risk["blocked"] and risk["last_error"] == "source unavailable"
@@ -115,3 +116,39 @@ def test_install_revalidates_cache_and_does_not_mutate_on_failure():
     bad = {**cal.snapshot, "coverage_end": NOW+999999}
     with pytest.raises(ValueError):
         cal.install(bad, now=NOW)
+
+
+@pytest.mark.parametrize("first,later", [(NOW+7201, NOW+7199), (NOW+2701, NOW+2699)])
+def test_clock_rollback_never_reopens_entry_gate(first, later, monkeypatch):
+    from ctb.market import economic_calendar as mod
+    from types import SimpleNamespace
+    mono = SimpleNamespace(value=0.)
+    monkeypatch.setattr(mod, "monotonic", lambda: mono.value, raising=False)
+    cal = calendar()
+    assert cal.risk("EURUSD.pro", now=first)["blocked"]
+    mono.value += 1
+    risk = cal.risk("EURUSD.pro", now=later)
+    assert risk["blocked"] and risk["status"] == "clock_mismatch"
+
+
+def test_monotonic_clock_detects_stopped_wall_clock(monkeypatch):
+    from ctb.market import economic_calendar as mod
+    from types import SimpleNamespace
+    mono = SimpleNamespace(value=0.)
+    monkeypatch.setattr(mod, "monotonic", lambda: mono.value, raising=False)
+    cal = calendar()
+    assert not cal.risk("EURUSD.pro", now=NOW)["blocked"]
+    mono.value = 10.
+    assert cal.risk("EURUSD.pro", now=NOW)["blocked"]
+
+
+@pytest.mark.parametrize("impacts", [("High", "Low"), ("Low", "High")])
+def test_conflicting_duplicate_release_rejects_whole_export(impacts):
+    from ctb.market.economic_calendar import parse_weekly
+    with pytest.raises(ValueError, match="conflicting"):
+        parse_weekly([row(impact=i) for i in impacts], fetched_at=NOW)
+
+
+def test_identical_duplicate_release_remains_one_event():
+    from ctb.market.economic_calendar import parse_weekly
+    assert len(parse_weekly([row(), row()], fetched_at=NOW)["events"]) == 1
