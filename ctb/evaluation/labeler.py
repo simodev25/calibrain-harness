@@ -152,6 +152,34 @@ class Labeler:
         self.emit = emit
         self.labeled = 0
         self.fetcher, self.market_id = fetcher, market_id
+        self._after_id = 0
+        self._sweep_end = 0
+        self._last_progress = None
+
+    def _pending_batch(self, now: float) -> list[dict]:
+        """Bounded keyset sweeps: retry gaps without letting them starve new rows."""
+        where = ("labeled_at IS NULL AND error_kind IS NULL AND price IS NOT NULL "
+                 "AND ts + horizon_min*60 + 90 < ?")
+        params = [now]
+        if self.market_id:
+            where += " AND market_id=?"
+            params.append(self.market_id)
+        for _ in range(2):
+            if self._after_id >= self._sweep_end:
+                self._after_id = 0
+                self._sweep_end = self.db.one(f"SELECT MAX(id) AS last_id FROM decisions WHERE {where}", params)["last_id"] or 0
+            if not self._sweep_end:
+                return []
+            batch = self.db.query(
+                "SELECT id, ts, symbol, price, sl_bp, tp_bp, horizon_min, state_json, decision_json FROM decisions "
+                f"WHERE {where} AND id>? AND id<=? ORDER BY id LIMIT 400",
+                [*params, self._after_id, self._sweep_end])
+            if batch:
+                self._after_id = batch[-1]["id"]
+                return batch
+            # Other work may have labelled the rest; begin a new finite sweep.
+            self._after_id = self._sweep_end
+        return []
 
     async def loop(self) -> None:
         while True:
@@ -163,27 +191,48 @@ class Labeler:
 
     async def run_once(self) -> int:
         now = time.time()
-        source_filter = " AND market_id=?" if self.market_id else ""
-        pending = self.db.query(
-            "SELECT id, ts, symbol, price, sl_bp, tp_bp, horizon_min, state_json, decision_json FROM decisions "
-            "WHERE labeled_at IS NULL AND error_kind IS NULL AND price IS NOT NULL AND ts + horizon_min*60 + 90 < ?"
-            + source_filter + " LIMIT 400", [now, self.market_id] if self.market_id else [now])
+        pending = self._pending_batch(now)
         n = 0
+        gaps, expired, failures = 0, 0, []
         by_sym: dict[str, list[dict]] = {}
         for d in pending:
             by_sym.setdefault(d["symbol"], []).append(d)
         for sym, ds in by_sym.items():
             start = int(min(d["ts"] for d in ds) * 1000) - 60000
             end = int(max(d["ts"] + d["horizon_min"] * 60 for d in ds) * 1000) + 120000
-            bars = (await self.fetcher(sym, start, end) if self.fetcher else await fetch_1m(self.session, sym, start, end))
+            try:
+                bars = (await self.fetcher(sym, start, end) if self.fetcher else await fetch_1m(self.session, sym, start, end))
+            except Exception as exc:
+                log.warning("label history unavailable for %s: %s", sym, exc)
+                failures.append(sym)
+                continue
             for d in ds:
                 lab = label_decision(d, bars)
                 if lab is None:
                     if now - d["ts"] > 3 * 86400:  # give up on very old gaps
                         self.db.update("decisions", d["id"], {"labeled_at": now, "label_json": {"unlabelable": True}})
+                        expired += 1
+                    else:
+                        gaps += 1
                     continue
                 self.db.update("decisions", d["id"], {"label_json": lab, "labeled_at": now})
                 n += 1
+        # The UI's Log must expose an idle-but-blocked evaluator, not just crashes.
+        if self.fetcher and (pending or self._last_progress is not None):
+            where = ("labeled_at IS NULL AND error_kind IS NULL AND price IS NOT NULL "
+                     "AND ts + horizon_min*60 + 90 < ?")
+            args = [now]
+            if self.market_id:
+                where += " AND market_id=?"
+                args.append(self.market_id)
+            remaining = self.db.one(f"SELECT COUNT(*) AS n FROM decisions WHERE {where}", args)["n"]
+            signature = (len(pending), n, gaps, expired, tuple(failures), remaining)
+            if n or signature != self._last_progress:
+                message = (f"Evaluation queue: examined={len(pending)}, scored={n}, gaps={gaps}, "
+                           f"expired={expired}, history errors={len(failures)}, mature pending={remaining}"
+                           + (f"; unavailable symbols: {', '.join(failures)}" if failures else ""))
+                self.emit("event", self.db.event("warn" if failures else "info", "label_progress", message))
+            self._last_progress = signature
         news_pending = [] if self.fetcher else self.db.query(
             "SELECT * FROM news WHERE labeled_at IS NULL AND probs_json IS NOT NULL AND entry_ts + "
             "(CASE horizon WHEN '15m' THEN 900 WHEN '1h' THEN 3600 ELSE 14400 END) + 180 < ?", (now,))
