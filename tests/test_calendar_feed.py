@@ -199,3 +199,35 @@ def test_failed_initial_attempt_keeps_hourly_spacing_after_restart(tmp_path, mon
             assert not await restarted.refresh(now=NOW+3599)
             assert len(calls) == 1
     asyncio.run(run())
+
+
+def test_loop_rechecks_wall_deadline_after_suspend_without_early_http(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from ctb.market import calendar_feed as mod
+    from ctb.market.economic_calendar import EconomicCalendar
+    clock = SimpleNamespace(value=NOW)
+    async def run():
+        calls = []
+        async def serve(request):
+            calls.append(clock.value)
+            if len(calls) == 2:
+                feed.stop()
+            return web.json_response([row()])
+        app = web.Application()
+        app.router.add_get("/", serve)
+        async with TestServer(app) as server, aiohttp.ClientSession() as session:
+            monkeypatch.setattr(mod, "SOURCE_URL", str(server.make_url("/")))
+            monkeypatch.setattr(mod, "time", SimpleNamespace(time=lambda: clock.value))
+            feed = mod.CalendarFeed(EconomicCalendar(), session, tmp_path/"c.json", lambda: None)
+            async def simulated_wait(awaitable, timeout):
+                if len(calls) == 1:
+                    awaitable.close()
+                    assert timeout <= 60, "a wall-clock deadline must not hide behind an hour-long monotonic sleep"
+                    clock.value += 7201
+                    raise asyncio.TimeoutError
+                return await awaitable
+            monkeypatch.setattr(mod, "asyncio", SimpleNamespace(wait_for=simulated_wait, TimeoutError=asyncio.TimeoutError))
+            await feed.loop()
+            assert calls == [NOW, NOW+7201]
+            assert feed.calendar.status(now=clock.value)["age_s"] == 0
+    asyncio.run(run())

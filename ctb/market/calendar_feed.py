@@ -146,7 +146,9 @@ class CalendarFeed:
         while not self._stop.is_set():
             await self.refresh()
             try:
-                await asyncio.wait_for(self._stop.wait(), max(1., self.next_refresh_at-time.time()))
+                # asyncio timers may exclude host suspend time. Recheck the
+                # wall deadline promptly on wake, without bypassing HTTP quotas.
+                await asyncio.wait_for(self._stop.wait(), min(60., max(1., self.next_refresh_at-time.time())))
             except asyncio.TimeoutError:
                 pass
 
