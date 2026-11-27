@@ -31,6 +31,8 @@ from .kairos.parse import validate
 from .kairos.questions import QUESTION_SET_VERSION, build_questions
 from .market.mt5 import Mt5Feed, close_is_recent, MAX_CLOSE_LAG_S
 from .market.context import ContextFeed
+from .market.calendar_feed import CalendarFeed
+from .market.economic_calendar import EconomicCalendar
 from .market.store import MarketStore
 from .models import get as get_model
 from .policy import decide, risk_pct_for
@@ -44,6 +46,8 @@ class Engine:
         self.s = s
         self.db = DB(s.db_path)
         self.store = MarketStore(s.symbols)
+        self.calendar = EconomicCalendar()
+        self._calendar_signatures = {}
         self.subscribers: set[asyncio.Queue] = set()
         self.session: aiohttp.ClientSession | None = None
         self.executor: Mt5Executor | None = None
@@ -83,9 +87,35 @@ class Engine:
                 q.put_nowait(msg)
 
     # ------------------------------------------------------------------ lifecycle
+    def calendar_risk(self, symbol: str) -> dict:
+        state = self.store.state.get(symbol)
+        return self.calendar.risk(symbol, state.instrument if state else None, now=time.time())
+
+    def calendar_status(self) -> dict:
+        return self.calendar.status(now=time.time())
+
+    def _calendar_events(self) -> None:
+        status = self.calendar_status()
+        signature = (status["status"], status["last_error"], status["cache_error"])
+        if self._calendar_signatures.get("source") != signature:
+            self._calendar_signatures["source"] = signature
+            self.emit("event", self.db.event("info" if status["available"] and not status["last_error"] else "warn",
+                "calendar_status", f"Economic calendar {status['status']}; source={status['source']}; "
+                f"events={status['event_count']}; error={status['last_error'] or status['cache_error'] or 'none'}"))
+        for symbol in self.s.symbols:
+            risk = self.calendar_risk(symbol)
+            signature = (risk["status"], risk["blocked"], tuple(e["id"] for e in risk["active_events"]))
+            if self._calendar_signatures.get(symbol) != signature:
+                self._calendar_signatures[symbol] = signature
+                self.emit("event", self.db.event("warn" if risk["blocked"] else "info",
+                    "calendar_risk", risk["reason"], symbol))
+
     async def start(self) -> None:
         self.s.trading_enabled = False
         self.session = aiohttp.ClientSession()
+        self.calendar_feed = CalendarFeed(self.calendar, self.session, self.s.db_path.with_suffix(".calendar.json"),
+                                          self._calendar_events)
+        self.calendar_feed.load_cache(now=time.time())
         self.mcp = Mt5McpClient(self.s.mt5_command, self.s.mt5_args, allow_trading=self.s.mt5_allow_trading,
                                timezone_name=self.s.mt5_timezone, timezone_server=self.s.mt5_timezone_server)
         self.feed = Mt5Feed(self.store, self.mcp)
@@ -140,6 +170,7 @@ class Engine:
         self.tasks = [
             asyncio.create_task(self.feed.poll_loop(), name="poll"),
             asyncio.create_task(self.context.loop(), name="context"),
+            asyncio.create_task(self.calendar_feed.loop(), name="calendar"),
             asyncio.create_task(self.labeler.loop(), name="labeler"),
             asyncio.create_task(self._preview_loop(), name="preview"),
             asyncio.create_task(self.models.loop(), name="models"),
@@ -297,6 +328,8 @@ class Engine:
             self.feed.stop()
         if hasattr(self, "context"):
             self.context.stop()
+        if hasattr(self, "calendar_feed"):
+            self.calendar_feed.stop()
         if getattr(self, "_reconcile_task", None):
             self._reconcile_task.cancel()
         if getattr(self, "_private_stream", None):
@@ -320,6 +353,7 @@ class Engine:
         """Keep the latest would-be Kairos state per symbol fresh for the dashboard."""
         while True:
             self._maybe_finish_model_recovery()
+            self._calendar_events()
             for sym in self.s.symbols:
                 try:
                     ready = self._analysis_ready(sym)  # observability only; never schedules a model request

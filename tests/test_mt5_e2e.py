@@ -31,6 +31,7 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
     async def no_public_context(self):
         await asyncio.Event().wait()
     monkeypatch.setattr(engine_mod.ContextFeed, "loop", no_public_context)
+    monkeypatch.setattr(engine_mod.CalendarFeed, "loop", no_public_context)
     settings = Settings(
         db_path=tmp_path/"isolated.db", kill_file=tmp_path/"KILL", venue="mt5", symbols=["EURUSD.pro"],
         mt5_command=sys.executable, mt5_args=[str(Path(__file__).parent/"fakes"/"mt5_e2e_server.py"), str(epoch)],
@@ -143,6 +144,7 @@ def test_e2e_readonly_mcp_rejects_auto_trade_and_preserves_broker(tmp_path, monk
     async def no_context(self):
         await asyncio.Event().wait()
     monkeypatch.setattr(engine_mod.ContextFeed, "loop", no_context)
+    monkeypatch.setattr(engine_mod.CalendarFeed, "loop", no_context)
     settings = Settings(
         db_path=tmp_path/"readonly.db", kill_file=tmp_path/"KILL", venue="mt5", symbols=["EURUSD.pro"],
         mt5_command=sys.executable, mt5_args=[str(Path(__file__).parent/"fakes"/"mt5_e2e_server.py"), str(int(time.time()))],
