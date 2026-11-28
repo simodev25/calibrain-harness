@@ -79,8 +79,10 @@ moteur d'ordres. La confirmation humaine reste une option, pas un livrable V1.
   automatiquement depuis le catalogue public.
 - Sélectionner les modèles préchargés après comparaison de la qualité des
   propositions, de la fiabilité des réponses structurées, du coût et de la
-  latence. Les identifiants et le modèle recommandé restent à déterminer
-  avant la mise à disposition avec un vrai fournisseur.
+  latence. Le choix par défaut demandé est **DeepSeek V4.1 Flash**
+  (`deepseek/deepseek-v4.1-flash`), dès sa qualification. Cette préférence ne
+  remplace pas un choix déjà enregistré, n'ajoute pas un modèle non qualifié
+  au sélecteur et n'active pas l'observation.
 - Mémoriser le choix indépendamment de Jev. Changer de modèle ne lance aucun
   appel à lui seul, et aucune réponse en cours de l'ancien modèle ne peut
   devenir la recommandation active. Le journal conserve le modèle utilisé

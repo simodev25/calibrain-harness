@@ -16,13 +16,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from ctb.supervisor.context import Dossier, build_dossier
+from ctb.models import DEFAULT_SUPERVISOR_MODEL
 from ctb.supervisor.contract import PositionSnapshot, parse_proposal, validate_proposal
 from ctb.supervisor.provider import OpenRouterSupervisorClient, SupervisorModel
 from ctb.supervisor.worker import ModelUnavailable
 
 CANDIDATES = (
+    SupervisorModel(DEFAULT_SUPERVISOR_MODEL, "DeepSeek V4.1 Flash"),
     SupervisorModel("openai/gpt-5.4-mini", "GPT-5.4 Mini"),
-    SupervisorModel("deepseek/deepseek-v3.2", "DeepSeek V3.2"),
     SupervisorModel("anthropic/claude-sonnet-4.6", "Claude Sonnet 4.6"),
 )
 

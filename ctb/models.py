@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api"
 DEFAULT_MODEL = "typesafe/jev-1.14"
+# A preference, not authorization: the supervisor still requires its own qualified catalogue.
+DEFAULT_SUPERVISOR_MODEL = "deepseek/deepseek-v4.1-flash"
 
 
 @dataclass(frozen=True)

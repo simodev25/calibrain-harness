@@ -10,6 +10,8 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .models import DEFAULT_SUPERVISOR_MODEL
+
 ROOT = Path(__file__).resolve().parents[1]  # source tree (or the bundled app's resources)
 # Where mutable state lives: .env (keys + settings), data/ctb.db, KILL. Defaults to the source tree so
 # `python -m ctb.server` works as before; the desktop app points CTB_HOME at a per-user app-data dir.
@@ -166,7 +168,8 @@ class Settings:
     kairos_news_enabled: bool = field(default=False, init=False)
     kairos_news_max_per_hour: int = _i("CTB_KAIROS_NEWS_MAX_RPH", 20)
     supervisor_enabled: bool = field(default_factory=lambda: _b("CTB_SUPERVISOR_ENABLED", False))
-    supervisor_model_id: str | None = field(default_factory=lambda: os.environ.get("CTB_SUPERVISOR_MODEL", "").strip() or None)
+    supervisor_model_id: str | None = field(
+        default_factory=lambda: os.environ.get("CTB_SUPERVISOR_MODEL", DEFAULT_SUPERVISOR_MODEL).strip() or None)
 
     # --- bracket geometry (multiples of decision-timeframe ATR) ---
     sl_atr: float = _f("CTB_SL_ATR", 1.5)
