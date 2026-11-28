@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import random
@@ -29,13 +30,18 @@ from .kairos import news as news_profile
 from .kairos.client import KairosError, RateBudget, SystemOneClient
 from .kairos.parse import validate
 from .kairos.questions import QUESTION_SET_VERSION, build_questions
-from .market.mt5 import Mt5Feed, close_is_recent, MAX_CLOSE_LAG_S
+from .market.mt5 import Mt5Feed, close_is_recent, quote_display, MAX_CLOSE_LAG_S
 from .market.context import ContextFeed
 from .market.calendar_feed import CalendarFeed
 from .market.economic_calendar import EconomicCalendar
+from .market.relevance import relevant_headlines
 from .market.store import MarketStore
 from .models import get as get_model
 from .policy import decide, risk_pct_for
+from .supervisor.context import build_dossier
+from .supervisor.contract import PositionSnapshot, number, positive
+from .supervisor.journal import SupervisorJournal
+from .supervisor.worker import PositionSupervisor
 
 log = logging.getLogger("ctb.engine")
 _ANALYSIS_LOG_REPEAT_S = 120
@@ -78,6 +84,11 @@ class Engine:
         self.drift_state: dict[str, Any] = {}
         self.members: dict[str, SystemOneClient] = {}
         self.member_budgets: dict[str, RateBudget] = {}
+        self.supervisor = PositionSupervisor(
+            journal=SupervisorJournal(self.db), snapshots=self._supervisor_positions, dossier=self._supervisor_dossier,
+            client=None, scope=self._supervisor_scope, entry_busy=lambda: bool(self.inflight),
+            observation_quotes=self._supervisor_quote, clock=lambda: time.time(),
+        )
 
     # ------------------------------------------------------------------ pub/sub
     def emit(self, kind: str, data: dict[str, Any]) -> None:
@@ -175,6 +186,7 @@ class Engine:
             asyncio.create_task(self._preview_loop(), name="preview"),
             asyncio.create_task(self.models.loop(), name="models"),
             asyncio.create_task(self._validation_loop(), name="validation"),
+            asyncio.create_task(self.supervisor.run(), name="position-supervisor"),
         ]
         self.db.event("info", "started", f"engine started; model={self.s.model_spec.label} ({self.kairos.model}) "
                                          f"{'ready' if self.kairos.configured else 'NOT CONFIGURED'}; "
@@ -191,6 +203,95 @@ class Engine:
             self.db.event("error", "executor_start", str(exc))
             self.executor.sync_error = str(exc)
         self._reconcile_task = asyncio.create_task(self.executor.reconcile_loop(), name="reconcile")
+
+    # ------------------------------------------------------------------ observation only
+    def _supervisor_scope(self, now: float) -> str | None:
+        ex = self.executor
+        if (not ex or not self.mcp or not self.mcp.connected or not self.store.ws_connected
+                or ex.sync_error or ex.halted_reason or self.s.kill_file.exists()
+                or not 0 <= now-ex.last_sync <= 30 or ex.account.get("mode") != "demo"):
+            return None
+        account_id = ex.account.get("account_id")
+        if not isinstance(account_id, str) or not account_id:
+            return None
+        market = "mt5:"+hashlib.sha256(account_id.encode()).hexdigest()[:20]
+        return market if market == self.s.market_id == self.store.context.get("market_id") else None
+
+    def _supervisor_cached_quote(self, symbol: str, now: float) -> tuple[float, float, float] | None:
+        st = self.store.state.get(symbol)
+        if st is None or st.source != "mt5":
+            return None
+        q = quote_display(st, now, self.store.ws_connected)
+        ts, bid, ask = (q.get(k) for k in ("quote_time_s", "bid1Price", "ask1Price"))
+        if not q["quote_stale"] and all(positive(v) for v in (ts, bid, ask)) and bid <= ask and ts <= now:
+            return ts, bid, ask
+        return None
+
+    def _supervisor_quote(self, p: PositionSnapshot, now: float) -> tuple[float, float, float] | None:
+        return self._supervisor_cached_quote(p.symbol, now) if self._supervisor_scope(now) == p.market_id else None
+
+    def _supervisor_positions(self, now: float) -> list[PositionSnapshot]:
+        market = self._supervisor_scope(now)
+        if market is None:
+            return []
+        native = {p["ticket"]: p for p in self.executor.positions if p.get("owned") is True}
+        rows = self.db.query("SELECT id,symbol,side,qty,remaining_qty,opened_ts,deadline_ts,sl_price,tp_price,"
+                             "risk_usd,broker_ticket,broker_position_id FROM trades WHERE market_id=? "
+                             "AND venue='mt5' AND status='open' AND close_state IS NULL", (market,))
+        result = []
+        for row in rows:
+            p = native.get(row["broker_ticket"])
+            if (not p or p.get("symbol") != row["symbol"] or p.get("identifier") != row["broker_position_id"]
+                    or row["broker_position_id"] is None
+                    or (row["side"], p.get("type")) not in (("long", 0), ("short", 1))
+                    or not all(positive(v) for v in (p.get("volume"), row["remaining_qty"] or row["qty"],
+                                                      p.get("price_open"), row["opened_ts"], row["deadline_ts"]))
+                    or abs(p["volume"]-(row["remaining_qty"] or row["qty"])) > 1e-8
+                    or not row["opened_ts"] <= now < row["deadline_ts"]):
+                continue
+            quote = self._supervisor_cached_quote(row["symbol"], now)
+            if quote is None:
+                continue
+            ts, bid, ask = quote
+            instrument = self.store[row["symbol"]].instrument
+            safe = lambda v: v if number(v) else None
+            result.append(PositionSnapshot(
+                market_id=market, trade_id=row["id"], ticket=p["ticket"], symbol=row["symbol"], side=row["side"],
+                qty=p["volume"], opened_ts=row["opened_ts"], deadline_ts=row["deadline_ts"], entry=p["price_open"],
+                sl=safe(p.get("sl")), tp=safe(p.get("tp")), bid=bid, ask=ask, quote_ts=ts,
+                tick_size=safe(instrument.get("trade_tick_size")), point=safe(instrument.get("point")),
+                stops_level=safe(instrument.get("trade_stops_level")), freeze_level=safe(instrument.get("trade_freeze_level")),
+                upnl=safe(p.get("profit")), currency=self.executor.account.get("currency"), risk_amount=safe(row["risk_usd"]),
+                initial_sl=safe(row["sl_price"]), initial_tp=safe(row["tp_price"]),
+            ))
+        return result
+
+    def _supervisor_dossier(self, p: PositionSnapshot, now: float):
+        source = self.db.one(
+            "SELECT d.ts,d.action,d.decision_json,t.mode FROM trades t JOIN decisions d ON d.id=t.decision_id "
+            "WHERE t.id=? AND t.market_id=? AND d.market_id=t.market_id AND d.symbol=t.symbol", (p.trade_id, p.market_id))
+        decision = None
+        if source:
+            details = source["decision_json"] or {}
+            decision = dict(trade_id=p.trade_id, market_id=p.market_id, at=source["ts"], side=source["action"],
+                            reason_code=source["mode"], bracket_ev_r=details.get(f"ev_{p.side}_r"),
+                            cost_bp=details.get("cost_bp"))
+        st = self.store[p.symbol]
+        bars = [{"at": (b.end_t if b.end_t is not None else b.t+5*60000)/1000,
+                 "open": b.o, "high": b.h, "low": b.l, "close": b.c} for b in st.closed_bars("5")[-20:]]
+        headlines = [{"at": max(n["published_ts"], n.get("first_seen_ts") or n["published_ts"]),
+                      "source": n.get("source"), "title": n.get("title")} for n in
+                     relevant_headlines(self.store.context.get("news", []), p.symbol, st.instrument, now=now, limit=5)
+                     if n["published_ts"] >= p.opened_ts]
+        # Existing event messages are free-form. Only allowlisted event categories cross into context.
+        events = [{"at": e["ts"], "kind": "calendar_risk",
+                   "code": "blocked" if e["level"] == "warn" else "clear"} for e in self.db.query(
+                       "SELECT ts,level FROM events WHERE symbol=? AND ts BETWEEN ? AND ? AND kind='calendar_risk' "
+                       "ORDER BY ts DESC LIMIT 10", (p.symbol, p.opened_ts, now))]
+        calendar = self.calendar.risk(p.symbol, st.instrument, now=now)
+        return build_dossier(p, now=now, decision=decision, bars=bars, events=events, headlines=headlines,
+                             calendar={"at": calendar.get("fetched_at"), "blocked": calendar.get("blocked")}
+                             if calendar.get("available") else None)
 
     # ------------------------------------------------------------------ keys (set from the dashboard)
     def _maybe_finish_model_recovery(self) -> bool:
@@ -325,6 +426,7 @@ class Engine:
             await self.executor.on_testnet_tick(symbol, t)
 
     async def stop(self) -> None:
+        await self.supervisor.stop()
         if hasattr(self, "feed"):
             self.feed.stop()
         if hasattr(self, "context"):

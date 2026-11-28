@@ -110,6 +110,40 @@ CREATE TABLE IF NOT EXISTS events (
   symbol TEXT,
   message TEXT
 );
+
+CREATE TABLE IF NOT EXISTS supervisor_analyses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  market_id TEXT NOT NULL,
+  trade_id INTEGER NOT NULL,
+  model_id TEXT NOT NULL,
+  captured_at REAL NOT NULL,
+  context_version INTEGER NOT NULL,
+  finished_at REAL,
+  expires_at REAL,
+  position_before_json TEXT,
+  proposal_json TEXT,
+  status TEXT NOT NULL,
+  reason TEXT,
+  attempts INTEGER,
+  latency_ms REAL,
+  cost_usd REAL,
+  extended_tp INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS ix_supervisor_time ON supervisor_analyses(captured_at);
+CREATE INDEX IF NOT EXISTS ix_supervisor_trade ON supervisor_analyses(market_id,trade_id,id);
+
+CREATE TABLE IF NOT EXISTS supervisor_quotes (
+  id INTEGER PRIMARY KEY,
+  market_id TEXT NOT NULL,
+  trade_id INTEGER NOT NULL,
+  observed_at REAL NOT NULL,
+  quote_ts REAL NOT NULL,
+  bid REAL NOT NULL,
+  ask REAL NOT NULL,
+  UNIQUE(market_id,trade_id,quote_ts)
+);
+CREATE INDEX IF NOT EXISTS ix_supervisor_quotes_trade ON supervisor_quotes(market_id,trade_id,observed_at);
+CREATE INDEX IF NOT EXISTS ix_supervisor_quotes_time ON supervisor_quotes(observed_at);
 """
 
 # Execution-accuracy columns added after the first release (migrated in place).
@@ -163,7 +197,7 @@ TRADE_COLUMNS = {
 
 JSON_COLS = {"state_json", "questions_json", "answers_json", "parsed_json", "issues_json", "usage_json",
              "model_meta_json", "decision_json", "label_json", "probs_json", "fills_json", "config_json",
-             "sizing_json", "events_json", "realism_json"}
+             "sizing_json", "events_json", "realism_json", "position_before_json", "proposal_json"}
 
 
 class DB:

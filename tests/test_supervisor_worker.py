@@ -1,0 +1,217 @@
+import asyncio
+from dataclasses import replace
+import hashlib
+from types import SimpleNamespace
+
+import pytest
+
+from ctb.config import Settings
+from ctb.db import DB
+from ctb.engine import Engine
+from ctb.supervisor.context import build_dossier
+from ctb.supervisor.journal import SupervisorJournal
+from ctb.supervisor.worker import ModelReply, PositionSupervisor, SupervisorConfig
+from test_supervisor_contract import raw, snapshot
+
+
+class Model:
+    def __init__(self):
+        self.calls = []
+        self.release = asyncio.Event()
+
+    async def analyze(self, model_id, payload):
+        self.calls.append((model_id, payload))
+        await self.release.wait()
+        return ModelReply(raw(), 1, 12, .001)
+
+
+def worker(db, *, client, world):
+    return PositionSupervisor(
+        journal=SupervisorJournal(db), snapshots=lambda now: world["positions"], client=client,
+        scope=lambda now: world["market"], entry_busy=lambda: world.get("busy", False),
+        observation_quotes=lambda p, now: world.get("quote"),
+        dossier=lambda p, now: build_dossier(p, now=now, decision=None, bars=[], events=[], headlines=[], calendar=None),
+        clock=lambda: world["now"],
+    )
+
+
+def world():
+    return {"market": "mt5:fixture", "positions": [snapshot()], "now": 1101}
+
+
+def open_db(tmp_path):
+    return DB(tmp_path / "supervisor.sqlite")
+
+
+async def dispatch(w):
+    await w.step()
+    await asyncio.sleep(0)
+
+
+@pytest.mark.parametrize("change", ["closed", "stop", "disable", "toggle", "model", "account", "desync",
+                                     "quote", "sl", "tp", "size", "deadline"])
+def test_slow_result_invalidated(tmp_path, change):
+    async def run():
+        db = open_db(tmp_path)
+        state, client = world(), Model()
+        w = worker(db, client=client, world=state)
+        w.configure(SupervisorConfig(True, "fixture/a"))
+        await dispatch(w)
+        assert len(client.calls) == 1
+        if change == "stop":
+            await w.stop()
+        elif change in ("disable", "toggle", "model"):
+            w.configure(SupervisorConfig(change == "model", "fixture/b" if change == "model" else "fixture/a"))
+            if change == "toggle":
+                w.configure(SupervisorConfig(True, "fixture/a"))
+        elif change == "closed":
+            state["positions"] = []
+        elif change in ("account", "desync"):
+            state["market"] = "mt5:foreign" if change == "account" else None
+        else:
+            p = state["positions"][0]
+            state["positions"] = [replace(p, **{
+                "quote": {"quote_ts":1000}, "sl":{"sl":103}, "tp":{"tp":121},
+                "size":{"qty":.2}, "deadline":{"deadline_ts":1550},
+            }[change])]
+        client.release.set()
+        await asyncio.sleep(0)
+        assert SupervisorJournal(db).history("mt5:fixture", 8)[0]["status"] in {"stale", "cancelled"}
+        assert not any(row["latest"] and row["latest"]["current"] for row in w.view()["positions"])
+        await w.stop()
+        db.conn.close()
+    asyncio.run(run())
+
+
+def test_results_expire_and_worker_defers_to_entry_without_duplicate_calls(tmp_path):
+    async def run():
+        db = open_db(tmp_path)
+        state, client = world(), Model()
+        w = worker(db, client=client, world=state)
+        await dispatch(w)
+        assert not client.calls
+        w.configure(SupervisorConfig(True, "fixture/a"))
+        state["busy"] = True
+        await dispatch(w)
+        assert not client.calls
+        state["busy"] = False
+        await dispatch(w)
+        await dispatch(w)
+        assert len(client.calls) == 1
+        client.release.set()
+        await asyncio.sleep(0)
+        assert w.view()["positions"][0]["latest"]["current"] is True
+        state["now"] = 1240
+        state["positions"] = [snapshot(quote_ts=1240)]
+        assert w.view()["positions"][0]["latest"]["current"] is False
+        await w.stop()
+        db.conn.close()
+    asyncio.run(run())
+
+
+def test_persisted_global_budget_survives_restart_and_retains_six_claims(tmp_path):
+    db = open_db(tmp_path)
+    journal = SupervisorJournal(db)
+    for i in range(6):
+        assert journal.claim(f"account-{i}", "fixture/a", i, 1000+i, 1) is not None
+    db.conn.close()
+    db = open_db(tmp_path)
+    journal = SupervisorJournal(db)
+    assert journal.used_since(1000) == 6
+    assert journal.claim("other", "fixture/b", 9, 1006, 1) is None
+    journal.append_quotes([{"market_id":"other","trade_id":9,"observed_at":1000,"quote_ts":999,"bid":1,"ask":2}], now=1006)
+    assert len(journal.quote_path("other", 9)) == 1
+    journal.append_quotes([], now=700000)
+    assert journal.quote_path("other", 9) == []
+    assert journal.claim("other", "fixture/b", 9, 700000, 1) is not None
+    db.conn.close()
+
+
+def test_open_positions_are_revisited_fairly_and_observed_after_actual_close(tmp_path):
+    async def run():
+        db = open_db(tmp_path)
+        state, client = world(), Model()
+        state["positions"].append(snapshot(trade_id=9, ticket=987654322, symbol="OTHER"))
+        w = worker(db, client=client, world=state)
+        w.configure(SupervisorConfig(True, "fixture/a"))
+        await dispatch(w)
+        client.release.set()
+        await asyncio.sleep(0)
+        state["positions"].pop(0)
+        state.update(now=1106, quote=(1105, 110, 111))
+        await dispatch(w)
+        assert [x[1]["position"]["symbol"] for x in client.calls] == ["TEST", "OTHER"]
+        assert [p["observed_at"] for p in SupervisorJournal(db).quote_path("mt5:fixture", 8)] == [1106]
+        await w.stop()
+        db.conn.close()
+    asyncio.run(run())
+
+
+def engine_fixture(tmp_path):
+    market = "mt5:"+hashlib.sha256(b"Demo:9").hexdigest()[:20]
+    engine = Engine(Settings(db_path=tmp_path / "engine.sqlite", symbols=["TEST"], market_id=market,
+                             kill_file=tmp_path/"KILL"))
+    trade_id = engine.db.insert("trades", {
+        "market_id": market, "venue":"mt5", "symbol":"TEST", "side":"long", "qty": .1,
+        "broker_ticket":7, "broker_position_id":7, "status":"open", "opened_ts":1000,
+        "deadline_ts":1600, "entry_price":100, "sl_price":104, "tp_price":120,
+    })
+    native = {"owned":True, "ticket":7, "identifier":7, "volume":.1, "type":0, "symbol":"TEST",
+              "price_open":100, "sl":104, "tp":120, "profit":10}
+    account = {"mode":"demo", "account_id":"Demo:9", "currency":"EUR"}
+    engine.executor = SimpleNamespace(account=account, positions=[native], sync_error=None, halted_reason=None, last_sync=1100)
+    engine.mcp = SimpleNamespace(connected=True)
+    engine.store.context.update(market_id=market, broker_account=account)
+    engine.store.ws_connected = True
+    st = engine.store["TEST"]
+    st.source, st.last_update = "mt5", 1100
+    st.ticker = {"bid1Price":110, "ask1Price":111, "quote_stale":False}
+    st.instrument = {"trade_tick_size":1, "point":1, "trade_stops_level":1, "trade_freeze_level":2}
+    return engine, trade_id, native
+
+
+def test_worker_reads_confirmed_owned_demo_only(tmp_path):
+    engine, trade_id, native = engine_fixture(tmp_path)
+    assert [p.ticket for p in engine._supervisor_positions(1101)] == [7]
+    for patch in ({"owned":False}, {"ticket":8}, {"symbol":"OTHER"}, {"identifier":10},
+                  {"type":1}, {"volume":.2}):
+        engine.executor.positions = [{**native, **patch}]
+        assert not engine._supervisor_positions(1101)
+    engine.executor.positions = [native]
+    for record in ({"status":"opening"}, {"close_state":"submitted"}, {"market_id":"mt5:foreign"}):
+        engine.db.update("trades", trade_id, record)
+        assert not engine._supervisor_positions(1101)
+        engine.db.update("trades", trade_id, {"status":"open","close_state":None,"market_id":engine.s.market_id})
+    engine.executor.account["mode"] = "real"
+    assert not engine._supervisor_positions(1101)
+    engine.db.conn.close()
+
+
+def test_delayed_model_does_not_delay_entry_or_reconciliation(tmp_path):
+    async def run():
+        engine, trade_id, _ = engine_fixture(tmp_path)
+        calls = []
+        async def rpc(*args, **kwargs):
+            calls.append(args)
+            raise AssertionError("supervisor never calls broker")
+        engine.mcp.call = rpc
+        async def decide(symbol):
+            calls.append(("entry-loop", symbol))
+        engine.decide = decide
+        engine.s.bar_settle_s = 0
+        client = Model()
+        w = engine.supervisor
+        w.client, w.clock = client, lambda: 1101
+        w.configure(SupervisorConfig(True, "fixture/a"))
+        await dispatch(w)
+        assert len(client.calls) == 1
+        await engine.on_bar_close("TEST", engine.s.decision_tf)
+        # Simulate a completed external reconciliation while the model is waiting.
+        engine.db.update("trades", trade_id, {"status":"closed"})
+        client.release.set()
+        await asyncio.sleep(0)
+        assert w.journal.history(engine.s.market_id, trade_id)[0]["status"] == "stale"
+        assert calls == [("entry-loop", "TEST")]
+        await w.stop()
+        engine.db.conn.close()
+    asyncio.run(run())

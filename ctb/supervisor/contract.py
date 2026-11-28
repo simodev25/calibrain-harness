@@ -44,8 +44,8 @@ class PositionSnapshot:
     opened_ts: float
     deadline_ts: float
     entry: float
-    sl: float
-    tp: float
+    sl: float | None
+    tp: float | None
     bid: float
     ask: float
     quote_ts: float
