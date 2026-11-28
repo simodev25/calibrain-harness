@@ -38,6 +38,19 @@ class Mt5Executor:
         self._entry_lock, self._sync_lock = asyncio.Lock(), asyncio.Lock()
         self._managed = {}  # native broker SL/TP; no synthetic mainnet stop watcher
         self._lev_set = set()  # old API compatibility, never modifies broker leverage
+        self._session_started = time.time()  # restart reconciliation is historical, not a new entry
+
+    def _notify_opened(self, trade, ticket):
+        """Best-effort live notification, never part of execution certainty."""
+        try:
+            if (trade.get("opened_ts") or 0) < self._session_started:
+                return
+            self.emit("trade", {"action": "opened", "id": trade["id"],
+                "market_id": trade["market_id"], "broker_ticket": ticket,
+                "symbol": trade["symbol"], "side": trade["side"],
+                "opened_ts": trade["opened_ts"], "confirmed_ts": time.time()})
+        except Exception:
+            pass  # a subscriber failure must not turn a confirmed fill into an uncertain order
 
     def active(self):
         return self.db.query("SELECT * FROM trades WHERE market_id=? AND venue='mt5' "
@@ -106,6 +119,8 @@ class Mt5Executor:
                     "entry_slip_bp": _slippage_bp(trade["side"], match["price_open"], trade["ref_price"], entry=True),
                     "remaining_qty": match["volume"],
                     "protection": "native SL/TP" if match.get("sl") and match.get("tp") else "MISSING"})
+                if trade["status"] == "opening":
+                    self._notify_opened(trade, match["ticket"])
                 continue
             if deals is None:
                 deals = await self.client.call("deals", {"since": min(t["opened_ts"] or time.time() for t in rows)-86400})
@@ -261,6 +276,8 @@ class Mt5Executor:
                     "qty": result.get("volume", position["volume"]), "remaining_qty": position["volume"],
                     "sl_price": position["sl"], "tp_price": position["tp"],
                     "protection": "native SL/TP"})
+                self._notify_opened({"id": rid, "market_id": self.s.market_id, "symbol": symbol,
+                                     "side": side, "opened_ts": now}, result["ticket"])
                 await self.sync()
                 return {"ok": True, "trade_id": rid, "ticket": result["ticket"]}
             except Exception as exc:
