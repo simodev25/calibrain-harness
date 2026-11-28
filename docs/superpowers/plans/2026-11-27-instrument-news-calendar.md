@@ -45,6 +45,24 @@
 - Tests: new focused modules plus existing executor, engine, API and fake-MCP E2E fixtures.
 - Docs: README behavior/limits and dated verification record. No frontend layout change.
 
+## Execution Progress
+
+- [x] Task 1 — `8aeba42`; 83 focused tests, 346 full Python tests passed.
+- [x] Task 2 — `091ffb4`; 70 focused tests, 377 full Python tests passed.
+- [x] Task 3 — `7ee1379`; 84 focused tests, 391 full Python tests passed.
+- [x] Task 4 — `a5e8af6`; 98 focused tests, 405 full Python tests passed.
+- [x] Task 5 — `b84bf78`; APIs and fake-MCP E2E pass. One independent review's
+  four Important findings reproduced RED→GREEN; 421 Python / 25 frontend /
+  1 desktop pass. No Critical, Minor or declined-to-judge items.
+- [x] Task 6 — deployed to verified demo; healthy source, 77 events, 22 mappings.
+  Browser verified four screens with no mutation/JS/HTTP errors. Current Auto-trade
+  OFF preserved, all settings and four native protections/deadlines unchanged.
+  Live prepared context verified; no natural paid cycle claimed at recorded check.
+  Details: `docs/superpowers/2026-11-27-instrument-news-calendar-verification.md`.
+  Prolonged runtime verification added the suspend/wall-deadline scheduler
+  regression and fix `1eebae1`: final **422 Python tests**. Redeployed 2026-11-28
+  with healthy source and repeated settings/protection/browser checks.
+
 ### Task 1: Instrument and headline relevance
 
 **Files:** create `ctb/market/relevance.py`, `tests/test_news_relevance.py`; modify `ctb/market/context.py`, `ctb/features.py`, `ctb/server.py`.
@@ -152,4 +170,5 @@ All spec sections map to tasks: routing (1), clock/coverage/risk (2), failure/ca
 (3), policy/order-boundary/exit isolation (4), observable consistency (5), and
 preservation/evidence/limitations (6). Every Review Focus condition has explicit
 tests above. No schema migration, new UI layout, model budget or unrelated
-strategy change is required. Implementation has not started.
+strategy change is required. All six tasks completed; the Execution Progress
+section records the outcomes of the original step checklists above.

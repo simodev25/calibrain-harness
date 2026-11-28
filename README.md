@@ -106,6 +106,44 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   schema validation status. Decisions include action, reason and EV. Waiting
   for a new bar is not advertised as an analysis or a paid request.
 
+### Instrument news and economic-entry pauses
+
+- RSS titles are routed by instrument, not a global crypto/SEC/ETF flag. Forex
+  uses its actual currencies; crypto-wide stories remain crypto-only. Model
+  input contains at most three relevant, timestamped titles within six hours.
+  Future/undated titles are excluded. The current feeds are crypto-focused:
+  an empty FX list is not proof that no relevant world news exists.
+- The public Forex Factory/Fair Economy current-week JSON calendar is fetched
+  at most hourly, with bounded requests and backoff. Offset-aware dates become
+  UTC; broker/local clock offsets are not reused. Actual release results and
+  surprises are **unavailable**, not inferred from forecast/previous.
+- **New bot entries pause from 15 minutes before through 15 minutes after**
+  relevant high-impact events, inclusive, in both strict and Explore modes.
+  Crude-oil inventories also pause WTI/Brent; natural-gas storage pauses NATGAS,
+  regardless of those releases' impact labels, without blocking unrelated USD
+  instruments.
+- A validated cache remains usable for at most two hours after successful fetch;
+  failed requests do not renew its age. Missing, stale, invalid or uncovered
+  calendars and unmapped instruments block new entries, not analysis or exits.
+  Auto-trade is not switched off. Existing SL/TP/deadlines, close/reconciliation
+  and broker pending orders are unaffected by this entry guard.
+- Cache: the database path with `.calendar.json` suffix. It preserves original
+  fetch time and is revalidated on restart. No subscription/key is required.
+  An adjacent `.retry.json` file preserves attempt spacing and provider retry
+  embargoes across restart. Detected wall-clock rollback/drift fails closed
+  against monotonic observations rather than reviving expired data.
+  Scheduler waits recheck wall deadlines within 60 seconds after host wake;
+  HTTP requests still respect hourly refresh and longer provider embargoes.
+  `/api/calendar`, overview and per-symbol market responses expose source
+  health and risk. Log events: `calendar_status`, `calendar_risk`,
+  `calendar_entry_blocked`, including recovery without duplicate minute spam.
+- This is a **best-effort current-week schedule**, not comprehensive news
+  intelligence or an execution-time guarantee. Source schedules can change,
+  publication times are approximate, and unscheduled news is not covered.
+  Missing adjacent-week coverage pauses entries near the week boundary.
+  No headline-triggered orders, sentiment strategy or extra news-model calls
+  are enabled. Calendar text is not falsely mirrored in consistency probes.
+
 ## Verification
 
 ```sh

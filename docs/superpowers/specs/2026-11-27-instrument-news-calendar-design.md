@@ -2,7 +2,8 @@
 
 Status: approved by the user on 2026-11-27, including the inclusive +/-15-minute
 window, hourly refresh, two-hour cache limit and entry-only fail-closed behavior.
-No product changes yet.
+Implementation approved with native execution; offline verification and
+independent review precede the demo rollout.
 
 ## Intent and agreed scope
 
@@ -175,4 +176,4 @@ Explore-mode bypass for calendar safety.
   following the provider's export update guidance; no implementation blocker
   beyond approval of these behavior choices.
 - [x] User approves exact pause window and source-outage policy in this design.
-- [ ] Only after approval: implementation plan, tests, code, review and rollout.
+- [x] Only after approval: implementation plan, tests, code, review and rollout.
