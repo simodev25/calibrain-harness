@@ -36,10 +36,10 @@ Record executor session start. A private best-effort notifier is called after
 the normal opening→open update and on live recovered opening→open transitions;
 it is never awaited or allowed to propagate an exception into order handling.
 
-- [ ] Add failing fake-executor tests: one structured event after a successful protected entry, none for refusal/unconfirmed write, no repeat after sync, one live recovered confirmation, silence for restart history/manual positions. Simulate throwing emit callback and prove the order stays confirmed without notification-induced halt.
-- [ ] Run `.venv/bin/python -m pytest -q tests/test_mt5_entry_notifications.py`; expect missing-event failures.
-- [ ] Implement minimal session-scoped transition notification, preserving all existing writes/guards/account checks.
-- [ ] Run new tests, existing executor/E2E tests and full Python suite. Commit only scoped backend/tests/design/plan files locally.
+- [x] Add failing fake-executor tests: one structured event after a successful protected entry, none for refusal/unconfirmed write, no repeat after sync, one live recovered confirmation, silence for restart history/manual positions. Simulate throwing emit callback and prove the order stays confirmed without notification-induced halt.
+- [x] Run `.venv/bin/python -m pytest -q tests/test_mt5_entry_notifications.py`; expect missing-event failures.
+- [x] Implement minimal session-scoped transition notification, preserving all existing writes/guards/account checks.
+- [x] Run new tests, existing executor/E2E tests and full Python suite. Commit only scoped backend/tests/design/plan files locally.
 
 ### Task 2: Client sound gate and controls
 
@@ -51,21 +51,21 @@ it is never awaited or allowed to propagate an exception into order handling.
 - Sound manager exports activation, mute, Test and stable status subscription/snapshot for the client control; no React dependency in the pure gate.
 - `TradeSoundControl`: client component with user-gesture activation, honest disabled/locked/error state and an explicit Test action, using current header styling.
 
-- [ ] Write failing node tests for event validation/account identity, duplicate ticket/reconnect, stale/future events, bounded persisted keys and fresh events after account changes. Use a fake audio boundary for oscillator start/stop, mute/locked discard, storage failures, resume rejection and activation cancellation.
-- [ ] Run `node --test tests/trade-sound.cjs` in `web-next`; confirm expected missing behavior.
-- [ ] Implement Web Audio tone with a quiet gain envelope and ~180 ms duration. Persist only local preference/bounded seen keys; no network or audio initialization during SSR. Wire handler into the existing `trade` socket branch and add the header controls.
-- [ ] Verify actual socket-handler integration with simulated WebSocket messages, plus no sound from account/history/decision/error events. Run full frontend tests, TypeScript, full Python and desktop tests; commit scoped client changes locally.
+- [x] Write failing node tests for event validation/account identity, duplicate ticket/reconnect, stale/future events, bounded persisted keys and fresh events after account changes. Use a fake audio boundary for oscillator start/stop, mute/locked discard, storage failures, resume rejection and activation cancellation.
+- [x] Run `node --test tests/trade-sound.cjs` in `web-next`; confirm expected missing behavior.
+- [x] Implement Web Audio tone with a quiet gain envelope and ~180 ms duration. Persist only local preference/bounded seen keys; no network or audio initialization during SSR. Wire handler into the existing `trade` socket branch and add the header controls.
+- [x] Verify actual socket-handler integration with simulated WebSocket messages, plus no sound from account/history/decision/error events. Run full frontend tests, TypeScript, full Python and desktop tests; commit scoped client changes locally.
 
 ### Task 3: Build, independent review and demo verification
 
 **Files:** verification record `docs/superpowers/2026-11-28-trade-entry-sound-verification.md`; ignored evidence under `data/trade-entry-sound-20261128/`.
 
-- [ ] Run production frontend build and offline real-engine/fake-MCP event proof; no real order.
-- [ ] Independent whole-change review against the approved spec; fix Important/Critical findings with RED/GREEN regressions and rerun full suites.
-- [ ] Browser fixture: activate/test/mute controls through real clicks, inject live confirmed/repeated/refused/stale/wrong-account messages, verify one scheduled tone and no history/reconnect/reload replay. Exercise denied audio/storage cases without mutating the live account.
-- [ ] Verify actual demo identity, snapshot current public/editable settings/native positions and reconcile status; safely deploy the backend event/frontend and preserve the actual Auto-trade setting. Do not force a live fill to prove sound.
-- [ ] Read-only browser desktop/mobile checks, zero unintended mutation requests or JS errors; document that mechanical audio proof is not human confirmation of speaker loudness.
-- [ ] Record exact evidence, mark progress, final diff/whitespace checks and local commits; no push/merge.
+- [x] Run production frontend build and offline real-engine/fake-MCP event proof; no real order.
+- [x] Independent whole-change review against the approved spec; fix Important/Critical findings with RED/GREEN regressions and rerun full suites.
+- [x] Browser fixture: activate/test/mute controls through real clicks, inject live confirmed/repeated/refused/stale/wrong-account messages, verify one scheduled tone and no history/reconnect/reload replay. Exercise denied audio/storage cases without mutating the live account.
+- [x] Verify actual demo identity, snapshot current public/editable settings/native positions and reconcile status; safely deploy the backend event/frontend and preserve the actual Auto-trade setting. Do not force a live fill to prove sound.
+- [x] Read-only browser desktop/mobile checks, zero unintended mutation requests or JS errors; document that mechanical audio proof is not human confirmation of speaker loudness.
+- [x] Record exact evidence, mark progress, final diff/whitespace checks and local commits; no push/merge.
 
 ## Self-review
 
@@ -73,4 +73,8 @@ Task 1 owns truthful confirmation and non-interference with execution; Task 2
 owns sound preference, event gating and live client integration; Task 3 owns
 offline/browser proof and preservation during rollout. All Review Focus paths
 have tests above. No database migration, OS notification or audio asset is needed.
-Implementation has not started.
+Completed with 69 frontend / 428 Python / 1 desktop tests, TypeScript, static build,
+real-engine/fake-MCP WebSocket proof and desktop/mobile browser checks.
+Independent review findings fixed with RED/GREEN regressions; no deferred minors.
+Persistent backend PID65416, actual Auto-trade ON/settings/native protections preserved.
+See `docs/superpowers/2026-11-28-trade-entry-sound-verification.md`.
