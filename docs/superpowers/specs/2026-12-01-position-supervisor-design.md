@@ -62,15 +62,30 @@ moteur d'ordres. La confirmation humaine reste une option, pas un livrable V1.
   les retries et le coût déclaré, quand disponible. Ce plafond ne constitue
   pas un plafond de facturation garanti.
 - Prévoir un contrat de réponse structuré, indépendant du modèle d'entrée.
-  Les tests et le premier jalon utilisent un modèle simulé. Pour l'observation
-  sur le compte démo avec un vrai modèle, OpenRouter demeure le seul
-  fournisseur. La [règle actuelle du projet](2026-11-24-openrouter-only-design.md)
-  n'autorise que les modèles Jev via System One. Il reste à décider si le
-  superviseur doit respecter cette liste ou peut utiliser un modèle de
-  raisonnement conversationnel explicitement autorisé, toujours via OpenRouter
-  et sans modifier le chemin Jev d'entrée. Ne retenir un candidat qu'après
-  comparaison de la qualité des propositions, du format, de la latence et du
-  coût. Aucun appel payant sans configuration et activation explicites.
+  Les tests et le premier jalon utilisent un modèle simulé. L'utilisateur
+  autorise un modèle de raisonnement conversationnel **uniquement pour le
+  superviseur**, via OpenRouter. C'est une extension ciblée de la
+  [règle OpenRouter existante](2026-11-24-openrouter-only-design.md) : le choix
+  Jev, son protocole System One et son chemin d'entrée restent inchangés.
+  Le superviseur réutilise la clé OpenRouter côté serveur. Aucun appel payant
+  sans configuration et activation explicites.
+
+### Choix du modèle superviseur
+
+- Dans les réglages du superviseur, afficher une liste déroulante **Modèle
+  superviseur**, distincte du sélecteur Jev. Elle est alimentée par un catalogue
+  fini, livré avec l'application : le serveur fournit les libellés et valide
+  les identifiants exacts OpenRouter. Pas de saisie libre ni de modèle ajouté
+  automatiquement depuis le catalogue public.
+- Sélectionner les modèles préchargés après comparaison de la qualité des
+  propositions, de la fiabilité des réponses structurées, du coût et de la
+  latence. Les identifiants et le modèle recommandé restent à déterminer
+  avant la mise à disposition avec un vrai fournisseur.
+- Mémoriser le choix indépendamment de Jev. Changer de modèle ne lance aucun
+  appel à lui seul, et aucune réponse en cours de l'ancien modèle ne peut
+  devenir la recommandation active. Le journal conserve le modèle utilisé
+  pour chaque analyse. En cas d'indisponibilité du modèle sélectionné,
+  afficher l'erreur et ne pas basculer silencieusement vers un autre modèle.
 
 ### Décisions et contrôles
 
