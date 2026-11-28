@@ -41,7 +41,8 @@ from .policy import decide, risk_pct_for
 from .supervisor.context import build_dossier
 from .supervisor.contract import PositionSnapshot, number, positive
 from .supervisor.journal import SupervisorJournal
-from .supervisor.worker import PositionSupervisor
+from .supervisor.provider import OpenRouterSupervisorClient
+from .supervisor.worker import PositionSupervisor, SupervisorConfig
 
 log = logging.getLogger("ctb.engine")
 _ANALYSIS_LOG_REPEAT_S = 120
@@ -124,6 +125,12 @@ class Engine:
     async def start(self) -> None:
         self.s.trading_enabled = False
         self.session = aiohttp.ClientSession()
+        self.supervisor.client = OpenRouterSupervisorClient(self.session, lambda: self.s.model_spec.api_key)
+        selected = self.s.supervisor_model_id
+        if selected not in {m.id for m in self.supervisor.client.catalogue}:
+            selected = None
+        self.supervisor.configure(SupervisorConfig(
+            bool(selected and self.s.supervisor_enabled and self.supervisor.client.configured), selected))
         self.calendar_feed = CalendarFeed(self.calendar, self.session, self.s.db_path.with_suffix(".calendar.json"),
                                           self._calendar_events)
         self.calendar_feed.load_cache(now=time.time())

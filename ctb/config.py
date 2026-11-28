@@ -165,6 +165,8 @@ class Settings:
     kairos_concurrency: int = _i("CTB_KAIROS_CONCURRENCY", 6)  # simultaneous requests at a bar close
     kairos_news_enabled: bool = field(default=False, init=False)
     kairos_news_max_per_hour: int = _i("CTB_KAIROS_NEWS_MAX_RPH", 20)
+    supervisor_enabled: bool = field(default_factory=lambda: _b("CTB_SUPERVISOR_ENABLED", False))
+    supervisor_model_id: str | None = field(default_factory=lambda: os.environ.get("CTB_SUPERVISOR_MODEL", "").strip() or None)
 
     # --- bracket geometry (multiples of decision-timeframe ATR) ---
     sl_atr: float = _f("CTB_SL_ATR", 1.5)

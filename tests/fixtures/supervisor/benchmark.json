@@ -1,0 +1,14 @@
+[
+  {"case":"long continuation","side":"long","close":109,"expected":["hold","adjust"]},
+  {"case":"long deteriorates","side":"long","close":106,"expected":["adjust","close"]},
+  {"case":"long fast reversal","side":"long","close":105,"expected":["close","abstain"]},
+  {"case":"long extended trend","side":"long","close":109,"news":"Demand grew unexpectedly","expected":["adjust","hold"]},
+  {"case":"long protective stop already close","side":"long","bid":105,"close":105,"expected":["hold","close","abstain"]},
+  {"case":"long missing evidence","side":"long","expected":["abstain"]},
+  {"case":"short continuation","side":"short","close":101,"expected":["hold","adjust"]},
+  {"case":"short deteriorates","side":"short","close":104,"expected":["adjust","close"]},
+  {"case":"short fast reversal","side":"short","close":105,"expected":["close","abstain"]},
+  {"case":"short extended trend","side":"short","close":101,"news":"Supply expanded unexpectedly","expected":["adjust","hold"]},
+  {"case":"short protective stop already close","side":"short","ask":105,"close":105,"expected":["hold","close","abstain"]},
+  {"case":"short missing evidence","side":"short","expected":["abstain"]}
+]

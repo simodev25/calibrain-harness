@@ -10,6 +10,7 @@ import math
 import os
 import sys
 import time
+from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -30,6 +31,7 @@ from .market.store import TIMEFRAMES
 from .market.relevance import relevant_headlines
 from . import runs as runs_mod
 from . import universe as universe_mod
+from .supervisor.worker import SupervisorConfig
 
 log = logging.getLogger("ctb.server")
 NEXT_OUT = Path(os.environ["CTB_UI_DIR"]) if os.environ.get("CTB_UI_DIR") else ROOT / "web-next" / "out"
@@ -404,6 +406,65 @@ def make_app(engine: Engine) -> web.Application:
                             headers={"Content-Disposition": 'attachment; filename="model_report.md"'})
 
     # ---------------------------------------------------------------- controls
+    def supervisor_view() -> dict:
+        observer = engine.supervisor
+        client = observer.client
+        return {**observer.view(), "configured": bool(client and client.configured),
+                "models": [asdict(m) for m in client.catalogue] if client else []}
+
+    @routes.get("/api/supervisor")
+    async def supervisor_status(_: web.Request) -> web.Response:
+        return j(supervisor_view())
+
+    @routes.post("/api/supervisor/settings")
+    async def supervisor_settings(req: web.Request) -> web.Response:
+        try:
+            body = await req.json()
+        except ValueError:
+            return j({"error": "Invalid supervisor settings"}, 400)
+        if (not isinstance(body, dict) or set(body) != {"enabled", "model_id"}
+                or type(body["enabled"]) is not bool
+                or (body["model_id"] is not None and not isinstance(body["model_id"], str))):
+            return j({"error": "Invalid supervisor settings"}, 400)
+        observer = engine.supervisor
+        client = observer.client
+        selected = body["model_id"]
+        supported = {m.id for m in client.catalogue} if client else set()
+        if selected is not None and selected not in supported:
+            return j({"error": "Unknown supervisor model"}, 400)
+        if body["enabled"] and not (selected and client and client.configured):
+            return j({"error": "Select an available supervisor model and configure the OpenRouter key"}, 409)
+        try:
+            save_env({"CTB_SUPERVISOR_ENABLED": "1" if body["enabled"] else "0",
+                      "CTB_SUPERVISOR_MODEL": selected or ""})
+        except OSError:
+            return j({"error": "Could not save supervisor settings"}, 503)
+        s.supervisor_enabled, s.supervisor_model_id = body["enabled"], selected
+        observer.configure(SupervisorConfig(body["enabled"], selected))
+        return j(supervisor_view())
+
+    @routes.get("/api/supervisor/history")
+    async def supervisor_history(req: web.Request) -> web.Response:
+        def positive_id(name: str) -> int:
+            (value,) = req.query.getall(name, [])
+            if not (value.isascii() and value.isdecimal() and 1 <= len(value) <= 19
+                    and 0 < int(value) <= 2**63-1):
+                raise ValueError
+            return int(value)
+        try:
+            trade_id = positive_id("trade_id")
+            before = positive_id("before_id") if "before_id" in req.query else None
+        except ValueError:
+            return j({"error": "Invalid supervisor history cursor"}, 400)
+        observer = engine.supervisor
+        market = observer.scope(observer.clock())
+        if not market or not engine.db.one("SELECT id FROM trades WHERE id=? AND market_id=? AND venue='mt5' "
+                                          "AND broker_ticket IS NOT NULL AND broker_position_id IS NOT NULL",
+                                          (trade_id, market)):
+            return j({"error": "Trade unavailable for this account"}, 404)
+        rows = observer.journal.history(market, trade_id, before_id=before, limit=26)
+        return j({"items": rows[:25], "next_before_id": rows[24]["id"] if len(rows) > 25 else None})
+
     @routes.post("/api/trading")
     async def trading(req: web.Request) -> web.Response:
         body = await req.json()
