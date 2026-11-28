@@ -1,4 +1,5 @@
 "use client";
+import { PositionSupervisorPanel } from "./PositionSupervisor";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { loadNews } from "@/lib/data";
@@ -319,6 +320,7 @@ export function TradesView() {
         <div className="ph"><PhIcon code="RUNS" />Test run<span className="ph-r">Broker deal P&L · source-scoped forecasts and labels</span></div>
         {runs ? <RunPicker runs={runs.runs} overall={runs.overall} sel={run} onSel={setRun} /> : <div className="empty">Loading runs…</div>}
       </section>
+      {run === null && <PositionSupervisorPanel marketId={st?.market_id ?? null}/>}
       <section className="pnl">
         <div className="ph"><PhIcon code="TRD" />Bot trades · {run ? `Run ${run}` : "current MT5 account"}<span className="ph-r">P&amp;L and fees from broker deals · lots and account currency shown per trade</span></div>
         <div className="pb tight scroll">

@@ -92,6 +92,11 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .tab.on { color: var(--text); border-color: var(--line-hi); background: linear-gradient(180deg, #24262b, #1b1d21); box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 4px 12px -6px #000; }
 .cmd-right { display: flex; gap: 8px; align-items: center; margin-left: auto; flex-wrap: wrap; }
 .trade-sound { display: inline-flex; align-items: center; gap: 4px; }
+.supervisor-panel { margin-bottom: 4px; }
+.supervisor-positions { list-style: none; margin: 0; padding: 0; }
+.supervisor-position { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line-2); overflow-wrap: anywhere; }
+.supervisor-position > div { min-width: 0; }
+.supervisor-history { margin-top: 8px; overflow-wrap: anywhere; }
 
 /* control bar (trading timeframe, model, strategy, venue) */
 .ctlbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 16px 4px; }
