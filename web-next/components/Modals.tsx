@@ -6,6 +6,7 @@ import { setState, useStore, useVenue } from "@/lib/store";
 import { age, dt, fx, hrs, sg, short, ud, usd } from "@/lib/format";
 import { ModelLogo, PhIcon, Switch, Sym, VenueLogo } from "./ui";
 import { ShieldCheck, X } from "lucide-react";
+import { filterBrokerSymbols, SYMBOL_FILTER_OPTIONS, type SymbolFilter } from "@/lib/symbol-filter";
 
 function Dialog({ className, children }: { className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -240,6 +241,7 @@ function UniverseModal() {
   const [u, setU] = useState<any>(null);
   const [sel, setSel] = useState<string[]>([]);
   const [q, setQ] = useState("");
+  const [category, setCategory] = useState<SymbolFilter>("all");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [restarting, setRestarting] = useState(false);
@@ -253,8 +255,7 @@ function UniverseModal() {
   const added: string[] = u ? sel.filter((x) => !u.selected.includes(x)) : [];
   const dropped: string[] = u ? u.selected.filter((x: string) => !sel.includes(x)) : [];
   const changed = added.length + dropped.length > 0;
-  const typed = q.trim().toUpperCase();
-  const rows = (u?.candidates || []).filter((c: any) => !typed || c.symbol.toUpperCase().includes(typed));
+  const rows = filterBrokerSymbols(u?.candidates || [], category, q, sel);
   const apply = async (raise: boolean) => {
     setBusy(true);
     setErr(null);
@@ -274,6 +275,11 @@ function UniverseModal() {
       <p>Exact names from the connected broker. Each needs ~{u ? fx(u.rph_per_symbol, 1) : "—"} model requests/hour.
         Markets may close; stale quotes block entries. Volume is ticks, not centralized turnover.</p>
       <div className="unibar">
+        <label htmlFor="symbol-type-filter">Type</label>
+        <select id="symbol-type-filter" value={category} disabled={!u || busy}
+          onChange={(e) => setCategory(e.target.value as SymbolFilter)}>
+          {SYMBOL_FILTER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
         <input type="text" placeholder="filter or type a symbol" value={q} onChange={(e) => setQ(e.target.value)} />
         <span className="pill">{sel.length} of {u?.max_symbols ?? 30} selected</span>
         <span className={`pill${over ? " bad" : ""}`}>~{need} of {u?.budget_per_hour ?? "—"} model requests/h</span>
@@ -286,6 +292,7 @@ function UniverseModal() {
           <table className="t">
             <thead><tr><th /><th>Exact symbol</th><th>Description</th><th>Group</th><th>Status</th></tr></thead>
             <tbody>
+              {!rows.length && <tr><td colSpan={5}><div className="empty">No symbols match this type and search.</div></td></tr>}
               {rows.map((c: any) => {
                 const on = sel.includes(c.symbol);
                 const can = c.available;
