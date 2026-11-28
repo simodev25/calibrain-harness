@@ -42,6 +42,10 @@ async def check(browser, width, height, base):
     engine.executor.execution_blocker = lambda: None
     engine.executor.daily_pnl = lambda: 0
     engine.mcp.error, engine.mcp.tools, engine.mcp.call = None, set(), never_call
+    async def fixture_halt(reason):
+        engine.executor.halted_reason = reason
+        return {"ok":True, "unresolved":[]}
+    engine.executor.kill = fixture_halt
     saved = []
     prior = engine.s.model_id, engine.s.trading_enabled
 
@@ -58,7 +62,7 @@ async def check(browser, width, height, base):
                     await route.abort()
                 elif request.method not in ("GET", "HEAD", "OPTIONS"):
                     writes.append((request.method, url[len(origin):], request.post_data_json))
-                    if url == origin+"/api/supervisor/settings":
+                    if url in (origin+"/api/supervisor/settings", origin+"/api/kill"):
                         await route.continue_()
                     else:
                         await route.abort()
@@ -107,16 +111,41 @@ async def check(browser, width, height, base):
                 await expect(history.get_by_text("Protect synthetic gains", exact=True)).to_be_visible()
                 assert await panel.evaluate("(e) => e.getBoundingClientRect().width <= innerWidth")
                 assert not await panel.get_by_role("button", name="Apply recommendation").count()
+                assert (engine.s.model_id, engine.s.trading_enabled) == prior
+                await panel.get_by_role("button", name="Hide history").click()
+                captured, deliver = asyncio.Event(), asyncio.Event()
+
+                async def hold_live_get(route):
+                    if captured.is_set():
+                        await route.fallback()
+                        return
+                    response = await route.fetch()
+                    assert (await response.json())["positions"][0]["latest"]["current"]
+                    captured.set()
+                    await deliver.wait()
+                    await route.fulfill(response=response, headers={**response.headers, "x-test-delayed":"yes"})
+
+                await page.route("**/api/supervisor", hold_live_get)
+                await asyncio.wait_for(captured.wait(), timeout=8)
+                page.once("dialog", lambda dialog: dialog.accept())
+                async with page.expect_response(lambda r: r.url.endswith("/api/kill")) as stop:
+                    await page.get_by_role("button", name="Stop all", exact=True).click()
+                assert (await stop.value).ok and engine.executor.halted_reason
+                async with page.expect_response(lambda r: r.headers.get("x-test-delayed") == "yes"):
+                    deliver.set()
+                await expect(panel.get_by_text("Protect synthetic gains", exact=True)).not_to_be_visible(timeout=2_000)
             await context.close()
         assert not (broker or remote or errors), {"broker":broker, "remote":remote, "errors":errors}
         assert writes == [
             ("POST", "/api/supervisor/settings", {"enabled":True,"model_id":"fixture/a"}),
             ("POST", "/api/supervisor/settings", {"enabled":True,"model_id":"fixture/b"}),
+            ("POST", "/api/kill", {}),
         ]
         assert len(saved) == 2 and [v[0] for v in calls] == ["fixture/a", "fixture/b"]
-        assert (engine.s.model_id, engine.s.trading_enabled) == prior
+        assert engine.s.model_id == prior[0] and engine.s.trading_enabled is False
         return {"viewport":[width,height], "model_calls_simulated":len(calls), "broker_calls":len(broker),
-                "remote_requests":len(remote), "js_errors":len(errors), "settings_writes":len(writes)}
+                "remote_requests":len(remote), "js_errors":len(errors), "settings_writes":len(saved),
+                "fake_stop_all":True}
     finally:
         await worker.stop()
         engine.db.conn.close()

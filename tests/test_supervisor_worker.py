@@ -215,3 +215,82 @@ def test_delayed_model_does_not_delay_entry_or_reconciliation(tmp_path):
         await w.stop()
         engine.db.conn.close()
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("change", ["sl", "disappear"])
+def test_observed_position_change_cannot_uninvalidate_a_late_reply(tmp_path, change):
+    async def run():
+        db = open_db(tmp_path)
+        state, client = world(), Model()
+        w = worker(db, client=client, world=state)
+        w.configure(SupervisorConfig(True, "fixture/a"))
+        await dispatch(w)
+        original = state["positions"][0]
+        state["positions"] = [replace(original, sl=102)] if change == "sl" else []
+        await w.step()
+        state["positions"] = [original]
+        client.release.set()
+        await asyncio.sleep(0)
+        latest = w.view()["positions"][0]["latest"]
+        assert latest["status"] == "stale" and latest["current"] is False
+        await w.stop()
+        db.conn.close()
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("change", ["close", "busy"])
+def test_dispatch_rechecks_before_persisting_claim_or_accessing_provider(tmp_path, change):
+    async def run():
+        db = open_db(tmp_path)
+        state, client = world(), Model()
+        w = worker(db, client=client, world=state)
+        w.configure(SupervisorConfig(True, "fixture/a"))
+        await w.step()  # dispatch coroutine is queued but not yet running
+        if change == "close":
+            state["positions"] = []
+        else:
+            state["busy"] = True
+        await asyncio.sleep(0)
+        assert not client.calls and w.journal.used_since(0) == 0
+        await w.stop()
+        db.conn.close()
+    asyncio.run(run())
+
+
+def test_worker_restart_favors_unreviewed_position_over_recent_unfinished_claim(tmp_path):
+    async def run():
+        db = open_db(tmp_path)
+        state, client = world(), Model()
+        state["positions"].append(snapshot(trade_id=9, ticket=987654322, symbol="OTHER"))
+        journal = SupervisorJournal(db)
+        for t in (-2601, -2497, -2496, -2495, -2494, 1099):
+            assert journal.claim(state["market"], "fixture/a", 8, t, 1)
+        db.conn.close()
+        db = open_db(tmp_path)
+        w = worker(db, client=client, world=state)
+        w.configure(SupervisorConfig(True, "fixture/a"))
+        await dispatch(w)
+        assert [payload["position"]["symbol"] for _, payload in client.calls] == ["OTHER"]
+        assert w.journal.used_since(state["now"]-3600) == 6
+        await w.stop()
+        db.conn.close()
+    asyncio.run(run())
+
+
+def test_worker_captures_one_bounded_terminal_quote_after_deadline(tmp_path):
+    async def run():
+        db = open_db(tmp_path)
+        state, client = world(), Model()
+        state["positions"] = [snapshot(deadline_ts=1103)]
+        state["quote"] = (1100, 110, 111)
+        w = worker(db, client=client, world=state)
+        w.configure(SupervisorConfig(True, "fixture/a"))
+        await dispatch(w)
+        state.update(positions=[], now=1106, quote=(1105, 111, 112))
+        await dispatch(w)
+        state.update(now=1111, quote=(1110, 112, 113))
+        await dispatch(w)
+        assert [q["quote_ts"] for q in w.journal.quote_path("mt5:fixture", 8)] == [1100, 1105]
+        await w.stop()
+        db.conn.close()
+    asyncio.run(run())

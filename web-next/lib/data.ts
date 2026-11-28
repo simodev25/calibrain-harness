@@ -1,6 +1,6 @@
 "use client";
 // Loaders (REST, for slow-changing data) and the live socket (/ws, for everything that moves).
-import { api, WS_URL } from "./api";
+import { api, post, WS_URL } from "./api";
 import { getState, liveScope, pushBar, setState, type Book, type Tick } from "./store";
 import { createRequestGate } from "./latest-request";
 import { handleTradeEntry } from "./trade-sound";
@@ -8,6 +8,16 @@ import { handleTradeEntry } from "./trade-sound";
 const overviewRequests = createRequestGate(), decisionRequests = createRequestGate();
 const monitorRequests = createRequestGate(liveScope), performanceRequests = createRequestGate(liveScope);
 const bookRequests = createRequestGate(() => JSON.stringify([getState().ov?.settings.market_id, getState().symbol]));
+
+export async function requestStopAll() {
+  const revision = getState().stopAll.revision + 1;
+  setState({ stopAll: { revision, pending: true } });
+  try {
+    return await post("/api/kill");
+  } finally {
+    if (getState().stopAll.revision === revision) setState({ stopAll: { revision, pending: false } });
+  }
+}
 
 export async function loadOverview() {
   const current = overviewRequests.start();

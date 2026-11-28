@@ -4,7 +4,7 @@ import {
   ArrowLeftRight, ChartNoAxesCombined, KeyRound, LayoutGrid, Newspaper, OctagonX, ScrollText, Search, ShieldCheck, SlidersHorizontal, Workflow,
 } from "lucide-react";
 import { post } from "@/lib/api";
-import { loadOverview, selectSymbol, selectTf } from "@/lib/data";
+import { loadOverview, requestStopAll, selectSymbol, selectTf } from "@/lib/data";
 import { getState, setState, useStore, venueOf } from "@/lib/store";
 import { age, quoteStatus, short } from "@/lib/format";
 import { CoinLogo, ModelLogo, Seg, Switch, VenueLogo } from "./ui";
@@ -132,7 +132,7 @@ async function onExplore(on: boolean) {
 async function onKill() {
   const ov = getState().ov;
   if (confirm(`Stop Auto-trade and close tracked bot positions on ${venueOf(ov?.settings).name}?\nManual positions and broker pending orders are not changed.`)) {
-    const result = await post("/api/kill");
+    const result = await requestStopAll();
     if (result.result && !result.result.ok) alert("Trading stopped. Some positions could not be closed; check the MT5 terminal.");
     loadOverview();
   }

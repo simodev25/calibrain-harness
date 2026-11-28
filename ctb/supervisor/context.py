@@ -51,7 +51,9 @@ def build_dossier(snapshot: PositionSnapshot, *, now: float, decision, bars, eve
     items, missing = [], []
 
     def add(kind, at, data):
-        fingerprint = json.dumps([kind, at, data], sort_keys=True, ensure_ascii=True, allow_nan=False)
+        # A fetch or a repeated log of the same calendar state is not new evidence.
+        identity_at = None if kind in ("calendar", "calendar_risk") else at
+        fingerprint = json.dumps([kind, identity_at, data], sort_keys=True, ensure_ascii=True, allow_nan=False)
         ident = hashlib.sha256(fingerprint.encode()).hexdigest()[:24]
         items.append(EvidenceItem(ident, kind, at, data))
 

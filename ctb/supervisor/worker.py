@@ -15,6 +15,7 @@ SCAN_SECONDS = 5
 REVIEW_SECONDS = 300
 TIMEOUT_SECONDS = 75
 MAX_WATCHED = 128
+TERMINAL_GRACE_SECONDS = 10
 
 
 @dataclass(frozen=True)
@@ -49,7 +50,7 @@ class PositionSupervisor:
         self._generation = 0
         self._stopped = False
         self._task: asyncio.Task | None = None
-        self._last_request: dict[int, float] = {}
+        self._observed: dict[int, tuple[tuple, object]] = {}
         self._current: dict[int, tuple[int, Dossier]] = {}
         self._watched: dict[int, PositionSnapshot] = {}
         self._quote_mark: dict[int, tuple[float, float]] = {}
@@ -75,22 +76,33 @@ class PositionSupervisor:
                 for k in stale:
                     self._watched.pop(k)
                     self._quote_mark.pop(k, None)
-                self._last_request.clear()
             self._market = market
             self._invalidate()
-        if market is None:
-            return []
-        return [p for p in self.snapshots(now) if p.market_id == market and p.fresh(now)]
+        positions = [p for p in self.snapshots(now) if p.market_id == market and p.fresh(now)] if market else []
+        observed = {}
+        for p in positions:
+            old = self._observed.get(p.trade_id)
+            fp = p.fingerprint()
+            if old is not None and fp == old[0]:
+                observed[p.trade_id] = old
+            else:
+                observed[p.trade_id] = (fp, object())
+                self._current.pop(p.trade_id, None)
+        for trade_id in self._observed.keys()-observed.keys():
+            self._current.pop(trade_id, None)
+        self._observed = observed
+        return positions
 
     async def _sample(self, positions: list[PositionSnapshot], now: float) -> None:
         for p in positions:
             self._watched[p.trade_id] = p
         for trade_id in list(self._watched):
-            if self._watched[trade_id].deadline_ts < now or len(self._watched) > MAX_WATCHED:
+            if self._watched[trade_id].deadline_ts+TERMINAL_GRACE_SECONDS < now or len(self._watched) > MAX_WATCHED:
                 self._watched.pop(trade_id)
                 self._quote_mark.pop(trade_id, None)
         samples = []
         marks = {}
+        terminal = set()
         for trade_id, p in self._watched.items():
             if self._market != p.market_id:
                 continue
@@ -98,16 +110,23 @@ class PositionSupervisor:
             if value is None:
                 continue
             qt, bid, ask = value
+            if now >= p.deadline_ts and qt < p.deadline_ts:
+                continue
             prev_observation, prev_quote = self._quote_mark.get(trade_id, (float("-inf"), float("-inf")))
             if now-prev_observation < SCAN_SECONDS or qt <= prev_quote:
                 continue
             samples.append(dict(market_id=p.market_id, trade_id=trade_id, observed_at=now, quote_ts=qt, bid=bid, ask=ask))
             marks[trade_id] = (now, qt)
+            if qt >= p.deadline_ts:
+                terminal.add(trade_id)
         if samples or now-self._pruned_at >= 3600:
             await asyncio.to_thread(self.journal.append_quotes, samples, now=now)
             # Do not restore cleared markers if settings changed while writing.
             if self.config.enabled:
                 self._quote_mark.update({k:v for k,v in marks.items() if k in self._watched})
+                for k in terminal:
+                    self._watched.pop(k, None)
+                    self._quote_mark.pop(k, None)
             self._pruned_at = now
 
     async def step(self) -> None:
@@ -122,43 +141,47 @@ class PositionSupervisor:
             return
         now = self.clock()
         positions = self._positions(now)
-        keys = {p.trade_id for p in positions}
-        if self._market is not None:
-            self._last_request = {k:v for k,v in self._last_request.items() if k in keys or now-v < REVIEW_SECONDS}
-            self._current = {k:v for k,v in self._current.items() if k in keys}
-        if self.journal.used_since(now-3600) >= HOURLY_LIMIT:
+        if not positions or self.journal.used_since(now-3600) >= HOURLY_LIMIT:
             return
-        due = sorted((p for p in positions if now-self._last_request.get(p.trade_id, float("-inf")) >= REVIEW_SECONDS),
-                     key=lambda p: (self._last_request.get(p.trade_id, float("-inf")), p.opened_ts, p.trade_id))
+        last = self.journal.last_claims(self._market)
+        due = sorted((p for p in positions if now-last.get(p.trade_id, float("-inf")) >= REVIEW_SECONDS),
+                     key=lambda p: (last.get(p.trade_id, float("-inf")), p.opened_ts, p.trade_id))
         if not due:
             return
         p = due[0]
-        self._last_request[p.trade_id] = now
-        dossier = self.dossier(p, now)
-        try:
-            payload = dossier.model_payload()
-        except (ValueError, OverflowError):
-            log.warning("Supervisor rejected unavailable or invalid context for trade %d", p.trade_id)
-            return
-        model = self.config.model_id
-        id = self.journal.claim(p.market_id, model, p.trade_id, now, dossier.version)
-        if id is not None:
-            self._task = asyncio.create_task(self._review(id, model, dossier, payload, self._generation), name="position-review")
+        self._task = asyncio.create_task(
+            self._dispatch(p.trade_id, self._generation, self._observed[p.trade_id][1]), name="position-review")
 
-    async def _review(self, id: int, model: str, dossier: Dossier, payload: dict, generation: int) -> None:
+    async def _dispatch(self, trade_id: int, generation: int, revision: object) -> None:
+        now = self.clock()
+        try:
+            p = next((x for x in self._positions(now) if x.trade_id == trade_id), None)
+            if (p is None or self._stopped or not self.config.enabled or self.client is None
+                    or not self.config.model_id or self.entry_busy() or generation != self._generation
+                    or self._observed[trade_id][1] is not revision):
+                return
+            model = self.config.model_id
+            dossier = self.dossier(p, now)
+            payload = dossier.model_payload()
+            id = self.journal.claim(p.market_id, model, p.trade_id, now, dossier.version)
+        except Exception:
+            log.warning("Supervisor could not prepare a review for trade %d", trade_id)
+            return
+        if id is not None:
+            await self._review(id, model, dossier, payload, generation, revision)
+
+    async def _review(self, id: int, model: str, dossier: Dossier, payload: dict, generation: int, revision: object) -> None:
         p = dossier.snapshot
         outcome = {"position_before": asdict(p), "status": "error", "reason": "provider_error"}
         try:
-            if generation != self._generation or self._stopped:
-                outcome.update(status="stale", reason="observation_scope_changed")
-                return
             async with asyncio.timeout(TIMEOUT_SECONDS):
                 result = await self.client.analyze(model, payload)
             outcome.update(attempts=result.attempts, latency_ms=result.latency_ms,
                            cost_usd=result.cost_usd if number(result.cost_usd) and result.cost_usd >= 0 else None)
             now = self.clock()
             live = next((x for x in self._positions(now) if x.trade_id == p.trade_id), None)
-            if live is None or generation != self._generation or self._stopped:
+            if (live is None or generation != self._generation or self._stopped
+                    or self._observed[p.trade_id][1] is not revision):
                 outcome.update(status="stale", reason="observation_scope_changed")
                 return
             proposal = parse_proposal(result.payload)

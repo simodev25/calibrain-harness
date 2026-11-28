@@ -88,3 +88,33 @@ def test_replay_cli_is_read_only_and_counts_missing_conversion(tmp_path):
     assert result["trades"] == 1 and result["estimated"] == 0
     assert result["indeterminate_reasons"] == {"missing_cost_or_conversion":1}
     assert path.read_bytes() == before
+
+
+def test_delayed_quote_cannot_credit_close_after_an_earlier_broker_stop():
+    series = quotes((11, 105), (13, 94))
+    series[1]["quote_ts"] = 11.5
+    result = compare_trade(make_trade(), [proposal(12, action="close")], series, fees=1)
+    assert result.baseline == result.shadow
+    assert result.shadow.reason == "sl" and result.shadow.at == 11.5
+    assert summarize([result])["net_delta"] == 0
+
+
+def test_simulated_close_waits_for_first_eligible_quote():
+    result = compare_trade(make_trade(), [proposal(12, action="close")],
+                           quotes((11, 105), (13, 103), (15, 111)), fees=1)
+    assert (result.shadow.at, result.shadow.price) == (13, 103)
+
+
+def test_broker_tick_gap_is_not_hidden_by_observation_times():
+    series = quotes((19, 105), (25, 112))
+    series[0]["quote_ts"] = 11
+    result = compare_trade(make_trade(deadline_ts=30), [], series, fees=1)
+    assert result.status == "indeterminate" and result.reason == "quote_gap"
+
+
+@pytest.mark.parametrize("next_at,expected", [(21,"estimated"), (40,"indeterminate")])
+def test_between_scan_deadline_requires_a_bounded_terminal_observation(next_at, expected):
+    result = compare_trade(make_trade(), [], quotes((11, 105), (16, 106), (next_at, 107)), fees=1)
+    assert result.status == expected
+    if expected == "estimated":
+        assert (result.shadow.reason, result.shadow.at, result.shadow.price) == ("deadline", 21, 107)

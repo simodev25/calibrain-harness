@@ -71,8 +71,9 @@ def compare_trade(original, analyses, quotes, *, fees, max_gap_s: float = 10) ->
         t, stamp, bid, ask = (q.get(k) for k in ("observed_at", "quote_ts", "bid", "ask"))
         if not all(positive(v) for v in (t, stamp, bid, ask)) or not stamp <= t or bid > ask:
             return result("invalid_quote")
-        if opened <= t <= deadline and stamp >= opened:
-            tape.append((t, 0, q))
+        if opened <= stamp and t <= deadline+max_gap_s:
+            # Order stops using broker time, not the later polling timestamp.
+            tape.append((stamp, 0, q))
     for a in analyses:
         t, captured, expires = (a.get(k) for k in ("finished_at", "captured_at", "expires_at"))
         if (a.get("status") == "accepted" and all(number(x) for x in (t, captured, expires))
@@ -80,7 +81,8 @@ def compare_trade(original, analyses, quotes, *, fees, max_gap_s: float = 10) ->
             tape.append((t, 1, a))
     tape.sort(key=lambda x:(x[0], x[1]))
     collisions = Counter(t for t, _, _ in tape)
-    last_seen, last_tick, price = opened, None, None
+    last_seen, last_tick, price = opened, opened, None
+    pending_close: tuple[float, float] | None = None
     used_extensions: set[str] = set()
 
     def pnl(value):
@@ -97,9 +99,11 @@ def compare_trade(original, analyses, quotes, *, fees, max_gap_s: float = 10) ->
         if collisions[t] > 1 and "shadow" not in exits:
             return result("ambiguous_order")
         if kind == 0:
-            if t-last_seen > max_gap_s or (last_tick is not None and row["quote_ts"] <= last_tick) or t-row["quote_ts"] > max_gap_s:
+            observed = row["observed_at"]
+            if (t-last_tick > max_gap_s or (price is not None and t <= last_tick)
+                    or not 0 <= observed-last_seen <= max_gap_s or observed-t > max_gap_s):
                 return result("quote_gap")
-            last_seen, last_tick = t, row["quote_ts"]
+            last_seen, last_tick = observed, t
             price = row["bid" if direction > 0 else "ask"]
             for name, (stop, target) in levels.items():
                 if name in exits:
@@ -107,19 +111,31 @@ def compare_trade(original, analyses, quotes, *, fees, max_gap_s: float = 10) ->
                 if comparable:
                     high[name] = max(high.get(name, pnl(entry)), pnl(price))
                 cause = "sl" if (price-stop)*direction <= 0 else "tp" if (target-price)*direction <= 0 else None
-                if cause or t == deadline:
-                    exit_policy(name, t, price, cause or "deadline")
+                if t >= deadline:
+                    exit_policy(name, observed, price, "deadline")
+                elif cause:
+                    exit_policy(name, t, price, cause)
+            if pending_close and "shadow" not in exits and t > pending_close[0]:
+                # A hypothetical close needs a quote available after completion.
+                if observed < pending_close[1]:
+                    exit_policy("shadow", observed, price, "supervisor_close")
+                else:
+                    skipped += 1
+                pending_close = None
         elif "shadow" not in exits:
-            if price is None or t-last_seen > max_gap_s or t-last_tick > max_gap_s:
-                return result("quote_gap")
             try:
                 p = parse_proposal(row.get("proposal"))
             except ValueError:
                 skipped += 1
                 continue
             if p.action == "close":
-                exit_policy("shadow", t, price, "supervisor_close")
+                if pending_close is None or t >= pending_close[1]:
+                    pending_close = (t, min(row["expires_at"], deadline))
             elif p.action == "adjust":
+                if price is None or t-last_tick > max_gap_s:
+                    return result("quote_gap")
+                if last_seen > t:
+                    return result("ambiguous_order")
                 old_sl, old_tp = levels["shadow"]
                 new_sl, new_tp = p.sl if p.sl is not None else old_sl, p.tp if p.tp is not None else old_tp
                 extended = (new_tp-old_tp)*direction > 0

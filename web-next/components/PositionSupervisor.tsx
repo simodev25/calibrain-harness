@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createRequestGate } from "@/lib/latest-request";
+import { getState, useStore } from "@/lib/store";
 import {
   fetchSupervisorHistory, fetchSupervisorStatus, saveSupervisorSettings,
   type SupervisorAnalysis, type SupervisorHistory, type SupervisorPosition,
@@ -76,11 +77,13 @@ export function SupervisorPositionRow({ position, onHistory }: {
 }
 
 export function PositionSupervisorPanel({ marketId }: { marketId: string | null }) {
-  // Key the inner state by account so a change immediately removes old recommendations.
-  return <SupervisorSession key={marketId ?? "unbound"} marketId={marketId} />;
+  const stop = useStore(s => s.stopAll);
+  // Remount on stop and account changes to discard both rendered and pending recommendations.
+  return <SupervisorSession key={JSON.stringify([marketId, stop.revision, stop.pending])}
+    marketId={marketId} stopped={stop.pending} />;
 }
 
-function SupervisorSession({ marketId }: { marketId: string | null }) {
+function SupervisorSession({ marketId, stopped }: { marketId: string | null; stopped: boolean }) {
   const [status, setStatus] = useState<SupervisorStatus | null>(null);
   const [draft, setDraft] = useState<SupervisorSettingsData | null>(null);
   const [fault, setFault] = useState("");
@@ -91,11 +94,12 @@ function SupervisorSession({ marketId }: { marketId: string | null }) {
   const [historyFault, setHistoryFault] = useState("");
   const [historyBusy, setHistoryBusy] = useState(false);
   const saving = useRef(false);
-  const settingsGate = useRef(createRequestGate());
-  const historyGate = useRef(createRequestGate());
+  const scope = () => JSON.stringify([getState().ov?.settings?.market_id, getState().stopAll]);
+  const settingsGate = useRef(createRequestGate(scope));
+  const historyGate = useRef(createRequestGate(scope));
 
   useEffect(() => {
-    if (!marketId) return;
+    if (!marketId || stopped) return;
     const gate = settingsGate.current;
     async function refresh() {
       if (saving.current) return;
@@ -111,7 +115,7 @@ function SupervisorSession({ marketId }: { marketId: string | null }) {
     const timer = setInterval(refresh, 5000);
     const h = historyGate.current;
     return () => { clearInterval(timer); gate.cancel(); h.cancel(); };
-  }, [marketId]);
+  }, [marketId, stopped]);
 
   async function save() {
     if (!status || !draft || saving.current) return;
@@ -150,7 +154,8 @@ function SupervisorSession({ marketId }: { marketId: string | null }) {
   return <section className="pnl supervisor-panel">
     <div className="ph"><span className="ph-title">Position supervisor</span></div>
     <div className="pb">
-      {!marketId ? <p className="muted">Waiting for MT5 account.</p> : status ?
+      {stopped ? <p className="muted">Stop all in progress. Reviews cleared.</p> :
+      !marketId ? <p className="muted">Waiting for MT5 account.</p> : status ?
         <SupervisorSettings status={status} draft={draft ?? status} busy={busy} onChange={setDraft} onSave={save}/> :
         <p className="muted">{fault || "Loading supervisor…"}</p>}
       {saveFault && <p role="alert">{saveFault}</p>}

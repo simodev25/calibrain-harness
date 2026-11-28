@@ -61,6 +61,11 @@ class SupervisorJournal:
     def used_since(self, ts: float) -> int:
         return self.db.one("SELECT count(*) AS n FROM supervisor_analyses WHERE captured_at>=?", (ts,))["n"]
 
+    def last_claims(self, market_id: str) -> dict[int, float]:
+        return {r["trade_id"]: r["latest"] for r in self.db.query(
+            "SELECT trade_id,max(captured_at) AS latest FROM supervisor_analyses "
+            "WHERE market_id=? GROUP BY trade_id", (market_id,))}
+
     def append_quotes(self, samples: list[dict], *, now: float) -> None:
         with self.db.lock:
             conn = self.db.conn

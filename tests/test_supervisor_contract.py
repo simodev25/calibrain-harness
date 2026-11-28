@@ -73,3 +73,15 @@ def test_tp_only_is_allowed_but_does_not_remove_existing_sl():
     result = validate_proposal(parse_proposal(raw(sl=None, tp=116.7)), dossier(p), p, now=1101)
     assert result.status == "accepted"
     assert result.proposal.sl is None and result.proposal.tp == 116
+
+
+def test_calendar_refresh_without_new_fact_cannot_extend_tp_again():
+    p = snapshot()
+    first, refreshed = [build_dossier(p, now=1100, decision=None, bars=[], events=[], headlines=[],
+                                      calendar={"at":t, "blocked":False}) for t in (1070, 1090)]
+    first_id, second_id = first.evidence[0].id, refreshed.evidence[0].id
+    a = validate_proposal(parse_proposal(raw(tp=125, evidence_ids=[first_id])), first, p, now=1101)
+    assert a.status == "accepted"
+    b = validate_proposal(parse_proposal(raw(tp=126, evidence_ids=[second_id])), refreshed, p,
+                          now=1101, previously_used_extension_ids=frozenset([first_id]))
+    assert b.status == "invalid"
