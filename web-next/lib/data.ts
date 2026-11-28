@@ -3,6 +3,7 @@
 import { api, WS_URL } from "./api";
 import { getState, liveScope, pushBar, setState, type Book, type Tick } from "./store";
 import { createRequestGate } from "./latest-request";
+import { handleTradeEntry } from "./trade-sound";
 
 const overviewRequests = createRequestGate(), decisionRequests = createRequestGate();
 const monitorRequests = createRequestGate(liveScope), performanceRequests = createRequestGate(liveScope);
@@ -130,6 +131,7 @@ export function connectSocket() {
       if (kind === "account") setState((s) => (s.ov ? { ov: { ...s.ov, account: msg.data } } : {}));
       else if (kind === "decision" || kind === "probe" || kind === "labels") soon("dec", loadDecisions);
       else if (kind === "trade") {
+        handleTradeEntry(msg.data, getState().ov?.settings.market_id ?? null);
         soon("ov", loadOverview);
         setState((s) => ({ rev: { ...s.rev, trades: s.rev.trades + 1 } }));
       } else if (kind === "news") soon("news", loadNews, 500);

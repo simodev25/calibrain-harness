@@ -8,6 +8,7 @@ import { loadOverview, selectSymbol, selectTf } from "@/lib/data";
 import { getState, setState, useStore, venueOf } from "@/lib/store";
 import { age, quoteStatus, short } from "@/lib/format";
 import { CoinLogo, ModelLogo, Seg, Switch, VenueLogo } from "./ui";
+import { TradeSoundControl } from "./TradeSoundControl";
 
 const CITIES: [string, string][] = [["New York", "America/New_York"], ["London", "Europe/London"], ["Dubai", "Asia/Dubai"], ["Mumbai", "Asia/Kolkata"],
   ["Singapore", "Asia/Singapore"], ["Hong Kong", "Asia/Hong_Kong"], ["Tokyo", "Asia/Tokyo"], ["Sydney", "Australia/Sydney"], ["UTC", "UTC"]];
@@ -100,6 +101,7 @@ export function AppHeader() {
         ))}
       </nav>
       <div className="cmd-right">
+        <TradeSoundControl />
         <button className="iconbtn" type="button" onClick={() => setState({ modal: { kind: "keys" } })} aria-label="API keys" data-tip="API keys">
           <KeyRound size={16} strokeWidth={1.6} />
         </button>
