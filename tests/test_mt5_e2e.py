@@ -133,6 +133,17 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                         native = audit["submissions"][0]
                         assert native["sl"] > 0 and native["tp"] > 0
                         assert native["volume"] == trades[0]["qty"]
+                        async def opened_event():
+                            while True:
+                                message = await ws.receive_json()
+                                if message["kind"] == "trade":
+                                    return message["data"]
+                        notification = await asyncio.wait_for(opened_event(), 2)
+                        assert notification == {
+                            "action": "opened", "id": trades[0]["id"], "market_id": engine.s.market_id,
+                            "broker_ticket": trades[0]["broker_ticket"], "symbol": "EURUSD.pro", "side": "long",
+                            "opened_ts": epoch, "confirmed_ts": epoch,
+                        }
                         from ctb.market.economic_calendar import EconomicCalendar
                         engine.calendar = EconomicCalendar()  # unavailable calendar must not prevent the exit
                         closed = await client.post("/api/close", json={"symbol": "EURUSD.pro"})
@@ -140,6 +151,7 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                         async def closed_event():
                             while True:
                                 event = await ws.receive_json()
+                                assert event["kind"] != "trade", "sync/close must not repeat the opening beep"
                                 if event["kind"] == "event" and event["data"].get("kind") == "mt5_closed":
                                     return event
                         await asyncio.wait_for(closed_event(), 10)  # actual engine reconciliation loop

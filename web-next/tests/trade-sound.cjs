@@ -34,6 +34,7 @@ for (const [name, value, now] of [
   ["stale", {}, 1040], ["future", { confirmed_ts: 1004 }, 1003],
   ["reversed timestamps", { opened_ts: 1005 }, 1003],
   ["nonfinite", { confirmed_ts: NaN }, 1003],
+  ["array side", { side: ["long"] }, 1003],
 ]) {
   test(`reject ${name} without poisoning a later valid confirmation`, () => {
     const gate = helpers().createTradeEntryGate(1000);
@@ -52,6 +53,12 @@ test("null/array/missing account are silent; persisted key memory is bounded", (
   assert.equal(reloaded.accept(event({ broker_ticket: 600 }), "mt5:A", 1003), false);
 });
 
+test("Python sub-millisecond timestamps share the browser millisecond, but later milliseconds are future", () => {
+  const gate = helpers().createTradeEntryGate(1000);
+  assert.equal(gate.accept(event({ confirmed_ts: 1002.0009 }), "mt5:A", 1002), true);
+  assert.equal(gate.accept(event({ broker_ticket: 102, confirmed_ts: 1002.002 }), "mt5:A", 1002), false);
+});
+
 function storage() {
   const values = new Map();
   return { getItem: (k) => values.get(k) ?? null, setItem: (k, v) => values.set(k, v) };
@@ -63,7 +70,7 @@ function audio() {
     resume: async () => { ctx.state = "running"; ctx.onstatechange?.(); },
     createGain: () => ({ gain: param(), connect() {}, disconnect() {} }),
     createOscillator: () => {
-      const note = { type: "", frequency: param(), connect() {}, disconnect() {},
+      const note = { type: "", frequency: param(), connect() { note.connected = true; }, disconnect() { note.connected = false; },
         start: (at) => { note.startAt = at; notes.push(note); }, stop: (at) => { note.stopAt = at; } };
       return note;
     },
@@ -147,6 +154,22 @@ test("mute cancels pending enable and playback errors never escape", async () =>
   assert.doesNotThrow(() => f.manager.handleTradeEntry(event(), "mt5:A"));
   assert.equal(f.manager.getSnapshot(), "blocked");
 });
+
+for (const explicit of [false, true]) {
+  test(`suspension disconnects scheduled tones before ${explicit ? "explicit" : "automatic"} resume`, async () => {
+    const f = fixture(), m = f.manager;
+    await m.activate(); f.time(1003);
+    m.handleTradeEntry(event(), "mt5:A");
+    assert.equal(f.notes[0].connected, true);
+    f.ctx.state = "suspended"; f.ctx.onstatechange();
+    assert.equal(m.getSnapshot(), "locked");
+    assert.equal(f.notes[0].connected, false);
+    if (explicit) await m.activate();
+    else { f.ctx.state = "running"; f.ctx.onstatechange(); }
+    assert.equal(f.notes.length, 1);
+    assert.equal(f.notes[0].connected, false, "old node must never become audible again");
+  });
+}
 
 test("live socket sends only confirmed trade messages to the sound manager, with current market", () => {
   const realSound = helpers();

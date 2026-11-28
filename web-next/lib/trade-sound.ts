@@ -22,9 +22,10 @@ export function createTradeEntryGate(startedAt: number, seen: readonly string[] 
       if (!event || typeof event !== "object" || Array.isArray(event) || !marketId || !Number.isFinite(now)) return false;
       const e = event as Record<string, unknown>;
       if (e.action !== "opened" || e.market_id !== marketId || !positiveId(e.id) || !positiveId(e.broker_ticket)
-        || typeof e.symbol !== "string" || !e.symbol.trim() || !["long", "short"].includes(String(e.side))
+        || typeof e.symbol !== "string" || !e.symbol.trim() || (e.side !== "long" && e.side !== "short")
         || !timestamp(e.opened_ts) || !timestamp(e.confirmed_ts) || e.opened_ts > e.confirmed_ts
-        || e.confirmed_ts < startedAt || e.confirmed_ts > now || now - e.confirmed_ts > MAX_AGE_SECONDS) return false;
+        || e.confirmed_ts < startedAt || Math.floor(e.confirmed_ts * 1000) > Math.floor(now * 1000)
+        || now - e.confirmed_ts > MAX_AGE_SECONDS) return false;
       const key = JSON.stringify([marketId, e.broker_ticket]);
       if (keys.has(key)) return false;
       keys.add(key); trim();
@@ -48,6 +49,7 @@ export function createTradeSoundManager(deps: SoundDependencies) {
   let gate = createTradeEntryGate(startedAt), initialized = false, enabled = false, generation = 0;
   let status: SoundStatus = "off", context: AudioContext | null = null;
   const active = new Set<() => void>();
+  const stopActive = () => { for (const stop of [...active]) stop(); };
   const publish = (next: SoundStatus) => {
     if (next === status) return;
     status = next;
@@ -99,11 +101,15 @@ export function createTradeSoundManager(deps: SoundDependencies) {
       if (status === "unavailable" || status === "enabling") return;
       const attempt = ++generation;
       enabled = true; preference(); publish("enabling");
+      stopActive(); // a suspended audio clock must not preserve a delayed old beep
       try {
         if (!context || context.state === "closed") {
           context = deps.createAudioContext();
           context.onstatechange = () => {
-            if (enabled && status === "on" && context?.state !== "running") publish("locked");
+            if (context?.state !== "running") {
+              stopActive();
+              if (enabled && status === "on") publish("locked");
+            }
           };
         }
         if (context.state !== "running") await context.resume();
@@ -113,7 +119,7 @@ export function createTradeSoundManager(deps: SoundDependencies) {
     },
     mute() {
       initialize(); ++generation; enabled = false; preference(); publish("off");
-      for (const stop of [...active]) stop();
+      stopActive();
     },
     test: play,
     handleTradeEntry(event: unknown, marketId: string | null) {
