@@ -1,0 +1,75 @@
+from dataclasses import replace
+
+import pytest
+
+from ctb.supervisor.context import build_dossier
+from ctb.supervisor.contract import PositionSnapshot, parse_proposal, validate_proposal
+
+
+def snapshot(**changes):
+    return replace(PositionSnapshot(
+        market_id="mt5:fixture", trade_id=8, ticket=987654321, symbol="TEST", side="long", qty=.1,
+        opened_ts=1000, deadline_ts=1600, entry=100, sl=104, tp=120, bid=110, ask=111,
+        quote_ts=1100, tick_size=1, point=1, stops_level=1, freeze_level=2, upnl=10, currency="EUR",
+    ), **changes)
+
+
+def raw(**changes):
+    return {"action": "adjust", "sl": 105, "tp": None, "reason": "Protect gains", "evidence_ids": [], **changes}
+
+
+def dossier(p):
+    return build_dossier(p, now=1100, decision=None, bars=[], events=[], headlines=[], calendar=None)
+
+
+@pytest.mark.parametrize("side,sl,bid,ask,tp,proposed,verdict,level", [
+    ("long", 104, 110, 111, 120, 105, "accepted", 105),
+    ("long", 104, 110, 111, 120, 103, "invalid", None),
+    ("long", 104, 110, 111, 120, 108.2, "invalid", None),
+    ("short", 106, 99, 100, 90, 105.8, "accepted", 105),
+    ("short", 106, 99, 100, 90, 101.8, "invalid", None),
+    ("short", 106, 99, 100, 90, 107, "invalid", None),
+])
+def test_adjustment_respects_quote_side_and_tick_grid(side, sl, bid, ask, tp, proposed, verdict, level):
+    p = snapshot(side=side, sl=sl, bid=bid, ask=ask, tp=tp)
+    result = validate_proposal(parse_proposal(raw(sl=proposed)), dossier(p), p, now=1101)
+    assert result.status == verdict
+    assert (result.proposal.sl if result.proposal else None) == level
+
+
+@pytest.mark.parametrize("patch", [
+    {"size": .2}, {"ticket": 1}, {"tool_calls": []}, {"sl": True}, {"tp": float("nan")},
+    {"reason": "x"*401}, {"sl": None}, {"action": "close"}, {"action": "entry"}, {"action": []},
+    {"evidence_ids": ["a", "a"]}, {"evidence_ids": [123]}, {"sl": 10**400},
+])
+def test_parser_rejects_order_arguments(patch):
+    with pytest.raises(ValueError):
+        parse_proposal(raw(**patch))
+
+
+def test_extension_requires_new_unused_evidence():
+    p = snapshot()
+    d = build_dossier(p, now=1100, decision=None, events=[], calendar=None,
+                      bars=[{"at":1000, "close":100}, {"at":1090, "close":109}], headlines=[])
+    old, new = [v.id for v in d.evidence]
+    for ref, used, expected in [(old, (), "invalid"), ("unknown", (), "invalid"),
+                                (new, (new,), "invalid"), (new, (), "accepted")]:
+        verdict = validate_proposal(parse_proposal(raw(tp=125, evidence_ids=[ref])), d, p, now=1101,
+                                    previously_used_extension_ids=frozenset(used))
+        assert verdict.status == expected
+
+
+def test_deadline_change_cannot_keep_reply_current():
+    p = snapshot()
+    proposal = parse_proposal(raw())
+    assert validate_proposal(proposal, dossier(p), replace(p, deadline_ts=1700), now=1101).status == "stale"
+    assert validate_proposal(proposal, dossier(p), replace(p, quote_ts=1220), now=1220).status == "stale"
+    assert validate_proposal(proposal, dossier(p), p, now=1131).status == "stale"
+    assert validate_proposal(proposal, dossier(p), p, now=1101).expires_at == 1220
+
+
+def test_tp_only_is_allowed_but_does_not_remove_existing_sl():
+    p = snapshot()
+    result = validate_proposal(parse_proposal(raw(sl=None, tp=116.7)), dossier(p), p, now=1101)
+    assert result.status == "accepted"
+    assert result.proposal.sl is None and result.proposal.tp == 116
