@@ -76,7 +76,7 @@ def compare_selection(store, symbol, now, *, calendar):
             common[(r['title'].casefold(),r['published_ts'])]=r
     # Sample before routing, including rejected titles; salt by decision/asset, not system or outcome.
     sample=Random(f'{now}:{symbol}').choice(list(common.values())) if common else None
-    return {'version':1,'as_of':now,'symbol':symbol,'family':family,
+    return {'version':1,'as_of':now,'symbol':symbol,'family':family,'watchlist':list(store.symbols),
             'legacy':[compact(r) for r in control],'world':[compact(r) for r in world],
             'sample':compact(sample) if sample else None,'calendar_blocked':calendar.get('blocked'),
             'health':{k:v['state'] for k,v in health_view(store,now).items()},

@@ -50,10 +50,13 @@ def review_set(pairs):
 
 
 def report(pairs,labels=None):
-    families=defaultdict(lambda:{'decisions':0,'with_world':0,'with_legacy':0});health=Counter(); dates=set(); lags=[]
+    def counts(): return {'decisions':0,'with_world':0,'with_legacy':0}
+    families=defaultdict(counts);symbols=defaultdict(counts);universe=set();health=Counter();dates=set();lags=[]
     for p in pairs:
-        f=families[p['family']]; f['decisions']+=1
-        for source in ('world','legacy'): f['with_'+source]+=bool(p[source])
+        universe.update(p.get('watchlist',[p['symbol']]))
+        for f in (families[p['family']],symbols[p['symbol']]):
+            f['decisions']+=1
+            for source in ('world','legacy'): f['with_'+source]+=bool(p[source])
         dates.add(datetime.fromtimestamp(p['as_of'],timezone.utc).date().isoformat());health.update(p['health'].values());lags.append(p['latency_ms'])
     proposed,corpus=_samples(pairs);labels=labels or {}; stats={}; sufficient=len(proposed)==100 and len(corpus)==50 and len(dates)>=5
     passed=True
@@ -67,7 +70,9 @@ def report(pairs,labels=None):
         f=families.get(fam,{})
         sufficient &= n==len(truth) and n>=20 and f.get('decisions',0)>=30 and all(t is not None for t,_,_ in loss) and any(t is True for t,_,_ in loss)
         passed &= correct>=.9*n and missed_new<=missed_old and f.get('with_world',0)>f.get('with_legacy',0)
-    return {'families':dict(families),'calendar_blocked':sum(p['calendar_blocked'] is True for p in pairs),
+    return {'families':dict(families),'symbols':dict(symbols),'symbols_without_decisions':sorted(universe-symbols.keys()),
+            'symbols_without_world_titles':sorted(s for s,v in symbols.items() if not v['with_world']),
+            'calendar_blocked':sum(p['calendar_blocked'] is True for p in pairs),
             'utc_dates_with_decisions':sorted(dates),'category_health_observations':dict(health),
             'median_selection_ms':median(lags) if lags else None,'human_review':stats,
             'outcome':('insufficient_evidence' if not sufficient else 'eligible_for_manual_review' if passed else 'hold'),

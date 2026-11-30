@@ -25,12 +25,14 @@ def test_report_counts_only_paired_automatic_decisions_and_blinds_labels(tmp_pat
     with sqlite3.connect(p) as db:
         db.execute('create table decisions(id integer primary key,market_id,probe,ts,news_comparison_json)')
         r=dict(id='x',title='Nasdaq futures up',published_ts=100,source='Fixture')
-        v=dict(as_of=101,symbol='US100.pro',family='index',manual=False,world=[r],legacy=[],sample=r,
+        v=dict(as_of=101,symbol='US100.pro',family='index',watchlist=['US100.pro','PL20.pro'],manual=False,world=[r],legacy=[],sample=r,
                calendar_blocked=False,health={'finance':'healthy'},latency_ms=1.)
         for market,probe,row in [('demo',None,v),('demo','mirror',v),('other',None,v),('demo',None,v|{'manual':True}),('demo',None,None)]:
             db.execute('insert into decisions(market_id,probe,ts,news_comparison_json) values (?,?,101,?)',(market,probe,json.dumps(row) if row else None))
     before=p.read_bytes(); pairs=load_pairs(p,'demo',0,200); out=report(pairs)
     assert out['families']['index']=={'decisions':1,'with_world':1,'with_legacy':0}
     assert out['outcome']=='insufficient_evidence' and out['calendar_blocked']==0
+    assert out['symbols_without_decisions']==['PL20.pro'] and out['symbols_without_world_titles']==[]
+    assert out['symbols']['US100.pro']['with_world']==1
     blind=review_set(pairs); assert blind and all('world' not in x and 'legacy' not in x for x in blind)
     assert p.read_bytes()==before
