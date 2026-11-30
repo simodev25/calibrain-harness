@@ -6,6 +6,7 @@ import { createRequestGate } from "./latest-request";
 import { handleTradeEntry } from "./trade-sound";
 
 const overviewRequests = createRequestGate(), decisionRequests = createRequestGate();
+const newsRequests = createRequestGate(() => JSON.stringify([getState().ov?.settings.market_id,getState().ov?.settings.symbols]));
 const monitorRequests = createRequestGate(liveScope), performanceRequests = createRequestGate(liveScope);
 const bookRequests = createRequestGate(() => JSON.stringify([getState().ov?.settings.market_id, getState().symbol]));
 
@@ -25,14 +26,17 @@ export async function loadOverview() {
   const ov = await api("/api/overview");
   if (!current()) return;
   const changed = !!previous && (previous.model_id !== ov.settings.model_id || previous.market_id !== ov.settings.market_id);
+  const newsChanged = !!previous && (previous.market_id !== ov.settings.market_id || JSON.stringify(previous.symbols) !== JSON.stringify(ov.settings.symbols));
   if (changed) bookRequests.cancel();
   setState((s) => ({
     ov,
+    ...(newsChanged ? {news:{headlines:[],forecasts:[]}} : {}),
     symbol: ov.settings.symbols.includes(s.symbol) ? s.symbol : ov.settings.symbols[0],
     tf: s.ov ? s.tf : String(ov.settings.decision_tf_minutes),
     ...(changed ? { decisions: [], latest: {}, mkt: null, ticks: {}, book: null, mon: null, perf: {} } : {}),
   }));
   if (changed) await loadDecisions();
+  if (newsChanged) await loadNews();
 }
 export async function loadMonitor() {
   const current = monitorRequests.start();
@@ -68,7 +72,13 @@ export async function loadPerf() {
   if (current()) setState({ perf });
 }
 export async function loadNews() {
-  setState({ news: await api("/api/news") });
+  const current = newsRequests.start();
+  try {
+    const news = await api("/api/news");
+    if (current()) setState({ news });
+  } catch {
+    if (current()) setState(s => ({news:{...s.news,headlines:[],unavailable:true}}));
+  }
 }
 
 export async function loadBook(signal: AbortSignal) {

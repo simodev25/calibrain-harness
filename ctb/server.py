@@ -28,7 +28,7 @@ from .market.mt5 import mt5_market_map, quote_display
 from .market.mt5_activity import mt5_quote_activity
 from .market.mt5_depth import Mt5Depth, unavailable_depth
 from .market.store import TIMEFRAMES
-from .market.relevance import relevant_headlines
+from .market.news_selection import selected as selected_news, dashboard as news_dashboard
 from . import runs as runs_mod
 from . import universe as universe_mod
 from .supervisor.worker import SupervisorConfig
@@ -179,7 +179,7 @@ def make_app(engine: Engine) -> web.Application:
             "liquidations": {"available": False, "15m": None, "60m": None, "recent": []},
             "oi_history": st.oi_history[-96:], "ls_ratio": st.ls_ratio[-48:], "funding_history": st.funding_history[-21:],
             "instrument": st.instrument, "state_preview": preview,
-            "news": relevant_headlines(engine.store.context.get("news", []), sym, st.instrument, now=time.time(), limit=20),
+            "news": selected_news(engine.store,sym,now=time.time(),limit=20),
             "economic_calendar": engine.calendar_risk(sym),
         })
 
@@ -274,7 +274,7 @@ def make_app(engine: Engine) -> web.Application:
     @routes.get("/api/news")
     async def news(_: web.Request) -> web.Response:
         forecasts = engine.db.query("SELECT * FROM news ORDER BY ts DESC LIMIT 200")
-        return j({"headlines": engine.store.context.get("news", [])[:60], "forecasts": forecasts})
+        return j({**news_dashboard(engine.store,time.time()),"forecasts":forecasts})
 
     @routes.get("/api/events")
     async def events(_: web.Request) -> web.Response:

@@ -16,7 +16,7 @@ from typing import Any
 import aiohttp
 
 from .store import MarketStore
-from .relevance import headline_relevance
+from .relevance import headline_relevance, instrument_profile
 
 log = logging.getLogger("ctb.context")
 
@@ -46,12 +46,17 @@ class ContextFeed:
         self.on_news: list = []  # async callbacks(item)
         self._stop = asyncio.Event()
 
+    def _need_crypto(self):
+        return self.store.context.get('news_mode')!='world_intel' or any(
+            (instrument_profile(s,self.store[s].instrument) or {}).get('kind')=='crypto' for s in self.store.symbols)
+
     async def _get(self, url: str, *, as_json: bool) -> Any:
         async with self.session.get(url, headers=UA, timeout=aiohttp.ClientTimeout(total=15)) as r:
             r.raise_for_status()
             return await (r.json(content_type=None) if as_json else r.text())
 
     async def fear_greed(self) -> None:
+        if not self._need_crypto(): return
         try:
             data = await self._get("https://api.alternative.me/fng/?limit=8", as_json=True)
             rows = data.get("data", [])
@@ -82,11 +87,13 @@ class ContextFeed:
             self.store.context["macro"] = out
 
     async def news(self) -> None:
+        if not self._need_crypto(): return
         fresh = []
         for source, url in RSS_FEEDS.items():
             try:
                 xml = await self._get(url, as_json=False)
                 root = ET.fromstring(xml.encode("utf-8", "ignore"))
+                self.store.context.setdefault('crypto_feed_ts',{})[source]=time.time()
                 for item in root.iter("item"):
                     title = _strip(item.findtext("title") or "")
                     link = (item.findtext("link") or "").strip()
@@ -109,6 +116,7 @@ class ContextFeed:
                         "first_seen_ts": time.time(), "symbols": syms, "market_wide": False,
                     })
             except Exception as exc:  # noqa: BLE001
+                self.store.context.get('crypto_feed_ts',{}).pop(source,None)
                 self.store.record_error(f"news:{source}", str(exc))
         if fresh:
             news = (fresh + self.store.context["news"])

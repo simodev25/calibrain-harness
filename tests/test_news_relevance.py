@@ -21,6 +21,24 @@ def test_candidate_rejects_late_arrivals_and_preserves_legacy_calendar():
     assert instrument_profile('PL20.pro') is None
 
 
+@pytest.mark.parametrize('mode,expected,fg', [('shadow','legacy',True),('world_intel','world',False),('legacy','legacy',True)])
+def test_model_reads_candidate_only_in_active_mode(mode,expected,fg):
+    from ctb.config import Settings
+    from ctb.features import build_state
+    from ctb.market.mt5 import Mt5Feed
+    from ctb.market.store import MarketStore
+    from test_mt5_market import FeedClient
+    async def run():
+        store=MarketStore(['EURUSD.pro']); await Mt5Feed(store,FeedClient()).warmup()
+        now=time.time(); base=dict(title='Federal Reserve policy update',published_ts=now-20,first_seen_ts=now-10,fresh_until=now+800)
+        store.context.update(news_mode=mode,news=[dict(base,id='a',source='legacy')],
+                             world_news=[dict(base,id='b',source='world')],fear_greed={'value':24,'week_ago':10})
+        state,_=build_state(store,'EURUSD.pro',Settings(symbols=['EURUSD.pro']))
+        assert [x['source'] for x in state['recent_headlines']]==[expected]
+        assert ('fear_greed_index_0_100' in state.get('cross_market',{})) == fg
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("symbol,kind,currencies", [
     ("EURUSD.pro", "fx", ["EUR", "USD"]), ("EURJPY.pro", "fx", ["EUR", "JPY"]),
     ("GBPJPY.pro", "fx", ["GBP", "JPY"]), ("EURGBP.pro", "fx", ["EUR", "GBP"]),

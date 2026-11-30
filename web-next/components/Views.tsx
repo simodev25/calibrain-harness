@@ -6,6 +6,7 @@ import { loadNews } from "@/lib/data";
 import { getState, liveScope, useStore, useVenue } from "@/lib/store";
 import { createRequestGate } from "@/lib/latest-request";
 import { evaluationQuery } from "@/lib/evaluation-filters";
+import { filterHeadlines } from '@/lib/news-watchlist';
 import { dt, fx, isNum, sg, short, ud } from "@/lib/format";
 import { KV, openDecision } from "./Monitor";
 import { ExpandBtn, PhIcon, Sym } from "./ui";
@@ -358,7 +359,11 @@ export function TradesView() {
 
 export function NewsView() {
   const n = useStore((s) => s.news);
-  useEffect(() => { loadNews().catch(() => {}); }, []);
+  const [scope,setScope] = useState('watchlist');
+  const world = n.mode === 'shadow' || n.mode === 'world_intel';
+  const effective = scope === 'all' || n.watchlist?.includes(scope) ? scope : 'watchlist';
+  const rows = world ? filterHeadlines(n.headlines,effective) : n.headlines;
+  useEffect(() => { void loadNews(); const timer=setInterval(loadNews,30_000); return () => clearInterval(timer); }, []);
   return (
     <main className="view on">
       <section className="pnl" style={{ marginBottom: 4 }}>
@@ -385,12 +390,24 @@ export function NewsView() {
         </div>
       </section>
       <section className="pnl">
-        <div className="ph"><PhIcon code="TOP" />Headlines</div>
+        <div className="ph"><PhIcon code="TOP" />{world ? 'World-Intel · Actualités' : 'Headlines'}</div>
         <div className="pb tight">
+          {world && <>
+            <label>Afficher les titres : <select value={effective} onChange={e=>setScope(e.target.value)}>
+              <option value="watchlist">Ma watchlist</option><option value="all">Tous les titres collectés</option>
+              {n.watchlist?.map(s=><option key={s}>{s}</option>)}
+            </select></label>
+            <p>{n.mode==='shadow' ? 'Comparaison – non transmis à Jev' : 'Même collecte que Jev · jusqu’à 3 titres frais par décision'}</p>
+            <p className="muted">{Object.entries(n.health ?? {}).map(([cat,h])=>
+              <span key={cat} className="tag">{cat}: {({healthy:'à jour',partial:'partiel',waiting:'en attente',stale:'périmé',unavailable:'indisponible'} as Record<string,string>)[h.state] ?? h.state}
+                {h.failed?.length ? ` (${h.failed.join(', ')})` : ''}{h.stale?.length ? ` (cache : ${h.stale.join(', ')})` : ''}</span>)}</p>
+          </>}
+          {n.unavailable ? <p role="status">Actualités indisponibles.</p> : world && !rows.length && <p role="status">{
+            Object.values(n.health ?? {}).every(h=>h.state==='healthy') ? 'Aucun titre pertinent reçu.' : 'Couverture incomplète : aucun titre disponible pour cette sélection.'}</p>}
           <table className="t"><tbody>
-            {n.headlines.map((h: any) => (
+            {rows.map((h: any) => (
               <tr key={h.id}><td className="muted">{h.published_ts ? dt(h.published_ts) : ""}</td><td className="amb">{h.source}</td>
-                <td className="wrap"><a href={h.link} target="_blank" rel="noopener noreferrer" style={{ color: "var(--text)" }}>{h.title}</a> {h.symbols.map((s: string) => <span key={s} className="tag flat"><Sym symbol={s} size={12} /></span>)}{h.market_wide && <> <span className="tag amb">market-wide</span></>}</td></tr>
+                <td className="wrap"><a href={h.link} target="_blank" rel="noopener noreferrer" style={{ color: "var(--text)" }}>{h.title}</a> {h.symbols.map((s: string) => <span key={s} className="tag flat"><Sym symbol={s} size={12} /> {h.reasons?.[s]?.join(', ')}</span>)}{h.market_wide && <> <span className="tag amb">market-wide</span></>}</td></tr>
             ))}
           </tbody></table>
         </div>

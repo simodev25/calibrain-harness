@@ -21,6 +21,65 @@ from ctb.config import Settings
 from ctb.server import make_app
 
 
+def test_watchlist_screen_and_primary_jev_http_share_the_same_asof_selection(tmp_path, monkeypatch):
+    from aiohttp import ClientSession
+    from ctb import features, server
+    from test_mt5_market import FeedClient
+    monkeypatch.setenv('OPENROUTER_API_KEY','fixture-only')
+    feed=FeedClient(); now=feed.now+1
+    clock=NS(time=lambda:now)
+    for module in (engine_mod, features, feed_mod, server):
+        monkeypatch.setattr(module,'time',clock)
+    settings=Settings(db_path=tmp_path/'local.db',symbols=['US100.pro','OILWTI.pro'],news_mode='world_intel',
+                      decision_tf='1',horizon_bars=2,symmetrize=False,mt5_commission_bp=0)
+    e=engine_mod.Engine(settings); e.run={'id':None}; e.probe_rate=0
+    async def no_lifecycle(): pass
+    e.start=e.stop=no_lifecycle
+    ctx=e.store.context
+    def item(i,title,seen):
+        return dict(id=str(i),title=title,source='Fixture',link=f'https://fixture.example/{i}',
+                    summary='',published_ts=now-20+i,first_seen_ts=seen,fresh_until=now+800)
+    world=[item(i,f'Nasdaq futures update {i}',now) for i in range(4)]+[
+        item(4,'OPEC+ revises crude quotas',now),item(5,'Nasdaq futures: later correction',now+1)]
+    received=[]
+    async def model(req):
+        body=await req.json(); received.append(body['state'])
+        answers={}
+        for key,q in body['questions'].items():
+            if q['type']=='noul': a={'noul':.5}
+            elif q['type']=='score': a={'score':2,'probabilities':[0,0,1,0,0]}
+            else:
+                opts=list(q['criteria']); a={'choice':opts[0],'probabilities':{k:1/len(opts) for k in opts}}
+            answers[key]={'type':q['type'],**a}
+        return web.json_response({'id':'fixture','model':body['model'],'answers':answers,'usage':{}})
+    async def run():
+        app=web.Application();app.router.add_post('/model',model)
+        try:
+            async with ClientSession() as session, TestServer(app) as upstream, TestClient(TestServer(make_app(e))) as http:
+                e.session=session; e.kairos=e._model_client();e.kairos.url=str(upstream.make_url('/model'))
+                e.mcp=NS(connected=True); await feed_mod.Mt5Feed(e.store,feed).warmup();e.store.ws_connected=True
+                ctx.update(world_news=world,news=[item(8,'Fed monetary policy rate decision',now)])
+                for mode in ('shadow','world_intel','world_intel'):
+                    ctx['news_mode']=mode
+                    if len(received)==2: ctx['world_news']=[]
+                    screen=await (await http.get('/api/news')).json()
+                    symbol_rows=[h for h in screen['headlines'] if 'US100.pro' in h['symbols']]
+                    if ctx['world_news']:
+                        assert [h['id'] for h in symbol_rows]==['3','2','1','0']
+                        assert next(h for h in screen['headlines'] if h['id']=='4')['symbols']==['OILWTI.pro']
+                    response=await http.post('/api/decide',json={'symbol':'US100.pro'}); assert response.status==200
+                    actual=received[-1].get('recent_headlines',[])
+                    if mode=='shadow': assert [r['title'] for r in actual]==['Fed monetary policy rate decision']
+                    else:
+                        assert [(r['source'],r['title'],r['published_at']) for r in actual]==[(h['source'],h['title'],
+                            engine_mod.datetime.fromtimestamp(h['published_ts'],engine_mod.timezone.utc).isoformat()) for h in symbol_rows[:3]]
+                saved=e.db.query('SELECT state_json FROM decisions WHERE probe IS NULL ORDER BY id')
+                assert len(saved)==3 and saved[1]['state_json']['recent_headlines']==received[1]['recent_headlines']
+                assert not e.db.query('SELECT * FROM trades')
+        finally: e.db.conn.close()
+    asyncio.run(run())
+
+
 def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "e2e-only-not-a-real-key")
     epoch = int(time.time())//60*60+1

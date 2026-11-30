@@ -167,6 +167,9 @@ class Settings:
     kairos_concurrency: int = _i("CTB_KAIROS_CONCURRENCY", 6)  # simultaneous requests at a bar close
     kairos_news_enabled: bool = field(default=False, init=False)
     kairos_news_max_per_hour: int = _i("CTB_KAIROS_NEWS_MAX_RPH", 20)
+    news_mode: str = field(default_factory=lambda: os.environ.get('CTB_NEWS_MODE','legacy'))
+    world_news_command: str = field(default_factory=lambda: os.environ.get('CTB_WORLD_NEWS_COMMAND',
+        str(ROOT.parent/'.runtime/world-intel/venv/bin/world-intel-mcp')))
     supervisor_enabled: bool = field(default_factory=lambda: _b("CTB_SUPERVISOR_ENABLED", False))
     supervisor_model_id: str | None = field(
         default_factory=lambda: os.environ.get("CTB_SUPERVISOR_MODEL", DEFAULT_SUPERVISOR_MODEL).strip() or None)

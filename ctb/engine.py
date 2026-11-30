@@ -34,7 +34,8 @@ from .market.mt5 import Mt5Feed, close_is_recent, quote_display, MAX_CLOSE_LAG_S
 from .market.context import ContextFeed
 from .market.calendar_feed import CalendarFeed
 from .market.economic_calendar import EconomicCalendar
-from .market.relevance import relevant_headlines
+from .market.news_selection import selected as selected_news
+from .market.world_intel_news import WorldNews
 from .market.store import MarketStore
 from .models import get as get_model
 from .policy import decide, risk_pct_for
@@ -53,6 +54,9 @@ class Engine:
         self.s = s
         self.db = DB(s.db_path)
         self.store = MarketStore(s.symbols)
+        if s.news_mode not in ('legacy','shadow','world_intel'):
+            raise ValueError('CTB_NEWS_MODE must be legacy, shadow or world_intel')
+        self.store.context['news_mode'] = s.news_mode
         self.calendar = EconomicCalendar()
         self._calendar_signatures = {}
         self.subscribers: set[asyncio.Queue] = set()
@@ -195,6 +199,10 @@ class Engine:
             asyncio.create_task(self._validation_loop(), name="validation"),
             asyncio.create_task(self.supervisor.run(), name="position-supervisor"),
         ]
+        if self.s.news_mode != 'legacy':
+            news = WorldNews(self.store, self.s.db_path.with_suffix('.world-news.db'), self.s.world_news_command,
+                             lambda: self.emit('news', {'source':'world_intel'}))
+            self.tasks.append(asyncio.create_task(news.run(), name='world-intel-news'))
         self.db.event("info", "started", f"engine started; model={self.s.model_spec.label} ({self.kairos.model}) "
                                          f"{'ready' if self.kairos.configured else 'NOT CONFIGURED'}; "
                                          f"trading={'on' if self.s.trading_enabled else 'observe-only'}")
@@ -289,8 +297,7 @@ class Engine:
                  "open": b.o, "high": b.h, "low": b.l, "close": b.c} for b in st.closed_bars("5")[-20:]]
         headlines = [{"at": max(n["published_ts"], n.get("first_seen_ts") or n["published_ts"]),
                       "source": n.get("source"), "title": n.get("title")} for n in
-                     relevant_headlines(self.store.context.get("news", []), p.symbol, st.instrument, now=now, limit=5)
-                     if n["published_ts"] >= p.opened_ts]
+                     selected_news(self.store,p.symbol,now=now,limit=5,since=p.opened_ts)]
         # Existing event messages are free-form. Only allowlisted event categories cross into context.
         events = [{"at": e["ts"], "kind": "calendar_risk",
                    "code": "blocked" if e["level"] == "warn" else "clear"} for e in self.db.query(

@@ -19,7 +19,7 @@ from typing import Any
 from . import indicators as ind
 from .config import Settings
 from .market.store import MarketStore, SymbolState
-from .market.relevance import relevant_headlines
+from .market.news_selection import selected as selected_news, crypto as crypto_news
 
 TF_LABEL = {"1": "1m", "5": "5m", "15": "15m", "60": "1h", "240": "4h"}
 
@@ -339,7 +339,7 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
         cross["btc_return_1h_pct"] = _r(ind.pct_change(b5, 12), 3)
         cross["btc_return_4h_pct"] = _r(ind.pct_change(b, 4), 3)
     fg = store.context.get("fear_greed")
-    if fg:
+    if fg and (store.context.get('news_mode')!='world_intel' or crypto_news(store,symbol)):
         cross["fear_greed_index_0_100"] = fg["value"]
         cross["fear_greed_week_ago"] = fg["week_ago"]
     macro = store.context.get("macro") or {}
@@ -351,7 +351,7 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
 
     if include_news:
         now = time.time()
-        rel = relevant_headlines(store.context.get("news", []), symbol, st.instrument, now=now)
+        rel = selected_news(store,symbol,now=now)
         if rel:
             state["recent_headlines"] = [
                 {"minutes_ago": int((now - n["published_ts"]) / 60), "source": n["source"], "title": n["title"][:160],

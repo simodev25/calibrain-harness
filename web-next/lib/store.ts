@@ -2,6 +2,7 @@
 // Tiny external store. High-frequency data (ticks, book) lives in its own slices so a tick
 // re-renders only the components that read that slice, not the whole terminal.
 import { useSyncExternalStore } from "react";
+import type { NewsData } from './news-watchlist';
 
 export type Tick = { last?: string; mark?: string; bid?: string; ask?: string; testnet_last?: string; pct24h?: number | null; ts: number };
 export type Book = {
@@ -16,7 +17,7 @@ export type State = {
   mkt: any | null;
   decisions: any[];
   latest: Record<string, any>;
-  news: { forecasts: any[]; headlines: any[] };
+  news: NewsData;
   perf: Record<string, [number, number][]>;
   symbol: string | null;
   tf: string;
