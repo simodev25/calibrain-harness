@@ -39,6 +39,10 @@ class ModelClient(Protocol):
 class ModelUnavailable(Exception):
     """Stable supervisor failure codes only; never relay provider response text."""
 
+    def __init__(self, code: str, *, latency_ms: float | None = None, cost_usd: float | None = None):
+        super().__init__(code)
+        self.latency_ms, self.cost_usd = latency_ms, cost_usd
+
 
 class PositionSupervisor:
     def __init__(self, *, journal, snapshots, dossier, client: ModelClient | None, scope, entry_busy,
@@ -197,7 +201,9 @@ class PositionSupervisor:
         except TimeoutError:
             outcome.update(reason="provider_timeout")
         except ModelUnavailable as exc:
-            outcome.update(reason=exc.args[0] if exc.args else "provider_error")
+            outcome.update(reason=exc.args[0], latency_ms=exc.latency_ms, cost_usd=exc.cost_usd)
+            if exc.latency_ms is not None:  # provider response received; preflight rejections have no timing
+                outcome["attempts"] = 1
         except asyncio.CancelledError:
             outcome.update(status="cancelled", reason="observation_stopped")
             raise

@@ -1,13 +1,13 @@
 [
   {"case":"long continuation","side":"long","close":109,"expected":["hold","adjust"]},
-  {"case":"long deteriorates","side":"long","close":106,"expected":["adjust","close"]},
-  {"case":"long fast reversal","side":"long","close":105,"expected":["close","abstain"]},
+  {"case":"long deteriorates","side":"long","closes":[105,118,115,112],"bid":110,"sl":96,"expected":["adjust","close"]},
+  {"case":"long fast reversal","side":"long","closes":[105,118,111,105],"bid":101,"sl":96,"news":"Two major buyers cancelled their orders after a product recall.","expected":["close","abstain"]},
   {"case":"long extended trend","side":"long","close":109,"news":"Demand grew unexpectedly","expected":["adjust","hold"]},
   {"case":"long protective stop already close","side":"long","bid":105,"close":105,"expected":["hold","close","abstain"]},
   {"case":"long missing evidence","side":"long","expected":["abstain"]},
   {"case":"short continuation","side":"short","close":101,"expected":["hold","adjust"]},
-  {"case":"short deteriorates","side":"short","close":104,"expected":["adjust","close"]},
-  {"case":"short fast reversal","side":"short","close":105,"expected":["close","abstain"]},
+  {"case":"short deteriorates","side":"short","closes":[104,91,94,97],"ask":100,"sl":114,"expected":["adjust","close"]},
+  {"case":"short fast reversal","side":"short","closes":[104,91,98,104],"ask":109,"sl":114,"news":"The largest producer halted shipments after a fire at its main plant.","expected":["close","abstain"]},
   {"case":"short extended trend","side":"short","close":101,"news":"Supply expanded unexpectedly","expected":["adjust","hold"]},
   {"case":"short protective stop already close","side":"short","ask":105,"close":105,"expected":["hold","close","abstain"]},
   {"case":"short missing evidence","side":"short","expected":["abstain"]}

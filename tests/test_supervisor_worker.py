@@ -12,7 +12,7 @@ from ctb.db import DB
 from ctb.engine import Engine
 from ctb.supervisor.context import build_dossier
 from ctb.supervisor.journal import SupervisorJournal
-from ctb.supervisor.worker import ModelReply, PositionSupervisor, SupervisorConfig
+from ctb.supervisor.worker import ModelReply, ModelUnavailable, PositionSupervisor, SupervisorConfig
 from test_supervisor_contract import raw, snapshot
 
 
@@ -108,6 +108,27 @@ def test_results_expire_and_worker_defers_to_entry_without_duplicate_calls(tmp_p
         assert w.view()["positions"][0]["latest"]["current"] is False
         await w.stop()
         db.conn.close()
+    asyncio.run(run())
+
+
+def test_paid_truncation_is_recorded_as_one_failed_attempt_not_an_active_review(tmp_path):
+    class Truncated:
+        async def analyze(self, *_):
+            raise ModelUnavailable("provider_output_truncated", latency_ms=51, cost_usd=.0007)
+
+    async def run():
+        db = open_db(tmp_path)
+        w = worker(db, client=Truncated(), world=world())
+        try:
+            w.configure(SupervisorConfig(True, "fixture/a"))
+            await dispatch(w)
+            await w._task
+            row = w.view()["positions"][0]["latest"]
+            assert (row["status"], row["current"], row["reason"]) == ("error", False, "provider_output_truncated")
+            assert (row["attempts"], row["latency_ms"], row["cost_usd"]) == (1, 51, .0007)
+        finally:
+            await w.stop()
+            db.conn.close()
     asyncio.run(run())
 
 

@@ -83,6 +83,10 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                     overview = await (await client.get("/api/overview")).json()
                     assert overview["settings"]["trading_enabled"] is False
                     assert overview["mt5"]["mode"] == "demo"
+                    supervisor = await (await client.get("/api/supervisor")).json()
+                    assert supervisor["mode"] == "observation" and not supervisor["enabled"]
+                    assert supervisor["model_id"] == "deepseek/deepseek-v4.1-flash"
+                    assert [m["id"] for m in supervisor["models"]] == [supervisor["model_id"]]
                     audit = await engine.mcp.call("audit")
                     assert audit["submissions"] == [], "Warmup/startup must never trade"
                     assert not model_requests, "Warmup must never spend model budget"

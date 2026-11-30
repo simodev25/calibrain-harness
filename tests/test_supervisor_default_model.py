@@ -26,10 +26,15 @@ def test_deepseek_flash_is_preferred_without_enabling_observation_or_changing_je
     assert Settings().supervisor_model_id is None
 
 
-def test_preferred_model_cannot_call_openrouter_before_qualification():
+def test_real_selector_offers_the_qualified_preference_without_making_a_request():
+    client = OpenRouterSupervisorClient(object(), lambda: "fixture-key")
+    assert [(m.id, m.label) for m in client.catalogue] == [(DEEPSEEK, "DeepSeek V4.1 Flash")]
+
+
+def test_unqualified_economy_candidate_cannot_call_openrouter():
     async def check():
         # No HTTP interface: reaching it instead of rejecting the model fails.
         client = OpenRouterSupervisorClient(object(), lambda: "fixture-key")
         with pytest.raises(ModelUnavailable, match="^model_unavailable$"):
-            await client.analyze(DEEPSEEK, {})
+            await client.analyze("google/gemini-2.5-flash-lite", {})
     asyncio.run(check())

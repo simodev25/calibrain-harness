@@ -36,7 +36,7 @@ class Dossier:
         p = self.snapshot
         position = {k: getattr(p, k) for k in ("symbol", "side", "qty", "opened_ts", "deadline_ts",
                     "entry", "sl", "tp", "initial_sl", "initial_tp", "bid", "ask", "quote_ts",
-                    "upnl", "currency", "risk_amount")}
+                    "upnl", "currency", "risk_amount", "tick_size", "point", "stops_level", "freeze_level")}
         position.update(spread=p.ask-p.bid, pnl_r=p.upnl/p.risk_amount
                         if number(p.upnl) and positive(p.risk_amount) else None)
         payload = {"version": self.version, "as_of": self.captured_at, "position": position,

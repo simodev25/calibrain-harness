@@ -22,6 +22,12 @@ def dossier(p):
     return build_dossier(p, now=1100, decision=None, bars=[], events=[], headlines=[], calendar=None)
 
 
+def test_adjustment_dossier_exposes_the_broker_constraints_used_for_validation():
+    data = dossier(snapshot(tick_size=.05, point=.01, stops_level=8, freeze_level=12)).model_payload()["position"]
+    assert [data.get(k) for k in ("tick_size", "point", "stops_level", "freeze_level")] == [.05,.01,8,12]
+    assert "ticket" not in data and "market_id" not in data
+
+
 @pytest.mark.parametrize("side,sl,bid,ask,tp,proposed,verdict,level", [
     ("long", 104, 110, 111, 120, 105, "accepted", 105),
     ("long", 104, 110, 111, 120, 103, "invalid", None),

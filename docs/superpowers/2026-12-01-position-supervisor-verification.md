@@ -30,7 +30,7 @@ with zero broker calls, remote browser requests or JavaScript errors per
 viewport. Local tests also cover lot/ticket/account scoping, SL/TP guardrails,
 persisted budget, no provider fallback, and replay chronology/coverage.
 
-## Real model and evaluation status
+## Real model and evaluation status at the offline milestone
 
 The model selector works with a finite server-side list, but **no production
 model is qualified or selectable yet**. The harness preview via
@@ -102,12 +102,57 @@ or scheduled journal pruning while observation is disabled. It does not
 migrate prior experimental calendar log IDs; no qualified model was
 available to generate such history in the deployed catalogue.
 
+## Economy-model qualification on OpenRouter (supersedes the offline catalogue)
+
+DeepSeek V4.1 Flash is qualified for the observation-only selector. Gemini
+2.5 Flash-Lite remains a benchmark candidate. Neither model is an entry
+model, and adding a qualified model does not turn on observation.
+
+The original DeepSeek run returned no usable proposal. A separate diagnostic
+reported 1,500 reasoning tokens out of 1,500 completion tokens, no content,
+and `finish_reason=length`. Low effort and 6,144 total tokens still truncated
+one of twelve cases. The final client selects the model's supported `none`
+effort, retains the 1,500-token limit, and parses only completed structured
+answers. Failed completions with usage retain their reported cost and latency.
+Request routing caps (USD per million input/output tokens): DeepSeek
+0.15/0.70, Gemini 0.10/0.40, with no automatic fallback or retry.
+
+**Fixed gate:** all 12 proposals must pass local validation, ≥9 actions must
+match the pre-existing case rubric, and both no-evidence cases must abstain.
+“Valid” includes an explicit abstention; “match” measures the action against
+the fixture, not real-world trading performance. Neither the gate nor the
+expected action lists were relaxed between rounds.
+
+| Round (12 calls per model) | Model | Valid | Match | No-evidence abstentions | Median | Reported USD |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Original fixtures, first fix | DeepSeek | 11 | 7 | 0/2 | 8.44 s | 0.016170123 |
+| Original fixtures, first fix | Gemini | 12 | 6 | 0/2 | 0.78 s | 0.001011400 |
+| Original fixtures, final client and prompt | DeepSeek | 12 | 8 | 2/2 | 0.95 s | 0.001051077 |
+| Original fixtures, final client and prompt | Gemini | 12 | 8 | 2/2 | 1.29 s | 0.001062200 |
+| Corrected fixtures, same final client and prompt | **DeepSeek** | **12** | **9** | **2/2** | **1.04 s** | **0.001013061** |
+| Corrected fixtures, same final client and prompt | Gemini | 12 | 7 | 1/2 | 0.76 s | 0.001175300 |
+
+The old long reversal showed closes 105→105 and then a bid of 110; the short
+reversal had a flat series and then a *lower* ask. Four adverse scenarios
+now contain a favorable peak followed by adverse moves through the executable
+quote, within native protections. The two abrupt reversals also supply a dated
+synthetic news item. Synthetic unrealized P&L uses the exit-side quote. Both
+models received the same dossiers, without labels or expected answers.
+DeepSeek's three misses on the final run were the deteriorating long and
+both sharp reversals (it suggested an adjustment instead of exit/abstention
+on the latter two). This is a small synthetic integration benchmark, not an
+independent market backtest.
+
+The six rounds above account for 72 priced synthetic calls, USD 0.021483161
+in total. This excludes the earlier failed run (cost unknown) and its single
+diagnostic call. No live MT5 data was submitted by the benchmark.
+
 ## Local usage
 
-- Open **Trades → Position supervisor**. In the offline milestone the real
-  model list is empty; the dashboard shows that qualification is pending
-  instead of offering a model that was not tested. Settings are independent
-  of Jev and Auto-trade.
+- After the updated backend is loaded, open **Trades → Position supervisor**.
+  The selector offers **DeepSeek V4.1 Flash**. A previous explicit model
+  choice or blank preference is not overwritten. Saving an enabled observer
+  is separate from selecting a model and independent of Jev and Auto-trade.
 - The benchmark command without flags is a non-billable preview. A real
   evaluation would deliberately select model IDs and opt into up to 12 paid
   requests per selected model, using synthetic dossiers only.
