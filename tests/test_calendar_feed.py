@@ -176,6 +176,9 @@ def test_restart_preserves_attempt_spacing_and_retry_after(status, tmp_path, mon
             assert not await restarted.refresh(now=NOW+3601)
             assert not await restarted.refresh(now=NOW+12599)
             assert len(calls) == 2
+            diagnostics = restarted.diagnostics()
+            assert diagnostics['last_attempt_at']==NOW+3600 and diagnostics['next_refresh_at']>=NOW+12600
+            assert diagnostics['last_result']==('ok' if status==200 else 'http_429')
     asyncio.run(run())
 
 

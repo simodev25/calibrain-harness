@@ -185,7 +185,8 @@ def make_app(engine: Engine) -> web.Application:
 
     @routes.get("/api/calendar")
     async def calendar(_: web.Request) -> web.Response:
-        return j({"status": engine.calendar_status(),
+        feed = getattr(engine,'calendar_feed',None)
+        return j({"status": engine.calendar_status(), "refresh":feed.diagnostics() if feed else None,
                   "symbols": {symbol: engine.calendar_risk(symbol) for symbol in s.symbols}})
 
     @routes.get("/api/order-book/{symbol}")

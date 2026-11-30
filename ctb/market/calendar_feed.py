@@ -5,6 +5,7 @@ import asyncio
 import email.utils
 import json
 import math
+import re
 from pathlib import Path
 import time
 
@@ -25,6 +26,7 @@ class CalendarFeed:
         self._lock = asyncio.Lock()
         self._schedule_loaded = False
         self._last_attempt_at = 0.
+        self._last_result = None
         self.retry_path = cache_path.with_suffix(cache_path.suffix+".retry.json")
 
     @staticmethod
@@ -51,6 +53,9 @@ class CalendarFeed:
                     for v in (attempt, deadline)) or attempt < 0 or deadline < attempt+REFRESH_S):
                 raise ValueError("invalid retry state")
             self._last_attempt_at = attempt
+            code=state.get('last_result')
+            if isinstance(code,str) and re.fullmatch(r'ok|started|invalid_payload|network_error|http_[1-5]\d\d',code):
+                self._last_result=code
             self.next_refresh_at = max(self.next_refresh_at, deadline)
         except (OSError, ValueError, TypeError, KeyError) as exc:
             self.calendar.cache_error = f"calendar retry state rejected: {exc}"
@@ -59,11 +64,15 @@ class CalendarFeed:
     def _save_schedule(self) -> bool:
         try:
             self._write_json(self.retry_path, {"version": 1, "last_attempt_at": self._last_attempt_at,
-                                             "next_refresh_at": self.next_refresh_at})
+                                              "next_refresh_at": self.next_refresh_at,"last_result":self._last_result})
             return True
         except OSError as exc:
             self.calendar.cache_error = f"calendar retry state not persisted: {exc}"
             return False
+
+    def diagnostics(self):
+        return {'last_attempt_at':self._last_attempt_at or None,'next_refresh_at':self.next_refresh_at or None,
+                'last_result':self._last_result}
 
     def load_cache(self, *, now: float) -> bool:
         self._load_schedule(now)
@@ -89,6 +98,7 @@ class CalendarFeed:
                 return False
             self.next_refresh_at = started+REFRESH_S
             self._last_attempt_at = started
+            self._last_result = 'started'
             if not self._save_schedule():
                 self.calendar.last_error = "calendar fetch postponed: retry deadline cannot be persisted"
                 self.on_change()
@@ -121,6 +131,7 @@ class CalendarFeed:
                     snapshot = parse_weekly(json.loads(content), fetched_at=finished)
                     self.calendar.install(snapshot, now=finished)
                 self.calendar.last_error = None
+                self._last_result = 'ok'
                 self._failures = 0
                 self.next_refresh_at = max(self.next_refresh_at, finished+REFRESH_S)
                 try:
@@ -132,6 +143,8 @@ class CalendarFeed:
                 self.on_change()
                 return True
             except (aiohttp.ClientError, OSError, ValueError, TypeError, asyncio.TimeoutError) as exc:
+                self._last_result = (f'http_{exc.status}' if isinstance(exc,aiohttp.ClientResponseError) else
+                                     'invalid_payload' if isinstance(exc,(ValueError,TypeError)) else 'network_error')
                 self.calendar.last_error = f"calendar fetch failed: {type(exc).__name__}: {exc}"
                 self._failures += 1
                 backoff = REFRESH_S*min(4, 2**min(self._failures-1, 2))
