@@ -240,7 +240,7 @@ def flow_score(state: dict[str, Any]) -> float | None:
 
 def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[str, Any] | None = None, include_news: bool = True,
                 models: Any = None, costs: dict[str, Any] | None = None,
-                calendar_risk: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]] | None:
+                calendar_risk: dict[str, Any] | None = None, news_asof: float | None = None) -> tuple[dict[str, Any], dict[str, Any]] | None:
     """Return (kairos_state, meta). meta holds numbers the policy/labeler need (not sent)."""
     st = store[symbol]
     dec = st.closed_bars(s.decision_tf)
@@ -350,7 +350,7 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
         state["cross_market"] = cross
 
     if include_news:
-        now = time.time()
+        now = time.time() if news_asof is None else news_asof
         rel = selected_news(store,symbol,now=now)
         if rel:
             state["recent_headlines"] = [

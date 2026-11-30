@@ -75,6 +75,11 @@ def test_watchlist_screen_and_primary_jev_http_share_the_same_asof_selection(tmp
                             engine_mod.datetime.fromtimestamp(h['published_ts'],engine_mod.timezone.utc).isoformat()) for h in symbol_rows[:3]]
                 saved=e.db.query('SELECT state_json FROM decisions WHERE probe IS NULL ORDER BY id')
                 assert len(saved)==3 and saved[1]['state_json']['recent_headlines']==received[1]['recent_headlines']
+                receipts=e.db.query('SELECT news_comparison_json FROM decisions ORDER BY id')
+                assert [r['id'] for r in receipts[0]['news_comparison_json']['world']]==['3','2','1']
+                assert receipts[0]['news_comparison_json']['manual'] is True
+                assert all(x['news_comparison_json'] is None for x in receipts[1:])
+                assert all('news_comparison' not in state for state in received)
                 assert not e.db.query('SELECT * FROM trades')
         finally: e.db.conn.close()
     asyncio.run(run())

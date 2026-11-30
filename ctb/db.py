@@ -195,7 +195,7 @@ TRADE_COLUMNS = {
     "tp_fill_check": "TEXT",     # resting take-profit, same check
 }
 
-JSON_COLS = {"state_json", "questions_json", "answers_json", "parsed_json", "issues_json", "usage_json",
+JSON_COLS = {"state_json", "questions_json", "answers_json", "parsed_json", "issues_json", "usage_json", "news_comparison_json",
              "model_meta_json", "decision_json", "label_json", "probs_json", "fills_json", "config_json",
              "sizing_json", "events_json", "realism_json", "position_before_json", "proposal_json"}
 
@@ -213,6 +213,8 @@ class DB:
 
     def _migrate(self) -> None:
         cols = {r[1] for r in self.conn.execute("PRAGMA table_info(decisions)")}
+        if 'news_comparison_json' not in cols:
+            self.conn.execute('ALTER TABLE decisions ADD COLUMN news_comparison_json TEXT')
         if "run_id" not in cols:
             self.conn.execute("ALTER TABLE decisions ADD COLUMN run_id INTEGER")
         if "model_provider" not in cols:

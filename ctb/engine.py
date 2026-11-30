@@ -34,7 +34,7 @@ from .market.mt5 import Mt5Feed, close_is_recent, quote_display, MAX_CLOSE_LAG_S
 from .market.context import ContextFeed
 from .market.calendar_feed import CalendarFeed
 from .market.economic_calendar import EconomicCalendar
-from .market.news_selection import selected as selected_news
+from .market.news_selection import compare_selection, selected as selected_news
 from .market.world_intel_news import WorldNews
 from .market.store import MarketStore
 from .models import get as get_model
@@ -614,12 +614,18 @@ class Engine:
         try:
             pos = self.executor.position_summary(symbol) if self.executor else None
             costs = self.costs.outcome_costs(symbol=symbol)
+            news_asof=time.time()
             built = build_state(self.store, symbol, self.s, position=pos, models=self.models, costs=costs,
-                                calendar_risk=self.calendar_risk(symbol))
+                                calendar_risk=self.calendar_risk(symbol),news_asof=news_asof)
             if not built:
                 self._analysis_blocked(symbol, "insufficient_history", "not enough history to build the model state")
                 return None
             state, meta = built
+            if self.store.context.get('news_mode')=='shadow':
+                try:
+                    meta['news_comparison']=compare_selection(self.store,symbol,news_asof,calendar=meta['calendar_risk']) | {'manual':not execute}
+                except Exception:
+                    log.exception('Skipped shadow news measurement')
             if meta.get("testnet_price"):
                 meta["venue_divergence_bp"] = round(10000 * (meta["testnet_price"] / meta["price"] - 1), 1)
             meta["planned_notional"] = self._planned_notional(meta["sl_bp"], meta["price"])
@@ -727,6 +733,8 @@ class Engine:
             "state_json": state, "questions_json": questions, "price": meta["price"],
             "testnet_price": meta.get("testnet_price"), "sl_bp": meta["sl_bp"], "tp_bp": meta["tp_bp"], "horizon_min": meta["horizon_min"],
         }
+        if not probe and 'news_comparison' in meta:
+            row['news_comparison_json']=meta.pop('news_comparison')
         try:
             async with self.kairos_sem:
                 self.emit("event", self.db.event("info", "model_request",

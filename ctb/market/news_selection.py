@@ -1,7 +1,10 @@
 """One read-side selection for the watchlist, Jev and the position supervisor."""
 from __future__ import annotations
 
-from .relevance import candidate_headlines, instrument_profile, relevant_headlines
+from random import Random
+from time import monotonic
+
+from .relevance import INDEX_NEWS, candidate_headlines, instrument_profile, relevant_headlines
 from .world_intel_news import categories
 
 
@@ -54,3 +57,27 @@ def dashboard(store,now):
                 row['reasons'][sym]=n['relevance_reasons']
     return {'mode':mode,'health':health_view(store,now),'watchlist':list(universe),
             'headlines':sorted(all_rows.values(),key=lambda n:(-n['published_ts'],n['id']))}
+
+
+def compare_selection(store, symbol, now, *, calendar):
+    """Freeze both policies before waiting on Jev. Only persisted locally, never in the prompt."""
+    start=monotonic()
+    family=(instrument_profile(symbol,store[symbol].instrument) or {}).get('kind','unknown')
+    if symbol.upper().split('.')[0] in INDEX_NEWS: family='index'
+    def compact(row):
+        return {k:row[k] for k in ('id','title','source','published_ts','first_seen_ts')}
+    legacy=[r for r in store.context.get('news',[]) if r.get('first_seen_ts',now+1)<=now]
+    control=relevant_headlines(legacy,symbol,store[symbol].instrument,now=now)
+    world=selected(store,symbol,now=now,candidate=True)
+    common={}
+    for r in [*legacy,*pool(store,now,crypto(store,symbol))]:
+        if (r.get('published_ts') is not None and 0<=now-r['published_ts']<=21600
+                and r.get('first_seen_ts',now+1)<=now<=r.get('fresh_until',now)):
+            common[(r['title'].casefold(),r['published_ts'])]=r
+    # Sample before routing, including rejected titles; salt by decision/asset, not system or outcome.
+    sample=Random(f'{now}:{symbol}').choice(list(common.values())) if common else None
+    return {'version':1,'as_of':now,'symbol':symbol,'family':family,
+            'legacy':[compact(r) for r in control],'world':[compact(r) for r in world],
+            'sample':compact(sample) if sample else None,'calendar_blocked':calendar.get('blocked'),
+            'health':{k:v['state'] for k,v in health_view(store,now).items()},
+            'latency_ms':round((monotonic()-start)*1000,3)}
