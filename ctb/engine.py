@@ -270,6 +270,7 @@ class Engine:
                 stops_level=safe(instrument.get("trade_stops_level")), freeze_level=safe(instrument.get("trade_freeze_level")),
                 upnl=safe(p.get("profit")), currency=self.executor.account.get("currency"), risk_amount=safe(row["risk_usd"]),
                 initial_sl=safe(row["sl_price"]), initial_tp=safe(row["tp_price"]),
+                broker_revision=self.executor.position_revisions.get(p["ticket"]),
             ))
         return result
 

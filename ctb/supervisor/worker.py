@@ -110,8 +110,6 @@ class PositionSupervisor:
             if value is None:
                 continue
             qt, bid, ask = value
-            if now >= p.deadline_ts and qt < p.deadline_ts:
-                continue
             prev_observation, prev_quote = self._quote_mark.get(trade_id, (float("-inf"), float("-inf")))
             if now-prev_observation < SCAN_SECONDS or qt <= prev_quote:
                 continue

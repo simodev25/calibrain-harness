@@ -83,6 +83,7 @@ def compare_trade(original, analyses, quotes, *, fees, max_gap_s: float = 10) ->
     collisions = Counter(t for t, _, _ in tape)
     last_seen, last_tick, price = opened, opened, None
     pending_close: tuple[float, float] | None = None
+    close_candidate: tuple[float, float] | None = None
     used_extensions: set[str] = set()
 
     def pnl(value):
@@ -94,6 +95,10 @@ def compare_trade(original, analyses, quotes, *, fees, max_gap_s: float = 10) ->
             high[name] = max(high.get(name, pnl(value)), pnl(value))
 
     for t, kind, row in tape:
+        if close_candidate and t > close_candidate[0]:
+            if "shadow" not in exits:
+                exit_policy("shadow", *close_candidate, "supervisor_close")
+            close_candidate = None
         if len(exits) == 2:
             break
         if collisions[t] > 1 and "shadow" not in exits:
@@ -111,6 +116,8 @@ def compare_trade(original, analyses, quotes, *, fees, max_gap_s: float = 10) ->
                 if comparable:
                     high[name] = max(high.get(name, pnl(entry)), pnl(price))
                 cause = "sl" if (price-stop)*direction <= 0 else "tp" if (target-price)*direction <= 0 else None
+                if name == "shadow" and cause and close_candidate and t == close_candidate[0]:
+                    return result("ambiguous_order")
                 if t >= deadline:
                     exit_policy(name, observed, price, "deadline")
                 elif cause:
@@ -118,7 +125,8 @@ def compare_trade(original, analyses, quotes, *, fees, max_gap_s: float = 10) ->
             if pending_close and "shadow" not in exits and t > pending_close[0]:
                 # A hypothetical close needs a quote available after completion.
                 if observed < pending_close[1]:
-                    exit_policy("shadow", observed, price, "supervisor_close")
+                    # Other ticks may have triggered a native exit before this quote was observed.
+                    close_candidate = (observed, price)
                 else:
                     skipped += 1
                 pending_close = None
@@ -128,7 +136,7 @@ def compare_trade(original, analyses, quotes, *, fees, max_gap_s: float = 10) ->
             except ValueError:
                 skipped += 1
                 continue
-            if p.action == "close":
+            if p.action == "close" and close_candidate is None:
                 if pending_close is None or t >= pending_close[1]:
                     pending_close = (t, min(row["expires_at"], deadline))
             elif p.action == "adjust":
@@ -148,6 +156,8 @@ def compare_trade(original, analyses, quotes, *, fees, max_gap_s: float = 10) ->
                 if extended:
                     tp_extensions += 1
                     used_extensions.update(p.evidence_ids)
+    if close_candidate and "shadow" not in exits:
+        exit_policy("shadow", *close_candidate, "supervisor_close")
     if len(exits) < 2:
         # When coverage ends before the deadline, the terminal interval is not reconstructed.
         return result("incomplete_quote_path")

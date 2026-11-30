@@ -3,6 +3,7 @@ import asyncio
 import json
 from pathlib import Path
 import sys
+import time
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -19,9 +20,12 @@ from test_supervisor_routes import app_fixture, FixtureClient
 
 async def check(browser, width, height, base):
     engine, trade_id = app_fixture(base)
-    now = 1101
+    now = time.time()
+    engine.executor.last_sync = engine.store["TEST"].last_update = now
+    engine.db.update("trades", trade_id, {"opened_ts": now-100, "deadline_ts": now+600})
     calls, writes, errors, remote, broker = [], [], [], [], []
     releases = []
+    finish_stop = asyncio.Event()
 
     async def never_call(*args, **kwargs):
         broker.append(args)
@@ -44,6 +48,7 @@ async def check(browser, width, height, base):
     engine.mcp.error, engine.mcp.tools, engine.mcp.call = None, set(), never_call
     async def fixture_halt(reason):
         engine.executor.halted_reason = reason
+        await finish_stop.wait()
         return {"ok":True, "unresolved":[]}
     engine.executor.kill = fixture_halt
     saved = []
@@ -113,7 +118,24 @@ async def check(browser, width, height, base):
                 assert not await panel.get_by_role("button", name="Apply recommendation").count()
                 assert (engine.s.model_id, engine.s.trading_enabled) == prior
                 await panel.get_by_role("button", name="Hide history").click()
+                expires_sent = asyncio.Event()
+
+                async def short_expiry(route):
+                    response = await route.fetch()
+                    data = await response.json()
+                    data["positions"][0]["latest"].update(expires_at=time.time()+1.5, reason="Short-lived review")
+                    await route.fulfill(response=response, json=data)
+                    expires_sent.set()
+
+                await page.route("**/api/supervisor", short_expiry)
+                await asyncio.wait_for(expires_sent.wait(), timeout=8)
+                await expect(panel.get_by_text("Short-lived review", exact=True)).to_be_visible(timeout=1_000)
+                await expect(panel.get_by_text("No longer current", exact=True)).to_be_visible(timeout=2_500)
+                await expect(panel.get_by_text("Short-lived review", exact=True)).not_to_be_visible()
+                await page.unroute("**/api/supervisor", short_expiry)
+
                 captured, deliver = asyncio.Event(), asyncio.Event()
+                other_ready = asyncio.Event()
 
                 async def hold_live_get(route):
                     if captured.is_set():
@@ -127,13 +149,38 @@ async def check(browser, width, height, base):
 
                 await page.route("**/api/supervisor", hold_live_get)
                 await asyncio.wait_for(captured.wait(), timeout=8)
+                other = await context.new_page()
+                other.on("pageerror", lambda e: errors.append(str(e)))
+
+                async def hold_other_get(route):
+                    if other_ready.is_set():
+                        await route.fallback()
+                        return
+                    response = await route.fetch()
+                    assert (await response.json())["positions"][0]["latest"]["current"]
+                    other_ready.set()
+                    await deliver.wait()
+                    await route.fulfill(response=response, headers={**response.headers, "x-test-delayed-other":"yes"})
+
+                await other.route("**/api/supervisor", hold_other_get)
+                await other.goto(origin)
+                await expect(other.locator(".statusline")).to_contain_text("Stream live")
+                await other.get_by_role("navigation", name="Screens").get_by_role("button", name="Trades", exact=True).click()
+                await asyncio.wait_for(other_ready.wait(), timeout=8)
                 page.once("dialog", lambda dialog: dialog.accept())
+                other_panel = other.locator(".supervisor-panel")
                 async with page.expect_response(lambda r: r.url.endswith("/api/kill")) as stop:
                     await page.get_by_role("button", name="Stop all", exact=True).click()
+                    await expect(other_panel.get_by_text("Stop all in progress. Reviews cleared.")).to_be_visible(timeout=2_000)
+                    assert engine.executor.halted_reason
+                    finish_stop.set()
                 assert (await stop.value).ok and engine.executor.halted_reason
-                async with page.expect_response(lambda r: r.headers.get("x-test-delayed") == "yes"):
+                async with (page.expect_response(lambda r: r.headers.get("x-test-delayed") == "yes"),
+                            other.expect_response(lambda r: r.headers.get("x-test-delayed-other") == "yes")):
                     deliver.set()
                 await expect(panel.get_by_text("Protect synthetic gains", exact=True)).not_to_be_visible(timeout=2_000)
+                await expect(other_panel.get_by_text("No eligible open bot positions.")).to_be_visible(timeout=3_000)
+                await expect(other_panel.get_by_text("Protect synthetic gains", exact=True)).not_to_be_visible()
             await context.close()
         assert not (broker or remote or errors), {"broker":broker, "remote":remote, "errors":errors}
         assert writes == [
@@ -147,6 +194,7 @@ async def check(browser, width, height, base):
                 "remote_requests":len(remote), "js_errors":len(errors), "settings_writes":len(saved),
                 "fake_stop_all":True}
     finally:
+        finish_stop.set()
         await worker.stop()
         engine.db.conn.close()
 

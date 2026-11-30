@@ -42,12 +42,27 @@ export function SupervisorSettings({ status, draft, busy, onChange, onSave }: {
   </>;
 }
 
-export function SupervisorRecommendation({ row, history = false }: { row: SupervisorAnalysis; history?: boolean }) {
+export function SupervisorRecommendation({ row, history = false, allowCurrent = true }: {
+  row: SupervisorAnalysis; history?: boolean; allowCurrent?: boolean;
+}) {
+  const [, refresh] = useState(0);
+  const expiresAt = row.expires_at != null && Number.isFinite(row.expires_at) ? row.expires_at * 1000 : 0;
+  const current = allowCurrent && !!row.current && Date.now() < expiresAt;
+  useEffect(() => {
+    if (history || !current) return;
+    const delay = Math.ceil(expiresAt - Date.now());
+    if (delay <= 0) {
+      refresh(n => n + 1); // It expired after this render but before the effect ran.
+      return;
+    }
+    const timer = setTimeout(() => refresh(n => n + 1), delay);
+    return () => clearTimeout(timer);
+  }, [current, expiresAt, history]);
+  const show = history || current;
   const label = row.status === "accepted"
-    ? row.current || history ? labels[row.proposal?.action ?? "hold"] : "No longer current"
+    ? show ? labels[row.proposal?.action ?? "hold"] : "No longer current"
     : ({ pending: "Analysis pending", abstain: "Abstained", stale: "No longer current", invalid: "Invalid proposal",
          error: "Analysis error", cancelled: "Cancelled" })[row.status];
-  const show = row.current || history;
   const showLevels = show && row.proposal?.action === "adjust";
   return <div>
     <strong>{label}</strong> <span className="muted">{row.model_id}</span>
@@ -63,27 +78,31 @@ export function SupervisorRecommendation({ row, history = false }: { row: Superv
   </div>;
 }
 
-export function SupervisorPositionRow({ position, onHistory }: {
-  position: SupervisorPosition; onHistory: (id: number) => void;
+export function SupervisorPositionRow({ position, onHistory, allowCurrent }: {
+  position: SupervisorPosition; onHistory: (id: number) => void; allowCurrent: boolean;
 }) {
   return <li className="supervisor-position">
     <div><strong>{position.symbol}</strong> <span className="muted">#{position.ticket}</span>
       <div>Current broker P&amp;L: {position.upnl == null || !position.currency ? "Unavailable" :
         `${fmt(position.upnl)} ${position.currency}`}</div>
     </div>
-    {position.latest ? <SupervisorRecommendation row={position.latest} /> : <div className="muted">No review yet</div>}
+    {position.latest ? <SupervisorRecommendation row={position.latest} allowCurrent={allowCurrent} /> :
+      <div className="muted">No review yet</div>}
     <button type="button" className="btn sm" onClick={() => onHistory(position.trade_id)}>History</button>
   </li>;
 }
 
 export function PositionSupervisorPanel({ marketId }: { marketId: string | null }) {
   const stop = useStore(s => s.stopAll);
+  const stream = useStore(s => s.stopAllStream);
   // Remount on stop and account changes to discard both rendered and pending recommendations.
-  return <SupervisorSession key={JSON.stringify([marketId, stop.revision, stop.pending])}
-    marketId={marketId} stopped={stop.pending} />;
+  return <SupervisorSession key={JSON.stringify([marketId, stop, stream])}
+    marketId={marketId} stopped={stop.pending || stream.pending === true} allowCurrent={stream.pending === false} />;
 }
 
-function SupervisorSession({ marketId, stopped }: { marketId: string | null; stopped: boolean }) {
+function SupervisorSession({ marketId, stopped, allowCurrent }: {
+  marketId: string | null; stopped: boolean; allowCurrent: boolean;
+}) {
   const [status, setStatus] = useState<SupervisorStatus | null>(null);
   const [draft, setDraft] = useState<SupervisorSettingsData | null>(null);
   const [fault, setFault] = useState("");
@@ -94,7 +113,10 @@ function SupervisorSession({ marketId, stopped }: { marketId: string | null; sto
   const [historyFault, setHistoryFault] = useState("");
   const [historyBusy, setHistoryBusy] = useState(false);
   const saving = useRef(false);
-  const scope = () => JSON.stringify([getState().ov?.settings?.market_id, getState().stopAll]);
+  const scope = () => {
+    const { ov, stopAll, stopAllStream } = getState();
+    return JSON.stringify([ov?.settings?.market_id, stopAll, stopAllStream]);
+  };
   const settingsGate = useRef(createRequestGate(scope));
   const historyGate = useRef(createRequestGate(scope));
 
@@ -161,7 +183,7 @@ function SupervisorSession({ marketId, stopped }: { marketId: string | null; sto
       {saveFault && <p role="alert">{saveFault}</p>}
       {status && (status.positions.length ?
         <ul className="supervisor-positions">{status.positions.map(p =>
-          <SupervisorPositionRow key={p.trade_id} position={p} onHistory={openHistory}/>)}</ul> :
+           <SupervisorPositionRow key={p.trade_id} position={p} onHistory={openHistory} allowCurrent={allowCurrent}/>)}</ul> :
         <p className="muted">No eligible open bot positions.</p>)}
       {historyId !== null && <section className="supervisor-history" aria-label="Supervisor history">
         <strong>History · trade #{historyId}</strong>{" "}

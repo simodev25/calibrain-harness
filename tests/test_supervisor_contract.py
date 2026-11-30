@@ -85,3 +85,17 @@ def test_calendar_refresh_without_new_fact_cannot_extend_tp_again():
     b = validate_proposal(parse_proposal(raw(tp=126, evidence_ids=[second_id])), refreshed, p,
                           now=1101, previously_used_extension_ids=frozenset([first_id]))
     assert b.status == "invalid"
+
+
+@pytest.mark.parametrize("blocked", [False, True])
+def test_same_calendar_state_in_log_and_snapshot_does_not_count_twice(blocked):
+    p = snapshot()
+    base = dict(now=1100, decision=None, bars=[], headlines=[])
+    log = build_dossier(p, **base, events=[{"at":1060,"kind":"calendar_risk","code":"blocked" if blocked else "clear"}],
+                       calendar=None)
+    snapshot_only = build_dossier(p, **base, events=[], calendar={"at":1090,"blocked":blocked})
+    a, b = log.evidence[0].id, snapshot_only.evidence[0].id
+    assert validate_proposal(parse_proposal(raw(tp=125,evidence_ids=[a])), log, p, now=1101).status == "accepted"
+    result = validate_proposal(parse_proposal(raw(tp=126,evidence_ids=[b])), snapshot_only, p, now=1101,
+                               previously_used_extension_ids=frozenset({a}))
+    assert result.status == "invalid"

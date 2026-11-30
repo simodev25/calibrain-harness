@@ -27,6 +27,7 @@ export type State = {
   modal: { kind: "decision" | "state" | "keys" | "help" | "tf" | "universe" | "strategy" | "config"; data?: any } | null;
   cmdHint: string | null;
   stopAll: { revision: number; pending: boolean };
+  stopAllStream: { revision: number; pending: boolean | null };
   rev: { trades: number; events: number; eval: number };
 };
 
@@ -35,6 +36,7 @@ let state: State = {
   symbol: null, tf: "5", view: "mon", ticks: {}, book: null,
   socket: { connected: false, lastMsg: 0, latencyMs: null, msgs: 0 }, modal: null, cmdHint: null,
   stopAll: { revision: 0, pending: false },
+  stopAllStream: { revision: 0, pending: null },
   rev: { trades: 0, events: 0, eval: 0 },
 };
 const listeners = new Set<() => void>();

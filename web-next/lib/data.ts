@@ -139,6 +139,9 @@ export function connectSocket() {
       setState((s) => ({ socket: { ...s.socket, lastMsg: now, msgs: s.socket.msgs + 1 } }));
       const kind: string = msg.kind;
       if (kind === "account") setState((s) => (s.ov ? { ov: { ...s.ov, account: msg.data } } : {}));
+      else if (kind === "stop_all" && typeof msg.data?.pending === "boolean") {
+        setState(s => ({ stopAllStream: { revision: s.stopAllStream.revision + 1, pending: msg.data.pending } }));
+      }
       else if (kind === "decision" || kind === "probe" || kind === "labels") soon("dec", loadDecisions);
       else if (kind === "trade") {
         handleTradeEntry(msg.data, getState().ov?.settings.market_id ?? null);
@@ -149,7 +152,8 @@ export function connectSocket() {
       else if (kind === "event") setState((s) => ({ rev: { ...s.rev, events: s.rev.events + 1 } }));
     };
     ws.onclose = () => {
-      setState((s) => ({ socket: { ...s.socket, connected: false } }));
+      setState(s => ({ socket: { ...s.socket, connected: false },
+        stopAllStream: { revision: s.stopAllStream.revision + 1, pending: null } }));
       setTimeout(open, retry);
       retry = Math.min(retry * 2, 8000);
     };

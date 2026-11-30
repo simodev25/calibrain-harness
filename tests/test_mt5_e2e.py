@@ -87,6 +87,9 @@ def test_http_decision_to_protected_mt5_trade_close_and_label(tmp_path, monkeypa
                     assert audit["submissions"] == [], "Warmup/startup must never trade"
                     assert not model_requests, "Warmup must never spend model budget"
                     async with client.ws_connect("/ws") as ws:
+                        assert await asyncio.wait_for(ws.receive_json(), 2) == {
+                            "kind": "stop_all", "data": {"pending": False},
+                        }
                         market = await asyncio.wait_for(ws.receive_json(), 10)
                         assert market["kind"] == "market"
                         enabled = await client.post("/api/trading", json={"enabled": True})

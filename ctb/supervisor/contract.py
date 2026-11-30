@@ -58,10 +58,11 @@ class PositionSnapshot:
     risk_amount: float | None = None
     initial_sl: float | None = None
     initial_tp: float | None = None
+    broker_revision: int | None = None
 
     def fingerprint(self) -> tuple:
         return (self.market_id, self.trade_id, self.ticket, self.symbol, self.side, self.qty,
-                self.opened_ts, self.deadline_ts, self.entry, self.sl, self.tp)
+                self.opened_ts, self.deadline_ts, self.entry, self.sl, self.tp, self.broker_revision)
 
     def fresh(self, now: float) -> bool:
         return (self.side in ("long", "short") and positive(self.bid) and positive(self.ask)

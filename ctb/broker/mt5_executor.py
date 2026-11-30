@@ -27,6 +27,8 @@ class Mt5Executor:
         self.s, self.db, self.client, self.emit = settings, db, client, emit
         self.wallet, self.account = {}, {}
         self.positions, self.open_orders = [], []
+        self.position_revisions: dict[int, int] = {}
+        self._position_revision = 0
         self.instruments = {}
         self.sync_error = "MT5 account not synchronized"
         self.halted_reason = None
@@ -86,6 +88,7 @@ class Mt5Executor:
                 if market != self.s.market_id:
                     raise RuntimeError("MT5 account identity changed; entries halted")
                 positions = await self.client.call("positions")
+                self._track_position_revisions(positions)
                 self.account, self.positions = account, positions
                 self.wallet = {"equity": account["equity"], "balance": account["balance"],
                                "available": account["free_margin"], "unrealized_pnl": account["profit"],
@@ -93,8 +96,20 @@ class Mt5Executor:
                 self.sync_error, self.last_sync = None, time.time()
                 await self._reconcile()
             except Exception as exc:
+                self.position_revisions.clear()
                 self.sync_error = str(exc)
                 self.s.trading_enabled = False
+
+    def _track_position_revisions(self, positions):
+        fields = ("identifier", "symbol", "type", "volume", "price_open", "sl", "tp")
+        signature = lambda p: tuple(p.get(k) for k in fields)
+        before = {p["ticket"]: signature(p) for p in self.positions if p.get("owned") is True}
+        self._position_revision += 1
+        self.position_revisions = {
+            p["ticket"]: self.position_revisions.get(p["ticket"], self._position_revision)
+            if before.get(p["ticket"]) == signature(p) else self._position_revision
+            for p in positions if p.get("owned") is True
+        }
 
     async def _reconcile(self):
         rows = self.active()

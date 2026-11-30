@@ -83,6 +83,42 @@ def test_history_is_paged_and_market_scoped(tmp_path):
     asyncio.run(run())
 
 
+def test_stop_all_broadcasts_to_existing_and_new_websockets(tmp_path):
+    async def run():
+        engine, _ = app_fixture(tmp_path)
+        release = asyncio.Event()
+
+        async def fake_kill(reason):
+            engine.executor.halted_reason = reason
+            await release.wait()
+            return {"ok": True, "unresolved": []}
+
+        async def stop_state(ws):
+            async with asyncio.timeout(2):
+                while (message := await ws.receive_json())["kind"] != "stop_all":
+                    pass
+                return message["data"]["pending"]
+
+        engine.executor.kill = fake_kill
+        async with TestClient(TestServer(make_app(engine))) as http:
+            async with http.ws_connect("/ws") as existing:
+                assert await stop_state(existing) is False
+                request = asyncio.create_task(http.post("/api/kill", json={}))
+                try:
+                    assert await stop_state(existing) is True
+                    async with http.ws_connect("/ws") as new:
+                        assert await stop_state(new) is True
+                        release.set()
+                        assert (await request).ok
+                        assert await stop_state(existing) is False
+                        assert await stop_state(new) is False
+                finally:
+                    release.set()
+                    await request
+        engine.db.conn.close()
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("body,clock,expected", [
     ({"action":"sell", "volume":10}, 1101, "invalid"),
     ({"action":"hold","sl":None,"tp":None,"reason":"Hold for now","evidence_ids":[]}, 1300, "stale"),

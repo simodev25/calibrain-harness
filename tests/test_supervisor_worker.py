@@ -2,10 +2,12 @@ import asyncio
 from dataclasses import replace
 import hashlib
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 
 from ctb.config import Settings
+from ctb.broker import mt5_executor
 from ctb.db import DB
 from ctb.engine import Engine
 from ctb.supervisor.context import build_dossier
@@ -159,7 +161,8 @@ def engine_fixture(tmp_path):
     native = {"owned":True, "ticket":7, "identifier":7, "volume":.1, "type":0, "symbol":"TEST",
               "price_open":100, "sl":104, "tp":120, "profit":10}
     account = {"mode":"demo", "account_id":"Demo:9", "currency":"EUR"}
-    engine.executor = SimpleNamespace(account=account, positions=[native], sync_error=None, halted_reason=None, last_sync=1100)
+    engine.executor = SimpleNamespace(account=account, positions=[native], position_revisions={7: 1},
+                                      sync_error=None, halted_reason=None, last_sync=1100)
     engine.mcp = SimpleNamespace(connected=True)
     engine.store.context.update(market_id=market, broker_account=account)
     engine.store.ws_connected = True
@@ -293,4 +296,65 @@ def test_worker_captures_one_bounded_terminal_quote_after_deadline(tmp_path):
         assert [q["quote_ts"] for q in w.journal.quote_path("mt5:fixture", 8)] == [1100, 1105]
         await w.stop()
         db.conn.close()
+    asyncio.run(run())
+
+
+def test_terminal_grace_keeps_late_observation_of_predeadline_stop(tmp_path):
+    async def run():
+        db = open_db(tmp_path)
+        state = world()
+        state["positions"] = [snapshot(opened_ts=1098, deadline_ts=1109.8)]
+        w = worker(db, client=None, world=state)
+        try:
+            w.configure(SupervisorConfig(True, "fixture/a"))
+            for now, quote in ((1100,(1100,100,101)), (1105,(1105,104,105)),
+                               (1110,(1109.7,94,95)), (1115,(1114,104,105))):
+                state.update(now=now, quote=quote)
+                await w.step()
+            rows = w.journal.quote_path("mt5:fixture", 8)
+            assert [(r["quote_ts"], r["bid"]) for r in rows] == [(1100,100), (1105,104), (1109.7,94), (1114,104)]
+        finally:
+            await w.stop()
+            db.conn.close()
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("sl_during,expected", [(105, "stale"), (104, "accepted")])
+def test_review_observes_broker_reconciliation_cycle_between_worker_reads(tmp_path, sl_during, expected):
+    async def run():
+        engine, trade_id, native = engine_fixture(tmp_path)
+        calls = []
+        snapshots = iter([{"sl":104,"profit":10}, {"sl":sl_during,"profit":9}, {"sl":104,"profit":8}])
+        class FakeBroker:
+            connected = True
+            async def call(self, method, *_):
+                calls.append(method)
+                if method == "account":
+                    return {"mode":"demo","account_id":"Demo:9","currency":"EUR",
+                            "equity":1000,"balance":990,"free_margin":900,"profit":10,"margin":100}
+                assert method == "positions", "Only fake read operations permitted"
+                return [{**native, **next(snapshots)}]
+        broker = FakeBroker()
+        engine.mcp = broker
+        ex = engine.executor = mt5_executor.Mt5Executor(engine.s, engine.db, broker, engine.emit)
+        w = engine.supervisor
+        w.client, w.clock = Model(), lambda: 1101
+        try:
+            with patch.object(mt5_executor, "time", SimpleNamespace(time=lambda:1101)):
+                await ex.sync()
+                w.configure(SupervisorConfig(True, "fixture/a"))
+                await dispatch(w)
+                assert len(w.client.calls) == 1
+                await ex.sync()
+                assert ex.positions[0]["sl"] == sl_during
+                await ex.sync()
+                assert ex.positions[0]["sl"] == 104 and not ex.sync_error
+                w.client.release.set()
+                await w._task
+                row = w.view()["positions"][0]["latest"]
+                assert row["status"] == expected and row["current"] is (expected == "accepted")
+                assert calls == ["account","positions"]*3
+        finally:
+            await w.stop()
+            engine.db.conn.close()
     asyncio.run(run())

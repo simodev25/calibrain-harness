@@ -51,9 +51,14 @@ def build_dossier(snapshot: PositionSnapshot, *, now: float, decision, bars, eve
     items, missing = [], []
 
     def add(kind, at, data):
-        # A fetch or a repeated log of the same calendar state is not new evidence.
-        identity_at = None if kind in ("calendar", "calendar_risk") else at
-        fingerprint = json.dumps([kind, identity_at, data], sort_keys=True, ensure_ascii=True, allow_nan=False)
+        # Refreshes and equivalent log/snapshot facts share a single evidence ID.
+        identity = [kind, at, data]
+        if kind == "calendar":
+            identity[1] = None
+        elif kind == "calendar_risk":
+            identity = (["calendar", None, {"blocked": data["code"] == "blocked"}]
+                        if data["code"] in ("blocked", "clear") else [kind, None, data])
+        fingerprint = json.dumps(identity, sort_keys=True, ensure_ascii=True, allow_nan=False)
         ident = hashlib.sha256(fingerprint.encode()).hexdigest()[:24]
         items.append(EvidenceItem(ident, kind, at, data))
 
@@ -92,4 +97,5 @@ def build_dossier(snapshot: PositionSnapshot, *, now: float, decision, bars, eve
             missing.append(label)
     if not (isinstance(decision, dict) and any("cost_bp" in v.fields for v in items)):
         missing.append("costs")
-    return Dossier(1, now, snapshot, tuple(sorted({v.id: v for v in items}.values(), key=lambda v: v.at)), tuple(missing))
+    unique = {v.id: v for v in sorted(items, key=lambda v: v.at)}
+    return Dossier(1, now, snapshot, tuple(sorted(unique.values(), key=lambda v: v.at)), tuple(missing))

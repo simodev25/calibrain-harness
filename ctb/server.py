@@ -101,6 +101,7 @@ def make_app(engine: Engine) -> web.Application:
     app = web.Application(middlewares=[dev_cors, same_origin_only])
     routes = web.RouteTableDef()
     open_sockets: set[web.WebSocketResponse] = set()
+    stops_in_progress = 0
     depth = Mt5Depth(s)
 
     def mt5_status() -> dict:
@@ -409,7 +410,9 @@ def make_app(engine: Engine) -> web.Application:
     def supervisor_view() -> dict:
         observer = engine.supervisor
         client = observer.client
-        return {**observer.view(), "configured": bool(client and client.configured),
+        view = observer.view()
+        return {**view, "positions": [] if stops_in_progress else view["positions"],
+                "configured": bool(client and client.configured),
                 "models": [asdict(m) for m in client.catalogue] if client else []}
 
     @routes.get("/api/supervisor")
@@ -458,7 +461,7 @@ def make_app(engine: Engine) -> web.Application:
             return j({"error": "Invalid supervisor history cursor"}, 400)
         observer = engine.supervisor
         market = observer.scope(observer.clock())
-        if not market or not engine.db.one("SELECT id FROM trades WHERE id=? AND market_id=? AND venue='mt5' "
+        if stops_in_progress or not market or not engine.db.one("SELECT id FROM trades WHERE id=? AND market_id=? AND venue='mt5' "
                                           "AND broker_ticket IS NOT NULL AND broker_position_id IS NOT NULL",
                                           (trade_id, market)):
             return j({"error": "Trade unavailable for this account"}, 404)
@@ -495,9 +498,16 @@ def make_app(engine: Engine) -> web.Application:
 
     @routes.post("/api/kill")
     async def kill(_: web.Request) -> web.Response:
-        result = await engine.executor.kill("dashboard kill switch") if engine.executor else {"ok": False, "unresolved": ["MT5 unavailable"]}
-        s.trading_enabled = False
-        return j({"killed": True, "result": result})
+        nonlocal stops_in_progress
+        stops_in_progress += 1
+        engine.emit("stop_all", {"pending": True})
+        try:
+            result = await engine.executor.kill("dashboard kill switch") if engine.executor else {"ok": False, "unresolved": ["MT5 unavailable"]}
+            s.trading_enabled = False
+            return j({"killed": True, "result": result})
+        finally:
+            stops_in_progress -= 1
+            engine.emit("stop_all", {"pending": bool(stops_in_progress)})
 
     @routes.post("/api/decide")
     async def decide_now(req: web.Request) -> web.Response:
@@ -816,6 +826,7 @@ def make_app(engine: Engine) -> web.Application:
         await ws.prepare(req)
         open_sockets.add(ws)
         q: asyncio.Queue = asyncio.Queue()
+        q.put_nowait(json.dumps({"kind": "stop_all", "data": {"pending": bool(stops_in_progress)}}))
         engine.subscribers.add(q)
         watch = {"symbol": s.symbols[0], "tf": "5"}
 

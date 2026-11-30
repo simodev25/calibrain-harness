@@ -118,3 +118,20 @@ def test_between_scan_deadline_requires_a_bounded_terminal_observation(next_at, 
     assert result.status == expected
     if expected == "estimated":
         assert (result.shadow.reason, result.shadow.at, result.shadow.price) == ("deadline", 21, 107)
+
+
+@pytest.mark.parametrize("native_at", [109, 110, 110.5])
+def test_delayed_close_candidate_is_ordered_against_subsequent_native_ticks(native_at):
+    path = quotes((103, 104), (110, 104), (111, 94))
+    path[1]["quote_ts"], path[2]["quote_ts"] = 107, native_at
+    review = proposal(106, action="close") | {"captured_at":101, "expires_at":115}
+    result = compare_trade(make_trade(opened_ts=100, deadline_ts=120), [review], path, fees=1)
+    if native_at < 110:
+        assert result.baseline == result.shadow
+        assert result.shadow.reason == "sl" and result.shadow.at == native_at
+    elif native_at == 110:
+        assert result.status == "indeterminate" and result.reason == "ambiguous_order"
+        assert summarize([result])["net_delta"] is None
+    else:
+        assert result.baseline.at == native_at
+        assert result.shadow.reason == "supervisor_close" and result.shadow.at == 110

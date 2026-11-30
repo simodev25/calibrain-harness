@@ -73,6 +73,35 @@ broker fills or counterfactual account-currency P&L. Both limits remain:
 the model qualification is a separate opt-in and unobservable outcomes are
 not counted as gains. No deployment or merge was performed.
 
+### Follow-up regressions
+
+- Replay holds a simulated close until its observed execution time. An
+  earlier native stop still wins; an unresolved tie is indeterminate.
+- The terminal grace window records a newly observed pre-deadline tick before
+  the first post-deadline quote, without extending the trade's deadline.
+- Position fingerprints include broker-observed revisions. A protection
+  change and reversal between worker reads invalidates the review, whereas
+  unrealized P&L changes alone do not.
+- The stop state is sent to existing and newly connected dashboard tabs.
+  Chromium checks cover two delayed responses spanning Stop all, as well
+  as expiry of a displayed recommendation without waiting for another poll.
+  A follow-up review also exercised expiry between render and effect setup.
+- Equivalent calendar snapshots and log entries share an evidence ID, so
+  the same fact cannot justify a second TP extension in another review.
+
+The static export was built outside the running dashboard's asset directory.
+The follow-up passed 516 Python tests, 74 dashboard unit tests, one desktop
+test, and Chromium at both original viewports. Chromium used a temporary
+database, simulated model and Stop all, with zero broker calls or external
+browser requests. The benchmark preview still reports 12 synthetic cases;
+the OpenRouter model remains unqualified until the separate paid benchmark
+is run.
+
+The follow-up does not change audit retention of raw rejected proposal levels
+or scheduled journal pruning while observation is disabled. It does not
+migrate prior experimental calendar log IDs; no qualified model was
+available to generate such history in the deployed catalogue.
+
 ## Local usage
 
 - Open **Trades → Position supervisor**. In the offline milestone the real
