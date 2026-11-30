@@ -111,8 +111,17 @@ Model/broker credentials are stripped from the bridge subprocess environment.
 - RSS titles are routed by instrument, not a global crypto/SEC/ETF flag. Forex
   uses its actual currencies; crypto-wide stories remain crypto-only. Model
   input contains at most three relevant, timestamped titles within six hours.
-  Future/undated titles are excluded. The current feeds are crypto-focused:
+  Future/undated titles are excluded. The legacy RSS feeds are crypto-focused:
   an empty FX list is not proof that no relevant world news exists.
+- `CTB_NEWS_MODE=shadow` shows a **World-Intel watchlist preview** in News while
+  Jev and the supervisor keep the legacy context. The candidate fetches Finance,
+  Energy, Europe and Asia-Pacific according to the watchlist. Source outages
+  and stale copies are shown separately from an empty selection. A selection
+  never substitutes for the economic calendar guard.
+- `world_intel` uses the common per-instrument selection for the main Jev request
+  and the dashboard; `legacy` restores the previous feed. Modes are startup
+  settings. See [field comparison, blind sampling and rollback](docs/superpowers/world-intel-news-verification.md)
+  before promoting from shadow; the report never changes modes itself.
 - The public Forex Factory/Fair Economy current-week JSON calendar is fetched
   at most hourly, with bounded requests and backoff. Offset-aware dates become
   UTC; broker/local clock offsets are not reused. Actual release results and
