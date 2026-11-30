@@ -24,6 +24,10 @@ class WriteUncertain(RuntimeError):
     """The native submission boundary was entered; never automatically retry."""
 
 
+class PortfolioRefused(ValueError):
+    """Last portfolio check failed before entering the native submission boundary."""
+
+
 def row(value: Any) -> dict:
     if hasattr(value, "_asdict"):
         return dict(value._asdict())
@@ -92,7 +96,7 @@ class Mt5Bridge:
                 "hedging": hedging, "currency": a.currency, "balance": a.balance, "equity": a.equity,
                 "profit": a.profit, "margin": a.margin, "free_margin": a.margin_free, "leverage": a.leverage,
                 "can_trade": bool(self.allow_trading and mode == "demo" and hedging and a.trade_allowed and terminal.trade_allowed),
-                "read_only": not self.allow_trading, "connected": True,
+                "read_only": not self.allow_trading, "connected": True, "portfolio_risk_at_send": True,
                 "time_basis": {"timezone": self.clock.zone_name, "server": self.clock.expected_server}}
 
     @locked
@@ -211,12 +215,37 @@ class Mt5Bridge:
         return result
 
     @locked
-    def positions(self) -> list[dict]:
-        self._account()
+    def positions(self, include_stop_risk: bool = False) -> list[dict]:
+        account = self._account()
         values = self.sdk.positions_get()
         if values is None:
             raise RuntimeError("MT5 positions unavailable")
-        return [{**self.clock.normalize_row(row(x)), "owned": x.magic == self.magic and str(getattr(x, "comment", "")).startswith("cb:")} for x in values]
+        positions = [{**self.clock.normalize_row(row(x)), "owned": x.magic == self.magic and str(getattr(x, "comment", "")).startswith("cb:")} for x in values]
+        if include_stop_risk:
+            for p in positions:
+                if p["owned"]:
+                    p["stop_risk_amount"] = self._stop_risk(p)
+                    p["stop_risk_currency"] = account.currency
+            self._account()  # re-check pinned identity after the valuation reads
+        return positions
+
+    def _stop_risk(self, p: dict) -> float:
+        """Larger of loss from fill and remaining equity downside to the native stop."""
+        volume = positive(p["volume"], "position volume")
+        fill, stop = positive(p["price_open"], "entry price"), positive(p["sl"], "native stop")
+        quote = self.quote(p["symbol"])
+        if quote["stale"]:
+            raise ValueError("Cannot value open stop risk with a stale quote")
+        if p["type"] == self.sdk.ORDER_TYPE_BUY and stop < quote["bid"]:
+            start = max(fill, quote["bid"])
+        elif p["type"] == self.sdk.ORDER_TYPE_SELL and stop > quote["ask"]:
+            start = min(fill, quote["ask"])
+        else:
+            raise ValueError("Open stop risk unknown: invalid side or stop already crossed")
+        pnl = self.sdk.order_calc_profit(p["type"], p["symbol"], volume, start, stop)
+        if isinstance(pnl, bool) or not isinstance(pnl, (int, float)) or not math.isfinite(pnl) or pnl >= 0:
+            raise ValueError("Broker cannot value open stop risk in account currency")
+        return -pnl
 
     @locked
     def deals(self, since: float) -> list[dict]:
@@ -262,10 +291,12 @@ class Mt5Bridge:
         return {"volume": volume, "risk_amount": volume*(-loss/minimum), "margin": margin,
                 "currency": account.currency, "entry": entry}
 
-    def _checked_send(self, request: dict):
+    def _checked_send(self, request: dict, *, before_send=None):
         check = self.sdk.order_check(request)
         if check is None or check.retcode != 0:
             raise ValueError(f"MT5 order_check refused: {getattr(check, 'comment', 'no result')}")
+        if before_send is not None:
+            before_send()
         try:
             result = self.sdk.order_send(request)
         except Exception as exc:
@@ -276,9 +307,30 @@ class Mt5Bridge:
             raise WriteUncertain(f"MT5 order refused/uncertain: {result.retcode} {result.comment}")
         return result
 
+    def _check_portfolio(self, expected_lots, risk_currency, budget, cap_pct):
+        try:
+            positions = self.positions(include_stop_risk=True)
+            account = self._account(write=True)
+            if (account.currency != risk_currency or any(not p['owned'] or not p.get('tp') for p in positions)
+                    or {str(p['ticket']): p['volume'] for p in positions} != expected_lots):
+                raise ValueError("Portfolio changed before submission; open risk unknown")
+            total = sum(p['stop_risk_amount'] for p in positions) + positive(budget, 'new risk budget')
+            if total > positive(account.equity, 'equity') * positive(cap_pct, 'open risk cap') / 100:
+                raise ValueError("Portfolio risk cap exceeded at broker")
+        except Exception as exc:
+            # Scoped to this read-only preflight. Never classify order_send errors as safe to retry.
+            raise PortfolioRefused(str(exc)) from exc
+
     @locked
     def place_protected_order(self, symbol: str, side: str, volume: float, stop_loss: float,
-                              take_profit: float, request_id: str, max_risk_amount: float | None = None) -> dict:
+                              take_profit: float, request_id: str, max_risk_amount: float | None = None,
+                              max_open_risk_pct: float | None = None, expected_lots: dict[str, float] | None = None,
+                              risk_currency: str | None = None, executor_manages_emergency_close: bool = False) -> dict:
+        """Submit with native SL/TP. Standalone callers get an immediate native emergency
+        close submission if the broker strips a leg. Only a journaled executor should
+        opt in to managing that close: it receives the actual fill, claims the ticket
+        in SQLite and recovers a lost reply from positions before reading deal history.
+        """
         self._account(write=True)
         if not isinstance(request_id, str) or not request_id or len(request_id) > 100:
             raise ValueError("A bounded request_id is required")
@@ -324,9 +376,16 @@ class Mt5Bridge:
         request = {"action": self.sdk.TRADE_ACTION_DEAL, "symbol": symbol, "volume": volume, "type": typ,
                    "price": entry, "sl": sl, "tp": tp, "deviation": 10, "magic": self.magic,
                    "comment": comment, "type_time": self.sdk.ORDER_TIME_GTC, "type_filling": filling}
-        result = self._checked_send(request)
+        def check_portfolio():
+            if max_open_risk_pct is not None:
+                self._check_portfolio(expected_lots, risk_currency, max_risk_amount, max_open_risk_pct)
+        try:
+            result = self._checked_send(request, before_send=check_portfolio)
+        except PortfolioRefused as exc:
+            return {"status": "not_submitted", "reason": str(exc)}
         found = [p for p in self.positions() if p["owned"] and p["comment"] == comment]
-        if found and (not found[0].get("sl") or not found[0].get("tp")):
+        if (executor_manages_emergency_close is not True and found
+                and (not found[0].get("sl") or not found[0].get("tp"))):
             self.close_position(found[0]["ticket"])
             raise RuntimeError("Broker did not retain protection; emergency close submitted, reconciliation required")
         return {"status": "filled" if found else "submitted", "ticket": found[0]["ticket"] if found else None,

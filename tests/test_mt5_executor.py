@@ -117,6 +117,45 @@ def test_owned_only_kill_does_not_touch_manual_positions(executor):
     asyncio.run(run())
 
 
+def test_kill_reduces_verified_ticket_before_reading_unrelated_broken_history(executor):
+    async def run():
+        sdk = executor.client.sdk
+        executor.s.trading_enabled = True
+        assert (await entry(executor))["ok"]
+        executor.db.insert("trades", {"market_id": executor.s.market_id, "venue": "mt5",
+            "symbol": "OLD.pro", "side": "short", "status": "open", "broker_ticket": 809,
+            "qty": .1, "opened_ts": time.time()-3600})
+        submission_at_history_read = []
+        def broken_history(*args):
+            submission_at_history_read.append(any(r.get('position') == 101 for r in sdk.sent))
+            return None
+        sdk.history_deals_get = broken_history
+        result = await executor.kill("test")
+        assert [r['position'] for r in sdk.sent if 'position' in r] == [101]
+        assert submission_at_history_read and all(submission_at_history_read)
+        assert not result['ok'] and 'OLD.pro' in result['unresolved']
+        assert not executor.s.trading_enabled
+        assert executor.db.one("SELECT realized_pnl FROM trades WHERE broker_ticket=809")["realized_pnl"] is None
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("change", ["account", "missing_positions", "read_only", "impostor"])
+def test_targeted_close_still_requires_fresh_account_and_owned_position(executor, change):
+    async def run():
+        executor.s.trading_enabled = True
+        assert (await entry(executor))["ok"]
+        sdk = executor.client.sdk
+        if change == 'account': sdk.a.login += 1
+        if change == 'missing_positions': sdk.positions_get = lambda: None
+        if change == 'read_only': executor.s.mt5_allow_trading = False
+        if change == 'impostor':
+            sdk.pos[0].identifier += 1
+            sdk.pos[0].comment = 'cb:untracked'
+        assert not await executor.close('EURUSD.pro', 'manual')
+        assert not any('position' in r for r in sdk.sent)
+    asyncio.run(run())
+
+
 def test_closed_profit_comes_from_deals_not_a_guessed_mark(executor):
     async def run():
         executor.s.trading_enabled = True
@@ -156,6 +195,114 @@ def test_portfolio_limits_prevent_writes(executor, cap):
     assert not executor.client.sdk.sent
 
 
+def portfolio(executor, side="long", fill=1.1000, stop=1.0980):
+    sdk = executor.client.sdk
+    # One existing 0.10 lot position whose original allocation in SQLite was 20 EUR.
+    symbol = "GBPUSD.pro"
+    comment = "cb:old_request"
+    sdk.pos.append(NS(ticket=501, identifier=500, magic=executor.client.bridge.magic, comment=comment,
+                      symbol=symbol, volume=.1, type=0 if side == "long" else 1, sl=stop,
+                      tp=1.15 if side == "long" else 1.05, price_open=fill, profit=0, swap=0))
+    sdk.symbol_info = lambda sym: sdk.info if sym in {symbol, "EURUSD.pro"} else None
+    executor.db.insert("trades", {"market_id": executor.s.market_id, "venue": "mt5", "status": "open",
+        "symbol": symbol, "side": side, "broker_ticket": 501, "broker_position_id": 500,
+        "entry_link_id": comment, "qty": .1, "risk_usd": 20., "opened_ts": time.time()-120})
+    executor.s.max_open_risk_pct = 1.
+    executor.s.trading_enabled = True
+    return sdk
+
+
+@pytest.mark.parametrize("side,fill,stop,valuation,allowed", [
+    ("long", 1.1000, 1.0800, "native", False),    # 200 EUR to stop + 50 EUR new budget > 100
+    ("short", 1.1002, 1.1202, "native", False),   # same exposure on the opposite side
+    ("long", 1.0800, 1.0900, "native", False),    # stop locks in profit but risks 100 of current equity
+    ("long", 1.1000, 1.0980, "native", True),     # 20 EUR to stop + 50 EUR <= 100
+    ("short", 1.1002, 1.1022, None, False),       # broker cannot value the existing ticket
+    ("short", 1.1002, 1.1022, 0., False),         # an adverse move returned an unusable zero estimate
+])
+def test_entry_caps_live_portfolio_loss_in_account_currency(executor, side, fill, stop, valuation, allowed):
+    sdk = portfolio(executor, side, fill, stop)
+    calc_profit = sdk.order_calc_profit
+    sdk.order_calc_profit = lambda typ, sym, vol, start, end: (
+        valuation if sym == "GBPUSD.pro" and valuation != "native" else calc_profit(typ, sym, vol, start, end))
+    result = asyncio.run(entry(executor))
+    assert result["ok"] is allowed, result
+    assert len(sdk.sent) == int(allowed)
+    assert executor.db.one("SELECT risk_usd FROM trades WHERE broker_ticket=501")["risk_usd"] == 20.
+
+
+def test_broker_rechecks_widened_stop_immediately_before_send(executor):
+    sdk = portfolio(executor)
+    order_check = sdk.order_check
+    def widen_before_send(request):
+        sdk.pos[0].sl = 1.0800
+        return order_check(request)
+    sdk.order_check = widen_before_send
+    result = asyncio.run(entry(executor))
+    assert not result["ok"] and "risk" in result["reason"].lower()
+    assert not sdk.sent
+    assert [t['symbol'] for t in executor.active()] == ['GBPUSD.pro']
+    assert executor.s.trading_enabled  # a known pre-send risk refusal needs no reconciliation
+
+
+def test_close_in_progress_during_sizing_blocks_new_intent(executor):
+    async def run():
+        sdk = portfolio(executor)
+        original = executor.client.call
+        sizing, submitting, finish = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        async def call(name, args=None):
+            if name == 'size_order':
+                sizing.set()
+                await submitting.wait()
+            if name == 'close_position':
+                submitting.set()
+                await finish.wait()
+            return await original(name, args)
+        executor.client.call = call
+        opening = asyncio.create_task(entry(executor))
+        await sizing.wait()
+        close = asyncio.create_task(executor.close('GBPUSD.pro', 'manual'))
+        try:
+            result = await opening
+            assert not result['ok']
+            assert executor.db.one('SELECT count(*) n FROM trades')['n'] == 1
+        finally:
+            finish.set()
+            await close
+        assert [r.get('position') for r in sdk.sent] == [501]
+    asyncio.run(run())
+
+
+def test_missing_valued_snapshot_is_not_an_empty_portfolio(executor):
+    original = executor.client.call
+    async def call(name, args=None):
+        if name == "positions" and args and args.get("include_stop_risk"):
+            return {}  # malformed MCP result, distinct from a verified []
+        return await original(name, args)
+    executor.client.call = call
+    executor.s.trading_enabled = True
+    assert not asyncio.run(entry(executor))["ok"]
+    assert not executor.client.sdk.sent
+
+
+def test_older_external_bridge_can_reduce_but_cannot_admit_an_unchecked_entry(executor):
+    sdk = portfolio(executor)
+    original = executor.client.call
+    async def older_bridge(name, args=None):
+        value = await original(name, args)
+        if name == 'account':
+            value.pop('portfolio_risk_at_send', None)
+        return value
+    executor.client.call = older_bridge
+    async def run():
+        result = await entry(executor)
+        assert not result['ok'] and 'bridge' in result['reason'].lower()
+        assert not sdk.sent
+        assert await executor.close('GBPUSD.pro', 'manual')
+        assert [r['position'] for r in sdk.sent] == [501]
+    asyncio.run(run())
+
+
 def test_uncertain_close_is_persistent_and_never_automatically_retried(executor):
     async def run():
         executor.s.trading_enabled = True
@@ -172,6 +319,22 @@ def test_uncertain_close_is_persistent_and_never_automatically_retried(executor)
         restarted = Mt5Executor(executor.s, executor.db, executor.client, lambda *args: None)
         assert not await restarted.close("EURUSD.pro", "time_stop")
         assert len(closes) == 1
+    asyncio.run(run())
+
+
+def test_missing_close_ack_remains_unresolved_across_restart(executor):
+    async def run():
+        executor.s.trading_enabled = True
+        assert (await entry(executor))["ok"]
+        call = executor.client.call
+        async def lost_ack(name, args=None):
+            reply = await call(name, args)
+            return {} if name == "close_position" else reply
+        executor.client.call = lost_ack
+        assert not await executor.close("EURUSD.pro", "manual")
+        restarted = Mt5Executor(executor.s, executor.db, executor.client, lambda *args: None)
+        assert not await restarted.close("EURUSD.pro", "manual")
+        assert [r['position'] for r in executor.client.sdk.sent if 'position' in r] == [101]
     asyncio.run(run())
 
 

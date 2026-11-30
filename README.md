@@ -45,16 +45,31 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   trade. Account identity is pinned; account changes require a backend restart.
 - SL/TP accompany the initial native order. Broker lot steps, minimum volume,
   stop distances, margin, fresh quote and account-currency stop risk are checked.
+  Before another entry, the bridge revalues the existing positions at their
+  current native stops and lots. The portfolio cap counts the larger loss from
+  fill or current executable price, so giving back open profit also counts.
+  The bridge checks the cap again after the native order check and immediately
+  before submission. An unavailable valuation blocks the new entry. Update the
+  external bridge together with the backend. The original trade budget is retained
+  for historical performance calculations.
   Price gaps and market execution slippage can still exceed intended stop risk.
 - Commission is unknown until `CTB_MT5_COMMISSION_BP` is explicitly configured
   (round-trip bp). Unknown commission blocks entry; a partial spread/slippage
   forecast is not advertised as a complete cost estimate.
-- Persistent request IDs prevent automatic retries after ambiguous entry/close
-  results. Unresolved trades halt entries. Inspect the terminal and broker history;
+- Persisted entry IDs and SQLite close claims prevent automatic retries after
+  ambiguous writes. Unresolved trades halt entries. Inspect the terminal and broker history;
   a UI `clear_halt` flag cannot bypass reconciliation.
+- If a confirmed fill lacks SL or TP, the backend halts entries and claims the
+  emergency close in SQLite before sending it. After a lost reply or restart,
+  it checks owned positions before reading deal history. An ambiguous close is
+  not resent; only complete broker deals establish the exit and its P&L.
+  Standalone bridge callers have no SQLite journal: by default the bridge itself
+  submits the emergency close. Only the backend sets `executor_manages_emergency_close`.
 - Only this bot's tracked magic/comment/tickets on the pinned account can be
   closed. **Stop all never closes manual positions.** Read-only mode cannot
   close any position: inspect the response and use the terminal if necessary.
+  A verified ticket can be closed even when another trade's deal history is
+  unavailable. Stop all still reports unresolved trades until reconciled.
   A manual position blocks new entries because aggregate risk is not known.
 - **Analyze now is analysis-only**, including consistency probes, even when
   Auto-trade is ON. Automatic closed-bar decisions can still execute. Additional
@@ -74,6 +89,14 @@ Model/broker credentials are stripped from the bridge subprocess environment.
 - Evaluation downloads apply the same symbol, timeframe, time window, model,
   question-set and run filters as the screen, including embedded validation.
   Downloading a report no longer overwrites `data/model_report.md`.
+- The shared long/short calibration weight stays at 0.5 until 30 independent,
+  scorable windows are available. Two bracket outcomes from one decision count
+  as one window. Walk-forward training uses only windows whose outcome was
+  available at the start of the test block across **all** symbols. The report
+  distinguishes skipped folds, folds using the initial weight and fitted folds.
+  New labels are timestamped after their history is received; older stored
+  timestamps have batch-start precision. Labels without a timestamp are excluded
+  from training and may still be scored retrospectively.
 - New MT5 entries record requested lots, a reference quote, signed slippage and
   RPC confirmation latency (not exact broker fill time). Complete exit deals
   provide VWAP, fill counts and native SL/TP reasons. Old measurements that were
