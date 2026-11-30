@@ -165,17 +165,17 @@ export function EvalView() {
         <Panel code="BASE" title="Model vs the base rates it was given · calibration weights" tight>
           {Object.keys(vb).length ? (
             <table className="t">
-              <thead><tr><th>Question</th><th className="r">n</th><th className="r">Brier model</th><th className="r">Brier base rates</th><th className="r">Skill vs base</th><th className="r">Best w</th><th className="r">w in use</th></tr></thead>
+              <thead><tr><th>Question</th><th className="r">Scores</th><th className="r">Fit windows</th><th className="r">Brier model</th><th className="r">Brier base rates</th><th className="r">Skill vs base</th><th className="r">Best w</th><th className="r">Sample w</th><th className="r">Live w</th></tr></thead>
               <tbody>
                 {Object.entries<any>(vb).map(([k, r]) => (
-                  <tr key={k}><td className="amb">{k}</td><td className="r">{r.n}</td><td className="r">{fx(r.brier_kairos, 4)}</td><td className="r">{fx(r.brier_base_rates, 4)}</td>
+                  <tr key={k}><td className="amb">{k}</td><td className="r">{r.n}</td><td className="r">{fx(r.independent_windows, 0)}</td><td className="r">{fx(r.brier_kairos, 4)}</td><td className="r">{fx(r.brier_base_rates, 4)}</td>
                     <td className={`r ${ud(r.kairos_skill_vs_base)}`}>{sg(r.kairos_skill_vs_base, 3)}</td><td className="r">{fx(r.best_w, 2)}</td>
-                    <td className="r">{fx(typeof cw.weights?.[k] === "object" ? cw.weights[k].model : cw.weights?.[k], 2)}{cw.report?.[k]?.fitted ? "" : " prior"}</td></tr>
+                    <td className="r">{fx(r.w, 2)}</td><td className="r">{fx(typeof cw.weights?.[k] === "object" ? cw.weights[k].model : cw.weights?.[k], 2)}{cw.report?.[k]?.fitted === false && !cw.overrides?.[k] ? " prior" : ""}</td></tr>
                 ))}
               </tbody>
             </table>
           ) : <div className="empty">Needs labelled v2 decisions (each is scored after its horizon)</div>}
-          <div className="muted" style={{ padding: "4px 8px" }}>Decisions use w · model + (1 − w) · base rates. w is fitted on independent (non-overlapping) labelled windows once a question has 30; until then it is 0.5. Long and short brackets share one weight. Skill &gt; 0 = the model adds information beyond the base rates. Weights are fitted per model and per trading timeframe. The VALID screen (F6) has intervals, splits and walk-forward results.</div>
+          <div className="muted" style={{ padding: "4px 8px" }}>Scores and Brier values are per question in the selected sample, including overlapping decisions. Long and short share one best weight: each independent window with a score on either side counts once. Below 30 fit windows, their sample weight stays at 0.5. Live w is the weight in use for the active model and timeframe.</div>
         </Panel>
         <Panel code="PRB" title="Consistency probes" tight><KV rows={[
           ["Repeat probes", cons.repeat_probes], ["Identical answers", fx(cons.repeat_identical_share, 3)], ["Mean max |Δp| on repeat", fx(cons.repeat_max_abs_prob_diff_mean, 4)],

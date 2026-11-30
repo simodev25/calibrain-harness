@@ -119,7 +119,8 @@ export function ValidationView() {
     ["Independent windows", v.independent_windows, `of ${v.labelled} labelled · ${v.decisions} decisions`],
     ["Bracket skill", <span key="b" className={ud(ov.bracket?.skill)}>{sg(ov.bracket?.skill, 3)}</span>, `90% ${ci(ov.bracket?.ci90)} · ${ov.bracket?.verdict ?? "—"}`],
     ["Big-move skill", <span key="m" className={ud(ov.big_move?.skill)}>{sg(ov.big_move?.skill, 3)}</span>, `90% ${ci(ov.big_move?.ci90)} · ${ov.big_move?.verdict ?? "—"}`],
-    ["Out-of-sample skill", <span key="o" className={ud(wf.oos_bracket_skill)}>{sg(wf.oos_bracket_skill, 3)}</span>, `${wf.folds?.length || 0} walk-forward folds`],
+    ["Out-of-sample skill", <span key="o" className={ud(wf.oos_bracket_skill)}>{sg(wf.oos_bracket_skill, 3)}</span>,
+      isNum(wf.scored_folds) ? `${wf.scored_folds}/${wf.folds.length} folds scored` : `${wf.folds?.length || 0} walk-forward folds`],
     ["Gross edge", <span key="g" className={ud(em.gross_edge_bp)}>{isNum(em.gross_edge_bp) ? sg(em.gross_edge_bp, 1) + "bp" : "—"}</span>, `cost ${fx(em.cost_bp, 1)}bp · net ${sg(em.net_bp, 1)}bp`],
     ["Drift", <span key="d" className={dr.alarm ? "dn" : "up"}>{dr.alarm ? "ALARM" : "OK"}</span>, dr.alarm ? `on ${(dr.questions || []).join(", ")}` : "Page-Hinkley on Brier gap"],
   ];
@@ -152,14 +153,18 @@ export function ValidationView() {
         <Panel code="WF" title="Walk-forward · weights fitted before each fold, scored on it" span2 tight>
           {wf.folds?.length ? (
             <table className="t">
-              <thead><tr><th>Fold</th><th className="r">Train</th><th className="r">Test</th><th className="r">Model weight</th><th className="r">OOS skill</th><th className="r">Policy trades</th><th className="r">Mean R</th><th className="r">Base-only trades</th><th className="r">Base-only R</th></tr></thead>
+              <thead><tr><th>Fold</th><th>Status</th><th className="r">Train / purged / skipped</th><th className="r">Test scored / skipped</th><th className="r">Policy windows</th><th className="r">Model weight</th><th className="r">OOS skill</th><th className="r">Policy trades</th><th className="r">Mean R</th><th className="r">Base-only trades</th><th className="r">Base-only R</th></tr></thead>
               <tbody>{wf.folds.map((r: any) => (
-                <tr key={r.fold}><td className="amb">{r.fold}</td><td className="r">{r.train_windows}</td><td className="r">{r.test_windows}</td><td className="r">{fx(r.weight_model, 2)}</td>
+                <tr key={r.fold}><td className="amb">{r.fold}</td><td>{r.status ?? "—"}</td>
+                  <td className="r">{r.train_windows} / {r.purged_train_windows ?? "—"} / {r.skipped_train_windows ?? "—"}</td>
+                  <td className="r" title={isNum(r.test_bracket_rows) ? `${r.test_bracket_rows} bracket scores` : undefined}>{r.test_windows} / {r.skipped_test_windows ?? "—"}</td>
+                  <td className="r">{r.policy_windows ?? "—"}</td><td className="r">{fx(r.weight_model, 2)}</td>
                   <td className={`r ${ud(r.oos_bracket_skill)}`}>{sg(r.oos_bracket_skill, 3)}</td><td className="r">{r.policy_trades}</td><td className={`r ${ud(r.policy_mean_r)}`}>{sg(r.policy_mean_r, 2)}</td>
                   <td className="r">{r.base_only_trades}</td><td className={`r ${ud(r.base_only_mean_r)}`}>{sg(r.base_only_mean_r, 2)}</td></tr>
               ))}</tbody>
             </table>
           ) : <div className="empty">{wf.note || "Needs labelled decisions"}</div>}
+          {!!wf.folds?.length && wf.note && <div className="muted" style={{ padding: "4px 8px" }}>{wf.note}</div>}
         </Panel>
         <Panel code="COST" title="Edge vs execution cost" tight>
           <table className="t">

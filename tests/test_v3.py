@@ -359,7 +359,8 @@ def _labelled_decision(i, sym, informative, rng):
     guess = up if informative else rng.random() < 0.5  # an uninformative model is confident at random
     p_long = 0.7 if guess else 0.1
     p_short = 0.1 if guess else 0.7
-    return {"id": i, "ts": i * 3600.0, "symbol": sym, "horizon_min": 30, "sl_bp": 50, "tp_bp": 75, "action": "flat",
+    ts = i * 3600.0
+    return {"id": i, "ts": ts, "labeled_at": ts + 32 * 60, "symbol": sym, "horizon_min": 30, "sl_bp": 50, "tp_bp": 75, "action": "flat",
             "parsed_json": _parsed(p_long, 0.2, p_short, 0.2, up=0.6 if up else 0.4),
             "decision_json": {"meta": {"base_rates": BASE, "costs": None, "cost_bp": 8.0, "hour_utc": i % 24, "events": ["volume_spike"]},
                               "ev_long_r": 0.0, "ev_short_r": 0.0, "model_side": "long" if p_long >= p_short else "short"},

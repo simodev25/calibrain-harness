@@ -133,6 +133,17 @@ def test_returned_partial_path_is_never_filled_to_fabricate_a_score(setup):
     assert db.one("SELECT labeled_at FROM decisions WHERE id=?", (item,))["labeled_at"] is None
 
 
+def test_walk_forward_availability_timestamp_is_after_history_arrives(setup, monkeypatch):
+    db, add = setup
+    item = add()
+    async def delayed_history(*_):
+        monkeypatch.setattr(mod, "time", SimpleNamespace(time=lambda: NOW + 80))
+        return FULL
+    worker = mod.Labeler(db, None, lambda *_: None, fetcher=delayed_history, market_id="mt5:A")
+    assert asyncio.run(worker.run_once()) == 1
+    assert db.one("SELECT labeled_at FROM decisions WHERE id=?", (item,))["labeled_at"] == NOW + 80
+
+
 def test_lower_id_maturing_after_cursor_is_revisited_next_sweep(setup, monkeypatch):
     db, add = setup
     slow = add("SLOW", ts=NOW-30)

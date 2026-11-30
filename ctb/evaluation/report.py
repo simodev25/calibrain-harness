@@ -68,10 +68,14 @@ def observations(m: dict[str, Any]) -> list[str]:
         obs.append(f"Self-contradiction: in {cons['both_targets_above_50pct']} decisions the model gave >50% to BOTH the long target and the short target being hit first.")
     for q, r in (m.get("vs_base_rates") or {}).items():
         if r.get("n", 0) >= 30:
-            obs.append(f"{q} vs the base rates Kairos was given (n={r['n']}): Brier Kairos {r['brier_kairos']}, base rates {r['brier_base_rates']}, "
-                       f"skill {r['kairos_skill_vs_base']:+.3f}; best blend weight on Kairos {r['best_w']}. "
-                       + ("Kairos adds information beyond the base rates." if (r.get("kairos_skill_vs_base") or 0) > 0 else
-                          "Kairos does not beat the base rates it was shown."))
+            skill = r.get("kairos_skill_vs_base")
+            weight = f"best blend weight on Kairos {_f(r.get('best_w'))}"
+            if q in ("long_bracket", "short_bracket"):
+                weight = f"shared best bracket weight {_f(r.get('best_w'))} ({r.get('independent_windows', 'unknown')} independent windows)"
+            obs.append(f"{q} vs the base rates Kairos was given ({r['n']} scores): Brier Kairos {r['brier_kairos']}, base rates {r['brier_base_rates']}, "
+                       f"skill {_f(skill)}; {weight}. "
+                       + ("Base-rate Brier is zero; relative skill is undefined." if skill is None else
+                          "Kairos adds information beyond the base rates." if skill > 0 else "Kairos does not beat the base rates it was shown."))
     for q in ("direction", "big_move"):
         b = (m.get("model_quality") or {}).get(q) or {}
         if b.get("n", 0) >= 30:
@@ -110,7 +114,7 @@ def _tbl(rows: list[dict[str, Any]], cols: list[tuple[str, str]]) -> list[str]:
         return ["(no data)", ""]
     out = ["| " + " | ".join(h for _, h in cols) + " |", "|" + "---|" * len(cols)]
     for r in rows:
-        out.append("| " + " | ".join(_f(r.get(k)) if isinstance(r.get(k), float) else str(r.get(k, "")) for k, _ in cols) + " |")
+        out.append("| " + " | ".join(_f(r.get(k, "")) for k, _ in cols) + " |")
     return out + [""]
 
 
@@ -129,7 +133,10 @@ def validation_section(v: dict[str, Any] | None) -> list[str]:
         out += [f"### {title}", "", *_tbl(v.get(key) or [], cols)]
     wf = v.get("walk_forward") or {}
     out += ["### Walk-forward (expanding window, out of sample)", ""]
-    out += _tbl(wf.get("folds") or [], [("fold", "Fold"), ("train_windows", "Train"), ("test_windows", "Test"), ("weight_model", "Model weight"),
+    out += _tbl(wf.get("folds") or [], [("fold", "Fold"), ("status", "Status"), ("train_windows", "Train"),
+                                        ("purged_train_windows", "Train purged"), ("skipped_train_windows", "Train skipped"),
+                                        ("test_windows", "Test scored"), ("skipped_test_windows", "Test skipped"),
+                                        ("test_bracket_rows", "Bracket scores"), ("policy_windows", "Policy windows"), ("weight_model", "Model weight"),
                                         ("oos_bracket_skill", "OOS skill"), ("policy_trades", "Trades"), ("policy_mean_r", "Mean R"),
                                         ("base_only_trades", "Base-only trades"), ("base_only_mean_r", "Base-only R")])
     if wf.get("note"):

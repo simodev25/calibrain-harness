@@ -72,7 +72,7 @@ function setFilters(filters) {
     selects[index[key]].props.onChange({ target: { value } });
   }
 }
-function setup(execution = {}) {
+function setup(execution = {}, metricOverrides = {}) {
   slots = [];
   setState({ ov: { settings } });
   const saved = { fetch: global.fetch, document: global.document,
@@ -83,7 +83,7 @@ function setup(execution = {}) {
     requests.push(url);
     return fail ? Response.json({ error: "Export unavailable" }, { status: 503 }) :
       url.startsWith("/api/report") ? new Response("# scoped report", { headers: { "content-type": "text/markdown" } }) :
-        Response.json(metrics(execution));
+        Response.json({ ...metrics(execution), ...metricOverrides });
   };
   global.document = { createElement: () => ({ click() { downloads.push(this.download); } }) };
   URL.createObjectURL = () => "blob:report";
@@ -93,6 +93,25 @@ function setup(execution = {}) {
     URL.createObjectURL = saved.create; URL.revokeObjectURL = saved.revoke;
   } };
 }
+
+test("bracket rows distinguish side scores, shared fit windows and live weight", async () => {
+  const shared = { independent_windows: 15, best_w: 0.75, w: 0.5, fitted: false };
+  const env = setup({}, { vs_base_rates: {
+    long_bracket: { ...shared, n: 30, brier_kairos: 0 }, short_bracket: { ...shared, n: 29, brier_kairos: 2 },
+  }, calibration_weights: { weights: { long_bracket: { model: 1 }, short_bracket: { model: 1 } },
+    report: { long_bracket: { fitted: true }, short_bracket: { fitted: true } } } });
+  try {
+    await button(render(), "Refresh").props.onClick();
+    const panel = nodes(render(), node => node.props?.code === "BASE")[0];
+    const headers = nodes(panel, n => n.type === "th").map(n => n.props.children);
+    const table = nodes(panel, n => n.type === "tr").slice(1).map(row => Object.fromEntries(
+      nodes(row, n => n.type === "td").map((n, i) => [headers[i], React.Children.toArray(n.props.children).join("")])));
+    assert.deepEqual(table.map(r => [r.Question, r.Scores, r["Fit windows"], r["Brier model"], r["Best w"], r["Sample w"], r["Live w"]]), [
+      ["long_bracket", "30", "15", "0.0000", "0.75", "0.50", "1.00"],
+      ["short_bracket", "29", "15", "2.0000", "0.75", "0.50", "1.00"],
+    ]);
+  } finally { env.cleanup(); }
+});
 
 for (const [filters, expected] of [
   [{ symbol: "EURUSD.pro", tf: "15", hours: "6", qset: "perp-v1" },

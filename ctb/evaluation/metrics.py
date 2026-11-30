@@ -15,6 +15,7 @@ import statistics
 from collections import Counter, defaultdict
 from typing import Any
 
+from ..calibration import CALIBRATED, GROUPS, bracket_vector, brier_scores, fit, fit_brackets, independent, labelled_decisions, rows_for
 from ..db import DB
 from ..kairos import news as news_profile
 from ..kairos.questions import BRACKET_IDS, RETURN_BIN_IDS
@@ -208,7 +209,7 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
         where.append("ts>=?")
         params.append(since_ts)
     w = " AND ".join(where)
-    decs = db.query(f"SELECT id, ts, symbol, parsed_json, issues_json, usage_json, latency_ms, attempts, error_kind, error_msg, "
+    decs = db.query(f"SELECT id, ts, symbol, horizon_min, parsed_json, issues_json, usage_json, latency_ms, attempts, error_kind, error_msg, "
                     f"decision_json, action, label_json, sl_bp, tp_bp, model_meta_json, request_bytes, qset_version FROM decisions WHERE {w} ORDER BY ts", params)
     out: dict[str, Any] = {"generated_from": {"decisions": len(decs), "symbol": symbol, "decision_tf": decision_tf,
                                            "qset": qset, "run_id": run_id, "model": model, "model_id": model_id,
@@ -245,20 +246,27 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
     out["policy"]["gate_counts"] = dict(gate_counts.most_common(10))
 
     # ---------------- model quality on labelled decisions
-    lab = [d for d in ok if d["label_json"] and not d["label_json"].get("unlabelable") and d["parsed_json"]]
+    labelled = labelled_decisions(ok)
+    lab = [d for d in labelled if d["parsed_json"]]
     out["labelled"] = len(lab)
     blocks: dict[str, Any] = {}
     for side in ("long", "short"):
         qid = f"{side}_bracket"
-        rows = [([d["parsed_json"][qid]["probs"][o] for o in BRACKET_IDS], BRACKET_IDS.index(d["label_json"][side]["outcome"]))
-                for d in lab if qid in d["parsed_json"]]
+        rows = []
+        ambiguous = 0
+        for d in lab:
+            label = d["label_json"].get(side) or {}
+            vec = bracket_vector((d["parsed_json"].get(qid) or {}).get("probs"))
+            if vec is not None and label.get("outcome") in BRACKET_IDS:
+                rows.append((vec, BRACKET_IDS.index(label["outcome"])))
+                ambiguous += bool(label.get("ambiguous"))
         b = multiclass_block(qid, rows, 3)
         if rows:
             pt = [p[0] for p, _ in rows]
             yt = [k == 0 for _, k in rows]
             b["auc_target_first"] = _r4(auc(pt, yt))
             b["calibration_target_first"] = calibration(pt, yt)
-            b["ambiguous_bars"] = sum(1 for d in lab if d["label_json"][side].get("ambiguous"))
+            b["ambiguous_bars"] = ambiguous
         blocks[qid] = b
     rows = [([d["parsed_json"]["return_distribution"]["probs"][o] for o in RETURN_BIN_IDS], d["label_json"]["return_bin"])
             for d in lab if "return_distribution" in d["parsed_json"]]
@@ -299,8 +307,16 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
     out["model_quality"] = blocks
 
     # ---------------- v2: did Kairos add information beyond the base rates it was given?
-    from ..calibration import CALIBRATED, fit, rows_for
-    out["vs_base_rates"] = {q: r for q in CALIBRATED if (r := fit(rows_for(q, lab)))["n"]}
+    bracket = fit_brackets(independent(labelled))
+    shared = {key: bracket.get(key) for key in ("independent_windows", "fitted", "best_w", "best_weights", "w", "weights")}
+    out["vs_base_rates"] = {}
+    for q in CALIBRATED:
+        if q in GROUPS["bracket"]:
+            result = {**shared, **brier_scores(rows_for(q, labelled), ("model",), shared["best_weights"])}
+        else:
+            result = fit(rows_for(q, lab))
+        if result["n"]:
+            out["vs_base_rates"][q] = result
 
     # ---------------- does predicted EV rank realised R?  (the money question)
     ev_rows = []
@@ -362,9 +378,8 @@ def compute(db: DB, *, symbol: str | None = None, since_ts: float | None = None,
     contra = 0
     for d in ok:
         p = d["parsed_json"] or {}
-        if "long_bracket" in p and "short_bracket" in p:
-            if p["long_bracket"]["probs"]["target_first"] > 0.5 and p["short_bracket"]["probs"]["target_first"] > 0.5:
-                contra += 1
+        if all((vec := bracket_vector((p.get(q) or {}).get("probs"))) and vec[0] > 0.5 for q in GROUPS["bracket"]):
+            contra += 1
     out["consistency"] = {
         "coherence_mean": _r4(statistics.fmean(coh)) if coh else None,
         "both_sides_positive_ev": both_pos,

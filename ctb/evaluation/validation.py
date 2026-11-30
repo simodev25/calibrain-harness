@@ -11,8 +11,8 @@ evidence by roughly the horizon length.
   was made, plus the hypothetical result of the model's preferred side and real trade P&L.
 - drift: Page-Hinkley test on d_t = Brier(model) - Brier(base) in time order; it alarms when the
   model's error rises persistently above its earlier level.
-- walk_forward: chronological folds; weights are fitted on everything before a fold and scored on
-  the fold (expanding window), so every reported number is out of sample.
+- walk_forward: expanding-window folds; train only on labels available by the first test decision
+  across all symbols, then score the same model probabilities and applicable weights out of sample.
 - edge_vs_cost: gross edge of the model's side in R and bp, the execution cost charged, the net, and
   the cost at which the edge would break even.
 - execution: implementation shortfall against the mainnet decision price, slippage, fees, market
@@ -27,10 +27,9 @@ import statistics
 from collections import defaultdict
 from typing import Any, Callable
 
-from ..calibration import GROUPS, MIN_FIT, fit, independent, rows_for
+from ..calibration import GROUPS, MIN_FIT, fit_brackets, independent, rows_for
 from ..costs import bracket_ev, outcome_cost_bp
 from ..db import DB
-from ..ensemble import blend_sources, norm_weights, source_probs
 from ..features import session_of
 
 BOOT = 400
@@ -59,7 +58,7 @@ def load(db: DB, *, run_id: int | None = None, model: str | None = None, decisio
     if since_ts is not None:
         where.append("ts>=?")
         params.append(since_ts)
-    return db.query(f"SELECT id, ts, symbol, horizon_min, sl_bp, tp_bp, parsed_json, label_json, decision_json, action "
+    return db.query(f"SELECT id, ts, symbol, horizon_min, sl_bp, tp_bp, parsed_json, label_json, labeled_at, decision_json, action "
                     f"FROM decisions WHERE {' AND '.join(where)} ORDER BY ts", params)
 
 
@@ -190,55 +189,114 @@ def drift(decs: list[dict[str, Any]], window: int = 30) -> dict[str, Any]:
     return out
 
 
+def _finite(x: Any) -> bool:
+    return type(x) in (float, int) and math.isfinite(x)
+
+
+def _label_available(d: dict[str, Any], cutoff: float) -> bool:
+    ts, horizon, recorded = d["ts"], d.get("horizon_min"), d.get("labeled_at")
+    # A mature window may have been backfilled later. Only a recorded timestamp establishes availability.
+    if not _finite(recorded) or recorded > cutoff or not _finite(horizon) or horizon <= 0 or not _finite(ts):
+        return False
+    # Match label_decision: first M1 open at/after the decision (millisecond precision).
+    first_min = (int(ts * 1000) + 59999) // 60000
+    nominal_end = ts + horizon * 60
+    return max(nominal_end, (first_min + horizon) * 60) <= cutoff
+
+
+_BracketPredictions = dict[str, tuple[list[float], list[float], int]]  # side -> (blend, base, outcome index)
+
+
+def _bracket_predictions(d: dict[str, Any], weight: float) -> _BracketPredictions:
+    """The same primary-model rows (including mirror symmetrization) and blend as fit_brackets."""
+    predictions = {}
+    for q in GROUPS["bracket"]:
+        for (model,), base, y in rows_for(q, [d]):
+            p = [(1 - weight) * b + weight * m for b, m in zip(base, model)]
+            predictions[q.removesuffix("_bracket")] = (p, base, y)
+    return predictions
+
+
+def _policy_returns(d: dict[str, Any], predictions: _BracketPredictions, min_edge_r: float) -> tuple[float | None, float | None] | None:
+    """Comparable model/base trades need both sides and their economics, unlike a Brier score."""
+    lab = d["label_json"]
+    sl, tp = d.get("sl_bp"), d.get("tp_bp")
+    if (len(predictions) != 2 or not all(_finite(v) for v in (sl, tp, lab.get("long_r"), lab.get("short_r")))
+            or sl <= 0 or tp <= 0):
+        return None
+    meta = d["decision_json"]["meta"]
+    costs = meta.get("costs") or meta.get("cost_bp", 15.0)
+    charges = (costs.get(k) for k in ("target_bp", "stop_bp", "time_bp")) if isinstance(costs, dict) else (costs,)
+    if not all(_finite(v) for v in charges):
+        return None
+
+    def trade(index: int) -> float | None:
+        # rows_for uses BRACKET_IDS order: target_first, stop_first, neither.
+        ev = {s: bracket_ev(row[index][0], row[index][1], tp / sl, sl, costs) for s, row in predictions.items()}
+        side = max(ev, key=ev.get)
+        return lab[f"{side}_r"] if ev[side] >= min_edge_r else None
+
+    return trade(0), trade(1)
+
+
 def walk_forward(decs: list[dict[str, Any]], *, folds: int = 4, min_edge_r: float = 0.15) -> dict[str, Any]:
-    """Expanding-window walk-forward on independent labelled decisions (chronological)."""
+    """Expanding-window walk-forward on independent labelled decisions, with a global as-of cutoff."""
     n = len(decs)
     if n < (folds + 1) * 8:
         return {"folds": [], "note": f"need at least {(folds + 1) * 8} independent labelled windows, have {n}"}
     size = n // (folds + 1)
+    decs = sorted(decs, key=lambda d: d["ts"])
     out_folds, all_trades, all_pairs = [], [], []
     for k in range(1, folds + 1):
-        train, test = decs[: k * size], decs[k * size: (k + 1) * size if k < folds else n]
-        res = fit([r for q in GROUPS["bracket"] for r in rows_for(q, train)])
-        w = norm_weights(res["best_weights"])
+        start = k * size
+        test = decs[start: (k + 1) * size if k < folds else n]
+        cutoff = test[0]["ts"]
+        train = [d for d in decs[:start] if _label_available(d, cutoff)]
+        res = fit_brackets(train)
+        train_n = res["independent_windows"]
+        weight = res["weights"]["model"] if train_n else None
         pairs_blend, trades, base_trades = [], [], []
-        for d in test:
-            dj = d.get("decision_json") or {}
-            meta = dj.get("meta") or {}
-            base = meta.get("base_rates")
-            lab = d["label_json"]
-            parsed = d.get("parsed_json") or {}
-            if not base or "long_bracket" not in parsed:
+        test_n = policy_n = 0
+        for d in test if weight is not None else ():
+            predictions = _bracket_predictions(d, weight)
+            if not predictions:
                 continue
-            costs = meta.get("costs") or meta.get("cost_bp", 15.0)
-            rr, sl = d["tp_bp"] / d["sl_bp"], d["sl_bp"]
-            evs, evs_base = {}, {}
-            for side in ("long", "short"):
-                q = f"{side}_bracket"
-                p = blend_sources(source_probs(q, {"model": parsed}), base[q], w)
-                evs[side] = bracket_ev(p["target_first"], p["stop_first"], rr, sl, costs)
-                evs_base[side] = bracket_ev(base[q]["target_first"], base[q]["stop_first"], rr, sl, costs)
-                y = ["target_first", "stop_first", "neither"].index(lab[side]["outcome"])
-                pairs_blend.append((_brier([p[i] for i in ("target_first", "stop_first", "neither")], y),
-                                    _brier([base[q][i] for i in ("target_first", "stop_first", "neither")], y)))
-            best = max(evs, key=evs.get)
-            if evs[best] >= min_edge_r:
-                trades.append(lab[f"{best}_r"])
-            bb = max(evs_base, key=evs_base.get)
-            if evs_base[bb] >= min_edge_r:
-                base_trades.append(lab[f"{bb}_r"])
+            test_n += 1
+            pairs_blend.extend((_brier(p, y), _brier(base, y)) for p, base, y in predictions.values())
+            returns = _policy_returns(d, predictions, min_edge_r)
+            if returns is not None:
+                policy_n += 1
+                model_r, base_r = returns
+                if model_r is not None:
+                    trades.append(model_r)
+                if base_r is not None:
+                    base_trades.append(base_r)
         all_trades += trades
         all_pairs += pairs_blend
+        sk = skill(pairs_blend)
+        if not train_n:
+            status = "skipped: no usable training windows"
+        elif not test_n:
+            status = "skipped: no usable test brackets"
+        else:
+            status = "fitted" if res["fitted"] else "prior"
         out_folds.append({
-            "fold": k, "train_windows": len(train), "test_windows": len(test), "weight_model": w.get("model"),
-            "oos_bracket_skill": round(skill(pairs_blend), 4) if pairs_blend and skill(pairs_blend) is not None else None,
+            "fold": k, "test_start_ts": cutoff, "status": status, "train_windows": train_n, "purged_train_windows": start - len(train),
+            "skipped_train_windows": len(train) - train_n, "test_windows": test_n, "skipped_test_windows": len(test) - test_n,
+            "test_bracket_rows": len(pairs_blend), "policy_windows": policy_n, "weight_model": weight,
+            "oos_bracket_skill": round(sk, 4) if sk is not None else None,
             "policy_trades": len(trades), "policy_mean_r": round(statistics.fmean(trades), 4) if trades else None,
             "base_only_trades": len(base_trades), "base_only_mean_r": round(statistics.fmean(base_trades), 4) if base_trades else None,
         })
     sk = skill(all_pairs)
-    return {"folds": out_folds, "oos_bracket_skill": round(sk, 4) if sk is not None else None,
+    return {"folds": out_folds, "scored_folds": sum(f["test_windows"] > 0 for f in out_folds),
+            "note": "Training requires the full horizon and final M1 bar to have ended, and the label to have been recorded "
+                    "by test start. Windows that fail either check are purged. Labels without labeled_at can be scored "
+                    "retrospectively in test folds, but never used for training: they may have been backfilled later. "
+                    "Skipped: no usable bracket or no training data. Policy comparisons require both sides and realised returns.",
+            "oos_bracket_skill": round(sk, 4) if sk is not None else None,
             "oos_policy_trades": len(all_trades), "oos_policy_mean_r": round(statistics.fmean(all_trades), 4) if all_trades else None,
-            "oos_policy_total_r": round(sum(all_trades), 3) if all_trades else 0.0}
+            "oos_policy_total_r": round(sum(all_trades, 0.0), 3) if any(f["policy_windows"] for f in out_folds) else None}
 
 
 def _gross(lab: dict[str, Any], side: str, rr: float, sl_bp: float) -> float:

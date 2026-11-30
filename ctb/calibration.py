@@ -28,6 +28,7 @@ from typing import Any, Callable
 
 from .db import DB
 from .ensemble import norm_weights
+from .kairos.parse import PROB_SUM_TOL
 from .kairos.questions import BRACKET_IDS, RETURN_BIN_IDS
 
 MIN_FIT = 30  # independent (non-overlapping) labelled windows
@@ -52,6 +53,11 @@ def _brier(vec: list[float], k: int) -> float:
     return sum((x - (1.0 if i == k else 0.0)) ** 2 for i, x in enumerate(vec))
 
 
+def labelled_decisions(decisions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Only usable labels may reserve an independent window."""
+    return [d for d in decisions if d.get("label_json") and not d["label_json"].get("unlabelable")]
+
+
 def independent(decisions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Per symbol, keep a decision only if it starts after the previous kept decision's horizon ended."""
     kept: list[dict[str, Any]] = []
@@ -74,6 +80,16 @@ def _members(d: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return out
 
 
+def bracket_vector(probs: Any) -> list[float] | None:
+    """Ordered bracket probabilities, or None for an incomplete/invalid forecast or base rate."""
+    if not isinstance(probs, dict):
+        return None
+    vec = [probs.get(i) for i in BRACKET_IDS]
+    if not all(type(p) in (float, int) and 0 <= p <= 1 for p in vec) or abs(sum(vec) - 1) > PROB_SUM_TOL:
+        return None
+    return vec
+
+
 def rows_for(question: str, decisions: list[dict[str, Any]], sources: tuple[str, ...] = ("model",)) -> list[tuple[list[list[float]], list[float], int]]:
     """For every labelled decision answered by all `sources`: (vectors per source, base vector, realised index)."""
     out = []
@@ -84,10 +100,13 @@ def rows_for(question: str, decisions: list[dict[str, Any]], sources: tuple[str,
         if not base or not lab or lab.get("unlabelable") or any(question not in mem.get(s, {}) for s in sources):
             continue
         if question in ("long_bracket", "short_bracket"):
-            side = question.split("_")[0]
-            ids = BRACKET_IDS
-            vecs = [[mem[s][question]["probs"][i] for i in ids] for s in sources]
-            out.append((vecs, [base[question][i] for i in ids], ids.index(lab[side]["outcome"])))
+            outcome = (lab.get(question.split("_")[0]) or {}).get("outcome")
+            bv = bracket_vector(base.get(question))
+            if outcome not in BRACKET_IDS or bv is None:
+                continue
+            vecs = [bracket_vector((mem[s][question] or {}).get("probs")) for s in sources]
+            if all(v is not None for v in vecs):
+                out.append((vecs, bv, BRACKET_IDS.index(outcome)))
         elif question == "return_distribution":
             vecs = [[mem[s][question]["probs"][i] for i in RETURN_BIN_IDS] for s in sources]
             out.append((vecs, [base[question][i] for i in RETURN_BIN_IDS], lab["return_bin"]))
@@ -108,40 +127,62 @@ def _simplex(k: int) -> list[tuple[float, ...]]:
     return [w for w in itertools.product(grid, repeat=k) if sum(w) <= 1 + 1e-9]
 
 
-def fit(rows: list[tuple], sources: tuple[str, ...] = ("model",)) -> dict[str, Any]:
-    """Grid-search source weights on the Brier score. Reports each source alone, the base rates alone
-    and the best blend. Rows may be (vec, base, y) for one source or (vecs, base, y) for several."""
-    n = len(rows)
-    k = len(sources)
-    if not n:
-        return {"n": 0, "w": PRIOR_W, "weights": {sources[0]: PRIOR_W}, "fitted": False}
-    norm = [(r[0] if isinstance(r[0][0], list) else [r[0]], r[1], r[2]) for r in rows]
+def _blend_score(rows: list[tuple], w: tuple[float, ...]) -> float:
+    wb = 1 - sum(w)
+    total = 0.0
+    for vecs, base, y in rows:
+        p = [wb * b + sum(weight * vecs[i][j] for i, weight in enumerate(w)) for j, b in enumerate(base)]
+        total += _brier(p, y)
+    return total / len(rows)
 
-    def score(w: tuple[float, ...]) -> float:
-        wb = 1 - sum(w)
-        tot = 0.0
-        for vecs, base, y in norm:
-            p = [wb * base[j] + sum(w[i] * vecs[i][j] for i in range(k)) for j in range(len(base))]
-            tot += _brier(p, y)
-        return tot / n
 
-    best = min(_simplex(k), key=score)
-    res: dict[str, Any] = {"n": n, "brier_base_rates": round(score(tuple(0.0 for _ in sources)), 4),
-                           "brier_best_blend": round(score(best), 4)}
+def brier_scores(rows: list[tuple], sources: tuple[str, ...], best_weights: dict[str, float] | None) -> dict[str, Any]:
+    """Score the supplied rows_for sample at fixed weights, without refitting on this sample."""
+    if not rows:
+        return {"n": 0}
+    res = {"n": len(rows), "brier_base_rates": round(_blend_score(rows, (0.0,) * len(sources)), 4),
+           "brier_best_blend": round(_blend_score(rows, tuple(best_weights[s] for s in sources)), 4) if best_weights else None}
     for i, name in enumerate(sources):
-        alone = tuple(1.0 if j == i else 0.0 for j in range(k))
-        b = round(score(alone), 4)
+        alone = tuple(1.0 if j == i else 0.0 for j in range(len(sources)))
+        b = round(_blend_score(rows, alone), 4)
         res[f"brier_{name}"] = b
         res[f"{name}_skill_vs_base"] = round(1 - b / res["brier_base_rates"], 4) if res["brier_base_rates"] else None
     # names kept for older readers of the report
     res["brier_kairos"] = res[f"brier_{sources[0]}"]
     res["kairos_skill_vs_base"] = res[f"{sources[0]}_skill_vs_base"]
-    res["best_weights"] = dict(zip(sources, best))
+    return res
+
+
+def fit(rows: list[tuple], sources: tuple[str, ...] = ("model",), *, independent_windows: int | None = None) -> dict[str, Any]:
+    """Grid-search source weights on the Brier score. Reports each source alone, the base rates alone
+    and the best blend. Rows may be (vec, base, y) for one source or (vecs, base, y) for several.
+    When several rows describe one window, independent_windows gates application of the best blend."""
+    n = len(rows)
+    if not n:
+        return {"n": 0, "w": PRIOR_W, "weights": {sources[0]: PRIOR_W}, "fitted": False}
+    norm = [(r[0] if isinstance(r[0][0], list) else [r[0]], r[1], r[2]) for r in rows]
+    best = min(_simplex(len(sources)), key=lambda w: _blend_score(norm, w))
+    best_weights = dict(zip(sources, best))
+    res = brier_scores(norm, sources, best_weights)
+    res["best_weights"] = best_weights
     res["best_w"] = best[0]
-    res["fitted"] = n >= MIN_FIT
+    res["fitted"] = (independent_windows if independent_windows is not None else n) >= MIN_FIT
     res["weights"] = res["best_weights"] if res["fitted"] else {sources[0]: PRIOR_W}
     res["w"] = res["weights"].get(sources[0], 0.0)
     return res
+
+
+def fit_brackets(decisions: list[dict[str, Any]], sources: tuple[str, ...] = ("model",)) -> dict[str, Any]:
+    """Fit both sides together on caller-selected independent decisions. Each usable side is
+    scored; a decision counts towards MIN_FIT only once, and only if it contributed a score."""
+    rows = []
+    windows = 0
+    for d in decisions:
+        sides = [r for q in GROUPS["bracket"] for r in rows_for(q, [d], sources)]
+        if sides:
+            rows.extend(sides)
+            windows += 1
+    return {**fit(rows, sources, independent_windows=windows), "independent_windows": windows}
 
 
 class Calibrator:
@@ -187,17 +228,22 @@ class Calibrator:
         self.provider = self.provider_fn() if self.provider_fn else None
         self.model_id = self.model_fn() if self.model_fn else None
         self.market_id = self.market_fn() if self.market_fn else None
-        decs = independent(self.labelled())
+        decs = independent(labelled_decisions(self.labelled()))
         sources = self.sources_fn()
         report: dict[str, Any] = {}
         for group, qs in GROUPS.items():
-            rows = [r for q in qs for r in rows_for(q, decs, sources)]
-            if len(sources) > 1 and len(rows) < MIN_FIT:  # not enough answers from every member yet
-                rows, srcs = [r for q in qs for r in rows_for(q, decs, ("model",))], ("model",)
+            if group == "bracket":
+                res = fit_brackets(decs, sources)
+                if len(sources) > 1 and not res["fitted"]:
+                    res = fit_brackets(decs)  # fall back to all scorable primary answers
             else:
+                q, = qs
                 srcs = sources
-            res = fit(rows, srcs)
-            res["independent_windows"] = res["n"] // len(qs)
+                rows = rows_for(q, decs, srcs)
+                if len(srcs) > 1 and len(rows) < MIN_FIT:
+                    srcs, rows = ("model",), rows_for(q, decs)
+                res = fit(rows, srcs)
+                res["independent_windows"] = res["n"]
             for q in qs:
                 report[q] = res
             report[group] = res

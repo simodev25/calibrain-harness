@@ -215,7 +215,9 @@ class Labeler:
                     else:
                         gaps += 1
                     continue
-                self.db.update("decisions", d["id"], {"label_json": lab, "labeled_at": now})
+                # This time is consumed by walk-forward validation. The batch may have
+                # waited for several history reads since it was admitted to the queue.
+                self.db.update("decisions", d["id"], {"label_json": lab, "labeled_at": time.time()})
                 n += 1
         # The UI's Log must expose an idle-but-blocked evaluator, not just crashes.
         if self.fetcher and (pending or self._last_progress is not None):
