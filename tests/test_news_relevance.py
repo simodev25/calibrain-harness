@@ -1,7 +1,24 @@
 import asyncio
 import time
+import json
+from pathlib import Path
 
 import pytest
+
+
+@pytest.mark.parametrize('title,sym,want', json.loads((Path(__file__).parent/'fixtures/news/watchlist_cases.json').read_text()))
+def test_candidate_watchlist_routes(title, sym, want):
+    from ctb.market.relevance import candidate_reasons
+    assert bool(candidate_reasons(title, '', sym)) == want
+
+
+def test_candidate_rejects_late_arrivals_and_preserves_legacy_calendar():
+    from ctb.market.relevance import candidate_headlines, instrument_profile
+    rows = [dict(id=str(n), title='CAC 40 rises', published_ts=1000+n, first_seen_ts=1010+n,
+                 fresh_until=2000) for n in range(5)]
+    assert [r['id'] for r in candidate_headlines(rows,'FR40.pro',now=1012,limit=2)] == ['2','1']
+    assert candidate_headlines(rows,'FR40.pro',now=2001) == []
+    assert instrument_profile('PL20.pro') is None
 
 
 @pytest.mark.parametrize("symbol,kind,currencies", [

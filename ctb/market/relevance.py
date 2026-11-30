@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import re
+from functools import lru_cache
 
 FIAT = frozenset({"USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "CNY"})
 CRYPTO = {
@@ -94,3 +95,61 @@ def relevant_headlines(items: list[dict], symbol: str, instrument: dict | None =
         if len(result) >= limit:
             break
     return result
+
+
+# News aliases only. They are NOT evidence of a calendar provider's coverage.
+INDEX_NEWS = {
+    'US100': (r'nasdaq[ -]?100|nasdaq futures', 'USD'),
+    'US30': (r'dow jones industrial average|dow futures|dow industrials|djia', 'USD'),
+    'US500': (r's&p[ -]?500', 'USD'), 'US2000': (r'russell[ -]?2000', 'USD'),
+    'DE30': (r'dax(?:[ -]?40)?', 'EUR'), 'EU50': (r'euro stoxx[ -]?50', 'EUR'),
+    'FR40': (r'cac[ -]?40', 'EUR'), 'GB100': (r'ftse[ -]?100', 'GBP'),
+    'CH20': (r'swiss market index|swiss smi', 'CHF'), 'ES35': (r'ibex[ -]?35', 'EUR'),
+    'PL20': (r'wig[ -]?20', 'PLN'), 'JP225': (r'nikkei(?:[ -]?225)?', 'JPY'),
+    'AU200': (r'asx[ -]?200', 'AUD'),
+}
+SECTOR_TERMS = {'oil': r'crude oil|crude (?:prices|stockpiles|inventories)|oil (?:futures|prices|production|exports)|brent|wti|opec',
+                'gas': r'natural gas|lng (?:prices|imports|exports|shipments|storage)',
+                **{m: rf'spot {m}|{m} (?:prices?|futures|bullion|rallies|slides|climbs|falls|rises)'
+                   for m in ('gold','silver')}}
+
+
+def candidate_reasons(title: str, summary: str, symbol: str, instrument: dict | None = None):
+    base = symbol.upper().split('.')[0]
+    p = instrument_profile(symbol, instrument) or {}
+    currencies = tuple(p.get('currencies', ()))
+    return list(_candidate_reasons(title, summary, base, currencies, p.get('crypto_asset'), p.get('commodity')))
+
+
+@lru_cache(maxsize=16384)
+def _candidate_reasons(title, summary, base, currencies, asset, commodity):
+    text = f'{title} {summary}'
+    reasons = []
+    if base in INDEX_NEWS:
+        terms, local = INDEX_NEWS[base]
+        if _has(terms, text):
+            reasons.append('index:'+base)
+        currencies = (local,) if local == 'USD' else (local, 'USD')
+    if commodity and _has(SECTOR_TERMS[commodity], text):
+        reasons.append('commodity:'+commodity)
+    if asset:
+        reasons.extend(r for r in headline_relevance(title, summary, base) if not r.startswith('macro:'))
+    if _has(ECONOMIC, text):
+        for c in currencies:
+            if _has(BANKS.get(c, 'national bank of poland')+'|'+c, text):
+                reasons.append('macro:'+c)
+    return tuple(reasons)
+
+
+def candidate_headlines(items, symbol, instrument=None, *, now, limit=3, since=0):
+    result = []
+    for row in items:
+        pub, seen, expiry = (row.get(k) for k in ('published_ts','first_seen_ts','fresh_until'))
+        if not (all(type(v) in (float,int) and math.isfinite(v) for v in (pub,seen,expiry))
+                and max(now-21600,since) <= pub <= now and since <= seen <= now <= expiry):
+            continue
+        reasons = candidate_reasons(row['title'],row.get('summary',''),symbol,instrument)
+        if reasons:
+            result.append({**row,'relevance_reasons':reasons})
+    result.sort(key=lambda r:(-r['published_ts'],r['id']))
+    return result[:limit]

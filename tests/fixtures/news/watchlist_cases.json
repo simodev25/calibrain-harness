@@ -1,0 +1,20 @@
+[
+ ["Nasdaq futures rise on Wall Street", "US100.pro", true],
+ ["Small company listed on Nasdaq reports results", "US100.pro", false],
+ ["Nasdaq-listed company sells its factory", "US100.pro", false],
+ ["Gold lenders hit by new loan checks", "GOLD.pro", false],
+ ["Spot gold climbs on demand", "GOLD.pro", true],
+ ["Silver futures rise", "SILVER.pro", true],
+ ["OPEC+ discusses crude quotas", "OILWTI.pro", true],
+ ["Brent crude slips", "OILBRNT.pro", true],
+ ["OPEC+ discusses crude quotas", "NATGAS.pro", false],
+ ["Natural gas storage falls", "NATGAS.pro", true],
+ ["ASX 200 closes up", "AU200.pro", true], ["DAX rallies", "DE30.pro", true],
+ ["Euro Stoxx 50 retreats", "EU50.pro", true], ["CAC 40 advances", "FR40.pro", true],
+ ["FTSE 100 advances", "GB100.pro", true], ["Nikkei 225 sinks", "JP225.pro", true],
+ ["Dow Jones Industrial Average falls", "US30.pro", true], ["S&P 500 rises", "US500.pro", true],
+ ["Swiss Market Index gains", "CH20.pro", true], ["IBEX 35 slides", "ES35.pro", true],
+ ["WIG20 rises", "PL20.pro", true], ["Russell 2000 outperforms", "US2000.pro", true],
+ ["ECB monetary policy outlook", "EURUSD.pro", true], ["Bitcoin ETF inflows", "BTCUSD", true],
+ ["Bitcoin ETF inflows", "FR40.pro", false], ["DAX rallies", "UNKNOWN.custom", false]
+]
