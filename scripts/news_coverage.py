@@ -11,12 +11,20 @@ from statistics import median
 import time
 
 
-def load_pairs(path,market,start,end):
+def load_window(path,market,start,end):
     with closing(sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True)) as db:
-        if 'news_comparison_json' not in {r[1] for r in db.execute('pragma table_info(decisions)')}: return []
-        rows=db.execute('SELECT news_comparison_json FROM decisions WHERE market_id=? AND probe IS NULL '
-                        'AND news_comparison_json IS NOT NULL ORDER BY id',(market,))
-        return [v for (raw,) in rows if (v:=json.loads(raw)) and not v['manual'] and start<=v['as_of']<end]
+        cols={r[1] for r in db.execute('pragma table_info(decisions)')}
+        capture='news_comparison_json' if 'news_comparison_json' in cols else 'NULL'
+        decision='decision_json' if 'decision_json' in cols else 'NULL'
+        rows=db.execute(f'SELECT {capture},{decision} FROM decisions WHERE market_id=? AND probe IS NULL '
+                        'AND ts>=? AND ts<? ORDER BY id',(market,start,end))
+        pairs=[]; missing=0
+        for raw,d in rows:
+            v=json.loads(raw) if raw else None
+            if (v and v.get('manual')) or (d and json.loads(d).get('analysis_only')):continue
+            if v and v.get('version')==2:pairs.append(v)
+            else:missing+=1
+        return pairs,missing
 
 
 def _key(sym,r):
@@ -27,29 +35,31 @@ def _samples(pairs):
     proposed=defaultdict(dict); corpus={}
     for p in pairs:
         fam,sym=p['family'],p['symbol']
-        if fam not in ('index','commodity'): continue
-        def display(r):
-            return dict(key=_key(sym,r),family=fam,symbol=sym,title=r['title'],source=r['source'],published_ts=r['published_ts'])
-        for r in p['world']:
-            v=display(r);proposed[fam][v['key']]=v
+        def display(r,s,f):
+            return dict(key=_key(s,r),family=f,symbol=s,title=r['title'],summary=r.get('summary',''),
+                        source=r['source'],published_ts=r['published_ts'])
+        if fam in ('index','commodity'):
+            for r in p['world']:
+                v=display(r,sym,fam);proposed[fam][v['key']]=v
         if (r:=p.get('sample')):
-            v=display(r);k=v['key']; article=(r['title'].casefold(),r['published_ts'])
-            rec=(v,k in {_key(sym,a) for a in p['legacy']},k in {_key(sym,a) for a in p['world']})
-            # One instrument opportunity per distinct sampled article, selected without labels.
-            if article not in corpus or k<corpus[article][0]['key']: corpus[article]=rec
+            article=_key('',r)
+            if article not in corpus:
+                corpus[article]=[(display(r,s,f)|{'summaries':r.get('summaries',[])},s in r['routed']['legacy'],s in r['routed']['world'])
+                                 for s,f in r['universe'].items()]
     groups=[sorted(g.values(),key=lambda x:x['key']) for g in proposed.values()]
     first=[x for g in groups for x in g[:20]]
     rest=sorted((x for g in groups for x in g[20:]),key=lambda x:x['key'])
-    return (first+rest)[:100],sorted(corpus.values(),key=lambda r:r[0]['key'])[:50]
+    sampled=sorted(corpus)[:50]
+    return (first+rest)[:100],[v for k in sampled for v in corpus[k]],len(sampled)
 
 
 def review_set(pairs):
-    relevant,corpus=_samples(pairs)
+    relevant,corpus,_=_samples(pairs)
     unique={v['key']:{**v,'relevant':None} for v in relevant+[x[0] for x in corpus]}
     return [unique[k] for k in sorted(unique)]
 
 
-def report(pairs,labels=None):
+def report(pairs,labels=None,missing=0):
     def counts(): return {'decisions':0,'with_world':0,'with_legacy':0}
     families=defaultdict(counts);symbols=defaultdict(counts);universe=set();health=Counter();dates=set();lags=[]
     for p in pairs:
@@ -58,7 +68,7 @@ def report(pairs,labels=None):
             f['decisions']+=1
             for source in ('world','legacy'): f['with_'+source]+=bool(p[source])
         dates.add(datetime.fromtimestamp(p['as_of'],timezone.utc).date().isoformat());health.update(p['health'].values());lags.append(p['latency_ms'])
-    proposed,corpus=_samples(pairs);labels=labels or {}; stats={}; sufficient=len(proposed)==100 and len(corpus)==50 and len(dates)>=5
+    proposed,corpus,articles=_samples(pairs);labels=labels or {}; stats={}; sufficient=len(proposed)==100 and articles==50 and len(dates)>=5 and not missing
     passed=True
     for fam in ('index','commodity'):
         truth=[labels.get(v['key']) for v in proposed if v['family']==fam]
@@ -70,7 +80,9 @@ def report(pairs,labels=None):
         f=families.get(fam,{})
         sufficient &= n==len(truth) and n>=20 and f.get('decisions',0)>=30 and all(t is not None for t,_,_ in loss) and any(t is True for t,_,_ in loss)
         passed &= correct>=.9*n and missed_new<=missed_old and f.get('with_world',0)>f.get('with_legacy',0)
-    return {'families':dict(families),'symbols':dict(symbols),'symbols_without_decisions':sorted(universe-symbols.keys()),
+    return {'paired_decisions':len(pairs),'missing_or_incompatible_primary_receipts':missing,
+            'primary_denominator':len(pairs)+missing,'distinct_audit_articles':articles,
+            'families':dict(families),'symbols':dict(symbols),'symbols_without_decisions':sorted(universe-symbols.keys()),
             'symbols_without_world_titles':sorted(s for s,v in symbols.items() if not v['with_world']),
             'calendar_blocked':sum(p['calendar_blocked'] is True for p in pairs),
             'utc_dates_with_decisions':sorted(dates),'category_health_observations':dict(health),
@@ -84,13 +96,13 @@ def main():
     parser.add_argument('--db',type=Path,required=True);parser.add_argument('--market-id',required=True)
     parser.add_argument('--start',type=float,required=True,help='inclusive UTC epoch seconds');parser.add_argument('--end',type=float,default=None)
     parser.add_argument('--blind',action='store_true');parser.add_argument('--labels',type=Path)
-    args=parser.parse_args();pairs=load_pairs(args.db,args.market_id,args.start,args.end or time.time())
+    args=parser.parse_args();pairs,missing=load_window(args.db,args.market_id,args.start,args.end or time.time())
     labels={}
     if args.labels:
         for row in json.loads(args.labels.read_text()):
             if type(row.get('relevant')) is not bool or row['key'] in labels:parser.error('expected one boolean judgement per key')
             labels[row['key']]=row['relevant']
-    print(json.dumps(review_set(pairs) if args.blind else report(pairs,labels),indent=2,ensure_ascii=False))
+    print(json.dumps(review_set(pairs) if args.blind else report(pairs,labels,missing),indent=2,ensure_ascii=False))
 
 
 if __name__=='__main__':main()

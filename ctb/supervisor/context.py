@@ -50,9 +50,11 @@ class Dossier:
 def build_dossier(snapshot: PositionSnapshot, *, now: float, decision, bars, events, headlines, calendar) -> Dossier:
     items, missing = [], []
 
-    def add(kind, at, data):
+    def add(kind, at, data, article_id=None):
         # Refreshes and equivalent log/snapshot facts share a single evidence ID.
         identity = [kind, at, data]
+        if kind=='headline' and isinstance(article_id,str) and len(article_id)==32:
+            identity=[kind,'article_version',article_id]
         if kind == "calendar":
             identity[1] = None
         elif kind == "calendar_risk":
@@ -88,7 +90,7 @@ def build_dossier(snapshot: PositionSnapshot, *, now: float, decision, bars, eve
         title, source = row.get("title"), row.get("source")
         if isinstance(title, str) and title.strip():
             add("headline", row["at"], {"title": " ".join(title.split())[:160],
-                                        "source": source[:40] if isinstance(source, str) else None})
+                                        "source": source[:40] if isinstance(source, str) else None},row.get('article_id'))
     if (isinstance(calendar, dict) and number(calendar.get("at")) and 0 < calendar["at"] <= now
             and type(calendar.get("blocked")) is bool):
         add("calendar", calendar["at"], {"blocked": calendar["blocked"]})

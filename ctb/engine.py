@@ -296,7 +296,8 @@ class Engine:
         bars = [{"at": (b.end_t if b.end_t is not None else b.t+5*60000)/1000,
                  "open": b.o, "high": b.h, "low": b.l, "close": b.c} for b in st.closed_bars("5")[-20:]]
         headlines = [{"at": max(n["published_ts"], n.get("first_seen_ts") or n["published_ts"]),
-                      "source": n.get("source"), "title": n.get("title")} for n in
+                       "source": n.get("source"), "title": n.get("title"),
+                       "article_id": n.get('id') if self.s.news_mode=='world_intel' else None} for n in
                      selected_news(self.store,p.symbol,now=now,limit=5,since=p.opened_ts)]
         # Existing event messages are free-form. Only allowlisted event categories cross into context.
         events = [{"at": e["ts"], "kind": "calendar_risk",

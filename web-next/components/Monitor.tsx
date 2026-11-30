@@ -1,4 +1,5 @@
 "use client";
+import { filterHeadlines, newsEmptyText } from '@/lib/news-watchlist';
 import { Fragment, memo, useLayoutEffect, useRef } from "react";
 import { api, post } from "@/lib/api";
 import { loadOverview, selectSymbol, selectTf } from "@/lib/data";
@@ -40,7 +41,7 @@ export function MonitorView({ hidden }: { hidden: boolean }) {
         </section>
         <section className="pnl a-book"><BrokerBookPanel visible={!hidden} /></section>
         <section className="pnl a-news">
-          <Ph code="TOP" right="CoinDesk, Cointelegraph, Decrypt">News</Ph>
+          <Ph code="TOP">News</Ph>
           <div className="pb tight scroll"><NewsMini /></div>
         </section>
         <section className="pnl a-tape"><Mt5Activity /></section>
@@ -368,21 +369,23 @@ function MarketMap() {
 
 /* ---------------------------------------------------------------- news, tape */
 function NewsMini() {
-  const items: any[] = useStore((s) => s.mon?.news) || [];
-  const forecasts = useStore((s) => s.news.forecasts);
+  const n = useStore((s) => s.news);
+  const world = n.mode==='shadow' || n.mode==='world_intel';
+  const items = (world ? filterHeadlines(n.headlines,'watchlist') : n.headlines).slice(0,40);
+  const forecasts = n.forecasts;
   const symbol = useStore((s) => s.symbol);
   const fc: Record<string, any> = {};
   for (const f of forecasts || []) if (f.probs_json) fc[f.id.split(":")[0]] = f;
-  const src: Record<string, string> = { CoinDesk: "CD", Cointelegraph: "CT", Decrypt: "DC" };
-  if (!items.length) return <div className="empty">Loading headlines…</div>;
-  return (
+  if (!items.length) return <div className="empty">{world || n.unavailable ? newsEmptyText(n) : 'Aucun titre reçu.'}</div>;
+  return (<>
+    {world && <div className="muted">{n.mode==='shadow' ? 'Comparaison – non transmis à Jev' : 'World-Intel · Ma watchlist'}</div>}
     <table className="t"><tbody>
       {items.map((h) => {
         const f = fc[h.id];
         const lean = f ? f.probs_json.slice(4).reduce((a: number, b: number) => a + b, 0) - f.probs_json.slice(0, 3).reduce((a: number, b: number) => a + b, 0) : null;
         return (
           <tr key={h.id} className="click" onClick={() => h.link && window.open(h.link, "_blank", "noopener")}>
-            <td className="muted">{h.published_ts ? hhmm(h.published_ts) : "--:--"}</td><td className="amb">{src[h.source] || "NW"}</td>
+            <td className="muted">{h.published_ts ? hhmm(h.published_ts) : "--:--"}</td><td className="amb">{h.source}</td>
             <td className="wrap" style={h.symbols.includes(symbol) ? { color: "var(--amber)" } : undefined}>
               {h.title} {h.symbols.map((s: string) => <span key={s} className="tag flat">{short(s)}</span>)}
               {f && <> <span className={`tag ${lean! > 0 ? "long" : lean! < 0 ? "short" : "flat"}`} data-tip={`Kairos news_return 15m: up−down ${sg(lean, 2)}`}>K {sg(lean, 2)}</span></>}
@@ -390,7 +393,7 @@ function NewsMini() {
           </tr>
         );
       })}
-    </tbody></table>
+    </tbody></table></>
   );
 }
 

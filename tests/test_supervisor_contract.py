@@ -105,3 +105,12 @@ def test_same_calendar_state_in_log_and_snapshot_does_not_count_twice(blocked):
     result = validate_proposal(parse_proposal(raw(tp=126,evidence_ids=[b])), snapshot_only, p, now=1101,
                                previously_used_extension_ids=frozenset({a}))
     assert result.status == "invalid"
+
+
+def test_same_version_of_syndicated_headline_cannot_extend_tp_twice():
+    p=snapshot();base=dict(now=1100,decision=None,events=[],calendar=None,bars=[])
+    ds=[build_dossier(p,**base,headlines=[{'at':at,'title':'Same market dispatch','source':src,'article_id':'a'*32}])
+        for at,src in ((1060,'Original'),(1070,'Syndicator'))]
+    first,second=[d.evidence[0].id for d in ds]
+    assert validate_proposal(parse_proposal(raw(tp=125,evidence_ids=[second])),ds[1],p,now=1101,
+                             previously_used_extension_ids=frozenset({first})).status=='invalid'

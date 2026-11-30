@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 import json
 import logging
 import os
@@ -13,6 +14,8 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from .news_cache import NewsCache
+from .context import RSS_FEEDS
+from .relevance import instrument_profile
 
 log = logging.getLogger(__name__)
 
@@ -51,6 +54,15 @@ class WorldNews:
         self.store,self.cache,self.command,self.notify = store,NewsCache(path),command,notify
 
     async def publish(self,batches,now):
+        if any((instrument_profile(s,self.store[s].instrument) or {}).get('kind')=='crypto' for s in self.store.symbols):
+            stamps=self.store.context.get('crypto_feed_ts',{})
+            live={s:t for s,t in stamps.items() if s in RSS_FEEDS and 0<=now-t<=900}
+            iso=lambda t:datetime.fromtimestamp(t,timezone.utc).isoformat()
+            rows=[dict(link=n.get('link'),title=n.get('title'),summary=n.get('summary'),feed_name=n['source'],
+                       published=iso(n['published_ts'])) for n in self.store.context.get('news',[])
+                  if n.get('source') in live and n.get('published_ts') and 0<=now-n['published_ts']<=7*86400]
+            batches={**batches,'crypto':dict(timestamp=iso(min(live.values(),default=now)),items=rows,
+                        feeds_failed=sorted(RSS_FEEDS.keys()-live.keys()),feeds_stale=[],feeds_ok=len(live),feeds_attempted=len(RSS_FEEDS))}
         def persist():
             self.cache.update(batches,now)
             return self.cache.snapshot(now)

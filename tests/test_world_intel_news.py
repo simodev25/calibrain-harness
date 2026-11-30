@@ -51,6 +51,47 @@ def test_partial_empty_and_outage_are_distinct(tmp_path):
     assert not rows and h['energy']['state']=='stale' and h['energy']['last_success'] is None
 
 
+def test_freshness_and_category_membership_follow_the_source_not_restart(tmp_path):
+    cache_path=tmp_path/'cache.db'
+    from ctb.market.news_cache import NewsCache
+    c=NewsCache(cache_path)
+    c.update({'energy':batch(item('Nasdaq futures rise')), 'finance':batch(timestamp=iso(NOW-895))},NOW)
+    assert c.snapshot(NOW+6)[1]['finance']['state']=='stale'
+    other=NewsCache(cache_path);other.update({'finance':batch()},NOW+10)
+    rows,h=other.snapshot(NOW+10);assert not rows and set(h)=={'finance'}
+    other.update({'finance':batch(item(),feeds_ok=0,feeds_stale=['A','B'],error='All failed')},NOW+11)
+    assert other.snapshot(NOW+11)[1]['finance']['state']=='stale'
+
+
+def test_cross_feed_article_identity_survives_small_pub_variations_and_restart(tmp_path):
+    from ctb.market.news_cache import NewsCache
+    path=tmp_path/'cache.db'; c=NewsCache(path)
+    c.update({'finance':batch(item())},NOW);first=c.snapshot(NOW)[0][0]
+    later=item(url='https://example.org/a?utm_source=other')|{'published':iso(NOW-55)}
+    c=NewsCache(path);c.update({'finance':batch(item()),'crypto':batch(later)},NOW+20)
+    rows,_=c.snapshot(NOW+20);assert len(rows)==1 and rows[0]['id']==first['id']
+    c.update({'crypto':batch(later)},NOW+30)
+    row,=c.snapshot(NOW+30)[0];assert (row['first_seen_ts'],row['published_ts'],row['id'])==(NOW,NOW-60,first['id'])
+
+
+def test_crypto_outage_is_visible_and_cannot_release_an_old_rss_headline(tmp_path):
+    from ctb.market.world_intel_news import WorldNews
+    from ctb.market.news_selection import dashboard
+    async def run():
+        store=MarketStore(['BTCUSD','US100.pro']);store.context.update(news_mode='shadow',crypto_feed_ts={})
+        store.context['news']=[dict(id='old',title='Bitcoin falls',source='CoinDesk',link='https://example.org/b',
+                            published_ts=NOW-30,first_seen_ts=NOW-20,summary='')]
+        w=WorldNews(store,tmp_path/'cache.db','/unused',lambda:None)
+        async def fetch(*args):return batch()
+        await w.cycle(fetch,clock=lambda:NOW)
+        view=dashboard(store,NOW);assert view['health']['crypto']['state']=='unavailable' and not view['headlines']
+        store.context['crypto_feed_ts']={'CoinDesk':NOW};await w.cycle(fetch,clock=lambda:NOW)
+        view=dashboard(store,NOW);assert view['health']['crypto']['state']=='partial' and view['headlines'][0]['symbols']==['BTCUSD']
+        store.context['crypto_feed_ts'].clear();view=dashboard(store,NOW+1)
+        assert view['health']['crypto']['state']=='unavailable' and not view['headlines']
+    asyncio.run(run())
+
+
 def test_untrusted_or_unattributable_feed_not_selected(tmp_path):
     from ctb.market.news_cache import NewsCache
     cache=NewsCache(tmp_path/'news.db')

@@ -668,9 +668,12 @@ def make_app(engine: Engine) -> web.Application:
                              "ev_long": (d["decision_json"] or {}).get("ev_long_r"), "ev_short": (d["decision_json"] or {}).get("ev_short_r")} if d else None,
             })
         ctx = engine.store.context
+        monitor_news=news_dashboard(engine.store,now)
         return j({"rows": rows, "tape": [], "activity": mt5_quote_activity(engine.store, now),
                   "universe": universe, "universe_ts": now,
-                  "news": ctx.get("news", [])[:40], "macro": ctx.get("macro", {}), "fear_greed": ctx.get("fear_greed"), "server_ts": now})
+                  "news": [h for h in monitor_news['headlines'] if monitor_news['mode']=='legacy' or h['symbols']][:40],
+                  "news_mode":monitor_news['mode'],"news_health":monitor_news.get('health',{}),
+                  "macro": ctx.get("macro", {}), "fear_greed": ctx.get("fear_greed"), "server_ts": now})
 
     @routes.get("/api/perf")
     async def perf(req: web.Request) -> web.Response:

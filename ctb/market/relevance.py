@@ -127,7 +127,11 @@ def _candidate_reasons(title, summary, base, currencies, asset, commodity):
     reasons = []
     if base in INDEX_NEWS:
         terms, local = INDEX_NEWS[base]
-        if _has(terms, text):
+        # Remove incidental uses, not the whole story: a subsequent benchmark move still counts.
+        index_text=re.sub(r'\bNikkei (?:Asia|Asian Review)\b',' ',text,flags=re.I)
+        index_text=re.sub(rf'\b(?:{terms})[ -]+(?:constituent|member|listed|component|company)\b|'
+                          rf'\b(?:constituent|member|component) of (?:the )?(?:{terms})\b',' ',index_text,flags=re.I)
+        if _has(terms, index_text):
             reasons.append('index:'+base)
         currencies = (local,) if local == 'USD' else (local, 'USD')
     if commodity and _has(SECTOR_TERMS[commodity], text):
@@ -136,7 +140,8 @@ def _candidate_reasons(title, summary, base, currencies, asset, commodity):
         reasons.extend(r for r in headline_relevance(title, summary, base) if not r.startswith('macro:'))
     if _has(ECONOMIC, text):
         for c in currencies:
-            if _has(BANKS.get(c, 'national bank of poland')+'|'+c, text):
+            if _has(BANKS.get(c, 'national bank of poland'),text) or (
+                    _has(c,text) and _has(r'interest rates?|rate (?:cut|hike|decision)|monetary policy|inflation|cpi|gdp|payrolls?|nfp',text)):
                 reasons.append('macro:'+c)
     return tuple(reasons)
 

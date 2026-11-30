@@ -6,7 +6,7 @@ import { loadNews } from "@/lib/data";
 import { getState, liveScope, useStore, useVenue } from "@/lib/store";
 import { createRequestGate } from "@/lib/latest-request";
 import { evaluationQuery } from "@/lib/evaluation-filters";
-import { filterHeadlines } from '@/lib/news-watchlist';
+import { filterHeadlines, newsEmptyText } from '@/lib/news-watchlist';
 import { dt, fx, isNum, sg, short, ud } from "@/lib/format";
 import { KV, openDecision } from "./Monitor";
 import { ExpandBtn, PhIcon, Sym } from "./ui";
@@ -402,8 +402,7 @@ export function NewsView() {
               <span key={cat} className="tag">{cat}: {({healthy:'à jour',partial:'partiel',waiting:'en attente',stale:'périmé',unavailable:'indisponible'} as Record<string,string>)[h.state] ?? h.state}
                 {h.failed?.length ? ` (${h.failed.join(', ')})` : ''}{h.stale?.length ? ` (cache : ${h.stale.join(', ')})` : ''}</span>)}</p>
           </>}
-          {n.unavailable ? <p role="status">Actualités indisponibles.</p> : world && !rows.length && <p role="status">{
-            Object.values(n.health ?? {}).every(h=>h.state==='healthy') ? 'Aucun titre pertinent reçu.' : 'Couverture incomplète : aucun titre disponible pour cette sélection.'}</p>}
+          {(n.unavailable || world && !rows.length) && <p role="status">{newsEmptyText(n)}</p>}
           <table className="t"><tbody>
             {rows.map((h: any) => (
               <tr key={h.id}><td className="muted">{h.published_ts ? dt(h.published_ts) : ""}</td><td className="amb">{h.source}</td>
