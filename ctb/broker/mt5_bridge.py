@@ -176,6 +176,23 @@ class Mt5Bridge:
         self._account()  # identity must still match the subscription after reading it
         return {**unavailable, "available": True, "bids": bids[:15], "asks": asks[:15], "sampled_at": time.time()}
 
+    def _map_session_reference(self, symbol: str) -> dict | None:
+        """Previous completed D1 close and the current broker-day bounds, in UTC."""
+        try:
+            bars = self.sdk.copy_rates_from_pos(symbol, self.sdk.TIMEFRAME_D1, 0, 2)
+            if bars is None or len(bars) != 2:
+                return None
+            previous, current = bars
+            start = int(current['time'])
+            price = float(previous['close'])
+            if int(previous['time']) < start and math.isfinite(price) and price > 0:
+                return {'close': price, 'start': self.clock.to_utc(start),
+                        'end': self.clock.to_utc(start + 86400)}
+        except (AttributeError, KeyError, TypeError, ValueError, OverflowError, RuntimeError, OSError):
+            # Optional display data; an unavailable/ambiguous day must not break M5 polling.
+            pass
+        return None
+
     @locked
     def candles(self, symbol: str, timeframe: str, count: int = 1000,
                 start_ms: int | None = None, end_ms: int | None = None) -> list[dict]:
@@ -212,6 +229,8 @@ class Mt5Bridge:
             result = [x for x in result if start_ms <= x["time"]*1000 <= end_ms]
         if warning and result:
             result[0].update(clock_warning=warning, clock_history_truncated_before_raw_time=cutoff)
+        if result and timeframe == '5' and start_ms is None and end_ms is None:
+            result[-1]['map_session'] = self._map_session_reference(symbol)
         return result
 
     @locked

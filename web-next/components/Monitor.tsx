@@ -330,7 +330,7 @@ function Account() {
 }
 
 /* ---------------------------------------------------------------- market map */
-type MarketMapRow = { symbol: string; pct24h: number | null; as_of: number | null };
+type MarketMapRow = { symbol: string; pct24h: number | null; previous_close_pct?: number | null; as_of: number | null };
 
 function MarketMap() {
   const rows: MarketMapRow[] = useStore((s) => s.mon?.universe) || [];
@@ -339,25 +339,28 @@ function MarketMap() {
   const bySymbol = new Map(rows.map((row) => [row.symbol, row]));
   return (
     <>
-      <Ph code="IMAP" right={<span data-tip="Change between closed MT5 5-minute candles exactly 24 hours apart">24h</span>}>Market map</Ph>
+      <Ph code="IMAP" right={<span data-tip="Exact 24h M5 change when available; otherwise from the previous MT5 daily close">24h / Prev close</span>}>Market map</Ph>
       <div className="pb scroll map-wrap">
         {tracked.length ? <div className="map-grid">
           {tracked.map((symbol) => {
             const row = bySymbol.get(symbol);
-            const pct = row?.pct24h ?? null;
+            const previous = row?.pct24h == null && Number.isFinite(row?.previous_close_pct);
+            const pct = (previous ? row?.previous_close_pct : row?.pct24h) ?? null;
+            const period = previous ? "since previous close" : "over 24h";
             const known = pct !== null && Number.isFinite(pct);
             const value = known ? sg(pct, 2, "%") : "—";
             const tone = !known ? "unknown" : pct > 0 ? "up" : pct < 0 ? "down" : "flat";
             return (
               <button key={symbol} type="button" className="map-tile" data-change={tone} aria-pressed={current === symbol}
-                aria-label={`${symbol}: ${known ? `${value} over 24 hours` : "24-hour change unavailable"}. Show chart`}
-                data-tip={`${symbol} · ${known ? `${value} over 24h` : "No recent pair of closes 24h apart"}${known && row?.as_of ? `\n${dt(row.as_of)} · MT5 close` : ""}`}
+                aria-label={`${symbol}: ${known ? `${value} ${period}` : "change unavailable"}. Show chart`}
+                data-tip={`${symbol} · ${known ? `${value} ${period}` : "Missing recent M5 close or comparison price"}${known && row?.as_of ? `\n${dt(row.as_of)} · MT5 close` : ""}`}
                 onClick={(e) => {
                   if (e.currentTarget.closest(".pnl.expanded")) setExpanded(null);
                   selectSymbol(symbol);
                   e.currentTarget.closest(".grid-mon")?.querySelector(".a-chart")?.scrollIntoView({ block: "nearest" });
                 }}>
                 <span className="map-symbol">{symbol}</span><span className="map-change">{value}</span>
+                {known && <small>{previous ? "Prev close" : "24h"}</small>}
               </button>
             );
           })}

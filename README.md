@@ -84,7 +84,10 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   depth display (raw broker sizes, not lots or currency value). If unavailable,
   it shows bid, ask and spread instead. This display never feeds the model or executor.
 - Markets, the chart header and Market map share a measured 24h candle return.
-  Missing history stays unknown. Relative performance omits incompatible
+  If the exact 24h anchor is missing, the map alone can show **Prev close**:
+  the last fresh M5 close versus the previous completed MT5 daily candle, once
+  a closed M5 bar belongs to the current broker day. Stale or missing references
+  stay unknown. Relative performance omits incompatible
   histories rather than failing every series or retaining old curves.
 - Evaluation downloads apply the same symbol, timeframe, time window, model,
   question-set and run filters as the screen, including embedded validation.

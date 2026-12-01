@@ -203,18 +203,21 @@ test("MT5 Market map renders the watchlist with signed or unavailable returns", 
       { symbol: symbols[0], pct24h: 2, as_of: 1795700400 },
       { symbol: symbols[1], pct24h: -2, as_of: 1795700400 },
       { symbol: symbols[2], pct24h: 0, as_of: 1795700400 },
-      { symbol: symbols[3], pct24h: null, as_of: null },
+      { symbol: symbols[3], pct24h: null, previous_close_pct: 1.25, as_of: 1795700400 },
       { symbol: "OLDUSDT", turnover24h: 1234 },
     ] }, mkt: null, decisions: [], latest: {} });
   const html = renderToStaticMarkup(React.createElement(MonitorView, { hidden: false }));
   const map = html.match(/<section class="pnl a-map">(.*?)<\/section>/s)[1];
   const tiles = [...map.matchAll(/<button[^>]*class="map-tile"[^>]*>(.*?)<\/button>/gs)];
   assert.equal(tiles.length, 5);
-  for (const [i, [tone, value]] of [["up", "+2.00%"], ["down", "−2.00%"], ["flat", "0.00%"], ["unknown", "—"], ["unknown", "—"]].entries()) {
+  for (const [i, [tone, value]] of [["up", "+2.00%"], ["down", "−2.00%"], ["flat", "0.00%"], ["up", "+1.25%"], ["unknown", "—"]].entries()) {
     assert.match(tiles[i][0], new RegExp(`data-change="${tone}"`));
     assert.ok(tiles[i][1].includes(symbols[i]) && tiles[i][1].includes(value));
   }
   assert.match(tiles[0][0], /aria-pressed="true"/);
+  assert.match(tiles[3][1], /Prev close/);
+  assert.match(tiles[3][0], /since previous close/);
+  assert.doesNotMatch(tiles[3][0], /over 24/);
   assert.doesNotMatch(map, /OLDUSDT|Bybit|Turnover map unavailable/);
 });
 

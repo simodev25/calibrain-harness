@@ -52,6 +52,7 @@ class SymbolState:
     queue: QueueModel = field(default_factory=QueueModel)  # best-level queue imbalance model
     stream_since_ms: int = 0  # continuous trade/liquidation stream coverage starts here (reset on reconnect)
     last_update: float = 0.0
+    map_session: dict[str, float] | None = None  # optional broker D1 reference, display only
 
     def closes(self, tf: str) -> list[float]:
         return [b.c for b in self.bars[tf] if b.closed]

@@ -33,11 +33,11 @@ def close_is_recent(bar_time_ms: int, timeframe: str, now: float | None = None, 
 
 
 def mt5_market_map(store: MarketStore, now: float) -> list[dict[str, Any]]:
-    """Watchlist moves between observed MT5 closes exactly one UTC day apart."""
+    """Exact 24h return, or a separately labelled prior daily close for the map only."""
     rows = []
     now_ms = int(now * 1000)
     for symbol in store.symbols:
-        row = {"symbol": symbol, "pct24h": None, "as_of": None}
+        row = {"symbol": symbol, "pct24h": None, "previous_close_pct": None, "as_of": None}
         state = store[symbol]
         closes = {}
         if state.source == "mt5":
@@ -48,12 +48,17 @@ def mt5_market_map(store: MarketStore, now: float) -> list[dict[str, Any]]:
         if closes:
             latest = max(closes)
             base, price = closes.get(latest - _DAY_MS), closes[latest]
+            field = 'pct24h'
+            if base is None and state.map_session:
+                ref = state.map_session
+                if ref['start'] <= (latest - _M5_MS) / 1000 and now < ref['end']:
+                    base, field = ref['close'], 'previous_close_pct'
             if now_ms - latest <= _MAP_MAX_LAG_MS and base is not None and all(
                 math.isfinite(v) and v > 0 for v in (base, price)
             ):
                 move = 100 * (price / base - 1)
                 if math.isfinite(move):
-                    row.update(pct24h=round(move, 4), as_of=latest // 1000)
+                    row.update({field: round(move, 4), 'as_of': latest // 1000})
         rows.append(row)
     return rows
 
@@ -102,6 +107,11 @@ class Mt5Feed:
                 self.store.record_error(f"mt5_clock:{symbol}:{tf}", "History truncated after DST uncertainty: "+raw[0]["clock_warning"])
         now = int(time.time()*1000)
         st = self.store[symbol]
+        if tf == '5':
+            reference = raw[-1].get('map_session') if raw else None
+            st.map_session = reference if isinstance(reference, dict) and all(
+                type(reference.get(k)) in (int, float) and math.isfinite(reference[k]) and reference[k] > 0
+                for k in ('start', 'end', 'close')) and reference['start'] < reference['end'] else None
         previous = max((b.t for b in st.closed_bars(tf)), default=-1)
         bars = [Bar(int(r["time"])*1000, r["open"], r["high"], r["low"], r["close"],
                     r["tick_volume"], None, closed=int(r.get("close_time", r["time"]+int(tf)*60))*1000 <= now,
