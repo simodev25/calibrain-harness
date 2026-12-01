@@ -5,6 +5,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 import hashlib
 import math
+import re
 from zoneinfo import ZoneInfo
 from time import monotonic
 
@@ -15,6 +16,13 @@ SOURCE_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 CONTEXT_VERSION = "instrument-news-calendar-v1"
 WINDOW_S = 900
 MAX_AGE_S = 7200
+# Calendar-only exposure for the verified MT5 index aliases. News routing stays separate.
+INDEX_EXPOSURE = {
+    "AU200": ("AUD", "USD"), "EU50": ("EUR", "USD"), "FR40": ("EUR", "USD"),
+    "CH20": ("CHF", "USD"), "ES35": ("EUR", "USD"), "PL20": ("PLN", "USD"),
+    "US2000": ("USD",),
+}
+OPEC_MEETINGS = frozenset({"opec meetings", "opec-jmmc meetings"})
 
 
 def _number(value) -> bool:
@@ -32,29 +40,37 @@ def parse_weekly(payload: object, *, fetched_at: float) -> dict:
         raise ValueError("calendar export must contain 1..1000 events and a valid fetch time")
     begin, end = _week(fetched_at)
     events = {}
-    for row in payload:
+    for index, row in enumerate(payload, 1):
+        prefix = f"invalid calendar row {index}"
         if not isinstance(row, dict):
-            raise ValueError("invalid calendar event")
+            raise ValueError(f"{prefix}: expected an object")
         for key, bound in (("title", 300), ("country", 3), ("date", 50),
                            ("impact", 10), ("forecast", 100), ("previous", 100)):
             if not isinstance(row.get(key), str) or len(row[key]) > bound:
-                raise ValueError(f"invalid calendar field: {key}")
-        if not row["title"].strip() or row["country"] not in FIAT or row["impact"] not in {"High", "Medium", "Low", "Holiday"}:
-            raise ValueError("invalid calendar title, currency or impact")
+                raise ValueError(f"{prefix}: invalid {key} type or length")
+        if not row["title"].strip():
+            raise ValueError(f"{prefix}: blank title")
+        country = "ALL" if row["country"] in ("All", "ALL") else row["country"]
+        if country not in FIAT and country != "ALL":
+            detail = country if re.fullmatch(r"[A-Za-z]{3}", country) else "unexpected format"
+            raise ValueError(f"{prefix}: unsupported country ({detail})")
+        if row["impact"] not in {"High", "Medium", "Low", "Holiday"}:
+            impact = row["impact"] if re.fullmatch(r"[A-Za-z-]+", row["impact"]) else "unexpected format"
+            raise ValueError(f"{prefix}: unsupported impact ({impact})")
         try:
             date = datetime.fromisoformat(row["date"])
             if date.utcoffset() is None:
                 raise ValueError("calendar timestamp has no UTC offset")
             stamp = date.timestamp()
         except (ValueError, TypeError, OverflowError) as exc:
-            raise ValueError("invalid/offset-less calendar timestamp") from exc
+            raise ValueError(f"{prefix}: invalid or offset-less date") from exc
         if not begin <= stamp < end:
-            raise ValueError("calendar event is outside the current source week")
+            raise ValueError(f"{prefix}: date is outside the current source week")
         normalized_date = date.astimezone(timezone.utc).isoformat()
         title = row["title"].strip()
-        eid = hashlib.sha256(f"{normalized_date}|{row['country']}|{title}".encode()).hexdigest()[:20]
+        eid = hashlib.sha256(f"{normalized_date}|{country}|{title}".encode()).hexdigest()[:20]
         event = {
-            "id": eid, "title": title, "country": row["country"], "date": normalized_date,
+            "id": eid, "title": title, "country": country, "date": normalized_date,
             "time": stamp, "impact": row["impact"], "forecast": row["forecast"],
             "previous": row["previous"], "actual": None, "source": SOURCE,
         }
@@ -72,7 +88,20 @@ def _relevant_event(event: dict, profile: dict) -> bool:
         return profile["commodity"] == "oil"
     if title == "natural gas storage":
         return profile["commodity"] == "gas"
-    return event["impact"] == "High" and event["country"] in profile["currencies"]
+    if title in OPEC_MEETINGS:
+        return profile["commodity"] == "oil"
+    return event["impact"] == "High" and (event["country"] == "ALL" or event["country"] in profile["currencies"])
+
+
+def _event_window(event: dict) -> tuple[float, float]:
+    stamp = event["time"]
+    if event["title"].casefold() in OPEC_MEETINGS:
+        # The export does not distinguish an all-day placeholder from a fixed hour.
+        # For these meetings the source lists an all-day/tentative time, not a release minute.
+        day = datetime.fromtimestamp(stamp, ZoneInfo("America/New_York")).replace(
+            hour=0, minute=0, second=0, microsecond=0)
+        return day.timestamp()-WINDOW_S, (day+timedelta(days=1)).timestamp()+WINDOW_S
+    return stamp-WINDOW_S, stamp+WINDOW_S
 
 
 class EconomicCalendar:
@@ -144,22 +173,29 @@ class EconomicCalendar:
 
     def risk(self, symbol: str, instrument: dict | None = None, *, now: float) -> dict:
         result = self.status(now=now)
-        profile = instrument_profile(symbol, instrument)
+        currencies = INDEX_EXPOSURE.get(symbol.upper().split(".")[0])
+        profile = ({"currencies": list(currencies), "commodity": None} if currencies
+                   else instrument_profile(symbol, instrument))
         result.update(symbol=symbol, currencies=profile["currencies"] if profile else [],
                       events=[], active_events=[], resume_after=None, blocked=True)
         if profile is None:
             result.update(status="unmapped", available=False, reason="economic calendar: unknown instrument exposure")
             return result
+        unsupported = [c for c in profile["currencies"] if c not in FIAT]
+        if unsupported:
+            result.update(status="uncovered", available=False,
+                          reason="economic calendar: source does not cover " + ", ".join(unsupported))
+            return result
         if not result["available"]:
             result["reason"] = f"economic calendar {result['status']}: scheduled risk unknown; new entries paused"
             return result
-        events = [deepcopy(e) for e in self._snapshot["events"] if _relevant_event(e, profile)]
-        active = [e for e in events if e["time"]-WINDOW_S <= now <= e["time"]+WINDOW_S]
-        upcoming = [e for e in events if now-WINDOW_S <= e["time"] <= now+86400]
-        result.update(events=upcoming[:10], active_events=active, blocked=bool(active))
+        events = [(e, _event_window(e)) for e in self._snapshot["events"] if _relevant_event(e, profile)]
+        active = [(deepcopy(e), end) for e, (start, end) in events if start <= now <= end]
+        upcoming = [deepcopy(e) for e, (start, end) in events if now <= end and start <= now+86400+WINDOW_S]
+        result.update(events=upcoming[:10], active_events=[e for e, _ in active], blocked=bool(active))
         if active:
-            result["resume_after"] = max(e["time"]+WINDOW_S for e in active)
-            result["reason"] = "economic calendar pause: "+", ".join(f"{e['country']} {e['title']}" for e in active)
+            result["resume_after"] = max(end for _, end in active)
+            result["reason"] = "economic calendar pause: "+", ".join(f"{e['country']} {e['title']}" for e, _ in active)
         else:
             result["reason"] = "economic calendar healthy: no relevant event pause"
         return result

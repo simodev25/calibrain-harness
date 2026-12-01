@@ -157,6 +157,10 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   Crude-oil inventories also pause WTI/Brent; natural-gas storage pauses NATGAS,
   regardless of those releases' impact labels, without blocking unrelated USD
   instruments.
+  Forex Factory's `All` scope is preserved. OPEC/OPEC-JMMC meetings apply to
+  WTI/Brent for the entire source date plus the same margins; other high-impact
+  `All` events apply to all covered instruments. The source does not cover PLN,
+  so the recognized `PL20.pro` stays blocked.
 - A validated cache remains usable for at most two hours after successful fetch;
   failed requests do not renew its age. Missing, stale, invalid or uncovered
   calendars and unmapped instruments block new entries, not analysis or exits.

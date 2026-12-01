@@ -42,6 +42,32 @@ def test_http_refresh_cache_restart_and_failure_age(tmp_path, monkeypatch):
     asyncio.run(run())
 
 
+def test_global_opep_rows_do_not_poison_weekly_cache_or_release_oil_guard(tmp_path, monkeypatch):
+    from ctb.market import calendar_feed as mod
+    from ctb.market.economic_calendar import EconomicCalendar
+
+    async def run():
+        async def serve(request):
+            return web.json_response([
+                row(title="OPEC Meetings", country="All", impact="Medium", date="2026-11-27T00:00:00-05:00"),
+                row(),
+            ])
+        app = web.Application()
+        app.router.add_get("/calendar", serve)
+        async with TestServer(app) as server, aiohttp.ClientSession() as session:
+            monkeypatch.setattr(mod, "SOURCE_URL", str(server.make_url("/calendar")))
+            cal = EconomicCalendar()
+            feed = mod.CalendarFeed(cal, session, tmp_path/"cache.json", lambda: None)
+            assert await feed.refresh(now=NOW)
+            recovered = EconomicCalendar()
+            assert mod.CalendarFeed(recovered, session, feed.cache_path, lambda: None).load_cache(now=NOW)
+            assert recovered.risk("OILWTI.pro", now=NOW)["blocked"]
+            assert not recovered.risk("US2000.pro", now=NOW)["blocked"]
+            assert recovered.risk("US2000.pro", now=NOW+3600)["blocked"]
+            assert recovered.risk("PL20.pro", now=NOW+3600)["status"] == "uncovered"
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("text", ["<!doctype html>Request denied", "{broken", "[]", json.dumps([row(date="2026-11-20T13:00:00+00:00")]), "x"*(1024*1024+1)])
 def test_rejected_http_body_never_installs_or_refreshes_cache(text, tmp_path, monkeypatch):
     from ctb.market import calendar_feed as mod

@@ -45,6 +45,59 @@ def test_bad_weekly_export_is_not_an_all_clear(payload):
         parse_weekly(payload, fetched_at=NOW)
 
 
+@pytest.mark.parametrize("event,field", [
+    (row(title="  "), "title"),
+    (row(title="UNTRUSTED_PAYLOAD", country="ZZZ"), "country"),
+    (row(title="UNTRUSTED_PAYLOAD", impact="Unknown"), "impact"),
+    (row(date="2026-11-27T13:00:00"), "date"),
+])
+def test_invalid_calendar_diagnostic_identifies_row_and_field(event, field):
+    from ctb.market.economic_calendar import parse_weekly
+    with pytest.raises(ValueError, match=rf"row 2.*\b{field}\b") as err:
+        parse_weekly([row(), event], fetched_at=NOW)
+    assert "UNTRUSTED_PAYLOAD" not in str(err.value)
+
+
+@pytest.mark.parametrize("symbol,country", [
+    ("AU200.pro", "AUD"), ("EU50.pro", "EUR"), ("FR40.pro", "EUR"),
+    ("CH20.pro", "CHF"), ("ES35.pro", "EUR"), ("US2000.pro", "USD"),
+])
+def test_oanda_index_calendar_routes_domestic_and_us_events(symbol, country):
+    at = NOW + 3600
+    cal = calendar([row(country=country), row(country="USD", title="US payrolls"),
+                    row(country="JPY")], at=at-1800)
+    assert not cal.risk(symbol, now=at-901)["blocked"]
+    risk = cal.risk(symbol, now=at)
+    assert risk["blocked"] and risk["available"]
+    assert {e["country"] for e in risk["active_events"]} == {country, "USD"}
+    assert not cal.risk(symbol, now=at+901)["blocked"]
+
+
+def test_polish_index_does_not_inherit_missing_polish_coverage_from_forex_feed():
+    risk = calendar().risk("PL20.pro", now=NOW)
+    assert risk["blocked"] and not risk["available"]
+    assert risk["currencies"] == ["PLN", "USD"] and "PLN" in risk["reason"]
+
+
+@pytest.mark.parametrize("country", ["All", "ALL"])
+def test_opep_all_day_event_is_retained_and_pauses_oil_but_not_fx(country):
+    meeting = row(title="OPEC-JMMC Meetings", country=country, date="2026-11-27T00:00:00-05:00", impact="Medium")
+    cal = calendar([meeting, row(country="JPY")])
+    assert any(e["country"] == "ALL" and e["title"] == "OPEC-JMMC Meetings" for e in cal.snapshot["events"])
+    risk = cal.risk("OILWTI.pro", now=NOW)
+    assert risk["blocked"] and risk["available"]
+    assert risk["resume_after"] == epoch("2026-11-28T05:15:00+00:00")
+    assert cal.risk("OILBRNT.pro", now=NOW)["blocked"]
+    assert not cal.risk("EURUSD.pro", now=NOW)["blocked"]
+
+
+def test_global_high_impact_release_is_not_silently_discarded():
+    cal = calendar([row(title="G7 Meetings", country="ALL")])
+    assert cal.risk("EURUSD.pro", now=NOW+3600)["blocked"]
+    assert cal.risk("US2000.pro", now=NOW+3600)["blocked"]
+    assert not cal.risk("EURUSD.pro", now=NOW+4501)["blocked"]
+
+
 @pytest.mark.parametrize("seconds,blocked", [(-901, False), (-900, True), (0, True), (900, True), (901, False)])
 def test_inclusive_event_window(seconds, blocked):
     stamp = NOW+3600+seconds
