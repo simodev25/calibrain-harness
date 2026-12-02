@@ -27,7 +27,7 @@ from typing import Any
 from .calibration import PRIOR_W
 from .config import Settings
 from .costs import bracket_ev
-from .ensemble import blend_scalar, blend_sources, source_probs
+from .ensemble import blend_scalar, blend_sources, norm_weights, source_probs
 from .kairos.questions import BRACKET_IDS, RETURN_BIN_EDGES_IN_D
 
 
@@ -116,9 +116,13 @@ def decide(parsed: dict[str, Any], meta: dict[str, Any], s: Settings, *, has_pos
     p_up = (blend_scalar(source_probs("direction", sources), base["price_higher_at_horizon"], w["direction"])
             if p_up_raw is not None and base else p_up_raw)
     p_mv_raw = parsed["big_move"]["p"] if "big_move" in parsed else None
+    mv_sources = source_probs("big_move", sources)
     p_mv_base = base["moved_at_least_one_stop_either_way"] if base else None
-    p_mv = (blend_scalar(source_probs("big_move", sources), p_mv_base, w["big_move"])
-            if p_mv_raw is not None and base else p_mv_raw)
+    mv_has_weight = any(v > 0 and k in mv_sources for k, v in norm_weights(w["big_move"]).items())
+    strict_fallback = s.require_big_move and not mv_has_weight
+    fallback_note = "big_move: no contributing forecast; strict historical-EV fallback only"
+    p_mv = (blend_scalar(mv_sources, p_mv_base, w["big_move"])
+            if p_mv_base is not None and (mv_sources or strict_fallback) else p_mv_raw)
     d = Decision(
         "flat", "", ev_long_r=round(ev_l, 4), ev_short_r=round(ev_s, 4),
         p_long_target=round(lb["target_first"], 4), p_long_stop=round(lb["stop_first"], 4),
@@ -133,9 +137,12 @@ def decide(parsed: dict[str, Any], meta: dict[str, Any], s: Settings, *, has_pos
         weights=w if base else {}, flow_score=meta.get("flow_score"), events=list(meta.get("events") or []),
         regime=meta.get("regime"),
     )
+    base_ev = {}
     if base:
-        d.ev_long_base_r = round(bracket_ev(base["long_bracket"]["target_first"], base["long_bracket"]["stop_first"], rr, sl, costs), 4)
-        d.ev_short_base_r = round(bracket_ev(base["short_bracket"]["target_first"], base["short_bracket"]["stop_first"], rr, sl, costs), 4)
+        for side_name in ("long", "short"):
+            p = base[f"{side_name}_bracket"]
+            base_ev[side_name] = bracket_ev(p["target_first"], p["stop_first"], rr, sl, costs)
+        d.ev_long_base_r, d.ev_short_base_r = round(base_ev["long"], 4), round(base_ev["short"], 4)
 
     model_side = "long" if ev_l >= ev_s else "short"
     d.model_side = model_side
@@ -183,7 +190,7 @@ def decide(parsed: dict[str, Any], meta: dict[str, Any], s: Settings, *, has_pos
     filters: list[str] = []
     if s.trade_trigger == "events" and not meta.get("events"):
         filters.append("no market event on this bar")
-    if s.require_big_move and p_mv is not None and p_mv_base is not None and p_mv < p_mv_base + s.big_move_margin:
+    if s.require_big_move and not strict_fallback and p_mv is not None and p_mv_base is not None and p_mv < p_mv_base + s.big_move_margin:
         filters.append(f"move unlikely: P(move >= 1 stop) {p_mv:.2f} < base {p_mv_base:.2f} + {s.big_move_margin:g}")
     if s.direction_source == "flow" and flow_side is None:
         filters.append(f"order flow has no direction (|flow score| {abs(fs or 0):.2f} < {s.min_flow_score:g})")
@@ -194,6 +201,8 @@ def decide(parsed: dict[str, Any], meta: dict[str, Any], s: Settings, *, has_pos
     soft: list[str] = []
     if ev < s.min_edge_r:
         soft.append(f"best EV {ev:+.3f}R < min edge {s.min_edge_r}R")
+    if strict_fallback and side in base_ev and base_ev[side] < s.min_edge_r:
+        soft.append(f"historical EV {base_ev[side]:+.3f}R < min edge {s.min_edge_r}R")
     if d.setup_quality < s.min_setup_quality:
         soft.append(f"setup_quality {d.setup_quality:.2f} < {s.min_setup_quality}")
     if not base:
@@ -207,8 +216,8 @@ def decide(parsed: dict[str, Any], meta: dict[str, Any], s: Settings, *, has_pos
     if em is not None and ((side == "long" and em < 0) or (side == "short" and em > 0)):
         soft.append(f"return distribution mean ({em:+.2f}d) disagrees with {side} bracket")
     val = meta.get("validated")
-    if s.require_validated and val is not None and not val.get("ok"):
-        soft.append(f"not validated: {val.get('why', 'no out-of-sample skill yet')}")
+    if s.require_validated and (strict_fallback or val is not None) and not (val or {}).get("ok"):
+        soft.append(f"not validated: {(val or {}).get('why', 'no out-of-sample skill yet')}")
     if drift.get("alarm") and s.drift_action != "pause":
         soft.append(f"model drift detected ({', '.join(drift.get('questions', []))})")
 
@@ -220,17 +229,20 @@ def decide(parsed: dict[str, Any], meta: dict[str, Any], s: Settings, *, has_pos
         d.action = d.strict_action = side
         d.reason = (f"{side} EV {ev:+.3f}R calibrated (raw {ev_l_raw if side == 'long' else ev_s_raw:+.3f}R, "
                     f"P target {p_t:.2f}, RR {rr:.2f}, side from {d.side_source})")
+        if strict_fallback:
+            d.reason += f"; {fallback_note}"
         return d
     min_lean = s.explore_min_lean_r if d.side_source == "model" else 0.0
-    if s.exploration_mode and not hard and not filters and lean >= min_lean:
+    explore_allowed = s.exploration_mode and not strict_fallback and not hard and not filters
+    if explore_allowed and lean >= min_lean:
         d.action, d.exploration = side, True
         d.reason = (f"EXPLORE {side}: {d.side_source} prefers {side}"
                     + (f" by {lean:.3f}R" if d.side_source == "model" else f" (flow score {fs:+.2f})")
                     + f" (EV {ev:+.3f}R, P target {p_t:.2f}); strict gates would block: {'; '.join(soft)}")
         return d
-    if s.exploration_mode and not hard and not filters:
+    if explore_allowed:
         d.gates.append(f"explore: lean {lean:.3f}R < {s.explore_min_lean_r}R")
-    d.reason = "; ".join(d.gates)
+    d.reason = "; ".join([*d.gates, fallback_note] if strict_fallback else d.gates)
     return d
 
 

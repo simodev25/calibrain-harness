@@ -300,6 +300,75 @@ def test_policy_v3_validation_gate_is_strict_only():
     assert d.action == "long" and d.exploration
 
 
+@pytest.mark.parametrize("weight", [0.0, {"model": 0.0}, {"model": 0.0, "missing_member": 1.0}])
+def test_zero_big_move_weight_allows_only_a_qualified_strict_signal(weight):
+    from ctb.policy import decide
+    s = v3()
+    s.exploration_mode = True
+    base = {**BASE, "long_bracket": {"target_first": .6, "stop_first": .15, "neither": .25}}
+    d = decide(_strong_long(), _meta(base_rates=base), s, has_position=False, weights=FULL | {"big_move": weight})
+    assert d.action == d.strict_action == "long" and not d.exploration
+    assert d.p_big_move == d.p_big_move_base == .5
+    assert "no contributing forecast" in d.reason
+
+
+@pytest.mark.parametrize("override, blocker", [
+    ({}, "historical EV"),
+    ({"cost_bp": 30.0}, "historical EV"),
+    ({"validated": {"ok": False}}, "not validated"),
+    ({"validated": None}, "not validated"),
+    ({"events": []}, "no market event"),
+    ({"calendar_risk": {"blocked": True, "reason": "economic calendar pause"}}, "economic calendar pause"),
+    ({"mainnet_spread_bp": 9.0}, "liquidity"),
+    ({"drift": {"alarm": True, "questions": ["long_bracket", "short_bracket"]}}, "drift"),
+])
+def test_zero_big_move_weight_cannot_turn_a_strict_failure_into_explore(override, blocker):
+    from ctb.policy import decide
+    s = v3()
+    s.exploration_mode = True
+    base = ({**BASE, "long_bracket": {"target_first": .6, "stop_first": .15, "neither": .25}}
+            if override else BASE)
+    if "cost_bp" in override:
+        base["long_bracket"] = {"target_first": .5, "stop_first": .15, "neither": .35}
+    d = decide(_strong_long(), _meta(base_rates=base, **override), s, has_position=False,
+               weights=FULL | {"big_move": 0.0})
+    assert d.action == d.strict_action == "flat" and not d.exploration
+    assert any(blocker in gate for gate in d.gates)
+    assert "no contributing forecast" in d.reason and "move unlikely" not in d.reason
+
+
+def test_a_positive_weight_for_an_available_member_still_applies_the_move_filter():
+    from ctb.policy import decide
+    s = v3()
+    s.exploration_mode = True
+    base = {**BASE, "long_bracket": {"target_first": .6, "stop_first": .15, "neither": .25}}
+    d = decide(_strong_long(), _meta(base_rates=base), s, has_position=False,
+               weights=FULL | {"big_move": {"model": 0., "member": 1.}},
+               members={"member": {"big_move": {"p": .4}}})
+    assert d.action == "flat" and d.p_big_move == .4 and "move unlikely" in d.reason
+
+
+def test_missing_big_move_answer_does_not_allow_explore_when_the_filter_is_required():
+    from ctb.policy import decide
+    s = v3()
+    s.exploration_mode = True
+    parsed = _strong_long()
+    del parsed["big_move"]
+    d = decide(parsed, _meta(validated={"ok": False}), s, has_position=False, weights=FULL)
+    assert d.action == "flat" and not d.exploration
+    assert "no contributing forecast" in d.reason
+
+
+def test_zero_big_move_weight_does_not_change_explore_if_filter_is_disabled():
+    from ctb.policy import decide
+    s = v3()
+    s.exploration_mode = True
+    s.require_big_move = False
+    d = decide(_strong_long(), _meta(validated={"ok": False}), s, has_position=False,
+               weights=FULL | {"big_move": 0.0})
+    assert d.action == "long" and d.exploration and "no contributing forecast" not in d.reason
+
+
 def test_policy_v3_direction_from_flow_and_agreement():
     from ctb.policy import decide
     s = v3()

@@ -100,6 +100,9 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   New labels are timestamped after their history is received; older stored
   timestamps have batch-start precision. Labels without a timestamp are excluded
   from training and may still be scored retrospectively.
+- When a big-move forecast is required but no available model has a positive
+  weight for it, strict signals also need the proposed side's historical EV to
+  clear the normal after-cost threshold. Explore cannot override this fallback.
 - New MT5 entries record requested lots, a reference quote, signed slippage and
   RPC confirmation latency (not exact broker fill time). Complete exit deals
   provide VWAP, fill counts and native SL/TP reasons. Old measurements that were
