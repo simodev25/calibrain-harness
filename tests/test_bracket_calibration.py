@@ -1,6 +1,7 @@
 from ctb.calibration import Calibrator, fit_brackets
 from ctb.db import DB
 from ctb.evaluation import metrics
+from ctb.evaluation import validation
 from ctb.evaluation.report import observations
 
 
@@ -52,6 +53,49 @@ def test_empty_brackets_return_applicable_prior():
     r = fit_brackets([], ("model", "extra"))
     assert (r["n"], r["independent_windows"], r["fitted"]) == (0, 0, False)
     assert r["weights"] == {"model": 0.5} and r["w"] == 0.5
+
+
+def test_validation_does_not_double_evidence_from_two_sides_of_one_price_move():
+    ds = [decision(60 * i) for i in range(30)]
+    for i, d in enumerate(ds):
+        for side, p in (("long", .8), ("short", .2)):
+            q = f"{side}_bracket"
+            d["parsed_json"][q]["probs"] = {"target_first": p, "stop_first": 1 - p, "neither": 0.}
+            d["decision_json"]["meta"]["base_rates"][q] = {"target_first": .5, "stop_first": .5, "neither": 0.}
+            # Mirrored bets: a correct forecast on one side is also correct on the other.
+            d["label_json"][side]["outcome"] = "target_first" if (i < 23) == (side == "long") else "stop_first"
+    b = validation.skill_block("bracket", ds)
+    assert b["skill"] == .28 and b["ci90"][0] < 0 < b["ci90"][1]
+    assert not validation.validated_symbols({"X": {"bracket": b}})["X"]["ok"]
+
+
+def test_partial_bracket_window_counts_once_but_does_not_dilute_the_pooled_brier():
+    ds = [decision(60 * i) for i in range(31)]
+    del ds[29]["label_json"]["short"]
+    ds[30]["label_json"] = {}
+    b = validation.skill_block("bracket", ds)
+    assert b["independent_windows"] == 30
+    assert b["brier_model"] == .9831  # 29 incorrect shorts among 59 scored sides
+    assert b["verdict"] == "skill"
+
+
+def test_perfect_historical_benchmark_returns_no_relative_skill_or_validation():
+    ds = [decision(60 * i) for i in range(30)]
+    for d in ds:
+        for side in ("long", "short"):
+            d["label_json"][side]["outcome"] = "stop_first"
+    b = validation.skill_block("bracket", ds)
+    assert b["skill"] is None and b["ci90"] == [None, None]
+    result = validation.validated_symbols({"X": {"bracket": b}})["X"]
+    assert not result["ok"] and "perfect" in result["why"]
+
+
+def test_recent_rolling_skill_includes_the_latest_label_between_chart_samples():
+    ds = [decision(60 * i) for i in range(31)]
+    ds[-1]["parsed_json"]["direction"]["p"] = 0.
+    result = validation.drift(ds)["direction"]
+    # First 30 all correct. Latest 30 contain one wrong binary forecast (Brier 2 vs total base 15).
+    assert result["rolling_skill"] == [1., .8667] and result["recent_skill"] == .8667
 
 
 def test_ensemble_needs_30_jointly_scorable_windows_before_replacing_primary_fit(tmp_path):

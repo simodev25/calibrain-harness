@@ -94,7 +94,9 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   Downloading a report no longer overwrites `data/model_report.md`.
 - The shared long/short calibration weight stays at 0.5 until 30 independent,
   scorable windows are available. Two bracket outcomes from one decision count
-  as one window. Walk-forward training uses only windows whose outcome was
+  as one window. Validation resamples whole windows for its 90% interval, keeping
+  the two sides together; a partial window counts once if either side is scorable.
+  Walk-forward training uses only windows whose outcome was
   available at the start of the test block across **all** symbols. The report
   distinguishes skipped folds, folds using the initial weight and fitted folds.
   New labels are timestamped after their history is received; older stored

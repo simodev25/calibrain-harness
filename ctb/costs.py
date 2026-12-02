@@ -60,6 +60,7 @@ class CostModel:
         mode = entry_mode or s.entry_mode
         entry_slip = m.get("entry_slip_bp")
         stop_slip = m.get("stop_slip_bp")
+        stop_extra = max(0.0, stop_slip if stop_slip is not None else s.stop_slip_bp)
         if s.venue == "mt5":
             quote = self.quote_fn(symbol) if self.quote_fn and symbol else {}
             bid, ask = quote.get("bid1Price"), quote.get("ask1Price")
@@ -69,7 +70,7 @@ class CostModel:
             partial = (spread or 0)+(commission or 0)
             slip = max(0., entry_slip if entry_slip is not None else s.slippage_bp)
             out = {"entry_mode": "taker", "entry_bp": partial/2+slip,
-                   "target_bp": partial+slip, "stop_bp": partial+slip+max(0., stop_slip or s.stop_slip_bp),
+                    "target_bp": partial+slip, "stop_bp": partial+slip+stop_extra,
                    "time_bp": partial+slip+s.time_exit_slip_bp,
                    "spread_bp": spread, "spread_known": spread is not None,
                    "commission_bp": commission, "commission_known": commission is not None,
@@ -82,7 +83,6 @@ class CostModel:
             entry = s.maker_fee_bp
         else:
             entry = s.taker_fee_bp + max(0.0, entry_slip if entry_slip is not None else s.slippage_bp)
-        stop_extra = max(0.0, stop_slip if stop_slip is not None else s.stop_slip_bp)
         out = {
             "entry_mode": mode,
             "entry_bp": round(entry, 2),

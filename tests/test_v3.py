@@ -182,6 +182,23 @@ def test_cost_model_uses_measured_slippage(tmp_path):
     assert c["stop_bp"] == pytest.approx(s.taker_fee_bp + 3.0 + s.taker_fee_bp + 20.0)
 
 
+def test_mt5_measured_zero_stop_slip_replaces_default_only_after_enough_exits(tmp_path):
+    from ctb.costs import MIN_MEASURED, CostModel
+    db = DB(tmp_path / "costs.db")
+    s = v3()
+    s.venue, s.market_id, s.mt5_commission_bp, s.stop_slip_bp = "mt5", "mt5:A", 1., 5.
+    model = CostModel(s, db)
+    trade = {"symbol": "X", "market_id": s.market_id, "side": "long", "status": "closed",
+             "entry_slip_bp": 1., "exit_slip_bp": 0., "close_reason": "stop_loss"}
+    for i in range(MIN_MEASURED - 1):
+        db.insert("trades", {**trade, "closed_ts": i})
+    costs = model.outcome_costs()
+    assert costs["stop_bp"] - costs["target_bp"] == 5.
+    db.insert("trades", {**trade, "closed_ts": MIN_MEASURED})
+    model.refresh(force=True)
+    assert model.outcome_costs()["stop_bp"] == 2.  # commission + measured entry slip, no extra stop slip
+
+
 # ---------------------------------------------------------------- symmetrize / ensemble
 def _parsed(lt, ls, st, ss, up=0.5, mv=0.4):
     return {"long_bracket": {"probs": {"target_first": lt, "stop_first": ls, "neither": 1 - lt - ls}},

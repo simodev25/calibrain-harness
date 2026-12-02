@@ -93,17 +93,29 @@ def bootstrap_ci(pairs: list[tuple[float, float]], seed: int = 7) -> tuple[float
         v = skill(sample)
         if v is not None:
             sk.append(v)
+    if not sk:
+        return None, None
     sk.sort()
     return round(sk[int(CI[0] * len(sk))], 4), round(sk[min(len(sk) - 1, int(CI[1] * len(sk)))], 4)
 
 
 def skill_block(group: str, decs: list[dict[str, Any]]) -> dict[str, Any]:
-    pairs = pair_scores(group, decs)
-    sk = skill(pairs)
-    lo, hi = bootstrap_ci(pairs)
-    windows = len(pairs) // len(GROUPS[group]) if pairs else 0
-    if lo is None or windows < MIN_FIT:
+    # Bootstrap whole decisions. Sum (rather than average) within each decision
+    # so the skill ratio still weights every usable forecast equally, even if a side is missing.
+    totals = []
+    n = 0
+    for d in decs:
+        pairs = pair_scores(group, [d])
+        if pairs:
+            totals.append((sum(m for m, _ in pairs), sum(b for _, b in pairs)))
+            n += len(pairs)
+    sk = skill(totals)
+    lo, hi = bootstrap_ci(totals)
+    windows = len(totals)
+    if windows < MIN_FIT:
         verdict = "not enough data"
+    elif lo is None:
+        verdict = "undecided"
     elif lo > 0:
         verdict = "skill"
     elif hi < 0:
@@ -111,8 +123,8 @@ def skill_block(group: str, decs: list[dict[str, Any]]) -> dict[str, Any]:
     else:
         verdict = "undecided"
     return {"independent_windows": windows, "skill": round(sk, 4) if sk is not None else None, "ci90": [lo, hi], "verdict": verdict,
-            "brier_model": round(statistics.fmean(m for m, _ in pairs), 4) if pairs else None,
-            "brier_base": round(statistics.fmean(b for _, b in pairs), 4) if pairs else None}
+             "brier_model": round(sum(m for m, _ in totals) / n, 4) if n else None,
+             "brier_base": round(sum(b for _, b in totals) / n, 4) if n else None}
 
 
 def model_side_r(d: dict[str, Any]) -> float | None:
@@ -178,7 +190,10 @@ def drift(decs: list[dict[str, Any]], window: int = 30) -> dict[str, Any]:
         diffs = [m - b for m, b in pairs]
         res = page_hinkley(diffs)
         series = []
-        for i in range(window, len(pairs) + 1, max(1, window // 3)):
+        ends = list(range(window, len(pairs) + 1, max(1, window // 3)))
+        if ends and ends[-1] != len(pairs):
+            ends.append(len(pairs))
+        for i in ends:
             v = skill(pairs[i - window:i])
             series.append(round(v, 4) if v is not None else None)
         res["rolling_skill"] = series
@@ -397,6 +412,8 @@ def validated_symbols(per_symbol: dict[str, Any]) -> dict[str, dict[str, Any]]:
         why = {"skill": "bracket skill above 0 (90% interval)", "no skill": f"bracket skill {b.get('skill')} below base rates",
                "undecided": f"bracket skill {b.get('skill')}, interval {b.get('ci90')} includes 0"}.get(
             b.get("verdict"), f"only {b.get('independent_windows', 0)} independent windows (need {MIN_FIT})")
+        if b.get("verdict") == "undecided" and b.get("skill") is None:
+            why = "relative bracket skill undefined: perfect historical benchmark"
         out[sym] = {"ok": ok, "why": why}
     return out
 
