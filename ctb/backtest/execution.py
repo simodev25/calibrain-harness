@@ -18,13 +18,16 @@ class Signal:
     fee_bp: float = 0.0  # round-trip, excludes spread
     slip_bp: float = 0.0  # per market fill, excludes spread
     expires_ms: int = 30_000
+    stop_slip_bp: float | None = None
+    time_slip_bp: float | None = None
 
     def __post_init__(self):
         if (self.side not in ("long", "short", "flat") or self.at_ms % MINUTE or
                 not all(math.isfinite(x) and 0 < x < 10_000 for x in (self.sl_bp, self.tp_bp)) or
                 type(self.horizon_min) is not int or self.horizon_min < 1 or
                 not 0 <= self.expires_ms < MINUTE or
-                not all(math.isfinite(x) and 0 <= x < 10_000 for x in (self.fee_bp, self.slip_bp))):
+                not all(math.isfinite(x) and 0 <= x < 10_000 for x in
+                        (self.fee_bp, self.slip_bp, *(v for v in (self.stop_slip_bp, self.time_slip_bp) if v is not None)))):
             raise ValueError("Invalid execution signal")
 
 
@@ -92,7 +95,8 @@ def simulate_exit(dataset: Dataset, entry: Entry, signal: Signal) -> ExitResult:
         return (quote - level) * sign >= 0 if target_side else (quote - level) * sign <= 0
 
     def close(at, quote, spread, reason, ambiguous=False):
-        fill = quote if reason == "target" else quote * (1 - sign * signal.slip_bp / 10_000)
+        slip = {"target": 0, "stop": signal.stop_slip_bp, "time": signal.time_slip_bp}[reason]
+        fill = quote * (1 - sign * (signal.slip_bp if slip is None else slip) / 10_000)
         midpoint = quote + sign * spread / 2
         gross = sign * (midpoint - entry.midpoint) / risk
         net = (sign * (fill - p) - p * signal.fee_bp / 10_000) / risk

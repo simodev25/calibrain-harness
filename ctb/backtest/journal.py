@@ -120,12 +120,15 @@ class BacktestJournal:
             raise JobError("run_not_found")
         value = dict(row)
         value["report"] = json.loads(value["report"]) if value["report"] else None
-        calls = self.calls(ident, with_input=False)
-        value["usage"] = {"attempts": len(calls),
-                          "succeeded": sum(x["outcome"] is not None and x["outcome"]["status"] == "ok" for x in calls),
-                          "errors": sum(x["outcome"] is not None and x["outcome"]["status"] != "ok" for x in calls),
-                          "confirmed_microusd": sum((x["outcome"] or {}).get("charge_microusd") or 0 for x in calls),
-                          "uncertain_microusd": sum(x["uncertain_microusd"] for x in calls)}
+        value["usage"] = dict(self.conn.execute("""
+            SELECT COUNT(*) AS attempts,
+                   COALESCE(SUM(json_extract(outcome,'$.status')='ok'),0) AS succeeded,
+                   COALESCE(SUM(json_extract(outcome,'$.status')!='ok'),0) AS errors,
+                   COALESCE(SUM(json_extract(outcome,'$.charge_microusd')),0) AS confirmed_microusd,
+                   COALESCE(SUM(CASE WHEN json_extract(outcome,'$.charge_microusd') IS NULL THEN bound ELSE 0 END),0)
+                      AS uncertain_microusd
+            FROM calls WHERE run_id=?
+        """, (ident,)).fetchone())
         return value
 
     def list(self):

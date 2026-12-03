@@ -1,0 +1,222 @@
+"""Advance the simulated clock; forecast labels only enter policy after maturity."""
+from __future__ import annotations
+
+import hashlib
+from dataclasses import asdict, replace
+from bisect import bisect_left
+
+from ..analytics import MarketModels
+from ..calibration import fit_brackets
+from ..config import Settings
+from ..costs import bracket_ev
+from ..evaluation.labeler import label_decision
+from ..evaluation.validation import pair_scores
+from ..kairos.questions import QUESTION_SET_VERSION, build_questions
+from ..policy import decide
+from .context import build_replay_context
+from .execution import Signal, simulate_entry, simulate_exit
+from .history import MINUTE, canonical
+from .journal import BacktestJournal, JobError
+from .provider import CallInput
+from .report import forecast_verdict, make_report
+
+
+PROFILE_FIELDS = (
+    "bracket_mode", "horizon_bars", "atr_tf", "sl_atr", "tp_atr", "max_sl_bp", "min_sl_bp", "min_sl_bp_vol",
+    "sl_sigma", "reward_risk", "max_cost_r", "auto_horizon", "max_horizon_mult",
+    "allow_short", "min_edge_r", "min_setup_quality", "trade_trigger",
+    "min_direction_margin", "max_spread_bp", "max_testnet_spread_bp", "allowed_regimes",
+    "max_venue_divergence_bp", "min_depth_mult", "min_flow_score", "direction_source",
+    "exploration_mode", "explore_min_lean_r", "require_big_move", "big_move_margin",
+    "require_validated", "drift_action", "mt5_commission_bp", "slippage_bp", "stop_slip_bp", "time_exit_slip_bp",
+    "taker_fee_bp",
+)
+
+
+def make_manifest(settings, tf: str, *, control_ms=None):
+    profile = replace(settings)
+    if profile.decision_tf != tf:
+        profile.apply_tf_profile(tf)
+    return {"model": profile.model_id, "profile": {k: getattr(profile, k) for k in PROFILE_FIELDS},
+            "control_ms": control_ms, "policy_version": "mt5-replay-v1", "questions_version": QUESTION_SET_VERSION,
+            "context": ["market-only model inputs; no position, mirror, ensemble, archived news or macro",
+                        "UTC MT5 quotes for entry, later bid M1 with bar spread for exits",
+                        "no archived economic calendar; market veto retained",
+                        "reference uses historical EV without model-only filters"]}
+
+
+def _costs(data, at, s):
+    series = data.bars.get(s.decision_tf, ())
+    j = bisect_left(series, at, key=lambda x: x.end_ms)
+    bar = series[j] if j < len(series) and series[j].end_ms == at else None
+    spread = 10_000 * data.point * bar.spread_points / bar.close if bar and bar.spread_points is not None else None
+    shared = (s.mt5_commission_bp or 0) + (spread or 0) + s.slippage_bp
+    return {"commission_known": s.mt5_commission_bp is not None, "spread_bp": spread,
+            "target_bp": shared, "stop_bp": shared + s.stop_slip_bp, "time_bp": shared + s.time_exit_slip_bp,
+            "reference_bp": shared + s.stop_slip_bp / 2}
+
+
+def _forecast(data, at, meta, answer, costs):
+    horizon = meta["horizon_min"]
+    bars = data.bars.get("1", ())
+    i = bisect_left(bars, at, key=lambda x: x.start_ms)
+    path = [(b.start_ms, b.open, b.high, b.low, b.close) for b in bars[i:i+horizon]]
+    row = {"symbol": data.request.symbol, "ts": at / 1000, "horizon_min": horizon,
+           "price": meta["price"], "sl_bp": meta["sl_bp"], "tp_bp": meta["tp_bp"],
+           "parsed_json": answer, "decision_json": {"meta": {"costs": costs, "base_rates": meta.get("base_rates")}}}
+    row["label_json"] = label_decision(row, path)
+    scores = pair_scores("bracket", [row])
+    return row, ([sum(x[0] for x in scores), sum(x[1] for x in scores)] if scores else None)
+
+
+def _reference(meta, settings, costs, *, occupied):
+    base = meta.get("base_rates")
+    if not base:
+        return None
+    if (occupied or (meta.get("calendar_risk") or {}).get("blocked") is not False or
+            costs.get("commission_known") is False or meta.get("quote_stale") or
+            (costs.get("spread_bp") or 0) > settings.max_spread_bp or
+            (settings.trade_trigger == "events" and not meta.get("events")) or
+            (settings.allowed_regimes and meta.get("regime") and meta["regime"] not in settings.allowed_regimes)):
+        return "flat"
+    ev = {}
+    for side in ("long", "short") if settings.allow_short else ("long",):
+        x = base[f"{side}_bracket"]
+        ev[side] = bracket_ev(x["target_first"], x["stop_first"], meta["tp_bp"] / meta["sl_bp"], meta["sl_bp"], costs)
+    best = max(ev, key=ev.get)
+    return best if ev[best] >= settings.min_edge_r and len(set(ev.values())) == len(ev) else "flat"
+
+
+def _trade(data, at, meta, side, latency, s):
+    if side is None:
+        return {"status": "unavailable"}
+    if side == "flat":
+        return {"status": "no_trade"}
+    signal = Signal(at, side, meta["sl_bp"], meta["tp_bp"], meta["horizon_min"],
+                    fee_bp=s.mt5_commission_bp or 0, slip_bp=s.slippage_bp,
+                    stop_slip_bp=s.stop_slip_bp, time_slip_bp=s.time_exit_slip_bp)
+    entry = simulate_entry(data, signal, latency)
+    return {**asdict(simulate_exit(data, entry, signal)), "entry": asdict(entry), "side": side}
+
+
+def _fitting_rows(rows, cutoff):
+    selected, free = [], 0
+    for row in rows:
+        mature = row.get("mature_ms")
+        if mature is None or mature > cutoff or row["at_ms"] < free:
+            continue
+        free = mature
+        if row.get("score") is not None:
+            selected.append(row)
+    return selected
+
+
+async def replay(service, run, *, context_builder=None):
+    db, ident = service.journal, run["id"]
+    dataset, manifest, bound = db.preview(run["preview_id"])
+    if manifest.get("model") != service.provider.tariff.model:
+        raise JobError("model_manifest_mismatch")
+    s = Settings(venue="mt5", decision_tf=dataset.request.timeframe, entry_mode="taker",
+                 **{k: v for k, v in manifest.get("profile", {}).items() if k in PROFILE_FIELDS})
+    control = manifest.get("control_ms")
+    chosen_context = context_builder or build_replay_context
+    rows = db.steps(ident)
+    free = {"original": 0, "positive_explore": 0, "reference": 0}
+    region = None
+
+    def apply_occupancy(row):
+        nonlocal region
+        current = control is not None and row["at_ms"] >= control
+        if current != region:
+            free.update(dict.fromkeys(free, 0))
+            region = current
+        for key, outcome in row.get("outcomes", {}).items():
+            if outcome["status"] == "closed":
+                free[key] = outcome["exit_ms"]
+            elif outcome["status"] == "indeterminate":
+                free[key] = float("inf")
+
+    status = "completed"
+    for row in rows:
+        apply_occupancy(row)
+    fitted_count, fit, verdict = -1, None, None
+    for ordinal in range(len(rows), len(dataset.candidates)):
+        state = db.get(ident)["status"]
+        if state != "running":
+            status = "stopped" if state == "stopping" else state
+            break
+        at = dataset.candidates[ordinal]
+        apply_occupancy({"at_ms": at})
+        cutoff = min(at, control) if control is not None else at
+        # Refresh only as the mature sample grows; never consult the live calibrator.
+        eligible = _fitting_rows(rows, cutoff)
+        if len(eligible) != fitted_count:
+            fitted_count = len(eligible)
+            fit = fit_brackets([r["forecast"] for r in eligible[-600:]])
+            verdict = forecast_verdict([tuple(r["score"]) for r in eligible])
+        weights = {k: fit["weights"] for k in ("long_bracket", "short_bracket")}
+        costs = _costs(dataset, at, s)
+        calendar = {"blocked": True, "available": False, "status": "unavailable",
+                    "reason": "historical economic calendar unavailable", "context_version": "backtest-v1"}
+        context = chosen_context(dataset, at, s, position=None, costs=costs, calendar_risk=calendar,
+                                 models_factory=MarketModels)
+        out = {"at_ms": at, "action": None, "model_status": "skipped_context"}
+        if context:
+            state_payload, meta = context
+            meta["costs"] = costs
+            meta["calendar_risk"] = meta.get("calendar_risk", calendar)
+            meta["validated"] = {"ok": verdict["verdict"] == "skill", "why": verdict["verdict"]}
+            mature = at + meta["horizon_min"] * MINUTE
+            out["mature_ms"] = mature
+            if control is not None and at < control < mature:
+                out["model_status"] = "skipped_boundary"
+            else:
+                questions = build_questions(meta["sl_bp"], meta["tp_bp"], meta["horizon_min"])
+                payload = CallInput(state_payload, questions)
+                out["input_digest"] = hashlib.sha256(canonical([manifest["model"], manifest.get("questions_version"),
+                                                                state_payload, questions])).hexdigest()
+                reply = await service.answer(ident, ordinal, payload)
+                if reply is None:
+                    status = "stopped" if db.get(ident)["status"] == "stopping" else "budget_reached"
+                    break
+                out["model_status"] = reply.status
+                if reply.status == "ok":
+                    out["forecast"], out["score"] = _forecast(dataset, at, meta, reply.parsed, costs)
+                    outcomes = {}
+                    for side_key in ("original", "positive_explore"):
+                        occupied = at < free[side_key]
+                        d = decide(reply.parsed, meta, s, has_position=occupied, weights=weights)
+                        action, why = d.action, d.reason
+                        ev = d.ev_long_r if action == "long" else d.ev_short_r
+                        if side_key == "positive_explore" and d.exploration and ev is not None and ev <= 0:
+                            action, why = "flat", "Explore requires strictly positive net EV"
+                        if side_key == "original":
+                            out.update(action=action, reason=why, decision=d.as_dict())
+                        outcomes[side_key] = {**_trade(dataset, at, meta, action, reply.latency_ms, s),
+                                              "action": action, "decision_reason": why}
+                    baseline = _reference(meta, s, costs, occupied=at < free["reference"])
+                    outcomes["reference"] = _trade(dataset, at, meta, baseline, reply.latency_ms, s)
+                    out["outcomes"] = outcomes
+                else:
+                    out["reason"] = reply.error
+                if reply.charge_microusd is not None and reply.charge_microusd > bound:
+                    status = "price_bound_exceeded"
+        db.step(ident, ordinal, out)
+        rows.append(out)
+        apply_occupancy(out)
+        if status != "completed":
+            break
+    if status == "completed" and db.get(ident)["status"] == "stopping":
+        status = "stopped"
+    db.finish(ident, status, make_report(rows, control, len(dataset.candidates)))
+
+
+def compare_rules(journal: BacktestJournal, run_id: str) -> dict:
+    """V1 precomputes the only supported alternate policy using identical market-only input."""
+    run = journal.get(run_id)
+    if run["report"] is None:
+        raise JobError("report_unavailable")
+    result = run["report"]
+    return {"status": "partial" if result["partial"] else "cached", "new_calls": 0,
+            "variant": "positive_explore", "segments": result["segments"],
+            "note": "The alternate rule used the same saved replies; no additional calls."}
