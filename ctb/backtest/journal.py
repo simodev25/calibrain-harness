@@ -1,0 +1,197 @@
+"""Dedicated durable ledger. Reserve before send; a pending reservation is never resent."""
+from __future__ import annotations
+
+import json
+import sqlite3
+import time
+import uuid
+import zlib
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from .history import Candle, Dataset, HistoryRequest, Period, canonical
+from .provider import CallOutcome
+
+
+class JobError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Budget:
+    max_calls: int
+    max_cost_microusd: int
+
+    def __post_init__(self):
+        if (type(self.max_calls) is not int or not 1 <= self.max_calls <= 30_000 or
+                type(self.max_cost_microusd) is not int or not 1 <= self.max_cost_microusd <= 100_000_000):
+            raise JobError("invalid_budget")
+
+
+def _dataset(value: bytes) -> Dataset:
+    src = json.loads(zlib.decompress(value))
+    req = src.pop("request")
+    req["period"] = Period(**req["period"])
+    src["bars"] = {tf: tuple(Candle(**row) for row in rows) for tf, rows in src["bars"].items()}
+    for key in ("ticks", "tick_coverage", "unknown_ranges"):
+        src[key] = tuple(tuple(x) for x in src[key])
+    for key in ("candidates", "warnings"):
+        src[key] = tuple(src[key])
+    return Dataset(HistoryRequest(**req), **src)
+
+
+class BacktestJournal:
+    def __init__(self, path: str | Path, *, clock=time.time):
+        self.clock = clock
+        self.conn = sqlite3.connect(path)
+        self.conn.row_factory = sqlite3.Row
+        self.conn.executescript("""
+            PRAGMA journal_mode=WAL;
+            PRAGMA foreign_keys=ON;
+            CREATE TABLE IF NOT EXISTS previews(
+                id TEXT PRIMARY KEY, expires REAL NOT NULL, data BLOB NOT NULL,
+                bound INTEGER, manifest TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS runs(
+                id TEXT PRIMARY KEY, launch_key TEXT UNIQUE NOT NULL, preview_id TEXT NOT NULL REFERENCES previews,
+                status TEXT NOT NULL, max_calls INTEGER NOT NULL, max_cost_microusd INTEGER NOT NULL,
+                created REAL NOT NULL, processed INTEGER NOT NULL DEFAULT 0, report TEXT);
+            CREATE TABLE IF NOT EXISTS calls(
+                run_id TEXT NOT NULL REFERENCES runs, ordinal INTEGER NOT NULL,
+                bound INTEGER NOT NULL, outcome TEXT, input TEXT,
+                PRIMARY KEY(run_id, ordinal));
+            CREATE TABLE IF NOT EXISTS steps(
+                run_id TEXT NOT NULL REFERENCES runs, ordinal INTEGER NOT NULL, data TEXT NOT NULL,
+                PRIMARY KEY(run_id, ordinal));
+            UPDATE runs SET status='interrupted' WHERE status IN ('running','stopping');
+        """)
+
+    def close(self):
+        self.conn.close()
+
+    def save_preview(self, dataset: Dataset, bound: int | None, *, ttl_s=900, manifest=None) -> dict:
+        ident, expires = uuid.uuid4().hex, self.clock() + ttl_s
+        value = zlib.compress(canonical(asdict(dataset)))
+        with self.conn:
+            self.conn.execute("DELETE FROM previews WHERE expires<? AND id NOT IN (SELECT preview_id FROM runs)",
+                              (self.clock(),))
+            self.conn.execute("INSERT INTO previews VALUES (?,?,?,?,?)",
+                              (ident, expires, value, bound, canonical(manifest or {}).decode()))
+        return {"id": ident, "expires_at": expires, "calls": len(dataset.candidates)}
+
+    def preview(self, ident):
+        row = self.conn.execute("SELECT * FROM previews WHERE id=?", (ident,)).fetchone()
+        if row is None:
+            raise JobError("preview_not_found")
+        return _dataset(row["data"]), json.loads(row["manifest"]), row["bound"]
+
+    def admit(self, preview_id: str, idempotency_key: str, budget: Budget) -> dict:
+        if not isinstance(idempotency_key, str) or not 1 <= len(idempotency_key) <= 100:
+            raise JobError("invalid_idempotency_key")
+        with self.conn:
+            self.conn.execute("BEGIN IMMEDIATE")
+            old = self.conn.execute("SELECT * FROM runs WHERE launch_key=?", (idempotency_key,)).fetchone()
+            if old:
+                if (old["preview_id"], old["max_calls"], old["max_cost_microusd"]) != (
+                        preview_id, budget.max_calls, budget.max_cost_microusd):
+                    raise JobError("idempotency_conflict")
+                return self.get(old["id"])
+            p = self.conn.execute("SELECT expires,bound FROM previews WHERE id=?", (preview_id,)).fetchone()
+            if p is None or p["expires"] < self.clock():
+                raise JobError("preview_expired")
+            if p["bound"] is None:
+                raise JobError("price_unavailable")
+            if p["bound"] > budget.max_cost_microusd:
+                raise JobError("budget_below_one_call")
+            self._require_idle()
+            ident = uuid.uuid4().hex
+            self.conn.execute("INSERT INTO runs(id,launch_key,preview_id,status,max_calls,max_cost_microusd,created)"
+                              " VALUES (?,?,?,'running',?,?,?)",
+                              (ident, idempotency_key, preview_id, budget.max_calls, budget.max_cost_microusd, self.clock()))
+        return self.get(ident)
+
+    def _require_idle(self):
+        if self.conn.execute("SELECT 1 FROM runs WHERE status IN ('running','stopping')").fetchone():
+            raise JobError("worker_busy")
+
+    def get(self, ident):
+        row = self.conn.execute("SELECT id,preview_id,status,max_calls,max_cost_microusd,created,processed,report"
+                                " FROM runs WHERE id=?", (ident,)).fetchone()
+        if row is None:
+            raise JobError("run_not_found")
+        value = dict(row)
+        value["report"] = json.loads(value["report"]) if value["report"] else None
+        calls = self.calls(ident, with_input=False)
+        value["usage"] = {"attempts": len(calls),
+                          "succeeded": sum(x["outcome"] is not None and x["outcome"]["status"] == "ok" for x in calls),
+                          "errors": sum(x["outcome"] is not None and x["outcome"]["status"] != "ok" for x in calls),
+                          "confirmed_microusd": sum((x["outcome"] or {}).get("charge_microusd") or 0 for x in calls),
+                          "uncertain_microusd": sum(x["uncertain_microusd"] for x in calls)}
+        return value
+
+    def list(self):
+        return [self.get(row["id"]) for row in self.conn.execute("SELECT id FROM runs ORDER BY created DESC LIMIT 50")]
+
+    def reserve_call(self, run_id: str, ordinal: int, cap_microusd: int, payload=None) -> bool:
+        with self.conn:
+            self.conn.execute("BEGIN IMMEDIATE")
+            run = self.get(run_id)
+            usage = run["usage"]
+            if (run["status"] != "running" or self.call(run_id, ordinal) is not None or
+                    usage["attempts"] >= run["max_calls"] or
+                    usage["confirmed_microusd"] + usage["uncertain_microusd"] + cap_microusd > run["max_cost_microusd"]):
+                return False
+            self.conn.execute("INSERT INTO calls(run_id,ordinal,bound,input) VALUES (?,?,?,?)",
+                              (run_id, ordinal, cap_microusd, canonical(payload).decode()))
+            return True
+
+    @staticmethod
+    def _call_value(row):
+        result = json.loads(row["outcome"]) if row["outcome"] else None
+        return {"ordinal": row["ordinal"], "outcome": result,
+                "input": json.loads(row["input"]) if "input" in row.keys() and row["input"] else None,
+                "uncertain_microusd": row["bound"] if (result or {}).get("charge_microusd") is None else 0}
+
+    def call(self, run_id, ordinal):
+        row = self.conn.execute("SELECT * FROM calls WHERE run_id=? AND ordinal=?", (run_id, ordinal)).fetchone()
+        return self._call_value(row) if row else None
+
+    def calls(self, run_id, *, with_input=True):
+        fields = "ordinal,bound,outcome,input" if with_input else "ordinal,bound,outcome"
+        rows = self.conn.execute(f"SELECT {fields} FROM calls WHERE run_id=? ORDER BY ordinal", (run_id,))
+        return [self._call_value(row) for row in rows]
+
+    def record_call(self, run_id: str, ordinal: int, outcome: CallOutcome) -> None:
+        with self.conn:
+            cursor = self.conn.execute("UPDATE calls SET outcome=? WHERE run_id=? AND ordinal=? AND outcome IS NULL",
+                                       (canonical(asdict(outcome)).decode(), run_id, ordinal))
+            if cursor.rowcount != 1:
+                raise JobError("call_not_reserved_or_already_recorded")
+
+    def step(self, run_id, ordinal, data):
+        with self.conn:
+            self.conn.execute("INSERT INTO steps VALUES (?,?,?)", (run_id, ordinal, canonical(data).decode()))
+            self.conn.execute("UPDATE runs SET processed=? WHERE id=?", (ordinal+1, run_id))
+
+    def steps(self, run_id, *, cursor=-1, limit=30_000):
+        rows = self.conn.execute("SELECT ordinal,data FROM steps WHERE run_id=? AND ordinal>? ORDER BY ordinal LIMIT ?",
+                                 (run_id, cursor, limit))
+        return [dict(json.loads(row["data"]), ordinal=row["ordinal"]) for row in rows]
+
+    def stop(self, run_id):
+        with self.conn:
+            self.conn.execute("UPDATE runs SET status='stopping' WHERE id=? AND status='running'", (run_id,))
+        return self.get(run_id)
+
+    def resume(self, run_id):
+        with self.conn:
+            self.conn.execute("BEGIN IMMEDIATE")
+            self._require_idle()
+            if self.get(run_id)["status"] not in ("interrupted", "stopped"):
+                raise JobError("not_resumable")
+            self.conn.execute("UPDATE runs SET status='running' WHERE id=?", (run_id,))
+        return self.get(run_id)
+
+    def finish(self, run_id, status, report=None):
+        with self.conn:
+            self.conn.execute("UPDATE runs SET status=?,report=COALESCE(?,report) WHERE id=?",
+                              (status, None if report is None else canonical(report).decode(), run_id))
