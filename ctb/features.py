@@ -240,8 +240,11 @@ def flow_score(state: dict[str, Any]) -> float | None:
 
 def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[str, Any] | None = None, include_news: bool = True,
                 models: Any = None, costs: dict[str, Any] | None = None,
-                calendar_risk: dict[str, Any] | None = None, news_asof: float | None = None) -> tuple[dict[str, Any], dict[str, Any]] | None:
+                calendar_risk: dict[str, Any] | None = None, news_asof: float | None = None,
+                as_of_s: float | None = None) -> tuple[dict[str, Any], dict[str, Any]] | None:
     """Return (kairos_state, meta). meta holds numbers the policy/labeler need (not sent)."""
+    now_s = time.time() if as_of_s is None else as_of_s
+    now_utc = datetime.fromtimestamp(now_s, timezone.utc)
     st = store[symbol]
     dec = st.closed_bars(s.decision_tf)
     br = bracket(st, s, models, costs)
@@ -258,15 +261,16 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
 
     mark, index, funding = fnum("markPrice"), fnum("indexPrice"), fnum("fundingRate")
     long_ratio, long_ratio_chg = _ls(st)
-    f5, f15, f60 = st.flow_window(5), st.flow_window(15), st.flow_window(60)
-    l15, l60 = st.liq_window(15), st.liq_window(60)
+    now_ms = int(now_s * 1000)
+    f5, f15, f60 = (st.flow_window(m, now_ms) for m in (5, 15, 60))
+    l15, l60 = (st.liq_window(m, now_ms) for m in (15, 60))
     horizon_bars = br["horizon_bars"]
     horizon_min = horizon_bars * s.decision_tf_minutes
 
     tfs = ("1", "5", "15", "60", "240") if s.decision_tf == "1" else ("5", "15", "60", "240")
     trend = {TF_LABEL[tf]: blk for tf in tfs if (blk := tf_block(st, tf))}
 
-    cov = st.coverage_minutes()
+    cov = st.coverage_minutes(now_ms)
 
     def flow(d: dict[str, float], minutes: int) -> dict[str, Any] | None:
         if cov < minutes:
@@ -280,7 +284,7 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
     day = st.closed_bars("60")[-24:]
     state: dict[str, Any] = {
         "instrument": f"{symbol} USDT-margined perpetual swap",
-        "as_of_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "as_of_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "decision_timeframe": TF_LABEL.get(s.decision_tf, s.decision_tf),
         "last_price": price,
         "change_24h_pct": _r(100 * float(tk["price24hPcnt"]), 2) if tk.get("price24hPcnt") else None,
@@ -302,7 +306,6 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
         },
         "order_book": book_block(st),
     }
-    now_s = time.time()
     fd = st.flow_intensity.features(now_s)
     if fd and cov >= 5:
         state["flow_dynamics"] = fd
@@ -328,7 +331,7 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
         if events:
             from .analytics import EVENT_TEXT
             state["market_events_on_last_bar"] = [{"event": e, "meaning": EVENT_TEXT[e]} for e in events]
-    hour = datetime.now(timezone.utc).hour
+    hour = now_utc.hour
     state["session"] = {"name": session_of(hour), "hour_utc": hour}
 
     # cross-market context
@@ -350,7 +353,7 @@ def build_state(store: MarketStore, symbol: str, s: Settings, *, position: dict[
         state["cross_market"] = cross
 
     if include_news:
-        now = time.time() if news_asof is None else news_asof
+        now = now_s if news_asof is None else news_asof
         rel = selected_news(store,symbol,now=now)
         if rel:
             state["recent_headlines"] = [

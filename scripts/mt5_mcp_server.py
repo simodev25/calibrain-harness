@@ -22,7 +22,7 @@ def main():
                           timezone_name=os.environ.get("MT5_TIMEZONE", "UTC"),
                           timezone_server=os.environ.get("MT5_TIMEZONE_SERVER", ""))
         server = FastMCP("Calibrain MT5 Demo")
-        for name in ("account", "symbols", "symbol_info", "quote", "candles", "positions", "deals", "size_order",
+        for name in ("account", "symbols", "symbol_info", "quote", "candles", "quote_history", "positions", "deals", "size_order",
                      "market_depth", "release_depth"):
             server.add_tool(getattr(bridge, name), name=name)
         if bridge.allow_trading:
