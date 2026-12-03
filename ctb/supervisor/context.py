@@ -6,7 +6,7 @@ import hashlib
 import json
 from typing import Any
 
-from .contract import PositionSnapshot, number, positive
+from .contract import PositionSnapshot, minutes_remaining, number, positive
 
 EVENTS = {
     "execution_warning": {"quote_stale", "spread_high", "sync_error"},
@@ -37,7 +37,9 @@ class Dossier:
         position = {k: getattr(p, k) for k in ("symbol", "side", "qty", "opened_ts", "deadline_ts",
                     "entry", "sl", "tp", "initial_sl", "initial_tp", "bid", "ask", "quote_ts",
                     "upnl", "currency", "risk_amount", "tick_size", "point", "stops_level", "freeze_level")}
-        position.update(spread=p.ask-p.bid, pnl_r=p.upnl/p.risk_amount
+        position.update(minutes_remaining=minutes_remaining(p.deadline_ts, self.captured_at),
+                        minutes_elapsed=max(0, int((self.captured_at-p.opened_ts)//60)),
+                        spread=p.ask-p.bid, pnl_r=p.upnl/p.risk_amount
                         if number(p.upnl) and positive(p.risk_amount) else None)
         payload = {"version": self.version, "as_of": self.captured_at, "position": position,
                    "missing": list(self.missing), "evidence": [
@@ -100,4 +102,4 @@ def build_dossier(snapshot: PositionSnapshot, *, now: float, decision, bars, eve
     if not (isinstance(decision, dict) and any("cost_bp" in v.fields for v in items)):
         missing.append("costs")
     unique = {v.id: v for v in sorted(items, key=lambda v: v.at)}
-    return Dossier(1, now, snapshot, tuple(sorted(unique.values(), key=lambda v: v.at)), tuple(missing))
+    return Dossier(2, now, snapshot, tuple(sorted(unique.values(), key=lambda v: v.at)), tuple(missing))

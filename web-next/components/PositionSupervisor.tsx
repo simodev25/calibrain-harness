@@ -69,6 +69,7 @@ export function SupervisorRecommendation({ row, history = false, allowCurrent = 
     {row.finished_at != null && <> <time dateTime={new Date(row.finished_at*1000).toISOString()}>
       {new Date(row.finished_at*1000).toLocaleString()}
     </time></>}
+    {row.minutes_remaining_at_capture != null && <div className="muted">{row.minutes_remaining_at_capture} min until time-stop at review</div>}
     {row.reason && (show || row.status !== "accepted") && <div>{row.reason}</div>}
     {showLevels && <div>
       {row.proposal?.sl != null && <span>SL {fmt(row.position_before?.sl)} → {fmt(row.proposal.sl)}. </span>}
@@ -85,6 +86,7 @@ export function SupervisorPositionRow({ position, onHistory, allowCurrent }: {
     <div><strong>{position.symbol}</strong> <span className="muted">#{position.ticket}</span>
       <div>Current broker P&amp;L: {position.upnl == null || !position.currency ? "Unavailable" :
         `${fmt(position.upnl)} ${position.currency}`}</div>
+      {position.minutes_remaining != null && <div>{position.minutes_remaining} min until time-stop</div>}
     </div>
     {position.latest ? <SupervisorRecommendation row={position.latest} allowCurrent={allowCurrent} /> :
       <div className="muted">No review yet</div>}

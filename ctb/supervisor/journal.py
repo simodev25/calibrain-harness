@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from ..db import DB
+from .contract import PositionSnapshot, minutes_remaining
 
 HOURLY_LIMIT = 6
 QUOTE_AGE = 7*86400
@@ -50,6 +51,8 @@ class SupervisorJournal:
                              (market_id, trade_id, before_id, before_id, limit))
         for row in rows:
             row["position_before"] = row.pop("position_before_json")
+            row["minutes_remaining_at_capture"] = minutes_remaining(
+                (row["position_before"] or {}).get("deadline_ts"), row["captured_at"])
             row["proposal"] = row.pop("proposal_json")
         return rows
 
@@ -86,3 +89,10 @@ class SupervisorJournal:
     def quote_path(self, market_id: str, trade_id: int) -> list[dict]:
         return self.db.query("SELECT observed_at,quote_ts,bid,ask FROM supervisor_quotes "
                              "WHERE market_id=? AND trade_id=? ORDER BY observed_at,id", (market_id, trade_id))
+
+    def best_exit_quote(self, p: PositionSnapshot, now: float) -> float | None:
+        aggregate = 'MAX(bid)' if p.side == 'long' else 'MIN(ask)'
+        return self.db.one(f"SELECT {aggregate} AS peak FROM supervisor_quotes "
+                           "WHERE market_id=? AND trade_id=? AND observed_at BETWEEN ? AND ? "
+                           "AND quote_ts BETWEEN ? AND ? AND bid>0 AND ask>=bid",
+                           (p.market_id, p.trade_id, p.opened_ts, now, p.opened_ts, p.quote_ts))["peak"]

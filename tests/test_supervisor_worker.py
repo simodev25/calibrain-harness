@@ -50,6 +50,63 @@ async def dispatch(w):
     await asyncio.sleep(0)
 
 
+def test_live_and_historical_supervisor_clocks_use_different_as_of_times(tmp_path):
+    async def run():
+        db = open_db(tmp_path)
+        state, client = world(), Model()
+        w = worker(db, client=client, world=state)
+        try:
+            state['positions'] = [snapshot(deadline_ts=6790)]  # 94m49s at capture
+            w.configure(SupervisorConfig(True, 'fixture/a'))
+            await dispatch(w)
+            client.release.set()
+            await w._task
+            state.update(now=1161, positions=[snapshot(deadline_ts=6790, quote_ts=1161)])
+            row = w.view()['positions'][0]
+            assert row.get('minutes_remaining') == 94
+            assert w.journal.history('mt5:fixture', 8)[0].get('minutes_remaining_at_capture') == 95
+        finally:
+            await w.stop()
+            db.conn.close()
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize('urgency', ['stop_long', 'stop_short', 'deadline', 'giveback_long', 'giveback_short',
+                                     'ordinary', 'foreign_peak', 'tiny_peak', 'aged_waiter'])
+def test_review_prioritizes_urgent_positions_with_bounded_wait(tmp_path, urgency):
+    async def run():
+        db = open_db(tmp_path)
+        state, client = world(), Model()
+        w = worker(db, client=client, world=state)
+        try:
+            now = 10000
+            quiet = snapshot(opened_ts=now-(4000 if urgency=='aged_waiter' else 600), deadline_ts=now+7200,
+                             entry=100, sl=90, tp=115, bid=100, ask=101, quote_ts=now)
+            candidate = replace(quiet, trade_id=9, ticket=9, symbol='OTHER', opened_ts=now-300)
+            if urgency in ('stop_long', 'aged_waiter'):
+                candidate = replace(candidate, bid=91, ask=94)
+            elif urgency=='stop_short':
+                candidate = replace(candidate, side='short', sl=110, tp=85, bid=106, ask=109)
+            elif urgency=='deadline':
+                candidate = replace(candidate, deadline_ts=now+180)
+            elif urgency in ('giveback_long', 'giveback_short', 'foreign_peak', 'tiny_peak'):
+                short = urgency=='giveback_short'
+                candidate = (replace(candidate, side='short', sl=110, tp=85, bid=97, ask=98) if short
+                             else replace(candidate, bid=102, ask=103))
+                bid, ask = (90,91) if short else (104,105) if urgency=='tiny_peak' else (109,110)
+                w.journal.append_quotes([dict(market_id='other' if urgency=='foreign_peak' else state['market'],
+                    trade_id=9, observed_at=now-60, quote_ts=now-61, bid=bid, ask=ask)], now=now)
+            state.update(now=now, positions=[quiet,candidate])
+            w.configure(SupervisorConfig(True, 'fixture/a'))
+            await dispatch(w)
+            expect_urgent = urgency in ('stop_long','stop_short','deadline','giveback_long','giveback_short')
+            assert [v['position']['symbol'] for _,v in client.calls] == ['OTHER' if expect_urgent else 'TEST']
+        finally:
+            await w.stop()
+            db.conn.close()
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("change", ["closed", "stop", "disable", "toggle", "model", "account", "desync",
                                      "quote", "sl", "tp", "size", "deadline"])
 def test_slow_result_invalidated(tmp_path, change):

@@ -92,6 +92,17 @@ test("an expired response cannot display a close recommendation as current", () 
   assert.match(render(SupervisorRecommendation, { row, history: true }), /Recommend full close/);
 });
 
+test("position clock and historical review clock show separate backend durations", () => {
+  const { SupervisorPositionRow, SupervisorRecommendation } = ui();
+  const html = render(SupervisorPositionRow, { position: {trade_id: 8, symbol: 'US30', ticket: 3,
+    minutes_remaining: 93, latest: null}, allowCurrent: true, onHistory() {} });
+  assert.match(html, /93 min until time-stop/);
+  const row = {status: 'accepted', reason: 'Existing protection intact', proposal: {action:'hold'},
+    minutes_remaining_at_capture: 95, captured_at: 2511, expires_at: 2631};
+  assert.match(render(SupervisorRecommendation, {row, history:true}), /95 min until time-stop at review/);
+  assert.doesNotMatch(render(SupervisorRecommendation, {row:{...row, minutes_remaining_at_capture:null},history:true}), /0 min until/);
+});
+
 test("expiry between render and effect invalidates the rendered recommendation", (t) => {
   const { SupervisorRecommendation } = ui();
   const row = { id: 1, model_id: "fixture/reasoning", status: "accepted", current: true,

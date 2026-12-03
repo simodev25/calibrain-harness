@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 import math
+import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -31,6 +32,19 @@ def number(value: object) -> bool:
 
 def positive(value: object) -> bool:
     return number(value) and value > 0
+
+
+def minutes_remaining(deadline: float | None, as_of: float) -> int | None:
+    """Clock for both live and archived views. A partial remaining minute rounds up."""
+    return max(0, math.ceil((deadline - as_of) / 60)) if positive(deadline) and number(as_of) else None
+
+
+# The server owns the countdown. Reject explicit countdowns in English model prose,
+# without rejecting ordinary evidence such as '5 minute bars' or '25 minutes ago'.
+_DURATION = r"\d+(?:[.,]\d+)?\s*(?:hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s|days?|d)\b"
+_COUNTDOWN = re.compile(
+    rf"{_DURATION}\s+(?:left|remaining|to go|(?:until|before|to) (?:the )?(?:deadline|time[- ]stop|expiry|exit))\b"
+    rf"|\b(?:time remaining|remaining time|deadline in|expires in|time[- ]stop in)\s*(?:is|:)?\s*{_DURATION}", re.I)
 
 
 @dataclass(frozen=True)
@@ -114,6 +128,8 @@ def validate_proposal(p: Proposal, dossier: Dossier, live: PositionSnapshot, *, 
     if (not dossier.captured_at <= now < expires or not live.fresh(now)
             or live.fingerprint() != dossier.snapshot.fingerprint()):
         return Verdict("stale", "snapshot_changed_or_expired", expires_at=expires)
+    if _COUNTDOWN.search(p.reason):
+        return Verdict("invalid", "use_server_countdown", expires_at=expires)
     evidence = {v.id: v for v in dossier.evidence}
     if not set(p.evidence_ids) <= evidence.keys():
         return Verdict("invalid", "unknown_evidence", expires_at=expires)

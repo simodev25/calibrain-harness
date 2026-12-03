@@ -28,6 +28,19 @@ def test_adjustment_dossier_exposes_the_broker_constraints_used_for_validation()
     assert "ticket" not in data and "market_id" not in data
 
 
+def test_us30_review_clock_and_conflicting_numeric_countdown():
+    # 10:55:03 open, 11:20:14 review, 12:55:03 time stop, on the same UTC clock.
+    p = snapshot(opened_ts=1000, deadline_ts=8200, quote_ts=2511)
+    d = build_dossier(p, now=2511, decision=None, bars=[], events=[], headlines=[], calendar=None)
+    assert d.model_payload()['position'].get('minutes_remaining') == 95
+    assert d.model_payload()['position'].get('minutes_elapsed') == 25
+    for reason in ('TP is still far with 25h left.', 'There are 25 hours remaining.'):
+        proposal = parse_proposal(raw(action='hold', sl=None, reason=reason))
+        assert validate_proposal(proposal, d, p, now=2512).status == 'invalid'
+    plain = parse_proposal(raw(action='hold', sl=None, reason='The last 5 minute bar held above the stop.'))
+    assert validate_proposal(plain, d, p, now=2512).status == 'accepted'
+
+
 @pytest.mark.parametrize("side,sl,bid,ask,tp,proposed,verdict,level", [
     ("long", 104, 110, 111, 120, 105, "accepted", 105),
     ("long", 104, 110, 111, 120, 103, "invalid", None),

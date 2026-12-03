@@ -7,12 +7,14 @@ import logging
 from typing import Protocol
 
 from .context import Dossier
-from .contract import PositionSnapshot, number, parse_proposal, validate_proposal
+from .contract import PositionSnapshot, minutes_remaining, number, parse_proposal, positive, validate_proposal
 from .journal import HOURLY_LIMIT
 
 log = logging.getLogger(__name__)
 SCAN_SECONDS = 5
 REVIEW_SECONDS = 300
+URGENT_DEADLINE_S = 15*60
+URGENCY_CREDIT_S = 30*60
 TIMEOUT_SECONDS = 75
 MAX_WATCHED = 128
 TERMINAL_GRACE_SECONDS = 10
@@ -131,6 +133,21 @@ class PositionSupervisor:
                     self._quote_mark.pop(k, None)
             self._pruned_at = now
 
+    def _review_priority(self, p: PositionSnapshot, now: float, last: dict[int, float]) -> tuple:
+        # A finite credit advances urgent reviews without permanently starving quiet trades.
+        sign = 1 if p.side == 'long' else -1
+        mark = p.bid if sign == 1 else p.ask
+        urgent = p.deadline_ts - now <= URGENT_DEADLINE_S
+        if positive(p.sl) and positive(p.tp) and (p.tp-p.sl)*sign > 0:
+            urgent |= (mark-p.sl)*sign <= .1 * abs(p.tp-p.sl)
+        target = p.initial_tp if positive(p.initial_tp) else p.tp
+        if not urgent and positive(target) and (target-p.entry)*sign > 0:
+            best = self.journal.best_exit_quote(p, now)
+            if positive(best):
+                peak_gain = (best-p.entry)*sign
+                urgent = peak_gain >= .5*(target-p.entry)*sign and (best-mark)*sign >= .5*peak_gain
+        return (last.get(p.trade_id, p.opened_ts) - (URGENCY_CREDIT_S if urgent else 0), p.opened_ts, p.trade_id)
+
     async def step(self) -> None:
         if self._stopped or not self.config.enabled:
             return
@@ -146,13 +163,19 @@ class PositionSupervisor:
         if not positions or self.journal.used_since(now-3600) >= HOURLY_LIMIT:
             return
         last = self.journal.last_claims(self._market)
-        due = sorted((p for p in positions if now-last.get(p.trade_id, float("-inf")) >= REVIEW_SECONDS),
-                     key=lambda p: (last.get(p.trade_id, float("-inf")), p.opened_ts, p.trade_id))
+        due = [p for p in positions if now-last.get(p.trade_id, float("-inf")) >= REVIEW_SECONDS]
         if not due:
             return
-        p = due[0]
+        generation = self._generation
+        revisions = {p.trade_id: self._observed[p.trade_id][1] for p in due}
+        # Quote-path reads are only needed when candidates compete for a slot.
+        # Keep them off the event loop; dispatch rechecks scope and revision.
+        p = due[0] if len(due) == 1 else await asyncio.to_thread(
+            min, due, key=lambda p: self._review_priority(p, now, last))
+        if self._stopped or generation != self._generation:
+            return
         self._task = asyncio.create_task(
-            self._dispatch(p.trade_id, self._generation, self._observed[p.trade_id][1]), name="position-review")
+            self._dispatch(p.trade_id, generation, revisions[p.trade_id]), name="position-review")
 
     async def _dispatch(self, trade_id: int, generation: int, revision: object) -> None:
         now = self.clock()
@@ -242,6 +265,7 @@ class PositionSupervisor:
                 if self.config.enabled and active and latest["id"] == active[0] and latest["status"] == "accepted":
                     proposal = parse_proposal(latest["proposal"])
                     latest["current"] = validate_proposal(proposal, active[1], p, now=now).status == "accepted"
-            rows.append({k: getattr(p, k) for k in ("trade_id", "ticket", "symbol", "currency", "upnl")} | {"latest": latest})
+            rows.append({k: getattr(p, k) for k in ("trade_id", "ticket", "symbol", "currency", "upnl")}
+                        | {"latest": latest, "minutes_remaining": minutes_remaining(p.deadline_ts, now)})
         return {"enabled": self.config.enabled, "model_id": self.config.model_id, "mode": "observation",
                 "analyses_last_hour": self.journal.used_since(now-3600), "hourly_limit": HOURLY_LIMIT, "positions": rows}

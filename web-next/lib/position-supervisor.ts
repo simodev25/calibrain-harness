@@ -9,6 +9,7 @@ export type SupervisorAnalysis = {
   reason: string | null;
   current?: boolean;
   captured_at: number;
+  minutes_remaining_at_capture?: number | null;
   finished_at: number | null;
   expires_at: number | null;
   position_before: { sl: number | null; tp: number | null } | null;
@@ -18,7 +19,7 @@ export type SupervisorAnalysis = {
 };
 export type SupervisorPosition = {
   trade_id: number; ticket: number; symbol: string; currency: string | null;
-  upnl: number | null; latest: SupervisorAnalysis | null;
+  upnl: number | null; latest: SupervisorAnalysis | null; minutes_remaining?: number | null;
 };
 export type SupervisorStatus = SupervisorSettingsData & {
   configured: boolean;

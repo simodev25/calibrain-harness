@@ -146,6 +146,21 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   schema validation status. Decisions include action, reason and EV. Waiting
   for a new bar is not advertised as an analysis or a paid request.
 
+### Position supervisor (observation only)
+
+The engine supplies the position age and remaining minutes to the model. The
+dashboard distinguishes the time left now from the time left when a review was
+captured (remaining minutes rounded up). The recommendation has its own, shorter
+expiry. The model should not state a numeric countdown in its reasoning.
+
+Among reviews already due, a position gets a 30-minute head start in the queue
+if it is within 15 minutes of the time-stop, within 10% of the SL-to-TP span
+of its stop, or has given back at least half a gain which had reached halfway
+to the target. Giveback uses recorded executable quotes for that trade and
+account (bid for longs, ask for shorts). The bonuses do not stack; longer-waiting
+ordinary positions still advance. The six-per-hour cap and five-minute minimum
+spacing per position still apply.
+
 ### Instrument news and economic-entry pauses
 
 - RSS titles are routed by instrument, not a global crypto/SEC/ETF flag. Forex

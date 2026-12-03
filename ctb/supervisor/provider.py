@@ -33,6 +33,8 @@ INSTRUCTIONS = (
     "hold keeps existing protection; adjust proposes a tighter SL or a different TP; close is a full exit; "
     "abstain means uncertainty. null level means unchanged. Never widen a stop, remove protection, "
     "or extend the deadline. A farther TP needs recent, identifiable new evidence. Cite the supplied IDs. "
+    "Use position.minutes_remaining for time until the time-stop and minutes_elapsed for age. "
+    "Do not calculate durations from timestamps or put a numeric countdown in reason; the dashboard shows it. "
     "Hold is an affirmative decision supported by evidence, not the default. If the evidence array "
     "is empty, abstain with no evidence IDs: a snapshot alone cannot establish what changed. Compare "
     "recent observations with the current executable price. If direction is ambiguous, abstain rather "
