@@ -146,6 +146,36 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   schema validation status. Decisions include action, reason and EV. Waiting
   for a new bar is not advertised as an analysis or a paid request.
 
+### Jev Backtest (simulation)
+
+The Backtest tab (`F7` / `BACKTEST`) uses historical MT5 data for an exact
+symbol, inclusive UTC dates, and M5 or M15 decisions. Preview imports
+history in read-only demo mode and does not send Jev requests. Results use
+units of risk, not account P&L. Closed trades, unknown outcomes and API
+charges are separate. Runs are stored beside the live DB in a separate
+`.backtests.sqlite3` file.
+
+Paid launch is disabled by default. To enable it, an operator needs a
+verified maximum charge (including uncertain outcomes) for the exact
+OpenRouter **SystemOne** model, not its chat-completions tariff. Configure
+`CTB_BACKTEST_TARIFF_MODEL`, `CTB_BACKTEST_MAX_CALL_MICROUSD`, and the source
+of that verified bound in `CTB_BACKTEST_TARIFF_EVIDENCE`, plus the usual
+OpenRouter credentials. The per-run UI limits are enforced separately.
+
+The simulator does not infer a clear economic calendar from silence.
+With `CTB_BACKTEST_CALENDAR_ARCHIVE`, supply a JSON array of sourced
+snapshots with `symbol`, `start_ms`, `end_ms` (exclusive), `published_ms`
+(all UTC epoch milliseconds), boolean `blocked`, and string `source`.
+Each interval must reflect what was known at the recorded publication
+time. Uncovered instants retain the calendar veto; unknown commission
+and executable quote gaps likewise cannot create a fill. Later M1 exits
+approximate the ask using the recorded bar spread.
+
+Read-only isolated check:
+`.venv/bin/python scripts/backtest_smoke.py EURUSD.pro 2026-11-26 2026-11-26`.
+Add `--paid --max-cost-microusd <cap>` only with a verified tariff and
+authorization to pay for at most one request.
+
 ### Position supervisor (observation only)
 
 The engine supplies the position age and remaining minutes to the model. The
