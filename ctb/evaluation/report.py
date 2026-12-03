@@ -150,6 +150,10 @@ def validation_section(v: dict[str, Any] | None) -> list[str]:
     for g in ("bracket", "direction", "big_move"):
         if g in d:
             out.append(f"- {g}: PH {d[g]['ph']} (threshold {d[g]['threshold']}), alarm {d[g]['alarm']}, recent rolling skill {d[g]['recent_skill']}")
+            for episode in d[g].get('episodes', []):
+                end = episode['end']
+                status = 'still active' if end is None else f'recovered at window {end}'
+                out.append(f"  - Alarm at window {episode['start']}; {status}.")
     out.append("")
     return out
 

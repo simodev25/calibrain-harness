@@ -25,7 +25,7 @@ import math
 import random
 import statistics
 from collections import defaultdict
-from typing import Any, Callable
+from typing import Any, Callable, TypeVar
 
 from ..calibration import GROUPS, MIN_FIT, fit_brackets, independent, rows_for
 from ..costs import bracket_ev, outcome_cost_bp
@@ -36,7 +36,9 @@ BOOT = 400
 CI = (0.05, 0.95)
 PH_DELTA = 0.005
 PH_LAMBDA = 1.5
+PH_RECOVERY_WINDOWS = 30
 MIN_GROUP = 10
+T = TypeVar('T')
 
 
 def _brier(vec: list[float], k: int) -> float:
@@ -82,21 +84,29 @@ def skill(pairs: list[tuple[float, float]]) -> float | None:
     return 1 - sum(m for m, _ in pairs) / bb if bb else None
 
 
-def bootstrap_ci(pairs: list[tuple[float, float]], seed: int = 7) -> tuple[float | None, float | None]:
-    if len(pairs) < MIN_GROUP:
+def _bootstrap_interval(
+    values: list[T], measure: Callable[[list[T]], float | None], seed: int = 7,
+) -> tuple[float | None, float | None]:
+    """Unrounded paired-window percentile bounds (deterministic on replay)."""
+    if len(values) < MIN_GROUP:
         return None, None
     rng = random.Random(seed)
-    n = len(pairs)
+    n = len(values)
     sk = []
     for _ in range(BOOT):
-        sample = [pairs[rng.randrange(n)] for _ in range(n)]
-        v = skill(sample)
+        sample = [values[rng.randrange(n)] for _ in range(n)]
+        v = measure(sample)
         if v is not None:
             sk.append(v)
     if not sk:
         return None, None
     sk.sort()
-    return round(sk[int(CI[0] * len(sk))], 4), round(sk[min(len(sk) - 1, int(CI[1] * len(sk)))], 4)
+    return sk[int(CI[0] * len(sk))], sk[min(len(sk) - 1, int(CI[1] * len(sk)))]
+
+
+def bootstrap_ci(pairs: list[tuple[float, float]], seed: int = 7) -> tuple[float | None, float | None]:
+    lo, hi = _bootstrap_interval(pairs, skill, seed)
+    return round(lo, 4) if lo is not None else None, round(hi, 4) if hi is not None else None
 
 
 def skill_block(group: str, decs: list[dict[str, Any]]) -> dict[str, Any]:
@@ -164,19 +174,41 @@ def group_table(decs: list[dict[str, Any]], key: Callable[[dict[str, Any]], Any]
 
 
 def page_hinkley(xs: list[float], delta: float = PH_DELTA, lam: float = PH_LAMBDA) -> dict[str, Any]:
-    """Detect a persistent increase in the mean of xs (here: model Brier minus base Brier)."""
+    """Replay active episodes on independent windows (model Brier minus base Brier).
+
+    Keep the PH statistic on its original scale across episodes. A breach starts or
+    prolongs protection. Clear only after 30 subsequent quiet observations and a
+    positive 90% lower bound on the recent mean improvement over the benchmark.
+    """
     mean = 0.0
     m = mn = 0.0
-    alarm_at = None
+    episodes: list[dict[str, int | None]] = []
+    active = False
+    last_breach = 0  # one-based window indices
     ph = 0.0
     for t, x in enumerate(xs, 1):
         mean += (x - mean) / t
         m += x - mean - delta
         mn = min(mn, m)
         ph = m - mn
-        if ph > lam and alarm_at is None:
-            alarm_at = t
-    return {"ph": round(ph, 4), "threshold": lam, "alarm": alarm_at is not None, "alarm_at_window": alarm_at, "n": len(xs)}
+        if ph > lam:
+            last_breach = t
+            if not active:
+                episodes.append({'start': t, 'end': None})
+                active = True
+        elif active and t - last_breach >= PH_RECOVERY_WINDOWS:
+            # One paired difference per window; ties offer no evidence of improvement.
+            gains = [-x for x in xs[t - PH_RECOVERY_WINDOWS:t]]
+            if statistics.fmean(gains) > 0:
+                lo = min(gains)
+                if lo <= 0:
+                    lo, _ = _bootstrap_interval(gains, statistics.fmean)
+                if lo is not None and lo > 0:
+                    episodes[-1]['end'] = t
+                    active = False
+    return {"ph": round(ph, 4), "threshold": lam, "alarm": active, "episodes": episodes,
+            "alarm_at_window": episodes[0]['start'] if episodes else None,
+            "last_breach_at_window": last_breach or None, "recovery_windows_required": PH_RECOVERY_WINDOWS, "n": len(xs)}
 
 
 def drift(decs: list[dict[str, Any]], window: int = 30) -> dict[str, Any]:

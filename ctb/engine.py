@@ -574,7 +574,6 @@ class Engine:
         self._validation_generation += 1
         self.validation, self.validated, self.drift_state = {}, {}, {}
         self.calibrator = self._new_calibrator()
-        self._drift_noted = False
         self._validation_wakeup.set()
 
     def change_decision_tf(self, tf: str) -> dict[str, str]:
@@ -599,11 +598,15 @@ class Engine:
             cal.overrides = overrides
             cal.refit()
             self.calibrator = cal
+        previous = set(self.drift_state.get('questions', ()))
+        current = set(drift['questions'])
         self.validation, self.validated, self.drift_state = v, v['validated'], drift
-        if drift['alarm'] and not getattr(self, "_drift_noted", False):
+        if current - previous:
             self.emit("event", self.db.event("warn", "model_drift",
-                f"drift detected on {', '.join(drift['questions'])}; action: {self.s.drift_action}"))
-        self._drift_noted = drift['alarm']
+                f"drift detected on {', '.join(sorted(current - previous))}; action: {self.s.drift_action}"))
+        if previous - current:
+            self.emit("event", self.db.event("info", "model_drift_recovered",
+                f"drift no longer active on {', '.join(sorted(previous - current))}"))
 
     async def _validation_loop(self) -> None:
         """Refresh per-symbol validation and drift for the active model and timeframe every few minutes.

@@ -105,6 +105,12 @@ Model/broker credentials are stripped from the bridge subprocess environment.
 - After a trading-timeframe change, decisions (including Explore) wait for the
   new timeframe's validation, drift check and calibration. Existing positions
   keep their original exits. Finish in-flight decisions and probes before switching.
+- Drift is tracked separately for each question group. A historical Page-Hinkley
+  breach stops blocking only after 30 consecutive scorable independent windows
+  without another breach and a strictly positive 90% bootstrap lower bound on
+  their mean Brier improvement over base rates. The report retains the start and
+  recovery windows of each episode. Recovery removes the drift override only;
+  it does not force a positive calibration weight or validate any instrument.
 - When a big-move forecast is required but no available model has a positive
   weight for it, strict signals also need the proposed side's historical EV to
   clear the normal after-cost threshold. Explore cannot override this fallback.
