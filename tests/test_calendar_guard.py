@@ -137,6 +137,7 @@ def test_model_response_crossing_into_pause_records_current_hard_gate(tmp_path, 
             await feed.warmup()
             e.s.market_id = e.store.context["market_id"]
             e.run = runs.ensure(e.db, e.s)
+            await e._refresh_validation()
             e.mcp = NS(connected=True)
             e.kairos = e._model_client()
             e.probe_rate = 0

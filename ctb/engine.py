@@ -77,9 +77,7 @@ class Engine:
         self.tasks: list[asyncio.Task] = []
         self.last_decision_error: str | None = None
         self.model_recovery = False
-        self.calibrator = Calibrator(self.db, tf_fn=lambda: self.s.decision_tf, provider_fn=lambda: self.s.model_provider,
-                                     sources_fn=lambda: ("model", *self._ensemble_names()), model_fn=lambda: self.s.model_id,
-                                     market_fn=lambda: self.s.market_id)
+        self.calibrator = self._new_calibrator()
         self.kairos_sem = asyncio.Semaphore(max(1, s.kairos_concurrency))
         self.models = MarketModels(self.store)
         self.costs = CostModel(s, self.db)
@@ -87,6 +85,8 @@ class Engine:
         self.validation: dict[str, Any] = {}
         self.validated: dict[str, dict[str, Any]] = {}
         self.drift_state: dict[str, Any] = {}
+        self._validation_generation = 0
+        self._validation_wakeup = asyncio.Event()
         self.members: dict[str, SystemOneClient] = {}
         self.member_budgets: dict[str, RateBudget] = {}
         self.supervisor = PositionSupervisor(
@@ -182,10 +182,6 @@ class Engine:
         if self.model_recovery:
             self.s.trading_enabled = False
             self.db.event("warn", "model_recovery", "Managing historical trades only; OpenRouter decisions wait until flat")
-        try:
-            self.calibrator.refit()
-        except Exception as exc:  # noqa: BLE001
-            self.db.event("error", "calibration", f"calibration refit failed: {exc}")
         if self.mcp.connected and self.store.context.get("broker_account", {}).get("mode") == "demo":
             await self._start_executor()
         self._maybe_finish_model_recovery()
@@ -319,9 +315,7 @@ class Engine:
         self.run = runs_mod.ensure(self.db, self.s)
         self.model_recovery = False
         self.s.trading_enabled = False
-        self.validation, self.validated, self.drift_state = {}, {}, {}
-        self.calibrator.overrides = {}
-        self.calibrator.refit()
+        self._invalidate_validation()
         self.emit("event", self.db.event("info", "model_recovery_complete",
                                         "Historical trades reconciled; new OpenRouter run started, auto-trade remains off"))
         self.emit("settings", {"model_provider": self.s.model_provider, "model_id": self.s.model_id})
@@ -357,10 +351,7 @@ class Engine:
         save_env({"CTB_OPENROUTER_MODEL": model_id})
         self.s.model_id = model_id
         self.kairos = self._model_client(model_id)
-        self.validation, self.validated, self.drift_state = {}, {}, {}
-        self._drift_noted = False
-        self.calibrator.overrides = {}
-        self.calibrator.refit()
+        self._invalidate_validation()
         self.run = runs_mod.start(self.db, self.s)
         self.last_decision_error = None
         self.emit("event", self.db.event("warn", "model", f"model switched to {spec.label} ({self.kairos.model}); started {self.run['name']}"))
@@ -540,7 +531,10 @@ class Engine:
             if not close_is_recent(closed[-1].t, self.s.decision_tf, now=time.time(), close_time_ms=closed[-1].end_t):
                 return self._analysis_blocked(symbol, "next_bar",
                     f"waiting for the next {self.s.decision_tf}m close; last closed bar starts "
-                    f"{datetime.fromtimestamp(closed[-1].t/1000, timezone.utc).isoformat()}", waiting=True)
+                     f"{datetime.fromtimestamp(closed[-1].t/1000, timezone.utc).isoformat()}", waiting=True)
+        if not self.validation:
+            return self._analysis_blocked(symbol, "validation_pending",
+                f"waiting for validation and calibrated weights for {self.s.decision_tf}m", waiting=True)
         previous = self._analysis_blocks.get(symbol)
         if previous and previous[-1] == "insufficient_history":
             pos = self.executor.position_summary(symbol) if self.executor else None
@@ -557,8 +551,10 @@ class Engine:
             self.emit("bar", {"symbol": symbol})
         if tf != self.s.decision_tf:
             return
+        generation = self._validation_generation
         await asyncio.sleep(self.s.bar_settle_s)  # let the last trades of the closed bar arrive
-        await self.decide(symbol)
+        if generation == self._validation_generation and tf == self.s.decision_tf:
+            await self.decide(symbol)
 
     # ------------------------------------------------------------------ ensemble members and validation
     def _ensemble_names(self) -> tuple[str, ...]:
@@ -569,32 +565,59 @@ class Engine:
         self.members = {}
         self.member_budgets = {}
 
+    def _new_calibrator(self) -> Calibrator:
+        return Calibrator(self.db, tf_fn=lambda: self.s.decision_tf, provider_fn=lambda: self.s.model_provider,
+                          sources_fn=lambda: ("model", *self._ensemble_names()), model_fn=lambda: self.s.model_id,
+                          market_fn=lambda: self.s.market_id)
+
+    def _invalidate_validation(self) -> None:
+        self._validation_generation += 1
+        self.validation, self.validated, self.drift_state = {}, {}, {}
+        self.calibrator = self._new_calibrator()
+        self._drift_noted = False
+        self._validation_wakeup.set()
+
+    def change_decision_tf(self, tf: str) -> dict[str, str]:
+        if tf != self.s.decision_tf:
+            if self.inflight or any(not t.done() for t in self.probe_tasks):
+                raise ValueError("wait for in-flight model decisions and probes before switching timeframe")
+            self._invalidate_validation()
+        return self.s.apply_tf_profile(tf)
+
+    async def _refresh_validation(self) -> None:
+        identity = (self.s.model_id, self.s.decision_tf, self.s.market_id)
+        generation = self._validation_generation
+        v = await asyncio.to_thread(validation.compute, self.db, model=self.s.model_provider,
+                                    model_id=identity[0], decision_tf=identity[1], market_id=identity[2])
+        if generation != self._validation_generation or identity != (self.s.model_id, self.s.decision_tf, self.s.market_id):
+            return  # includes switching away and back while the worker was running
+        drift = {k: v["drift"][k] for k in ("alarm", "questions")}
+        overrides = {q: "drift" for q in drift["questions"]} if self.s.drift_action in ("base", "pause") else {}
+        if not self.validation or overrides != self.calibrator.overrides:
+            # Only publish the new scope once its fit AND its drift overrides are ready.
+            cal = self._new_calibrator()
+            cal.overrides = overrides
+            cal.refit()
+            self.calibrator = cal
+        self.validation, self.validated, self.drift_state = v, v['validated'], drift
+        if drift['alarm'] and not getattr(self, "_drift_noted", False):
+            self.emit("event", self.db.event("warn", "model_drift",
+                f"drift detected on {', '.join(drift['questions'])}; action: {self.s.drift_action}"))
+        self._drift_noted = drift['alarm']
+
     async def _validation_loop(self) -> None:
         """Refresh per-symbol validation and drift for the active model and timeframe every few minutes.
         Validation reads all runs of this model and timeframe: skill is a property of the model, not the run."""
         while True:
+            self._validation_wakeup.clear()
             try:
-                identity = (self.s.model_id, self.s.decision_tf, self.s.market_id)
-                v = await asyncio.to_thread(validation.compute, self.db, model=self.s.model_provider,
-                                            model_id=identity[0], decision_tf=identity[1], market_id=identity[2])
-                if identity != (self.s.model_id, self.s.decision_tf, self.s.market_id):
-                    continue  # a slow result for an old model must never validate the new one
-                self.validation = v
-                self.validated = v["validated"]
-                self.drift_state = {"alarm": v["drift"]["alarm"], "questions": v["drift"]["questions"]}
-                if self.s.drift_action in ("base", "pause"):
-                    self.calibrator.set_overrides({q: "drift" for q in v["drift"]["questions"]})
-                else:
-                    self.calibrator.set_overrides({})
-                if v["drift"]["alarm"] and not getattr(self, "_drift_noted", False):
-                    self._drift_noted = True
-                    self.emit("event", self.db.event("warn", "model_drift",
-                                                     f"drift detected on {', '.join(v['drift']['questions'])}; action: {self.s.drift_action}"))
-                elif not v["drift"]["alarm"]:
-                    self._drift_noted = False
+                await self._refresh_validation()
             except Exception as exc:  # noqa: BLE001
                 log.warning("validation: %s", exc)
-            await asyncio.sleep(300)
+            try:
+                await asyncio.wait_for(self._validation_wakeup.wait(), timeout=300 if self.validation else 5)
+            except asyncio.TimeoutError:
+                pass
 
     def _planned_notional(self, sl_bp: float, price: float) -> float | None:
         if self.s.venue == "mt5":
@@ -630,8 +653,6 @@ class Engine:
             if meta.get("testnet_price"):
                 meta["venue_divergence_bp"] = round(10000 * (meta["testnet_price"] / meta["price"] - 1), 1)
             meta["planned_notional"] = self._planned_notional(meta["sl_bp"], meta["price"])
-            meta["validated"] = self.validated.get(symbol) or {"ok": False, "why": "no validation for this symbol yet"}
-            meta["drift"] = self.drift_state
             questions = build_questions(meta["sl_bp"], meta["tp_bp"], meta["horizon_min"])
 
             mirror_task = None
@@ -658,6 +679,8 @@ class Engine:
                 used = symmetrize(row["parsed_json"], mirror_parsed)
                 # Model/queue awaits may have crossed a release or cache-age boundary.
                 meta["calendar_risk"] = self.calendar_risk(symbol)
+                meta["validated"] = self.validated.get(symbol) or {"ok": False, "why": "no validation for this symbol yet"}
+                meta["drift"] = self.drift_state
                 decision = decide(used, meta, self.s, has_position=pos is not None, weights=weights, members=members)
                 dj = {**decision.as_dict(), "analysis_only": not execute, "cost_bp": meta["cost_bp"], "meta": meta, "parsed_used": used,
                       "symmetrized": mirror_parsed is not None, "members": members}

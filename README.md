@@ -102,6 +102,9 @@ Model/broker credentials are stripped from the bridge subprocess environment.
   New labels are timestamped after their history is received; older stored
   timestamps have batch-start precision. Labels without a timestamp are excluded
   from training and may still be scored retrospectively.
+- After a trading-timeframe change, decisions (including Explore) wait for the
+  new timeframe's validation, drift check and calibration. Existing positions
+  keep their original exits. Finish in-flight decisions and probes before switching.
 - When a big-move forecast is required but no available model has a positive
   weight for it, strict signals also need the proposed side's historical EV to
   clear the normal after-cost threshold. Explore cannot override this fallback.

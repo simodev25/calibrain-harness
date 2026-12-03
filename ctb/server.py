@@ -531,7 +531,10 @@ def make_app(engine: Engine) -> web.Application:
         if tf not in TF_PROFILES:
             return j({"error": f"timeframe must be one of {sorted(TF_PROFILES, key=int)} (minutes)"}, 400)
         old = s.decision_tf
-        updates = s.apply_tf_profile(tf)
+        try:
+            updates = engine.change_decision_tf(tf)
+        except ValueError as exc:
+            return j({"error": str(exc)}, 409)
         need = s.required_rph(tf, engine.probe_rate)
         if body.get("raise_budget") and need > s.kairos_max_requests_per_hour:
             s.kairos_max_requests_per_hour = need

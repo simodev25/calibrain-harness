@@ -58,6 +58,7 @@ def test_watchlist_screen_and_primary_jev_http_share_the_same_asof_selection(tmp
             async with ClientSession() as session, TestServer(app) as upstream, TestClient(TestServer(make_app(e))) as http:
                 e.session=session; e.kairos=e._model_client();e.kairos.url=str(upstream.make_url('/model'))
                 e.mcp=NS(connected=True); await feed_mod.Mt5Feed(e.store,feed).warmup();e.store.ws_connected=True
+                await e._refresh_validation()
                 ctx.update(world_news=world,news=[item(8,'Fed monetary policy rate decision',now)])
                 for mode in ('shadow','world_intel','world_intel'):
                     ctx['news_mode']=mode

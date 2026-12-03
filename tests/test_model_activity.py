@@ -45,6 +45,7 @@ def test_waiting_for_a_new_bar_is_visible_and_recovery_is_not_a_fake_analysis(tm
     st.ticker = {"quote_stale": False}
     st.bars["1"] = [Bar((now-601)*1000, 1, 1, 1, 1, 1, None)]
     try:
+        asyncio.run(e._refresh_validation())
         assert not e._analysis_ready("EURUSD.pro")
         assert not e._analysis_ready("EURUSD.pro")
         events = e.db.query("SELECT * FROM events WHERE kind='model_waiting'")
@@ -85,6 +86,7 @@ def test_insufficient_history_does_not_emit_false_recovery_or_consume_more_budge
     st.ticker = {"quote_stale": False, "lastPrice": 1.1}
     st.bars["1"] = [Bar((now-61)*1000, 1., 1., 1., 1., 1, None)]
     async def run():
+        await e._refresh_validation()
         assert await e.decide("EURUSD.pro") is None
         used = e.budget.used()
         assert not e._analysis_ready("EURUSD.pro")
@@ -186,6 +188,7 @@ def test_ready_check_in_another_context_resets_repeat_window(tmp_path, monkeypat
 
         clock.elapsed = 5
         setattr(e.s, changed, temporary)
+        asyncio.run(e._refresh_validation())
         st.ticker = {"quote_stale": False, "quote_age_s": 0.5}
         tf = e.s.decision_tf
         st.bars[tf] = [Bar((now-1-60*int(tf))*1000, 1, 1, 1, 1, 1, None)]
