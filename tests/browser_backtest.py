@@ -7,7 +7,6 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from aiohttp import web
 from aiohttp.test_utils import TestServer
 from playwright.async_api import async_playwright, expect
 
@@ -40,7 +39,7 @@ async def fixture(route):
 
 async def check(folder):
     server_module.NEXT_OUT = OUT
-    e = Engine(Settings(db_path=folder/"fixture.db", symbols=["EURUSD.pro"], venue="bybit"))
+    e = Engine(Settings(db_path=folder/"fixture.db", symbols=["EURUSD.pro"], venue="testnet"))
     e.start = e.stop = AsyncMock()
     e.kairos = SimpleNamespace(provider="fixture", spec=e.s.model_spec, model=e.s.model_id, configured=False)
     app = make_app(e)
@@ -63,7 +62,22 @@ async def check(folder):
             await expect(symbol).to_be_focused()
             await symbol.fill("EURUSD.pro")
             await expect(main.get_by_role("button", name="Preview")).to_be_enabled()
-            assert await page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+            overflow = await page.evaluate("""() => {
+              if (document.documentElement.scrollWidth <= innerWidth + 1) return [];
+              const widths = [...document.querySelectorAll('body > *')].map(el => {
+                  const old = el.style.display; el.style.display = 'none';
+                  const width = document.documentElement.scrollWidth; el.style.display = old;
+                  return [String(el.className), width];
+              });
+              return [document.documentElement.scrollWidth, widths, ...[...document.querySelectorAll('body *')].filter(el => {
+                if (el.getBoundingClientRect().right <= innerWidth + 1) return false;
+                for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                  if (getComputedStyle(p).overflowX !== 'visible') return false;
+                }
+                return true;
+              }).slice(0,30).map(el => [el.tagName,String(el.className),el.getBoundingClientRect().right,getComputedStyle(el).overflowX])];
+            }""")
+            assert await page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), overflow
             await page.reload()
             await page.get_by_role("navigation", name="Screens").get_by_role("button", name="Backtest", exact=True).click()
             await expect(page.get_by_text("Run #fixture-", exact=True)).to_be_visible()

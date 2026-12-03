@@ -26,6 +26,25 @@ def test_preview_is_not_a_paid_call_and_unpriced_launch_is_blocked(tmp_path):
     asyncio.run(run())
 
 
+def test_preview_does_not_authorize_a_different_model_than_the_worker(tmp_path):
+    async def run():
+        from ctb.backtest.provider import Tariff
+
+        class Provider:
+            tariff = Tariff("typesafe/jev-1.14", 10, "fixture")
+            available = True
+
+        db = BacktestJournal(tmp_path / "jobs.db")
+        svc = BacktestService(db, lambda _: asyncio.sleep(0, result=dataset()), Provider(), worker=lambda *_: None)
+        p = await svc.preview(dataset().request, manifest={"model": "typesafe/jev-1.13"})
+        assert not p["launchable"] and p["blockers"] == ["model_manifest_mismatch"]
+        with pytest.raises(JobError, match="model_manifest_mismatch"):
+            await svc.launch(p["id"], "one", Budget(2, 20))
+        assert db.list() == []
+        await svc.close()
+    asyncio.run(run())
+
+
 def test_duplicate_launch_stale_preview_and_atomic_budget(tmp_path):
     db = BacktestJournal(tmp_path / "jobs.db", clock=lambda: 100)
     p = db.save_preview(dataset(), 60, ttl_s=10)
@@ -96,3 +115,20 @@ def test_stop_finishes_inflight_call_without_sending_the_next(tmp_path):
         assert db.calls(job["id"])[0]["outcome"]["status"] == "ok"
         await svc.close()
     asyncio.run(run())
+
+
+def test_recorded_price_breach_freezes_run_even_if_budget_remains(tmp_path):
+    p = tmp_path / "jobs.db"
+    db = BacktestJournal(p)
+    estimate = db.save_preview(dataset(), 10)
+    run = db.admit(estimate["id"], "one", Budget(2, 100))
+    ident = run["id"]
+    assert db.reserve_call(ident, 0, 10)
+    db.record_call(ident, 0, CallOutcome("ok", charge_microusd=11))
+    db.close()
+    db = BacktestJournal(p)
+    assert db.get(ident)["status"] == "price_bound_exceeded"
+    with pytest.raises(JobError, match="not_resumable"):
+        db.resume(ident)
+    assert not db.reserve_call(ident, 1, 10)
+    db.close()

@@ -112,11 +112,12 @@ def simulate_exit(dataset: Dataset, entry: Entry, signal: Signal) -> ExitResult:
         if hit(quote, target, True):
             return close(stamp, target, ask - bid, "target")
 
-    deadline = signal.at_ms + signal.horizon_min * MINUTE
+    deadline = entry.at_ms + signal.horizon_min * MINUTE
+    time_open = (deadline + MINUTE - 1) // MINUTE * MINUTE
     bars = dataset.bars.get("1", ())
     i = bisect_left(bars, end, key=lambda candle: candle.start_ms)
     last_spread = None
-    for start in range(end, deadline + 1, MINUTE):
+    for start in range(end, time_open + 1, MINUTE):
         # A time-stop uses the executable quote at the next bar open, not that bar's close.
         if i >= len(bars) or bars[i].start_ms != start or bars[i].spread_points is None:
             return ExitResult("indeterminate", reason="missing_exit_candle_or_spread")
@@ -125,6 +126,8 @@ def simulate_exit(dataset: Dataset, entry: Entry, signal: Signal) -> ExitResult:
         last_spread = bar.spread_points * dataset.point
         shift = last_spread if sign < 0 else 0
         opening = bar.open + shift
+        if start > deadline:
+            return close(start, opening, last_spread, "time")
         if hit(opening, stop):
             return close(start, opening, last_spread, "stop")
         if hit(opening, target, True):
@@ -135,6 +138,8 @@ def simulate_exit(dataset: Dataset, entry: Entry, signal: Signal) -> ExitResult:
         favorable = (bar.high if sign == 1 else bar.low) + shift
         stopped, won = hit(adverse, stop), hit(favorable, target, True)
         if stopped or won:
+            if start < deadline < bar.end_ms:
+                return ExitResult("indeterminate", reason="bracket_touch_near_time_stop")
             # The exact hit time is unknown; availability returns at the end of the bar.
             return close(bar.end_ms, stop if stopped else target, last_spread,
                          "stop" if stopped else "target", stopped and won)

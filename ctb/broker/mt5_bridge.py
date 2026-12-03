@@ -241,25 +241,29 @@ class Mt5Bridge:
         if type(start_ms) is not int or type(end_ms) is not int or not 0 < end_ms - start_ms <= 600_000:
             raise ValueError("Historical quote requests must span at most ten minutes")
         self.symbol_info(symbol)
+        # Bracket both boundaries with real quotes. A successful response confined
+        # to only the middle of the requested interval can be a truncated history.
         first, last = (datetime.fromtimestamp(self.clock.from_utc(ms / 1000), timezone.utc)
-                       for ms in (start_ms, end_ms))
+                       for ms in (start_ms - 60_000, end_ms + 60_000))
         raw = self.sdk.copy_ticks_range(symbol, first, last, self.sdk.COPY_TICKS_INFO)
         if raw is None:
             raise RuntimeError(f"MT5 quote history unavailable for {symbol}")
         ticks = []
-        valid = True
+        valid, before, after = True, False, False
         for tick in raw:
             stamp = round(self.clock.to_utc(int(tick["time_msc"]) / 1000) * 1000)
             bid, ask = float(tick["bid"]), float(tick["ask"])
             if not (math.isfinite(bid) and math.isfinite(ask) and 0 < bid <= ask):
                 valid = False
                 continue
+            before |= stamp <= start_ms
+            after |= stamp >= end_ms
             if start_ms <= stamp <= end_ms:
                 ticks.append([stamp, bid, ask])
         ticks.sort(key=lambda t: t[0])
         if self._account().trade_mode != self.sdk.ACCOUNT_TRADE_MODE_DEMO:
             raise PermissionError("Demo account no longer verified")
-        return {"ticks": ticks, "covered": valid and bool(ticks) and len(raw) < 100_000}
+        return {"ticks": ticks, "covered": valid and before and after and len(raw) < 100_000}
 
     @locked
     def positions(self, include_stop_risk: bool = False) -> list[dict]:

@@ -17,15 +17,14 @@ from .service import BacktestService
 
 
 def configured_tariff(model: str) -> Tariff | None:
-    # Only a verified fixed charge or provider-enforced maximum for this exact
-    # endpoint/model is accepted; no fallback to chat-completions pricing.
-    if os.getenv("CTB_BACKTEST_TARIFF_MODEL") != model:
+    if model not in ("typesafe/jev-1.14", "typesafe/jev-1.13"):
         return None
-    evidence = os.getenv("CTB_BACKTEST_TARIFF_EVIDENCE", "")
-    try:
-        return Tariff(model, int(os.getenv("CTB_BACKTEST_MAX_CALL_MICROUSD", "")), evidence)
-    except ValueError:
-        return None
+    # OpenRouter's SystemOne route supports provider.max_price. Jev's maximum
+    # input context is 262144 tokens; 262144 * $0.042 / 1e6 rounds up to 11011 µUSD.
+    # Reserve the full amount for unconfirmed calls and disallow fallback pricing.
+    return Tariff(model, 11011, "https://openrouter.ai/docs/guides/community/jev",
+                  {"only": ["TypeSafe"], "allow_fallbacks": False,
+                   "max_price": {"prompt": "0.042", "completion": "0", "request": "0", "image": "0", "audio": "0"}})
 
 
 def runtime_manifest(settings, request, control):
@@ -54,14 +53,15 @@ def runtime_manifest(settings, request, control):
 
 def open_backtests(settings, session: ClientSession, *, live_busy=lambda: False):
     tariff = configured_tariff(settings.model_id)
-    provider = JevProvider(SystemOneClient(settings.model_spec, session, max_retries=0), tariff) if tariff else None
+    provider = JevProvider(SystemOneClient(settings.model_spec, session, max_retries=0,
+                                          provider_preferences=tariff.provider_preferences), tariff) if tariff else None
 
     async def historical(request):
         client = Mt5McpClient(settings.mt5_command, settings.mt5_args, allow_trading=False,
                               timezone_name=settings.mt5_timezone, timezone_server=settings.mt5_timezone_server)
         try:
             await client.start()
-            return await freeze_history(HistorySource(client), request, include_ticks=provider is not None)
+            return await freeze_history(HistorySource(client), request, include_ticks=bool(provider and provider.available))
         finally:
             await client.stop()
 

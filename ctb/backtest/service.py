@@ -28,28 +28,37 @@ class BacktestService:
             blockers.append("price_unavailable")
         elif not self.provider.available:
             blockers.append("provider_unavailable")
+        elif (manifest or {}).get("model") not in (None, self.provider.tariff.model):
+            blockers.append("model_manifest_mismatch")
+        notes = list(dataset.warnings)
+        if (manifest or {}).get("policy_version") and not manifest.get("calendar"):
+            notes.append("No historical calendar for this symbol and period. Jev predictions can be scored, but entries remain vetoed.")
+        if (manifest or {}).get("policy_version") and manifest.get("profile", {}).get("mt5_commission_bp") is None:
+            notes.append("Broker commission unknown. Simulated entries remain vetoed.")
         info = self.journal.save_preview(dataset, bound, manifest=manifest)
         return {**info, "launchable": not blockers, "blockers": blockers,
                 "digest": dataset.digest, "symbol": request.symbol, "timeframe": request.timeframe,
                 "start_ms": request.period.start_ms, "end_ms": request.period.end_ms,
                 "coverage_from_ms": dataset.candidates[0] if dataset.candidates else None,
                 "coverage_to_ms": dataset.candidates[-1] if dataset.candidates else None,
-                "unknown_ranges": dataset.unknown_ranges, "warnings": dataset.warnings, "timezone": dataset.timezone,
+                "unknown_ranges": dataset.unknown_ranges, "warnings": notes, "timezone": dataset.timezone,
                 "warmup_start_ms": dataset.warmup_start_ms, "tail_end_ms": dataset.tail_end_ms,
                 "estimate_max_microusd": bound * info["calls"] if bound is not None else None,
                 "max_calls": self.max_calls, "max_cost_microusd": self.max_cost_microusd}
 
-    def _require_provider(self, bound):
+    def _require_provider(self, bound, manifest):
         if self.provider is None or bound is None or self.provider.tariff.max_microusd != bound:
             raise JobError("price_unavailable")
         if not self.provider.available or self.worker is None:
             raise JobError("provider_unavailable")
+        if manifest.get("model") not in (None, self.provider.tariff.model):
+            raise JobError("model_manifest_mismatch")
 
     async def launch(self, preview_id: str, key: str, budget: Budget):
         if budget.max_calls > self.max_calls or budget.max_cost_microusd > self.max_cost_microusd:
             raise JobError("server_budget_limit")
-        dataset, _, bound = self.journal.preview(preview_id)
-        self._require_provider(bound)
+        dataset, manifest, bound = self.journal.preview(preview_id)
+        self._require_provider(bound, manifest)
         if not dataset.candidates:
             raise JobError("insufficient_history")
         run = self.journal.admit(preview_id, key, budget)
@@ -58,11 +67,12 @@ class BacktestService:
         return self.describe(run)
 
     def describe(self, run):
-        dataset, manifest, _ = self.journal.preview(run["preview_id"])
-        return {**run, "symbol": dataset.request.symbol, "timeframe": dataset.request.timeframe,
-                "start_ms": dataset.request.period.start_ms, "end_ms": dataset.request.period.end_ms,
-                "total": len(dataset.candidates), "manifest": manifest,
-                "last_at_ms": dataset.candidates[run["processed"] - 1] if run["processed"] else None}
+        summary, manifest = self.journal.summary(run["preview_id"])
+        candidates = summary.pop("candidates")
+        # Full calendar snapshots are never needed by a progress poll.
+        public = {k: v for k, v in manifest.items() if k != "calendar"}
+        return {**run, **summary, "total": len(candidates), "manifest": public,
+                "last_at_ms": candidates[run["processed"] - 1] if run["processed"] else None}
 
     def _schedule(self, run):
         if self.task is None or self.task.done():
@@ -103,8 +113,8 @@ class BacktestService:
 
     async def resume(self, ident):
         run = self.journal.get(ident)
-        _, _, bound = self.journal.preview(run["preview_id"])
-        self._require_provider(bound)
+        _, manifest, bound = self.journal.preview(run["preview_id"])
+        self._require_provider(bound, manifest)
         run = self.journal.resume(ident)
         self._schedule(run)
         return self.describe(run)

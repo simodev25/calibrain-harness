@@ -46,7 +46,9 @@ def test_gap_before_later_candle_makes_position_unknown():
 
 def test_time_stop_uses_later_tail_and_side_appropriate_quote():
     data = fixture()
+    at_end = Candle(T+120_000, T+180_000, 101, 102, 100, 101, 40, 1)
+    data = replace(data, bars={"1": (*data.bars["1"], at_end)})
     signal = Signal(T, "short", 1000, 2000, 1)
     result = simulate_exit(data, simulate_entry(data, signal, 400), signal)
-    assert (result.status, result.reason, result.exit_ms) == ("closed", "time", T+60_000)
-    assert result.price == pytest.approx(100.1)
+    assert (result.status, result.reason, result.exit_ms) == ("closed", "time", T+120_000)
+    assert result.price == pytest.approx(101.1)

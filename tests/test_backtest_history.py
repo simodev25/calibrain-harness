@@ -72,7 +72,8 @@ def test_wine_tick_history_keeps_milliseconds_and_refuses_live_or_ambiguous_time
     sdk = TickSDK()
     bridge = Mt5Bridge(sdk, timezone_name="Europe/Warsaw", timezone_server="Broker-Demo")
     start = ms("2026-12-03T10:00")
-    assert bridge.quote_history("EURUSD.pro", start, start + 1000)["ticks"] == [[start + 500, 1.1, 1.1002]]
+    result = bridge.quote_history("EURUSD.pro", start, start + 1000)
+    assert not result["covered"]  # a single quote cannot prove full-minute coverage
     repeated = ms("2026-10-25T00:01")
     with pytest.raises(ValueError, match="ambiguous"):
         bridge.quote_history("EURUSD.pro", repeated, repeated + 1000)

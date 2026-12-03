@@ -108,7 +108,8 @@ class SystemOneClient:
     """One client per model. The spec supplies endpoint, model id, key, limits and retry policy."""
 
     def __init__(self, spec: ModelSpec, session: aiohttp.ClientSession, *, timeout_s: float = 120, max_retries: int = 2,
-                 base_url: str | None = None, api_key_getter=None, model: str | None = None):
+                 base_url: str | None = None, api_key_getter=None, model: str | None = None,
+                 provider_preferences: dict[str, Any] | None = None):
         if spec != get(spec.model) or spec.provider != "openrouter":
             raise ValueError("Only registered OpenRouter models are supported")
         if base_url not in (None, OPENROUTER_BASE_URL) or api_key_getter is not None:
@@ -123,6 +124,7 @@ class SystemOneClient:
         self.model = spec.model
         self.timeout = aiohttp.ClientTimeout(total=timeout_s, connect=10)
         self.max_retries = max_retries
+        self.provider_preferences = provider_preferences
 
     @property
     def configured(self) -> bool:
@@ -136,6 +138,8 @@ class SystemOneClient:
         if not questions or (spec.max_questions and len(questions) > spec.max_questions):
             raise KairosError("invalid_request", f"{spec.label} accepts 1-{spec.max_questions or 'n'} questions per request, got {len(questions)}")
         body: dict[str, Any] = {"model": self.model, "state": state, "questions": questions}
+        if self.provider_preferences is not None:
+            body["provider"] = self.provider_preferences
         if task_profile:
             if not spec.supports_news_return:
                 raise KairosError("invalid_request", f"{spec.label} does not support task_profile={task_profile!r}")

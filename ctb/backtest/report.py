@@ -48,7 +48,8 @@ def make_report(rows: list[dict], control_ms: int | None, total: int) -> dict:
                 pairs.append(tuple(r["score"]))
         results[segment] = {
             "forecast": forecast_verdict(pairs),
-            "scenarios": {k: performance([r["outcomes"][k] for r in rr if k in r.get("outcomes", {})])
+            "scenarios": {k: performance([r.get("outcomes", {}).get(k, {"status": "unavailable"}) for r in rr
+                                          if r.get("model_status") != "skipped_boundary"])
                           for k in ("original", "positive_explore", "reference")},
         }
     errors = sum(r.get("model_status") not in ("ok", "skipped_boundary", "skipped_context") for r in rows)

@@ -61,10 +61,13 @@ export function BacktestView() {
   const [rows, setRows] = useState<JournalRow[]>([]), [cursor, setCursor] = useState(-1);
   const [next, setNext] = useState<number | null>(null), [segment, setSegment] = useState("");
   const [clock, setClock] = useState(() => Date.now());
-  const previews = useRef(createRequestGate()), requestKey = useRef(""), paying = useRef(false);
+  const previews = useRef(createRequestGate()), commands = useRef(createRequestGate());
+  const requestKey = useRef(""), paying = useRef(false);
   const refresh = () => getRuns().then(setRuns, (e) => setError(msg(e)));
   function chooseRun(nextId: string) {
     if (nextId === id) return;
+    commands.current.cancel();
+    if (!paying.current) setPending("");
     setId(nextId); setRun(null); setRows([]); setCursor(-1); setNext(null); setSegment(""); setNote("");
     try { localStorage.setItem(storage, nextId); } catch { /* optional persistence */ }
   }
@@ -79,8 +82,8 @@ export function BacktestView() {
       setId(rr.find((r) => r.id === saved)?.id || rr.find(active)?.id || "");
     }, (e) => { if (current()) setError(msg(e)); });
     const timer = setInterval(() => setClock(Date.now()), 1000);
-    const previewGate = previews.current;
-    return () => { gate.cancel(); previewGate.cancel(); clearInterval(timer); };
+    const previewGate = previews.current, commandGate = commands.current;
+    return () => { gate.cancel(); previewGate.cancel(); commandGate.cancel(); clearInterval(timer); };
   }, []);
   useEffect(() => {
     if (!id) return;
@@ -123,12 +126,18 @@ export function BacktestView() {
   }
   async function command(action: "stop" | "resume" | "compare") {
     if (!id || pending) return;
+    const current = commands.current.start();
     setPending(action); setError("");
     try {
-      if (action === "compare") setNote((await compareRun(id)).note);
-      else setRun(await commandRun(id, action));
-    } catch (e) { setError(msg(e)); }
-    finally { setPending(""); }
+      if (action === "compare") {
+        const result = await compareRun(id);
+        if (current()) setNote(result.note);
+      } else {
+        const result = await commandRun(id, action);
+        if (current()) setRun(result);
+      }
+    } catch (e) { if (current()) setError(msg(e)); }
+    finally { if (current()) setPending(""); }
   }
   const report = run?.report;
   const shown = report?.segments[segment] || report?.segments.control || report?.segments.all;

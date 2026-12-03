@@ -1,6 +1,6 @@
 import pytest
 
-from ctb.backtest.report import performance, forecast_verdict
+from ctb.backtest.report import performance, forecast_verdict, make_report
 
 
 def test_zero_is_known_and_drawdown_uses_only_chronological_closes():
@@ -19,3 +19,9 @@ def test_forecast_does_not_promote_insufficient_or_inconclusive_results():
     assert forecast_verdict([(1, 2)] * 29)["verdict"] == "insufficient"
     assert forecast_verdict([(1, 2), (2, 1)] * 15)["verdict"] == "inconclusive"
     assert forecast_verdict([(1, 2)] * 30)["verdict"] == "skill"
+
+
+def test_provider_failure_never_turns_an_unknown_decision_into_known_zero():
+    r = make_report([{"at_ms": 100, "model_status": "invalid", "action": None}], None, 1)
+    assert r["partial"]
+    assert r["segments"]["all"]["scenarios"]["original"]["net_r"] is None

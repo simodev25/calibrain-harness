@@ -13,6 +13,7 @@ class Tariff:
     model: str
     max_microusd: int
     evidence: str
+    provider_preferences: dict | None = None
 
     def __post_init__(self):
         if type(self.max_microusd) is not int or self.max_microusd <= 0 or not self.evidence.strip():
@@ -41,6 +42,8 @@ class JevProvider:
     def __init__(self, client, tariff: Tariff):
         if client.max_retries != 0 or client.model != tariff.model:
             raise ValueError("Replay expects a single-attempt client and matched tariff")
+        if tariff.provider_preferences is not None and client.provider_preferences != tariff.provider_preferences:
+            raise ValueError("SystemOne provider price filter must match the reserved tariff")
         self.client, self.tariff = client, tariff
 
     @property
@@ -56,7 +59,7 @@ class JevProvider:
         charge = None
         try:
             price = Decimal(str(usage.get("cost")))
-            if price.is_finite() and 0 <= price <= 100_000:
+            if price.is_finite() and 0 <= price <= 100_000 and usage.get("is_byok") is not True:
                 charge = int((price * 1_000_000).to_integral_value(rounding=ROUND_CEILING))
         except (InvalidOperation, ValueError):
             pass
@@ -65,5 +68,6 @@ class JevProvider:
         keys = ("request_id", "model", "model_version", "prompt_version", "calibration_version")
         metadata = {k: reply.metadata[k] for k in keys if k in reply.metadata}
         return CallOutcome(status, parsed, reply.answers, reply.latency_ms, charge,
-                           {k: usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens", "cost") if k in usage},
+                           {k: usage[k] for k in ("input_tokens", "output_tokens", "prompt_tokens", "completion_tokens",
+                                                  "total_tokens", "cost", "is_byok") if k in usage},
                            metadata, "; ".join(issues)[:1000] or None)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import asyncio
 from dataclasses import asdict, replace
 from bisect import bisect_left
 
@@ -10,7 +11,7 @@ from ..calibration import fit_brackets
 from ..config import Settings
 from ..costs import bracket_ev
 from ..evaluation.labeler import label_decision
-from ..evaluation.validation import pair_scores
+from ..evaluation.validation import drift, pair_scores
 from ..kairos.questions import QUESTION_SET_VERSION, build_questions
 from ..policy import decide
 from .context import build_replay_context
@@ -41,7 +42,7 @@ def make_manifest(settings, tf: str, *, control_ms=None, calendar=()):
             "control_ms": control_ms, "policy_version": "mt5-replay-v1", "questions_version": QUESTION_SET_VERSION,
             "calendar": calendar,
             "context": ["market-only model inputs; no position, mirror, ensemble, archived news or macro",
-                        "UTC MT5 quotes for entry, later bid M1 with bar spread for exits",
+                        "UTC MT5 quotes for entry; later M1 with bar spread, time stop at first M1 open at/after deadline",
                         "archived economic calendar" if calendar else "no archived economic calendar; market veto retained",
                         "reference uses historical EV without model-only filters"]}
 
@@ -128,6 +129,10 @@ def calendar_at(rows, symbol, at_ms):
             "context_version": "backtest-v1"}
 
 
+def in_tuning_window(at, mature, control):
+    return control is None or at >= control or mature < control
+
+
 async def replay(service, run, *, context_builder=None):
     db, ident = service.journal, run["id"]
     dataset, manifest, bound = db.preview(run["preview_id"])
@@ -138,6 +143,11 @@ async def replay(service, run, *, context_builder=None):
     control = manifest.get("control_ms")
     chosen_context = context_builder or build_replay_context
     rows = db.steps(ident)
+    pristine = None
+    if control is not None:
+        previous = db.get(ident)["report"]
+        pristine = (previous or {}).get("pristine_control", False) if rows else db.claim_control(
+            dataset.request.symbol, dataset.request.timeframe, control, dataset.request.period.end_ms)
     free = {"original": 0, "positive_explore": 0, "reference": 0}
     region = None
 
@@ -156,7 +166,7 @@ async def replay(service, run, *, context_builder=None):
     status = "completed"
     for row in rows:
         apply_occupancy(row)
-    fitted_count, fit, verdict = -1, None, None
+    fitted_count, fit, verdict, drift_state = -1, None, None, None
     for ordinal in range(len(rows), len(dataset.candidates)):
         state = db.get(ident)["status"]
         if state != "running":
@@ -169,22 +179,25 @@ async def replay(service, run, *, context_builder=None):
         eligible = _fitting_rows(rows, cutoff)
         if len(eligible) != fitted_count:
             fitted_count = len(eligible)
-            fit = fit_brackets([r["forecast"] for r in eligible[-600:]])
+            forecasts = [r["forecast"] for r in eligible[-600:]]
+            fit = fit_brackets(forecasts)
+            drift_state = drift(forecasts)
             verdict = forecast_verdict([tuple(r["score"]) for r in eligible])
         weights = {k: fit["weights"] for k in ("long_bracket", "short_bracket")}
         costs = _costs(dataset, at, s)
         calendar = calendar_at(manifest.get("calendar", ()), dataset.request.symbol, at)
-        context = chosen_context(dataset, at, s, position=None, costs=costs, calendar_risk=calendar,
-                                 models_factory=MarketModels)
+        context = await asyncio.to_thread(chosen_context, dataset, at, s, position=None, costs=costs,
+                                          calendar_risk=calendar, models_factory=MarketModels)
         out = {"at_ms": at, "action": None, "model_status": "skipped_context"}
         if context:
             state_payload, meta = context
             meta["costs"] = costs
             meta["calendar_risk"] = meta.get("calendar_risk", calendar)
             meta["validated"] = {"ok": verdict["verdict"] == "skill", "why": verdict["verdict"]}
+            meta["drift"] = drift_state
             mature = at + meta["horizon_min"] * MINUTE
             out["mature_ms"] = mature
-            if control is not None and at < control < mature:
+            if not in_tuning_window(at, mature + MINUTE, control):
                 out["model_status"] = "skipped_boundary"
             else:
                 questions = build_questions(meta["sl_bp"], meta["tp_bp"], meta["horizon_min"])
@@ -196,9 +209,11 @@ async def replay(service, run, *, context_builder=None):
                     status = "stopped" if db.get(ident)["status"] == "stopping" else "budget_reached"
                     break
                 out["model_status"] = reply.status
+                baseline = _reference(meta, s, costs, occupied=at < free["reference"])
+                outcomes = {"reference": _trade(dataset, at, meta, baseline, 0, s)}
+                out["outcomes"] = outcomes
                 if reply.status == "ok":
                     out["forecast"], out["score"] = _forecast(dataset, at, meta, reply.parsed, costs)
-                    outcomes = {}
                     for side_key in ("original", "positive_explore"):
                         occupied = at < free[side_key]
                         d = decide(reply.parsed, meta, s, has_position=occupied, weights=weights)
@@ -210,9 +225,6 @@ async def replay(service, run, *, context_builder=None):
                             out.update(action=action, reason=why, decision=d.as_dict())
                         outcomes[side_key] = {**_trade(dataset, at, meta, action, reply.latency_ms, s),
                                               "action": action, "decision_reason": why}
-                    baseline = _reference(meta, s, costs, occupied=at < free["reference"])
-                    outcomes["reference"] = _trade(dataset, at, meta, baseline, reply.latency_ms, s)
-                    out["outcomes"] = outcomes
                 else:
                     out["reason"] = reply.error
                 if reply.charge_microusd is not None and reply.charge_microusd > bound:
@@ -224,7 +236,12 @@ async def replay(service, run, *, context_builder=None):
             break
     if status == "completed" and db.get(ident)["status"] == "stopping":
         status = "stopped"
-    db.finish(ident, status, make_report(rows, control, len(dataset.candidates)))
+    report = make_report(rows, control, len(dataset.candidates))
+    if pristine is not None:
+        report["pristine_control"] = pristine
+        if not pristine:
+            report["segments"]["control"]["forecast"]["verdict"] = "previously_used_control"
+    db.finish(ident, status, report)
 
 
 def compare_rules(journal: BacktestJournal, run_id: str) -> dict:

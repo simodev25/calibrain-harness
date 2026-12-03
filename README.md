@@ -155,12 +155,14 @@ units of risk, not account P&L. Closed trades, unknown outcomes and API
 charges are separate. Runs are stored beside the live DB in a separate
 `.backtests.sqlite3` file.
 
-Paid launch is disabled by default. To enable it, an operator needs a
-verified maximum charge (including uncertain outcomes) for the exact
-OpenRouter **SystemOne** model, not its chat-completions tariff. Configure
-`CTB_BACKTEST_TARIFF_MODEL`, `CTB_BACKTEST_MAX_CALL_MICROUSD`, and the source
-of that verified bound in `CTB_BACKTEST_TARIFF_EVIDENCE`, plus the usual
-OpenRouter credentials. The per-run UI limits are enforced separately.
+Paid launch requires OpenRouter credentials, a supported Jev model, a
+fresh estimate and explicit per-run limits. The dedicated SystemOne
+client constrains provider pricing to the documented $0.042 per million
+input tokens with no other charges; a 262,144-token context reserves at
+most $0.011011 per call. This is a conservative reservation, not the
+expected invoice. Missing billing holds the reservation; no automatic
+retry. A price or routing change outside that bound cannot silently
+switch to a more expensive provider.
 
 The simulator does not infer a clear economic calendar from silence.
 With `CTB_BACKTEST_CALENDAR_ARCHIVE`, supply a JSON array of sourced
@@ -169,7 +171,9 @@ snapshots with `symbol`, `start_ms`, `end_ms` (exclusive), `published_ms`
 Each interval must reflect what was known at the recorded publication
 time. Uncovered instants retain the calendar veto; unknown commission
 and executable quote gaps likewise cannot create a fill. Later M1 exits
-approximate the ask using the recorded bar spread.
+approximate the ask using the recorded bar spread. The time limit starts
+at the simulated fill and uses the next M1 open at or after the deadline;
+an unresolved bracket touch in the intervening partial bar is unknown.
 
 Read-only isolated check:
 `.venv/bin/python scripts/backtest_smoke.py EURUSD.pro 2026-11-26 2026-11-26`.

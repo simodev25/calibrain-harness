@@ -62,6 +62,10 @@ class BacktestJournal:
             CREATE TABLE IF NOT EXISTS steps(
                 run_id TEXT NOT NULL REFERENCES runs, ordinal INTEGER NOT NULL, data TEXT NOT NULL,
                 PRIMARY KEY(run_id, ordinal));
+            CREATE TABLE IF NOT EXISTS preview_summaries(id TEXT PRIMARY KEY REFERENCES previews ON DELETE CASCADE,
+                                                         data TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS control_history(symbol TEXT, timeframe TEXT, start INTEGER, end INTEGER,
+                                                      PRIMARY KEY(symbol,timeframe,start,end));
             UPDATE runs SET status='interrupted' WHERE status IN ('running','stopping');
         """)
 
@@ -76,7 +80,29 @@ class BacktestJournal:
                               (self.clock(),))
             self.conn.execute("INSERT INTO previews VALUES (?,?,?,?,?)",
                               (ident, expires, value, bound, canonical(manifest or {}).decode()))
+            dr = dataset.request
+            summary = {"symbol": dr.symbol, "timeframe": dr.timeframe, "start_ms": dr.period.start_ms,
+                       "end_ms": dr.period.end_ms, "candidates": dataset.candidates}
+            self.conn.execute("INSERT INTO preview_summaries VALUES (?,?)", (ident, canonical(summary).decode()))
         return {"id": ident, "expires_at": expires, "calls": len(dataset.candidates)}
+
+    def summary(self, ident):
+        row = self.conn.execute("SELECT s.data,p.manifest FROM preview_summaries s JOIN previews p USING(id) WHERE id=?",
+                                (ident,)).fetchone()
+        if row:
+            return json.loads(row["data"]), json.loads(row["manifest"])
+        dataset, manifest, _ = self.preview(ident)
+        r = dataset.request
+        return {"symbol": r.symbol, "timeframe": r.timeframe, "start_ms": r.period.start_ms, "end_ms": r.period.end_ms,
+                "candidates": dataset.candidates}, manifest
+
+    def claim_control(self, symbol, timeframe, start, end):
+        with self.conn:
+            self.conn.execute("BEGIN IMMEDIATE")
+            seen = self.conn.execute("SELECT 1 FROM control_history WHERE symbol=? AND start<? AND end>?",
+                                     (symbol, end, start)).fetchone()
+            self.conn.execute("INSERT OR IGNORE INTO control_history VALUES (?,?,?,?)", (symbol, timeframe, start, end))
+        return seen is None
 
     def preview(self, ident):
         row = self.conn.execute("SELECT * FROM previews WHERE id=?", (ident,)).fetchone()
@@ -169,6 +195,10 @@ class BacktestJournal:
                                        (canonical(asdict(outcome)).decode(), run_id, ordinal))
             if cursor.rowcount != 1:
                 raise JobError("call_not_reserved_or_already_recorded")
+            if outcome.charge_microusd is not None:
+                self.conn.execute("""UPDATE runs SET status='price_bound_exceeded' WHERE id=? AND
+                    ? > (SELECT bound FROM calls WHERE run_id=? AND ordinal=?)""",
+                                  (run_id, outcome.charge_microusd, run_id, ordinal))
 
     def step(self, run_id, ordinal, data):
         with self.conn:
@@ -196,5 +226,6 @@ class BacktestJournal:
 
     def finish(self, run_id, status, report=None):
         with self.conn:
-            self.conn.execute("UPDATE runs SET status=?,report=COALESCE(?,report) WHERE id=?",
+            self.conn.execute("""UPDATE runs SET status=CASE WHEN status='price_bound_exceeded' THEN status ELSE ? END,
+                              report=COALESCE(?,report) WHERE id=?""",
                               (status, None if report is None else canonical(report).decode(), run_id))

@@ -61,8 +61,8 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 
 /* ================================================================ app header */
 .backtest .bt-toolbar { align-items: end; flex-wrap: wrap; }
-.backtest .bt-toolbar label { display: grid; gap: 4px; min-width: 0; color: var(--text-2); }
-.backtest .bt-toolbar input { max-width: 100%; }
+.backtest .bt-toolbar label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; color: var(--text-2); }
+.backtest .bt-toolbar :is(input, select) { width: 100%; min-width: 0; }
 .backtest .bt-body { min-width: 0; }
 .backtest .pnl { min-width: 0; }
 .backtest .bt-scroll { width: 100%; overflow-x: auto; }
