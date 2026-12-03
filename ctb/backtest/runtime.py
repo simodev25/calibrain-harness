@@ -1,0 +1,72 @@
+"""Optional backtest service wiring. Live engine capabilities never cross the boundary."""
+from __future__ import annotations
+
+import os
+import json
+from pathlib import Path
+
+from aiohttp import ClientSession
+
+from ..broker.mt5_mcp import Mt5McpClient
+from ..kairos.client import SystemOneClient
+from .history import HistorySource, freeze_history
+from .journal import BacktestJournal
+from .provider import JevProvider, Tariff
+from .replay import make_manifest, replay
+from .service import BacktestService
+
+
+def configured_tariff(model: str) -> Tariff | None:
+    # Only a verified fixed charge or provider-enforced maximum for this exact
+    # endpoint/model is accepted; no fallback to chat-completions pricing.
+    if os.getenv("CTB_BACKTEST_TARIFF_MODEL") != model:
+        return None
+    evidence = os.getenv("CTB_BACKTEST_TARIFF_EVIDENCE", "")
+    try:
+        return Tariff(model, int(os.getenv("CTB_BACKTEST_MAX_CALL_MICROUSD", "")), evidence)
+    except ValueError:
+        return None
+
+
+def runtime_manifest(settings, request, control):
+    path = os.getenv("CTB_BACKTEST_CALENDAR_ARCHIVE")
+    calendar = []
+    if path:
+        file = Path(path)
+        if file.stat().st_size > 16_000_000:
+            raise ValueError("Historical calendar archive exceeds 16 MB")
+        raw = json.loads(file.read_text())
+        if not isinstance(raw, list):
+            raise ValueError("Historical calendar archive must be a list")
+        for r in raw:
+            if not isinstance(r, dict):
+                raise ValueError("Invalid calendar archive entry")
+            if r.get("symbol") != request.symbol:
+                continue
+            keys = ("start_ms", "end_ms", "published_ms")
+            if (not all(type(r.get(k)) is int for k in keys) or r["end_ms"] <= r["start_ms"] or
+                    type(r.get("blocked")) is not bool or not isinstance(r.get("source"), str) or not r["source"].strip()):
+                raise ValueError("Invalid calendar archive entry")
+            if r["end_ms"] > request.period.start_ms and r["start_ms"] < request.period.end_ms:
+                calendar.append({k: r[k] for k in ("symbol", *keys, "blocked", "source")})
+    return make_manifest(settings, request.timeframe, control_ms=control, calendar=calendar)
+
+
+def open_backtests(settings, session: ClientSession, *, live_busy=lambda: False):
+    tariff = configured_tariff(settings.model_id)
+    provider = JevProvider(SystemOneClient(settings.model_spec, session, max_retries=0), tariff) if tariff else None
+
+    async def historical(request):
+        client = Mt5McpClient(settings.mt5_command, settings.mt5_args, allow_trading=False,
+                              timezone_name=settings.mt5_timezone, timezone_server=settings.mt5_timezone_server)
+        try:
+            await client.start()
+            return await freeze_history(HistorySource(client), request, include_ticks=provider is not None)
+        finally:
+            await client.stop()
+
+    live = settings.db_path.resolve()
+    path = live.with_name(live.name + ".backtests.sqlite3")
+    if path.resolve() == live or (path.exists() and path.samefile(live)):
+        raise ValueError("Backtests database cannot use the live journal")
+    return BacktestService(BacktestJournal(path), historical, provider, worker=replay, live_busy=live_busy)

@@ -9,6 +9,8 @@ import { Modals } from "./Modals";
 import { ValidationView } from "./Validation";
 import { Tip } from "./Tip";
 import { setExpanded } from "./ui";
+import { BacktestView } from "./Backtest";
+import { backtestShortcut } from "@/lib/backtest";
 
 /** Polls only what has no push channel; everything that moves arrives over /ws. */
 function every(ms: number, fn: () => Promise<unknown>) {
@@ -38,6 +40,12 @@ export default function Terminal() {
       ];
     })();
     const onKey = (e: KeyboardEvent) => {
+      const focused = document.activeElement as HTMLElement | null;
+      if (backtestShortcut(e.key, focused?.tagName || "", !!document.querySelector("dialog[open]"), !!focused?.isContentEditable)) {
+        e.preventDefault();
+        setState({ view: "backtest" });
+        return;
+      }
       if (e.key === "Escape" && document.querySelector(".pnl.expanded") && !document.querySelector("dialog[open]")) {
         setExpanded(null);
         return;
@@ -71,6 +79,7 @@ export default function Terminal() {
           <MonitorView hidden={view !== "mon"} />
           {view === "eval" && <EvalView />}
           {view === "valid" && <ValidationView />}
+          {view === "backtest" && <BacktestView />}
           {view === "trades" && <TradesView />}
           {view === "news" && <NewsView />}
           {view === "log" && <LogView />}

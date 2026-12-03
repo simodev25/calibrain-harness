@@ -33,15 +33,16 @@ PROFILE_FIELDS = (
 )
 
 
-def make_manifest(settings, tf: str, *, control_ms=None):
+def make_manifest(settings, tf: str, *, control_ms=None, calendar=()):
     profile = replace(settings)
     if profile.decision_tf != tf:
         profile.apply_tf_profile(tf)
     return {"model": profile.model_id, "profile": {k: getattr(profile, k) for k in PROFILE_FIELDS},
             "control_ms": control_ms, "policy_version": "mt5-replay-v1", "questions_version": QUESTION_SET_VERSION,
+            "calendar": calendar,
             "context": ["market-only model inputs; no position, mirror, ensemble, archived news or macro",
                         "UTC MT5 quotes for entry, later bid M1 with bar spread for exits",
-                        "no archived economic calendar; market veto retained",
+                        "archived economic calendar" if calendar else "no archived economic calendar; market veto retained",
                         "reference uses historical EV without model-only filters"]}
 
 
@@ -111,6 +112,22 @@ def _fitting_rows(rows, cutoff):
     return selected
 
 
+def calendar_at(rows, symbol, at_ms):
+    eligible = [r for r in rows if r["symbol"] == symbol and r["start_ms"] <= at_ms < r["end_ms"] and
+                r["published_ms"] <= at_ms]
+    if not eligible:
+        return {"blocked": True, "available": False, "status": "unavailable",
+                "reason": "historical economic calendar unavailable", "context_version": "backtest-v1"}
+    # Conflicting same-time snapshots fail closed rather than choosing an arbitrary order.
+    recent = max(r["published_ms"] for r in eligible)
+    latest = [r for r in eligible if r["published_ms"] == recent]
+    blocked = any(r.get("blocked") is not False for r in latest)
+    return {"blocked": blocked, "available": True, "status": "healthy" if not blocked else "blocked",
+            "reason": "historical economic calendar veto" if blocked else "archived calendar clear",
+            "sources": sorted({r["source"] for r in latest}), "published_ms": recent,
+            "context_version": "backtest-v1"}
+
+
 async def replay(service, run, *, context_builder=None):
     db, ident = service.journal, run["id"]
     dataset, manifest, bound = db.preview(run["preview_id"])
@@ -156,8 +173,7 @@ async def replay(service, run, *, context_builder=None):
             verdict = forecast_verdict([tuple(r["score"]) for r in eligible])
         weights = {k: fit["weights"] for k in ("long_bracket", "short_bracket")}
         costs = _costs(dataset, at, s)
-        calendar = {"blocked": True, "available": False, "status": "unavailable",
-                    "reason": "historical economic calendar unavailable", "context_version": "backtest-v1"}
+        calendar = calendar_at(manifest.get("calendar", ()), dataset.request.symbol, at)
         context = chosen_context(dataset, at, s, position=None, costs=costs, calendar_risk=calendar,
                                  models_factory=MarketModels)
         out = {"at_ms": at, "action": None, "model_status": "skipped_context"}

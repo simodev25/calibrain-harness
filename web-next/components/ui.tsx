@@ -15,7 +15,7 @@ const PH_ICONS: Record<string, LucideIcon> = {
   EDGE: TrendingUp, PIT: BarChart3, SCOR: Sigma, BASE: CircleGauge, PRB: Radar, OPS: Cpu, PNL: Wallet, EXEC: Timer,
   RAW: FileJson, RUNS: ListTree, TRD: ArrowLeftRight, NRET: Newspaper, LOG: ScrollText, VALID: ShieldCheck, SYM: Hash,
   HOUR: Clock, DEC: Brain, STATE: FileJson, HELP: BookOpen, TF: Timer, KEYS: Bolt, UNIV: LayoutGrid, STRAT: Workflow,
-  CONFIG: SlidersHorizontal, ALERT: Bell, GAUGE: Gauge, ACT: Activity,
+  CONFIG: SlidersHorizontal, ALERT: Bell, GAUGE: Gauge, ACT: Activity, BT: ChartNoAxesCombined, DATA: Layers,
 };
 
 /** The icon that stands for a panel (replaces the old three-letter terminal codes). */

@@ -43,7 +43,7 @@ class HistoryRequest:
     def __post_init__(self):
         if self.timeframe not in ("5", "15"):
             raise ValueError("Backtests support M5 or M15")
-        if not self.symbol or len(self.symbol) > 80:
+        if not isinstance(self.symbol, str) or not self.symbol or len(self.symbol) > 80:
             raise ValueError("Select an exact broker symbol")
         start, end = self.period.start_ms, self.period.end_ms
         if start % DAY or end % DAY or not 0 < end - start <= 93 * DAY:
@@ -141,7 +141,7 @@ async def freeze_history(source: HistorySource, request: HistoryRequest, *,
     frames, warnings = {}, set()
     for tf in FRAMES:
         lo = first if tf == "1" else start
-        hi = end if tf == "1" else last
+        hi = min(end, int(datetime.now(timezone.utc).timestamp() * 1000)) if tf == "1" else last
         by_time = {}
         for a in range(lo, hi, 3 * DAY):
             b = min(a + 3 * DAY, hi)
@@ -171,7 +171,7 @@ async def freeze_history(source: HistorySource, request: HistoryRequest, *,
         cursor = bar.end_ms
     if cursor < last:
         gaps.append((cursor, last))
-    ticks, coverage = [], []
+    ticks, coverage = {}, []
     if include_ticks:
         for instant in candidates:
             try:
@@ -179,8 +179,11 @@ async def freeze_history(source: HistorySource, request: HistoryRequest, *,
             except (RuntimeError, ValueError):
                 warnings.add("Some executable tick history could not be verified")
                 continue
-            ticks.extend(tuple(x) for x in quotes.get("ticks", ()))
             if quotes.get("covered") is True:
+                # Preserve native ordering inside a tick timestamp, deduplicating
+                # closed query boundaries. The simulator excludes the end tick.
+                for tick in quotes.get("ticks", ()):
+                    ticks.setdefault(tuple(tick), None)
                 coverage.append((instant, instant + MINUTE))
     check = await source.account()
     if not account.get("account_id") or check.get("account_id") != account["account_id"]:
@@ -188,5 +191,5 @@ async def freeze_history(source: HistorySource, request: HistoryRequest, *,
     basis = account.get("time_basis") or {}
     instrument = {k: info[k] for k in ("point", "trade_tick_size", "trade_stops_level", "digits") if k in info}
     return Dataset(request, str(account.get("server", "")), str(basis.get("timezone", "UTC")), point, frames,
-                   tuple(ticks), tuple(coverage), candidates, tuple(gaps), tuple(sorted(warnings)),
+                   tuple(sorted(ticks, key=lambda x: x[0])), tuple(coverage), candidates, tuple(gaps), tuple(sorted(warnings)),
                    start, end, instrument).sealed()

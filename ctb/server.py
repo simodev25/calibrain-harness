@@ -103,6 +103,12 @@ def make_app(engine: Engine) -> web.Application:
     open_sockets: set[web.WebSocketResponse] = set()
     stops_in_progress = 0
     depth = Mt5Depth(s)
+    from .backtest.routes import register_backtest_routes
+    from .backtest.runtime import open_backtests, runtime_manifest
+
+    backtests = None
+    register_backtest_routes(app, lambda: backtests, catalogue=lambda: s.symbols if s.venue == "mt5" else [],
+                             manifest=lambda request, control: runtime_manifest(s, request, control))
 
     def mt5_status() -> dict:
         mcp, ex = engine.mcp, engine.executor
@@ -918,12 +924,30 @@ def make_app(engine: Engine) -> web.Application:
 
     async def on_startup(_: web.Application) -> None:
         global _loop
+        nonlocal backtests
         _loop = asyncio.get_running_loop()
         await engine.start()
+        if s.venue == "mt5":
+            import aiohttp
+            backtest_http = aiohttp.ClientSession()
+            try:
+                backtests = open_backtests(s, backtest_http, live_busy=lambda: bool(engine.inflight))
+            except (OSError, ValueError, RuntimeError):
+                await backtest_http.close()
+                logging.getLogger(__name__).exception("Backtest service disabled")
+            else:
+                backtests.http = backtest_http
 
     async def on_cleanup(_: web.Application) -> None:
         try:
-            await depth.close()
+            try:
+                if backtests:
+                    try:
+                        await backtests.close()
+                    finally:
+                        await backtests.http.close()
+            finally:
+                await depth.close()
         finally:
             await engine.stop()
 
