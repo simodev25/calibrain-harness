@@ -1,0 +1,3 @@
+id,heure,symbole,sens,ev_nette_r,motif,fin_fenetre,sans_blocage_marche,independant,independant_sans_blocage,état,résultat_net_r,sens_référence,résultat_référence_r,écart_vs_référence_r
+10091,2026-12-03T11:30:03+01:00,GBPCAD.pro,short,0.1894,"no market event on this bar; setup_quality 1.37 < 1.5; not validated: only 3 independent windows (need 30); model drift detected (long_bracket, short_bracket)",2026-12-04T01:31:00+01:00,False,True,False,en cours,,short,,
+10087,2026-12-03T11:30:03+01:00,EURCAD.pro,short,0.2407,"no market event on this bar; setup_quality 0.93 < 1.5; not validated: only 1 independent windows (need 30); model drift detected (long_bracket, short_bracket)",2026-12-04T00:16:00+01:00,False,True,False,en cours,,short,,
