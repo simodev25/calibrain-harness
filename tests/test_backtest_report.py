@@ -25,3 +25,14 @@ def test_provider_failure_never_turns_an_unknown_decision_into_known_zero():
     r = make_report([{"at_ms": 100, "model_status": "invalid", "action": None}], None, 1)
     assert r["partial"]
     assert r["segments"]["all"]["scenarios"]["original"]["net_r"] is None
+
+
+def test_unprocessed_control_is_unknown_but_observed_flat_is_zero():
+    row = {"at_ms": 100, "model_status": "ok", "outcomes": {
+        k: {"status": "no_trade"} for k in ("original", "positive_explore", "reference")
+    }}
+    r = make_report([row], 200, 2, candidates=(100, 200))
+    assert r["segments"]["control"]["scenarios"]["original"]["net_r"] is None
+    assert r["segments"]["control"]["scenarios"]["original"]["partial"]
+    assert r["segments"]["tuning"]["scenarios"]["original"]["net_r"] == 0
+    assert not r["segments"]["tuning"]["scenarios"]["original"]["partial"]

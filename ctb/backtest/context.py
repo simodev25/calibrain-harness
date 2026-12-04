@@ -1,7 +1,7 @@
 """Build a Jev dossier from past candles only, using the same feature math as live."""
 from __future__ import annotations
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 
 from ..config import Settings
 from ..features import build_state
@@ -19,12 +19,15 @@ def build_replay_context(dataset: Dataset, at_ms: int, settings: Settings, *,
     state = store[symbol]
     state.source = "mt5"
     state.instrument = dataset.instrument.copy()
+    boundary = bisect_right(dataset.clock_breaks, at_ms)
+    since = dataset.clock_breaks[boundary - 1] if boundary else None
     for tf, series in dataset.bars.items():
         end = bisect_right(series, at_ms, key=lambda bar: bar.end_ms)
+        first = bisect_left(series, since, key=lambda bar: bar.start_ms) if since is not None else 0
         state.bars[tf] = [
             Bar(b.start_ms, b.open, b.high, b.low, b.close, b.tick_volume, None,
                 end_t=b.end_ms, spread_points=b.spread_points)
-            for b in series[max(0, end - MAX_BARS):end]
+            for b in series[max(first, end - MAX_BARS):end]
         ]
     closed = state.bars[settings.decision_tf]
     if not closed or closed[-1].end_t != at_ms:

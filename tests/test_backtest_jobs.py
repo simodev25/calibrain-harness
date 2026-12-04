@@ -132,3 +132,75 @@ def test_recorded_price_breach_freezes_run_even_if_budget_remains(tmp_path):
         db.resume(ident)
     assert not db.reserve_call(ident, 1, 10)
     db.close()
+
+
+def test_model_switch_keeps_current_run_and_refreshes_new_previews(tmp_path):
+    from ctb.backtest.provider import CallInput, Tariff
+
+    async def run():
+        a, b = "typesafe/jev-1.14", "typesafe/jev-1.13"
+
+        class Provider:
+            available = True
+
+            def __init__(self, model, cap):
+                self.tariff = Tariff(model, cap, "fixture", {"only": ["TypeSafe"]})
+
+            async def ask(self, payload):
+                return CallOutcome("ok", charge_microusd=self.tariff.max_microusd,
+                                   metadata={"model": self.tariff.model})
+
+        async def worker(svc, work):
+            ordinal = svc.journal.get(work["id"])["usage"]["attempts"]
+            await svc.answer(work["id"], ordinal, CallInput({}, {}))
+            svc.journal.finish(work["id"], "stopped")
+
+        db = BacktestJournal(tmp_path / "jobs.db")
+        providers = {a: Provider(a, 10), b: Provider(b, 12)}
+        svc = BacktestService(db, lambda _: asyncio.sleep(0, result=dataset()), None,
+                              provider_for=providers.get, worker=worker, delay_s=0)
+        pa = await svc.preview(dataset().request, manifest={"model": a})
+        pb = await svc.preview(dataset().request, manifest={"model": b})
+        assert pa["launchable"] and pb["launchable"]
+        for preview, model, cap in ((pb, b, 12), (pa, a, 10)):
+            job = await svc.launch(preview["id"], model, Budget(2, 2 * cap))
+            await svc.task
+            result = db.call(job["id"], 0)["outcome"]
+            assert (result["metadata"]["model"], result["charge_microusd"]) == (model, cap)
+        providers[a].tariff = Tariff(a, 10, "fixture", {"only": ["Different"]})
+        with pytest.raises(JobError, match="price_unavailable"):
+            await svc.resume(job["id"])
+        assert db.get(job["id"])["usage"]["attempts"] == 1
+        providers[a] = Provider(a, 10)
+        await svc.resume(job["id"])
+        await svc.task
+        assert db.get(job["id"])["usage"]["attempts"] == 2
+        assert db.call(job["id"], 1)["outcome"]["metadata"]["model"] == a
+        old = db.save_preview(dataset(), 10, manifest={"model": a})
+        with pytest.raises(JobError, match="price_unavailable"):
+            await svc.launch(old["id"], "legacy", Budget(2, 20))
+        await svc.close()
+    asyncio.run(run())
+
+
+def test_m1_preview_separates_candidate_count_from_server_cost_bound(tmp_path):
+    from dataclasses import replace
+
+    from ctb.backtest.history import DAY, MINUTE
+    from ctb.backtest.provider import Tariff
+
+    async def run():
+        class Fake:
+            available = True
+            tariff = Tariff("typesafe/jev-1.14", 1_100, "fixture")
+
+        base = dataset()
+        start = base.request.period.start_ms
+        request = replace(base.request, period=Period(start, start + 7 * DAY), timeframe="1")
+        dense = replace(base, request=request, candidates=tuple(start+i*MINUTE for i in range(10_080))).sealed()
+        svc = BacktestService(BacktestJournal(tmp_path / "jobs.db"), lambda _: asyncio.sleep(0, result=dense), Fake())
+        p = await svc.preview(request, manifest={"model": Fake.tariff.model})
+        assert p["calls"] == 10_080 and p["max_calls"] == 10_000
+        assert p["estimate_max_microusd"] == p["max_cost_microusd"] == 10_000_000
+        await svc.close()
+    asyncio.run(run())

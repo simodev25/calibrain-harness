@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createRequestGate } from "@/lib/latest-request";
-import { commandRun, compareRun, dateUTC, getCatalogue, getDetail, getJournal, getRun, getRuns, launchRun,
-  presetDates, previewRun, type Form, type JournalRow, type Performance, type Preview, type Run } from "@/lib/backtest";
+import { commandRun, compareRun, dateUTC, decisionPeriodError, decisionTimeframeLabel, getCatalogue, getDetail,
+  getJournal, getRun, getRuns, launchRun, presetDates, previewBudgetText, previewRun,
+  type Catalogue, type Form, type JournalRow, type Performance, type Preview, type Run, type Segment } from "@/lib/backtest";
 import { Ph, PhIcon, Sym } from "./ui";
+import { BacktestReplay } from "./BacktestReplay";
 
 const storage = "calibrain.backtest.run";
 const msg = (e: unknown) => e instanceof Error ? e.message.replaceAll("_", " ") : "Request failed";
@@ -22,6 +24,13 @@ function Panel({ title, code, children, wide = false }: {title: string; code: st
 export function ResultNet({net, partial}: {net?: number | null; partial?: boolean}) {
   return <><span className={net == null ? "muted" : net > 0 ? "up" : net < 0 ? "dn" : ""}>{fmtR(net)}</span>
     {partial && <> <span className="bt-warn">Partial</span></>}</>;
+}
+
+export function ForecastSummary({ forecast }: {forecast: Segment["forecast"]}) {
+  return <><p>Forecast at decision price vs reference: {forecast.verdict.replaceAll("_", " ")}
+    {" · "}{forecast.skill == null ? "—" : forecast.skill.toFixed(3)}
+    {" · 90% interval "}{forecast.interval.map((v) => v == null ? "—" : v.toFixed(3)).join(" to ")}</p>
+    <p className="muted">Forecast scores use the price shown to Jev. Jev’s simulated trades use executable quotes after the response.</p></>;
 }
 
 function Curve({ data }: { data: Performance }) {
@@ -52,9 +61,13 @@ function DecisionDetail({ id, row }: {id: string; row: JournalRow}) {
 }
 
 export function BacktestView() {
-  const [form, setForm] = useState<Form>(() => ({symbol:"", timeframe:"5", control:"", ...presetDates("week")}));
+  const [form, setForm] = useState<Form>(() => ({
+    symbol:"", timeframe:"5", control:"", calendar_mode:"strict", ...presetDates("week"),
+  }));
   const [preset, setPreset] = useState<"week" | "month" | "custom">("week");
-  const [symbols, setSymbols] = useState<string[]>([]), [preview, setPreview] = useState<Preview | null>(null);
+  const [catalogue, setCatalogue] = useState<Catalogue>({symbols: [], timeframes: ["5", "15"]});
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
   const [pending, setPending] = useState(""), [error, setError] = useState(""), [note, setNote] = useState("");
   const [calls, setCalls] = useState(""), [cost, setCost] = useState("");
   const [runs, setRuns] = useState<Run[]>([]), [id, setId] = useState(""), [run, setRun] = useState<Run | null>(null);
@@ -65,6 +78,7 @@ export function BacktestView() {
   const requestKey = useRef(""), paying = useRef(false);
   const refresh = () => getRuns().then(setRuns, (e) => setError(msg(e)));
   function chooseRun(nextId: string) {
+    setShowPreview(false);
     if (nextId === id) return;
     commands.current.cancel();
     if (!paying.current) setPending("");
@@ -73,7 +87,7 @@ export function BacktestView() {
   }
   useEffect(() => {
     const gate = createRequestGate(); const current = gate.start();
-    getCatalogue().then((r) => { if (current()) setSymbols(r.symbols); }, (e) => { if (current()) setError(msg(e)); });
+    getCatalogue().then((r) => { if (current()) setCatalogue(r); }, (e) => { if (current()) setError(msg(e)); });
     getRuns().then((rr) => {
       if (!current()) return;
       setRuns(rr);
@@ -104,13 +118,14 @@ export function BacktestView() {
     previews.current.cancel(); setForm((v) => ({...v, ...patch})); setPreview(null); setPending(""); setError("");
   }
   async function estimate() {
+    if (periodError || !catalogue.symbols.includes(form.symbol)) return;
     const current = previews.current.start();
     setPending("preview"); setPreview(null); setError("");
     try {
       const result = await previewRun(form);
       if (!current()) return;
       requestKey.current = crypto.randomUUID();
-      setPreview(result); setCalls(String(Math.min(result.calls, result.max_calls))); setCost("");
+      setPreview(result); setShowPreview(true); setCalls(String(Math.min(result.calls, result.max_calls))); setCost("");
     } catch (e) { if (current()) setError(msg(e)); }
     finally { if (current()) setPending(""); }
   }
@@ -143,34 +158,68 @@ export function BacktestView() {
   const shown = report?.segments[segment] || report?.segments.control || report?.segments.all;
   const original = shown?.scenarios.original;
   const locked = pending === "launch";
+  const periodError = decisionPeriodError(form.start, form.end,
+    catalogue.max_days_by_timeframe?.[form.timeframe] ?? (form.timeframe === "1" ? 7 : 93));
+  const defaultHorizon = catalogue.horizon_minutes_by_timeframe?.[form.timeframe];
+  const previewing = !!preview && (showPreview || !run && !id);
+  const replayRun = run ?? runs.find(r => r.id === id);
   return <main className="view on backtest">
     <form className="toolbar bt-toolbar" onSubmit={(e) => {e.preventDefault(); if (!pending) void estimate();}}>
       <b><PhIcon code="BT" size={18}/>Jev Backtest</b><span className="vchip">Simulation</span>
-      <label>Symbol<input list="bt-symbols" value={form.symbol} onChange={(e) => change({symbol:e.target.value})}
-        placeholder="Search MT5 symbol" required disabled={locked}/></label>
-      <datalist id="bt-symbols">{symbols.map((s) => <option value={s} key={s}/>)}</datalist>
+      <label>Symbol<select aria-label="Symbol" value={form.symbol} onChange={(e) => change({symbol:e.target.value})}
+        required disabled={locked || !catalogue.symbols.length}>
+        <option value="" disabled>Select symbol</option>
+        {catalogue.symbols.map((s) => <option value={s} key={s}>{s}</option>)}
+      </select></label>
       <label>Period<select value={preset} disabled={locked} onChange={(e) => {
         const p = e.target.value as typeof preset; setPreset(p); if (p !== "custom") change(presetDates(p));
       }}><option value="week">1 week</option><option value="month">1 month</option><option value="custom">Custom</option></select></label>
-      <label>From (UTC)<input type="date" value={form.start} required disabled={locked} onChange={(e) => {setPreset("custom"); change({start:e.target.value});}}/></label>
-      <label>To (UTC, inclusive)<input type="date" value={form.end} required disabled={locked} onChange={(e) => {setPreset("custom"); change({end:e.target.value});}}/></label>
-      <label>Timeframe<select value={form.timeframe} disabled={locked} onChange={(e) => change({timeframe:e.target.value as Form["timeframe"]})}>
-        <option value="5">M5</option><option value="15">M15</option></select></label>
-      <label>Control starts (UTC)<input type="date" value={form.control} disabled={locked} onChange={(e) => change({control:e.target.value})}/></label>
-      <button className="btn" disabled={!!pending || !symbols.includes(form.symbol)}>Preview</button>
+      <label>From (UTC)<input className="field bt-date" type="date" value={form.start} required disabled={locked} aria-describedby={periodError ? "bt-date-error" : undefined}
+        onChange={(e) => {setPreset("custom"); change({start:e.target.value});}}/></label>
+      <label>To (UTC, inclusive)<input className="field bt-date" type="date" value={form.end} required disabled={locked} aria-describedby={periodError ? "bt-date-error" : undefined}
+        onChange={(e) => {setPreset("custom"); change({end:e.target.value});}}/></label>
+      <label>Timeframe<select aria-label="Timeframe" value={form.timeframe} disabled={locked} onChange={(e) => change({timeframe:e.target.value as Form["timeframe"]})}>
+        {catalogue.timeframes.map(tf => <option key={tf} value={tf}>{decisionTimeframeLabel(tf)}</option>)}</select></label>
+      <label>Calendar filter<select aria-label="Calendar filter" value={form.calendar_mode} disabled={locked}
+        onChange={(e) => change({calendar_mode:e.target.value as Form["calendar_mode"]})}>
+        <option value="strict">Strict</option>
+        <option value="disabled">No calendar filter (simulation only)</option>
+      </select></label>
+      <label>Control starts (UTC)<input className="field bt-date" type="date" value={form.control} disabled={locked} onChange={(e) => change({control:e.target.value})}/></label>
+      <button className="btn" disabled={!!pending || !!periodError || !catalogue.symbols.includes(form.symbol)}>Preview</button>
     </form>
+    {defaultHorizon != null && <p className="muted">Default hold: {defaultHorizon >= 60 ? `${defaultHorizon / 60} h` : `${defaultHorizon} min`}</p>}
+    {periodError && <p id="bt-date-error" className="bt-warn" role="status">{periodError}</p>}
     {error && <div role="alert" className="empty bt-warn">{error}</div>}
+    {preview && replayRun && <div className="toolbar">
+      <button type="button" className="btn sm" aria-pressed={previewing} onClick={() => setShowPreview(true)}>Price preview</button>
+      <button type="button" className="btn sm" aria-pressed={!previewing} onClick={() => setShowPreview(false)}>Run replay</button>
+    </div>}
+    {previewing && preview ? <BacktestReplay key={`preview:${preview.id}`} symbol={form.symbol} timeframe={form.timeframe}
+      source={{kind: "preview", id: preview.id}}/>
+      : replayRun ? <BacktestReplay key={`run:${replayRun.id}`} symbol={replayRun.symbol} timeframe={replayRun.timeframe}
+        source={{kind: "run", id: replayRun.id, active: active(replayRun), revision: `${replayRun.status}:${replayRun.processed}`}}/>
+      : <section className="pnl" aria-label="Price replay"><Ph code="BT">Price replay</Ph>
+        <div className="empty">Preview a period or select a run to see its historical chart.</div></section>}
     <div className="grid-eval">
       <Panel code="DATA" title="Data &amp; estimate" wide>
         {!preview ? <p className="muted" role="status">{pending === "preview" ? "Checking historical coverage…" : "Preview checks historical coverage without calling Jev."}</p> : <>
-          <p>Requested {dateUTC(preview.start_ms)} through {dateUTC(preview.end_ms - 1)} UTC · decision cadence M{form.timeframe}</p>
-          <p>Candidate coverage: {stamp(preview.coverage_from_ms)} — {stamp(preview.coverage_to_ms)} · {preview.calls} candidate instants</p>
-          <p className="muted">Warmup from {stamp(preview.warmup_start_ms)} · exit history requested up to {stamp(preview.tail_end_ms)}</p>
-          {form.control && <p>Tuning before {form.control} · control from {form.control} (UTC)</p>}
-          {!!preview.unknown_ranges.length && <details className="bt-warn"><summary>Unknown coverage · {preview.unknown_ranges.length} gaps</summary>
-            <ul>{preview.unknown_ranges.slice(0, 50).map(([a,b]) => <li key={a}>{stamp(a)} — {stamp(b)}</li>)}</ul></details>}
-          {preview.warnings.map((w) => <p key={w} className="bt-warn">{w}</p>)}
-          <p>Estimated API maximum: {usd(preview.estimate_max_microusd)} · at most {preview.calls} paid primary calls</p>
+          <p><b>{previewBudgetText(preview)}</b> · API maximum {usd(preview.estimate_max_microusd)} · no calls charged for preview</p>
+          {preview.calendar_mode === "disabled" ? <CalendarDisabledNotice/> : preview.calendar_coverage &&
+            <p>Historical calendar · {preview.calendar_coverage.clear} clear · {preview.calendar_coverage.blocked} blocked
+              {" · "}{preview.calendar_coverage.unknown} uncovered</p>}
+          {preview.calls > preview.max_calls && <p className="bt-warn">The call limit does not cover the whole period.</p>}
+          {preview.warnings.filter(w => /veto|commission unknown/i.test(w)).map(w => <p key={w} className="bt-warn">{w}</p>)}
+          <details><summary>Budget &amp; data details{preview.unknown_ranges.length
+            ? ` · ${preview.unknown_ranges.length} price history gap${preview.unknown_ranges.length === 1 ? "" : "s"}` : ""}</summary>
+            <p>Requested {dateUTC(preview.start_ms)} through {dateUTC(preview.end_ms - 1)} UTC · decision cadence {decisionTimeframeLabel(form.timeframe)}</p>
+            <p>Candidate coverage: {stamp(preview.coverage_from_ms)} — {stamp(preview.coverage_to_ms)}</p>
+            <p className="muted">Warmup from {stamp(preview.warmup_start_ms)} · exit history requested up to {stamp(preview.tail_end_ms)}</p>
+            {!!preview.calendar_sources?.length && <p>Calendar source: {preview.calendar_sources.join(", ")}</p>}
+            {form.control && <p>Tuning before {form.control} · control from {form.control} (UTC)</p>}
+            {!!preview.unknown_ranges.length && <ul>{preview.unknown_ranges.slice(0, 50).map(([a,b]) => <li key={a}>{stamp(a)} — {stamp(b)}</li>)}</ul>}
+            {preview.warnings.filter(w => !/veto|commission unknown/i.test(w)).map(w => <p key={w} className="bt-warn">{w}</p>)}
+          </details>
           {preview.blockers.map((b) => <p className="bt-warn" key={b}>{b === "price_unavailable" ? "Verified SystemOne price not configured. Paid launch is disabled." : b.replaceAll("_", " ")}</p>)}
           {isExpired && <p className="bt-warn">Estimate expired. Preview again.</p>}
           <div className="toolbar bt-toolbar">
@@ -184,8 +233,9 @@ export function BacktestView() {
         </>}
       </Panel>
       {run && <Panel code="RUNS" title={`Run #${run.id.slice(0,8)}`} wide>
-        <p role="status"><Sym symbol={run.symbol} full/> · M{run.timeframe} · {run.manifest.model || "Jev"} · <b>{run.status.replaceAll("_", " ")}</b></p>
-        <p>{dateUTC(run.start_ms)} — {dateUTC(run.end_ms - 1)} UTC · {run.processed}/{run.total} instants · {stamp(run.last_at_ms)}</p>
+        <p role="status"><Sym symbol={run.symbol} full/>{run.timeframe ? ` · ${decisionTimeframeLabel(run.timeframe)}` : ""} · {run.manifest.model || "Jev"} · <b>{run.status.replaceAll("_", " ")}</b></p>
+        {run.manifest.calendar_mode === "disabled" && <CalendarDisabledNotice/>}
+        <p>{run.archive_missing ? "Original archive unavailable" : `${dateUTC(run.start_ms)} — ${dateUTC(run.end_ms - 1)} UTC · ${run.processed}/${run.total} instants`} · {stamp(run.last_at_ms)}</p>
         <p>{run.usage.succeeded} replies · {run.usage.errors} errors · API billed {usd(run.usage.confirmed_microusd)}
           {run.usage.uncertain_microusd > 0 && <> · unconfirmed ≤ {usd(run.usage.uncertain_microusd)}</>}</p>
         {run.status === "running" && <button className="btn" disabled={!!pending} onClick={() => void command("stop")}>Stop run</button>}
@@ -193,13 +243,13 @@ export function BacktestView() {
         <details><summary>Simulation assumptions</summary><ul>{run.manifest.context?.map((t) => <li key={t}>{t}</li>)}</ul></details>
       </Panel>}
     </div>
-    {run && original && shown && <>
+    {run && original && shown && <details className="pnl bt-full-report" key={`report:${run.id}`}><summary className="ph">Full run report</summary>
       <div className="strip">
-        <div className="cell"><div className="l">Simulated net</div><div className="n"><ResultNet net={original.net_r} partial={report?.partial}/></div></div>
+        <div className="cell"><div className="l">Simulated executable net</div><div className="n"><ResultNet net={original.net_r} partial={original.partial}/></div></div>
         <div className="cell"><div className="l">Drawdown</div><div className="n">{fmtR(original.drawdown_r)}</div></div>
         <div className="cell"><div className="l">Closed trades</div><div className="n">{original.closed}</div></div>
         <div className="cell"><div className="l">Scored windows</div><div className="n">{shown.forecast.windows}</div></div>
-        <div className="cell"><div className="l">Coverage</div><div className="n">{run.processed}/{run.total}</div></div>
+        <div className="cell"><div className="l">Coverage</div><div className="n">{shown.processed ?? run.processed}/{shown.total ?? run.total}</div></div>
         <div className="cell"><div className="l">API cost</div><div className="n">{usd(run.usage.confirmed_microusd)}</div></div>
       </div>
       <div className="grid-eval">
@@ -207,8 +257,7 @@ export function BacktestView() {
         <Panel code="VALID" title="Strategy comparison">
           {report?.segments.control && <label>Report period <select value={segment || "control"} onChange={(e) => setSegment(e.target.value)}>
             <option value="control">Control</option><option value="tuning">Tuning</option></select></label>}
-          <p>Forecast vs reference: {shown.forecast.verdict.replaceAll("_", " ")} · {shown.forecast.skill == null ? "—" : shown.forecast.skill.toFixed(3)}
-            {" · 90% interval "}{shown.forecast.interval.map((v) => v == null ? "—" : v.toFixed(3)).join(" to ")}</p>
+          <ForecastSummary forecast={shown.forecast}/>
           <div className="bt-scroll"><table className="t"><thead><tr><th>Strategy</th><th className="r">Net</th><th className="r">Closed</th><th className="r">Win %</th></tr></thead>
             <tbody>{Object.entries(shown.scenarios).map(([k,p]) => <tr key={k}><td>{titles[k] || k}</td>
               <td className="r"><ResultNet net={p.net_r} partial={p.partial}/></td><td className="r">{p.closed}</td>
@@ -217,9 +266,10 @@ export function BacktestView() {
           {note && <p role="status">{note}</p>}
         </Panel>
       </div>
-    </>}
+    </details>}
     <div className="grid-eval">
       {run && <Panel code="DEC" title="Decision log" wide>
+        <details key={`journal:${run.id}`}><summary>Full decision journal · includes later outcomes</summary>
         {rows.length ? <div className="bt-scroll"><table className="t"><thead><tr><th>Time</th><th>Decision</th><th>Reason</th>
           <th className="r">Entry / exit</th><th className="r">Cost</th><th className="r">Net</th><th>Details</th></tr></thead>
           <tbody>{rows.map((r) => {const o = r.outcomes?.original; return <tr key={`${id}:${r.ordinal}`}>
@@ -229,15 +279,21 @@ export function BacktestView() {
         </table></div> : <div className="empty">No processed decisions yet</div>}
         <button className="btn" disabled={cursor < 0} onClick={() => setCursor(-1)}>First page</button>{" "}
         <button className="btn" disabled={next == null} onClick={() => {if (next != null) setCursor(next);}}>Next page</button>
+        </details>
       </Panel>}
       <Panel code="RUNS" title="Run history" wide>
         {!runs.length ? <div className="empty">No backtest runs</div> : <div className="bt-scroll"><table className="t">
           <thead><tr><th>Run</th><th>Symbol</th><th>Period (UTC)</th><th>Cadence</th><th>Status</th></tr></thead>
           <tbody>{runs.map((r) => <tr key={r.id}><td><button className="btn sm" aria-current={id === r.id ? "true" : undefined}
             onClick={() => chooseRun(r.id)}>#{r.id.slice(0,8)}</button></td><td><Sym symbol={r.symbol} full/></td>
-            <td>{dateUTC(r.start_ms)} — {dateUTC(r.end_ms - 1)}</td><td>M{r.timeframe}</td><td>{r.status.replaceAll("_", " ")}</td></tr>)}</tbody>
+            <td>{r.archive_missing ? "—" : `${dateUTC(r.start_ms)} — ${dateUTC(r.end_ms - 1)}`}</td>
+            <td>{r.timeframe ? decisionTimeframeLabel(r.timeframe) : "—"}</td><td>{r.status.replaceAll("_", " ")}</td></tr>)}</tbody>
         </table></div>}
       </Panel>
     </div>
   </main>;
+}
+
+function CalendarDisabledNotice() {
+  return <p className="bt-warn">Calendar filter disabled — simulation only</p>;
 }

@@ -5,6 +5,7 @@ import pytest
 
 from ctb.backtest.history import HistoryRequest, HistorySource, freeze_history, parse_period
 from ctb.broker.mt5_bridge import Mt5Bridge
+from ctb.broker.mt5_clock import BrokerClock
 from test_mt5_bridge import SDK
 
 
@@ -81,3 +82,98 @@ def test_wine_tick_history_keeps_milliseconds_and_refuses_live_or_ambiguous_time
     with pytest.raises(PermissionError):
         bridge.quote_history("EURUSD.pro", start, start + 1000)
     assert not sdk.sent
+
+
+def test_fall_back_ambiguous_warmup_bound_keeps_reliable_history():
+    class Warsaw(BrokerFixture):
+        async def call(self, name, args=None):
+            if name == "account":
+                return {**await super().call(name), "time_basis": {"timezone": "Europe/Warsaw"}}
+            if name == "candles":
+                clock = BrokerClock("Europe/Warsaw", "Demo")
+                for k in ("start_ms", "end_ms"):
+                    clock.from_utc(args[k] / 1000)
+                step = int(args["timeframe"]) * 60
+                first = ms("2026-11-27") // 1000
+                warmup = ms("2026-10-24") // 1000
+                return [{"time": t, "close_time": t + step, "open": 100, "high": 103,
+                         "low": 99, "close": 101}
+                        for t in [warmup, *range(first, first + 70 * step, step)]
+                        if args["start_ms"] <= t * 1000 <= args["end_ms"]]
+            return await super().call(name, args)
+
+    request = HistoryRequest("TEST.pro", parse_period("2026-11-27", "2026-12-03",
+                                                       now_ms=ms("2026-12-04")), "5")
+    data = asyncio.run(freeze_history(HistorySource(Warsaw()), request))
+    assert data.candidates
+    assert any("ambiguous" in x.lower() for x in data.warnings)
+    assert data.bars["5"][0].start_ms == ms("2026-10-24")
+    assert data.candidates[0] == ms("2026-11-27T05:00")  # 60 bars without borrowing across the fold
+
+
+def test_history_does_not_hide_unrelated_broker_failure():
+    class Offline(BrokerFixture):
+        async def call(self, name, args=None):
+            if name == "candles":
+                raise RuntimeError("bridge is offline")
+            return await super().call(name, args)
+
+    request = HistoryRequest("TEST.pro", parse_period("2026-11-27", "2026-12-03",
+                                                       now_ms=ms("2026-12-04")), "5")
+    with pytest.raises(RuntimeError, match="offline"):
+        asyncio.run(freeze_history(HistorySource(Offline()), request))
+
+
+@pytest.mark.parametrize("timeframe", ["1", "60"])
+def test_new_cadences_warm_up_before_first_call_and_exclude_tail(timeframe):
+    from ctb.backtest.history import DAY, MINUTE
+    step = int(timeframe) * MINUTE
+    start = ms("2026-11-27")
+    ticks = []
+
+    class Fixture(BrokerFixture):
+        async def call(self, name, args=None):
+            if name == "candles":
+                if args["timeframe"] != timeframe:
+                    return []
+                times = [*range(start - 61 * step, start + 3 * step, step), start + DAY]
+                return [{"time": t // 1000, "close_time": (t + step) // 1000, "open": 100,
+                         "high": 103, "low": 99, "close": 101}
+                        for t in times if args["start_ms"] <= t <= args["end_ms"]]
+            if name == "quote_history":
+                a, b = args["start_ms"], args["end_ms"]
+                ticks.append((a, b))
+                if b - a > MINUTE:
+                    return {"covered": False}
+                if a == start + MINUTE:
+                    return {"covered": False, "ticks": [[a, 100, 101]]}
+                return {"covered": True, "ticks": [[a, 100, 101], [b, 100, 101]]}
+            return await super().call(name, args)
+
+    request = HistoryRequest("TEST.pro", parse_period("2026-11-27", "2026-11-27",
+                                                       now_ms=ms("2026-12-04")), timeframe)
+    data = asyncio.run(freeze_history(HistorySource(Fixture()), request, include_ticks=True))
+    assert data.candidates == tuple(start+i*step for i in range(4))
+    if timeframe == "1":
+        assert (start, start + 4 * MINUTE) in ticks
+        assert (start + MINUTE, start + 2 * MINUTE) not in data.tick_coverage
+        assert (start + 2 * MINUTE, start + 3 * MINUTE) in data.tick_coverage
+
+
+def test_grouped_m1_ticks_do_not_copy_the_next_minute_into_previous_coverage():
+    from ctb.backtest.history import MINUTE, _entry_quotes
+
+    start = ms("2026-11-27")
+    calls = []
+
+    class Source:
+        async def quotes(self, symbol, a, b):
+            calls.append((a, b))
+            return {"covered": True, "ticks": [[a, 100, 101], [a + MINUTE, 101, 102], [b, 102, 103]]}
+
+    async def sample():
+        return [r async for r in _entry_quotes(Source(), "TEST.pro", start, start + 2 * MINUTE, set())]
+
+    chunks = asyncio.run(sample())
+    assert calls == [(start, start + 2 * MINUTE)]
+    assert [t for _, _, rows in chunks for t, *_ in rows] == [start, start + MINUTE]

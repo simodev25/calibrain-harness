@@ -13,13 +13,13 @@ import {
 } from "@/lib/indicators";
 import { Switch } from "./ui";
 
-const UP = "#22c55e", DN = "#ef4444";
+export const UP = "#22c55e", DN = "#ef4444";
 const C: Record<string, string> = {
   ema20: "#ff8a1f", ema50: "#7aa7ff", ema200: "#e8c547", sma50: "#c48bff", bb: "#8a93a3", vwap: "#3fd0e0",
   rsi: "#c48bff", macd: "#7aa7ff", macdSig: "#ff8a1f",
 };
 
-const baseOpts = () => ({
+export const baseOpts = () => ({
   autoSize: true,
   layout: { background: { color: "transparent" }, textColor: cssVar("--muted"), fontFamily: cssVar("--mono"), fontSize: 11,
     panes: { separatorColor: "rgba(255,255,255,.07)", separatorHoverColor: "rgba(255,255,255,.12)", enableResize: true } },

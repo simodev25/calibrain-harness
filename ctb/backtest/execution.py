@@ -83,6 +83,26 @@ def simulate_entry(dataset: Dataset, signal: Signal, latency_ms: float) -> Entry
     return Entry("expired", reason="no_quote_before_expiry")
 
 
+def _time_stop_open(entry_ms: int, signal: Signal) -> int:
+    deadline = entry_ms + signal.horizon_min * MINUTE
+    return (deadline + MINUTE - 1) // MINUTE * MINUTE
+
+
+def occupancy_release_ms(dataset: Dataset, entry: Entry, signal: Signal) -> int | None:
+    """When a possibly open trade can no longer occupy the simulation slot.
+
+    Missing history still prevents attributing any price or P&L to the exit.
+    If the entry itself is unknown, assume the latest possible fill.
+    """
+    latest_fill = entry.at_ms if entry.at_ms is not None else signal.at_ms + signal.expires_ms
+    bars = dataset.bars.get("1", ())
+    i = bisect_left(bars, _time_stop_open(latest_fill, signal), key=lambda bar: bar.start_ms)
+    for j in range(i, len(bars)):
+        if bars[j].spread_points is not None:
+            return bars[j].start_ms
+    return None
+
+
 def simulate_exit(dataset: Dataset, entry: Entry, signal: Signal) -> ExitResult:
     if entry.status != "filled":
         return ExitResult(entry.status, reason=entry.reason)
@@ -113,7 +133,7 @@ def simulate_exit(dataset: Dataset, entry: Entry, signal: Signal) -> ExitResult:
             return close(stamp, target, ask - bid, "target")
 
     deadline = entry.at_ms + signal.horizon_min * MINUTE
-    time_open = (deadline + MINUTE - 1) // MINUTE * MINUTE
+    time_open = _time_stop_open(entry.at_ms, signal)
     bars = dataset.bars.get("1", ())
     i = bisect_left(bars, end, key=lambda candle: candle.start_ms)
     last_spread = None

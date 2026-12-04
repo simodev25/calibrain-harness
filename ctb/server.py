@@ -108,7 +108,8 @@ def make_app(engine: Engine) -> web.Application:
 
     backtests = None
     register_backtest_routes(app, lambda: backtests, catalogue=lambda: s.symbols if s.venue == "mt5" else [],
-                             manifest=lambda request, control: runtime_manifest(s, request, control))
+                             manifest=lambda request, control, *, calendar_mode:
+                                 runtime_manifest(s, request, control, calendar_mode=calendar_mode))
 
     def mt5_status() -> dict:
         mcp, ex = engine.mcp, engine.executor
@@ -929,10 +930,11 @@ def make_app(engine: Engine) -> web.Application:
         await engine.start()
         if s.venue == "mt5":
             import aiohttp
+            import sqlite3
             backtest_http = aiohttp.ClientSession()
             try:
                 backtests = open_backtests(s, backtest_http, live_busy=lambda: bool(engine.inflight))
-            except (OSError, ValueError, RuntimeError):
+            except (OSError, ValueError, RuntimeError, sqlite3.Error):
                 await backtest_http.close()
                 logging.getLogger(__name__).exception("Backtest service disabled")
             else:

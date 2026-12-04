@@ -35,8 +35,8 @@ def _dataset(value: bytes) -> Dataset:
     src["bars"] = {tf: tuple(Candle(**row) for row in rows) for tf, rows in src["bars"].items()}
     for key in ("ticks", "tick_coverage", "unknown_ranges"):
         src[key] = tuple(tuple(x) for x in src[key])
-    for key in ("candidates", "warnings"):
-        src[key] = tuple(src[key])
+    for key in ("candidates", "warnings", "clock_breaks"):
+        src[key] = tuple(src.get(key, ()))
     return Dataset(HistoryRequest(**req), **src)
 
 
@@ -45,6 +45,13 @@ class BacktestJournal:
         self.clock = clock
         self.conn = sqlite3.connect(path)
         self.conn.row_factory = sqlite3.Row
+        try:
+            self._initialize()
+        except sqlite3.Error:
+            self.conn.close()
+            raise
+
+    def _initialize(self):
         self.conn.executescript("""
             PRAGMA journal_mode=WAL;
             PRAGMA foreign_keys=ON;
@@ -65,9 +72,23 @@ class BacktestJournal:
             CREATE TABLE IF NOT EXISTS preview_summaries(id TEXT PRIMARY KEY REFERENCES previews ON DELETE CASCADE,
                                                          data TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS control_history(symbol TEXT, timeframe TEXT, start INTEGER, end INTEGER,
-                                                      PRIMARY KEY(symbol,timeframe,start,end));
-            UPDATE runs SET status='interrupted' WHERE status IN ('running','stopping');
+                                                       PRIMARY KEY(symbol,timeframe,start,end));
+            CREATE TABLE IF NOT EXISTS run_controls(run_id TEXT PRIMARY KEY REFERENCES runs,
+                                                     pristine INTEGER NOT NULL);
         """)
+        # CREATE IF NOT EXISTS does not validate an existing table's shape.
+        for projection in (
+            "id, expires, data, bound, manifest FROM previews",
+            "id, launch_key, preview_id, status, max_calls, max_cost_microusd, created, processed, report FROM runs",
+            "run_id, ordinal, bound, outcome, input FROM calls",
+            "run_id, ordinal, data FROM steps",
+            "id, data FROM preview_summaries",
+            "symbol, timeframe, start, end FROM control_history",
+            "run_id, pristine FROM run_controls",
+        ):
+            self.conn.execute(f"SELECT {projection} LIMIT 0")
+        with self.conn:
+            self.conn.execute("UPDATE runs SET status='interrupted' WHERE status IN ('running','stopping')")
 
     def close(self):
         self.conn.close()
@@ -96,6 +117,28 @@ class BacktestJournal:
         return {"symbol": r.symbol, "timeframe": r.timeframe, "start_ms": r.period.start_ms, "end_ms": r.period.end_ms,
                 "candidates": dataset.candidates}, manifest
 
+    def run_summary(self, run):
+        try:
+            return self.summary(run["preview_id"])
+        except (JobError, zlib.error, ValueError, TypeError, KeyError):
+            # Legacy archives can lose the blob and lack a separate summary.
+            # Only the surviving decision timestamps are known in that case.
+            rows = self.conn.execute(
+                "SELECT json_extract(data,'$.at_ms') FROM steps WHERE run_id=? ORDER BY ordinal", (run["id"],))
+            times = tuple(r[0] for r in rows if type(r[0]) is int)
+            fallback = int(run["created"] * 1000)
+            first = times[0] if times else fallback
+            last = times[-1] if times else fallback
+            return {"symbol": "Unknown instrument", "timeframe": None, "start_ms": first,
+                    "end_ms": last + 1, "candidates": times, "archive_missing": True}, {}
+
+    def playback_state(self, ident):
+        row = self.conn.execute("SELECT id, preview_id, status, created, processed FROM runs WHERE id=?",
+                                (ident,)).fetchone()
+        if row is None:
+            raise JobError("run_not_found")
+        return dict(row)
+
     def claim_control(self, symbol, timeframe, start, end):
         with self.conn:
             self.conn.execute("BEGIN IMMEDIATE")
@@ -103,6 +146,38 @@ class BacktestJournal:
                                      (symbol, end, start)).fetchone()
             self.conn.execute("INSERT OR IGNORE INTO control_history VALUES (?,?,?,?)", (symbol, timeframe, start, end))
         return seen is None
+
+    def run_control(self, ident, symbol, start, end, *, historical=False):
+        """A previous run's observed window invalidates an overlapping holdout."""
+        with self.conn:
+            self.conn.execute("BEGIN IMMEDIATE")
+            saved = self.conn.execute("SELECT pristine FROM run_controls WHERE run_id=?", (ident,)).fetchone()
+            if saved is not None and not saved[0]:
+                return False
+            overlaps = self.conn.execute("""
+                SELECT DISTINCT r.preview_id, p.data FROM runs r LEFT JOIN preview_summaries p ON p.id=r.preview_id
+                JOIN steps st ON st.run_id=r.id
+                WHERE r.id<>? AND (p.data IS NULL OR json_extract(p.data,'$.symbol')=?)
+                  AND (NOT ? OR (
+                    r.rowid < (SELECT rowid FROM runs WHERE id=?) AND
+                    st.rowid < coalesce((SELECT max(rowid) FROM steps WHERE run_id=?), st.rowid+1)
+                  ))
+                  AND json_extract(st.data,'$.at_ms')<?
+                  AND max(json_extract(st.data,'$.at_ms')+1,
+                          coalesce(json_extract(st.data,'$.mature_ms'),0),
+                          coalesce(json_extract(st.data,'$.outcomes.original.exit_ms'),0),
+                          coalesce(json_extract(st.data,'$.outcomes.positive_explore.exit_ms'),0),
+                          coalesce(json_extract(st.data,'$.outcomes.reference.exit_ms'),0))>?
+                  AND json_extract(st.data,'$.model_status') NOT IN ('skipped_context','skipped_boundary')
+            """, (ident, symbol, historical, ident, ident, end, start))
+            seen = any(row["data"] is not None or self.summary(row["preview_id"])[0]["symbol"] == symbol
+                       for row in overlaps)
+            previous = self.get(ident)["report"] or {}
+            pristine = not seen and previous.get("pristine_control", True)
+            if not historical:
+                self.conn.execute("""INSERT INTO run_controls VALUES (?,?)
+                    ON CONFLICT(run_id) DO UPDATE SET pristine=excluded.pristine""", (ident, pristine))
+        return bool(pristine)
 
     def preview(self, ident):
         row = self.conn.execute("SELECT * FROM previews WHERE id=?", (ident,)).fetchone()

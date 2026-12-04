@@ -9,14 +9,18 @@ from functools import wraps
 
 from aiohttp import web
 
-from .history import HistoryRequest, parse_period
+from ..config import TF_PROFILES
+from .history import HistoryRequest, backtest_max_days, parse_period
 from .journal import Budget, JobError
+from .playback import PAGE_LIMIT, playback_page
 from .replay import compare_rules
 
 ROOT = "/api/backtests"
 
 
-def register_backtest_routes(app, service, *, catalogue, manifest=lambda request, control: {"control_ms": control},
+def register_backtest_routes(app, service, *, catalogue,
+                             manifest=lambda request, control, *, calendar_mode: {
+                                 "control_ms": control, "calendar_mode": calendar_mode},
                              clock=time.time):
     def handle(fn):
         @wraps(fn)
@@ -50,7 +54,10 @@ def register_backtest_routes(app, service, *, catalogue, manifest=lambda request
 
     @handle
     async def catalog(req, svc):
-        return web.json_response({"symbols": sorted(set(catalogue())), "timeframes": ["5", "15"]})
+        return web.json_response({"symbols": sorted(set(catalogue())), "timeframes": list(TF_PROFILES),
+                                  "max_days_by_timeframe": {tf: backtest_max_days(tf) for tf in TF_PROFILES},
+                                  "horizon_minutes_by_timeframe": {
+                                      tf: int(tf) * p["horizon_bars"] for tf, p in TF_PROFILES.items()}})
 
     @handle
     async def preview(req, svc):
@@ -60,12 +67,15 @@ def register_backtest_routes(app, service, *, catalogue, manifest=lambda request
         spec = HistoryRequest(data["symbol"], period, data["timeframe"])
         if spec.symbol not in catalogue():
             raise ValueError("Unknown broker symbol")
+        calendar_mode = data.get("calendar_mode", "strict")
+        if calendar_mode not in ("strict", "disabled"):
+            raise ValueError("Calendar mode must be strict or disabled")
         control = None
         if data.get("control"):
             control = parse_period(data["control"], data["control"], now_ms=today).start_ms
             if not period.start_ms < control < period.end_ms:
                 raise ValueError("Control must start after tuning and within the period")
-        return web.json_response(await svc.preview(spec, manifest=manifest(spec, control)))
+        return web.json_response(await svc.preview(spec, manifest=manifest(spec, control, calendar_mode=calendar_mode)))
 
     @handle
     async def launch(req, svc):
@@ -116,10 +126,24 @@ def register_backtest_routes(app, service, *, catalogue, manifest=lambda request
             raise JobError("invalid_variant")
         return web.json_response(compare_rules(svc.journal, req.match_info["id"]))
 
+    def replay_parameters(req):
+        cursor = req.query.get("after_ms")
+        return {"after_ms": int(cursor) if cursor is not None else None,
+                "limit": int(req.query.get("limit", PAGE_LIMIT))}
+
+    @handle
+    async def preview_replay(req, svc):
+        return web.json_response(playback_page(svc.journal, preview_id=req.match_info["id"], **replay_parameters(req)))
+
+    @handle
+    async def run_replay(req, svc):
+        return web.json_response(playback_page(svc.journal, run_id=req.match_info["id"], **replay_parameters(req)))
+
     app.add_routes([
         web.get(ROOT + "/catalog", catalog), web.post(ROOT + "/preview", preview),
         web.get(ROOT + "/runs", runs), web.post(ROOT + "/runs", launch),
         web.get(ROOT + "/runs/{id}", run), web.get(ROOT + "/runs/{id}/journal", journal),
+        web.get(ROOT + "/previews/{id}/replay", preview_replay), web.get(ROOT + "/runs/{id}/replay", run_replay),
         web.get(ROOT + "/runs/{id}/journal/{ordinal}", detail),
         web.post(ROOT + "/runs/{id}/stop", stop), web.post(ROOT + "/runs/{id}/resume", resume),
         web.post(ROOT + "/runs/{id}/compare", compare),

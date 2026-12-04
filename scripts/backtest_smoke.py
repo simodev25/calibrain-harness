@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ctb.backtest.history import HistoryRequest, parse_period
 from ctb.backtest.journal import Budget
 from ctb.backtest.runtime import open_backtests, runtime_manifest
+from ctb.config import TF_PROFILES
 from ctb.config import load_settings
 
 
@@ -21,7 +22,7 @@ async def main():
     parser.add_argument("symbol")
     parser.add_argument("start")
     parser.add_argument("end")
-    parser.add_argument("--timeframe", default="15", choices=("5", "15"))
+    parser.add_argument("--timeframe", default="15", choices=tuple(TF_PROFILES))
     parser.add_argument("--paid", action="store_true")
     parser.add_argument("--max-cost-microusd", type=int)
     args = parser.parse_args()

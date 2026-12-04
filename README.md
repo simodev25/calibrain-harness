@@ -149,11 +149,29 @@ Model/broker credentials are stripped from the bridge subprocess environment.
 ### Jev Backtest (simulation)
 
 The Backtest tab (`F7` / `BACKTEST`) uses historical MT5 data for an exact
-symbol, inclusive UTC dates, and M5 or M15 decisions. Preview imports
+symbol, inclusive UTC dates, and M1, M5, M15 or H1 decisions, using the
+same timeframe profiles as the Monitor without changing its settings.
+M1 accepts at most seven completed UTC days. Preview imports
 history in read-only demo mode and does not send Jev requests. Results use
 units of risk, not account P&L. Closed trades, unknown outcomes and API
 charges are separate. Runs are stored beside the live DB in a separate
 `.backtests.sqlite3` file.
+
+Preview shows frozen price candles without making Jev calls. During a run,
+the chart follows each saved decision. **Pause follow** freezes the
+viewer, not the worker. Use the timeline, step buttons or **Play** to
+review known prices and simulated events; replaying a saved run does not
+send new Jev requests. The full report and decision journal are
+separate because they include outcomes beyond the current replay cursor.
+
+The forecast score evaluates the price shown to Jev at decision time;
+the simulated trading result uses executable quotes after the response.
+An unprocessed control period has no result. Previously observed windows
+are marked as used and cannot support a new confirmatory verdict.
+Ambiguous broker times around a clock change are omitted, not converted
+using an assumed offset.
+Runs without a recorded tariff contract remain readable but cannot make
+new paid calls; take a new preview to use current pricing.
 
 Paid launch requires OpenRouter credentials, a supported Jev model, a
 fresh estimate and explicit per-run limits. The dedicated SystemOne
@@ -174,6 +192,32 @@ and executable quote gaps likewise cannot create a fill. Later M1 exits
 approximate the ask using the recorded bar spread. The time limit starts
 at the simulated fill and uses the next M1 open at or after the deadline;
 an unresolved bracket touch in the intervening partial bar is unknown.
+An unknown result stays out of P&L. For new previews, the position slot
+becomes available again at the first usable M1 open at or after the
+deadline, so a history gap cannot by itself block the rest of the replay.
+
+To recover coverage already observed by this terminal without a data
+subscription, export its saved checks to a new file:
+
+```bash
+.venv/bin/python scripts/backtest_calendar_export.py \
+  --db data/ctb.db --market-id '<MT5 market id>' --symbol EURUSD.pro \
+  --from 2026-11-27 --to 2026-12-03 --output data/eurusd-calendar.json
+```
+
+Use the `market_id` shown by `/api/mt5` for the connected demo account. Set
+`CTB_BACKTEST_CALENDAR_ARCHIVE` to the exported path for a separate
+backtest instance, or for the next authorised deployment. A new preview
+shows how many candidate instants are clear, blocked, or uncovered.
+Existing runs are not rewritten. The archive is sampled coverage, not
+proof that there were no unscheduled events. Exports retain the exact MT5
+market scope and will not be used for a different account.
+
+To simulate without the economic-calendar veto, choose **Calendar filter →
+No calendar filter (simulation only)** and create a new preview. This mode
+does not read the archive, keeps the other strategy and execution filters,
+and does not reproduce the full live strategy. The mode is saved with each
+run; strict remains the default and live trading settings are unaffected.
 
 Read-only isolated check:
 `.venv/bin/python scripts/backtest_smoke.py EURUSD.pro 2026-11-26 2026-11-26`.

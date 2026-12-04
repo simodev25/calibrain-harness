@@ -5,6 +5,7 @@ import hashlib
 import asyncio
 from dataclasses import asdict, replace
 from bisect import bisect_left
+from itertools import repeat
 
 from ..analytics import MarketModels
 from ..calibration import fit_brackets
@@ -15,12 +16,14 @@ from ..evaluation.validation import drift, pair_scores
 from ..kairos.questions import QUESTION_SET_VERSION, build_questions
 from ..policy import decide
 from .context import build_replay_context
-from .execution import Signal, simulate_entry, simulate_exit
+from .execution import Signal, occupancy_release_ms, simulate_entry, simulate_exit
 from .history import MINUTE, canonical
 from .journal import BacktestJournal, JobError
 from .provider import CallInput
 from .report import forecast_verdict, make_report
 
+
+POLICY_VERSION = "mt5-replay-v2"
 
 PROFILE_FIELDS = (
     "bracket_mode", "horizon_bars", "atr_tf", "sl_atr", "tp_atr", "max_sl_bp", "min_sl_bp", "min_sl_bp_vol",
@@ -34,16 +37,22 @@ PROFILE_FIELDS = (
 )
 
 
-def make_manifest(settings, tf: str, *, control_ms=None, calendar=()):
+def make_manifest(settings, tf: str, *, control_ms=None, calendar=(), calendar_mode="strict"):
     profile = replace(settings)
     if profile.decision_tf != tf:
         profile.apply_tf_profile(tf)
+    if calendar_mode == "disabled":
+        calendar = ()
+        calendar_context = "economic calendar filter disabled for simulation; not the live strategy"
+    else:
+        calendar_context = "archived economic calendar" if calendar else "no archived economic calendar; market veto retained"
     return {"model": profile.model_id, "profile": {k: getattr(profile, k) for k in PROFILE_FIELDS},
-            "control_ms": control_ms, "policy_version": "mt5-replay-v1", "questions_version": QUESTION_SET_VERSION,
-            "calendar": calendar,
+             "control_ms": control_ms, "policy_version": POLICY_VERSION, "questions_version": QUESTION_SET_VERSION,
+             "calendar": calendar, "calendar_mode": calendar_mode,
             "context": ["market-only model inputs; no position, mirror, ensemble, archived news or macro",
-                        "UTC MT5 quotes for entry; later M1 with bar spread, time stop at first M1 open at/after deadline",
-                        "archived economic calendar" if calendar else "no archived economic calendar; market veto retained",
+                         "UTC MT5 quotes for entry; later M1 with bar spread, time stop at first M1 open at/after deadline",
+                         "unknown exits have no P&L; the position slot is released at the first usable M1 open at/after deadline",
+                         calendar_context,
                         "reference uses historical EV without model-only filters"]}
 
 
@@ -89,7 +98,7 @@ def _reference(meta, settings, costs, *, occupied):
     return best if ev[best] >= settings.min_edge_r and len(set(ev.values())) == len(ev) else "flat"
 
 
-def _trade(data, at, meta, side, latency, s):
+def _trade(data, at, meta, side, latency, s, *, recover_occupancy):
     if side is None:
         return {"status": "unavailable"}
     if side == "flat":
@@ -98,7 +107,10 @@ def _trade(data, at, meta, side, latency, s):
                     fee_bp=s.mt5_commission_bp or 0, slip_bp=s.slippage_bp,
                     stop_slip_bp=s.stop_slip_bp, time_slip_bp=s.time_exit_slip_bp)
     entry = simulate_entry(data, signal, latency)
-    return {**asdict(simulate_exit(data, entry, signal)), "entry": asdict(entry), "side": side}
+    outcome = {**asdict(simulate_exit(data, entry, signal)), "entry": asdict(entry), "side": side}
+    if recover_occupancy and outcome["status"] == "indeterminate":
+        outcome["release_ms"] = occupancy_release_ms(data, entry, signal)
+    return outcome
 
 
 def _fitting_rows(rows, cutoff):
@@ -116,6 +128,10 @@ def _fitting_rows(rows, cutoff):
 def calendar_at(rows, symbol, at_ms):
     eligible = [r for r in rows if r["symbol"] == symbol and r["start_ms"] <= at_ms < r["end_ms"] and
                 r["published_ms"] <= at_ms]
+    return _calendar_risk(eligible)
+
+
+def _calendar_risk(eligible):
     if not eligible:
         return {"blocked": True, "available": False, "status": "unavailable",
                 "reason": "historical economic calendar unavailable", "context_version": "backtest-v1"}
@@ -126,7 +142,22 @@ def calendar_at(rows, symbol, at_ms):
     return {"blocked": blocked, "available": True, "status": "healthy" if not blocked else "blocked",
             "reason": "historical economic calendar veto" if blocked else "archived calendar clear",
             "sources": sorted({r["source"] for r in latest}), "published_ms": recent,
-            "context_version": "backtest-v1"}
+             "context_version": "backtest-v1"}
+
+
+def calendar_timeline(rows, symbol, candidates):
+    """Same as calendar_at, with a forward cursor for increasing timestamps."""
+    starts = sorted((max(r["start_ms"], r["published_ms"]), i, r)
+                    for i, r in enumerate(rows) if r["symbol"] == symbol)
+    cursor, eligible = 0, []
+    for at in candidates:
+        eligible = [r for r in eligible if at < r["end_ms"]]
+        while cursor < len(starts) and starts[cursor][0] <= at:
+            r = starts[cursor][2]
+            if at < r["end_ms"]:
+                eligible.append(r)
+            cursor += 1
+        yield _calendar_risk(eligible)
 
 
 def in_tuning_window(at, mature, control):
@@ -136,18 +167,17 @@ def in_tuning_window(at, mature, control):
 async def replay(service, run, *, context_builder=None):
     db, ident = service.journal, run["id"]
     dataset, manifest, bound = db.preview(run["preview_id"])
-    if manifest.get("model") != service.provider.tariff.model:
+    if manifest.get("model") != service.worker_provider.tariff.model:
         raise JobError("model_manifest_mismatch")
     s = Settings(venue="mt5", decision_tf=dataset.request.timeframe, entry_mode="taker",
                  **{k: v for k, v in manifest.get("profile", {}).items() if k in PROFILE_FIELDS})
     control = manifest.get("control_ms")
+    recover_occupancy = manifest.get("policy_version") == POLICY_VERSION
     chosen_context = context_builder or build_replay_context
     rows = db.steps(ident)
     pristine = None
     if control is not None:
-        previous = db.get(ident)["report"]
-        pristine = (previous or {}).get("pristine_control", False) if rows else db.claim_control(
-            dataset.request.symbol, dataset.request.timeframe, control, dataset.request.period.end_ms)
+        pristine = db.run_control(ident, dataset.request.symbol, control, dataset.request.period.end_ms)
     free = {"original": 0, "positive_explore": 0, "reference": 0}
     region = None
 
@@ -161,18 +191,22 @@ async def replay(service, run, *, context_builder=None):
             if outcome["status"] == "closed":
                 free[key] = outcome["exit_ms"]
             elif outcome["status"] == "indeterminate":
-                free[key] = float("inf")
+                release = outcome.get("release_ms")
+                free[key] = release if release is not None else float("inf")
 
     status = "completed"
     for row in rows:
         apply_occupancy(row)
     fitted_count, fit, verdict, drift_state = -1, None, None, None
-    for ordinal in range(len(rows), len(dataset.candidates)):
+    remaining = dataset.candidates[len(rows):]
+    calendar_disabled = manifest.get("calendar_mode") == "disabled"
+    calendars = (repeat(None) if calendar_disabled else
+                 calendar_timeline(manifest.get("calendar", ()), dataset.request.symbol, remaining))
+    for ordinal, (at, calendar) in enumerate(zip(remaining, calendars), start=len(rows)):
         state = db.get(ident)["status"]
         if state != "running":
             status = "stopped" if state == "stopping" else state
             break
-        at = dataset.candidates[ordinal]
         apply_occupancy({"at_ms": at})
         cutoff = min(at, control) if control is not None else at
         # Refresh only as the mature sample grows; never consult the live calibrator.
@@ -185,14 +219,15 @@ async def replay(service, run, *, context_builder=None):
             verdict = forecast_verdict([tuple(r["score"]) for r in eligible])
         weights = {k: fit["weights"] for k in ("long_bracket", "short_bracket")}
         costs = _costs(dataset, at, s)
-        calendar = calendar_at(manifest.get("calendar", ()), dataset.request.symbol, at)
         context = await asyncio.to_thread(chosen_context, dataset, at, s, position=None, costs=costs,
                                           calendar_risk=calendar, models_factory=MarketModels)
         out = {"at_ms": at, "action": None, "model_status": "skipped_context"}
         if context:
             state_payload, meta = context
             meta["costs"] = costs
-            meta["calendar_risk"] = meta.get("calendar_risk", calendar)
+            # Keep the bypass in simulation policy only, not in the model input.
+            meta["calendar_risk"] = ({"available": False, "status": "disabled", "blocked": False}
+                                     if calendar_disabled else meta.get("calendar_risk", calendar))
             meta["validated"] = {"ok": verdict["verdict"] == "skill", "why": verdict["verdict"]}
             meta["drift"] = drift_state
             mature = at + meta["horizon_min"] * MINUTE
@@ -210,7 +245,7 @@ async def replay(service, run, *, context_builder=None):
                     break
                 out["model_status"] = reply.status
                 baseline = _reference(meta, s, costs, occupied=at < free["reference"])
-                outcomes = {"reference": _trade(dataset, at, meta, baseline, 0, s)}
+                outcomes = {"reference": _trade(dataset, at, meta, baseline, 0, s, recover_occupancy=recover_occupancy)}
                 out["outcomes"] = outcomes
                 if reply.status == "ok":
                     out["forecast"], out["score"] = _forecast(dataset, at, meta, reply.parsed, costs)
@@ -223,7 +258,8 @@ async def replay(service, run, *, context_builder=None):
                             action, why = "flat", "Explore requires strictly positive net EV"
                         if side_key == "original":
                             out.update(action=action, reason=why, decision=d.as_dict())
-                        outcomes[side_key] = {**_trade(dataset, at, meta, action, reply.latency_ms, s),
+                        outcomes[side_key] = {**_trade(dataset, at, meta, action, reply.latency_ms, s,
+                                                       recover_occupancy=recover_occupancy),
                                               "action": action, "decision_reason": why}
                 else:
                     out["reason"] = reply.error
@@ -236,7 +272,7 @@ async def replay(service, run, *, context_builder=None):
             break
     if status == "completed" and db.get(ident)["status"] == "stopping":
         status = "stopped"
-    report = make_report(rows, control, len(dataset.candidates))
+    report = make_report(rows, control, len(dataset.candidates), candidates=dataset.candidates)
     if pristine is not None:
         report["pristine_control"] = pristine
         if not pristine:
@@ -249,7 +285,25 @@ def compare_rules(journal: BacktestJournal, run_id: str) -> dict:
     run = journal.get(run_id)
     if run["report"] is None:
         raise JobError("report_unavailable")
-    result = run["report"]
+    result = display_report(journal, run)
     return {"status": "partial" if result["partial"] else "cached", "new_calls": 0,
             "variant": "positive_explore", "segments": result["segments"],
             "note": "The alternate rule used the same saved replies; no additional calls."}
+
+
+def display_report(journal: BacktestJournal, run: dict, summary=None, manifest=None):
+    """Reconstruct legacy displays from persisted steps without rewriting results."""
+    report = run["report"]
+    if report is None or all("total" in section for section in report["segments"].values()):
+        return report
+    if summary is None or manifest is None:
+        summary, manifest = journal.summary(run["preview_id"])
+    candidates = summary["candidates"]
+    control = manifest.get("control_ms")
+    report = make_report(journal.steps(run["id"]), control, len(candidates), candidates=candidates)
+    if control is not None:
+        pristine = journal.run_control(run["id"], summary["symbol"], control, summary["end_ms"], historical=True)
+        report["pristine_control"] = pristine
+        if not pristine:
+            report["segments"]["control"]["forecast"]["verdict"] = "previously_used_control"
+    return report
