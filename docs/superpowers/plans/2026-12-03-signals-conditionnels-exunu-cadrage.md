@@ -1,0 +1,45 @@
+# Plans conditionnels pour le terminal — parcours Exunu et plan proposé
+
+3 décembre 2026 · Cadrage fonctionnel, pas une spécification approuvée ni un déploiement.
+
+## Parcours reproduit
+
+Test dans Safari, sur la page authentifiée `exunu.com/signals`, or XAU/USD, 15 minutes. Une nouvelle analyse et une question au chat. Les prix ci-dessous identifient le test ; ils ne sont pas un signal actuel.
+
+| Action | Observation | Conséquence pour notre terminal |
+|---|---|---|
+| « Nouvelle analyse » | Retour à « Prêt pour l’analyse IA ». Un second bouton « Lancer l’analyse IA » démarre le parcours. | Distinguer préparer, lancer et consulter le dernier résultat. Un double clic ne crée pas deux analyses. |
+| Lancer sur XAU/USD M15 | L’écran annonce quatre agents puis affiche cinq rôles : Liquidité, Structure, FVG / OB, Premium & Discount, Signal. Les libellés passent d’attente à réflexion puis terminé ; la présentation annonce des tracés de niveaux. | Afficher des étapes correspondant à du travail réellement effectué et la bougie utilisée. Le nombre d’appels IA d’Exunu n’est pas observable. |
+| Lire les étapes | Liquidité : balayage de plus bas égaux et niveaux au-dessus/en dessous. Structure : changement de caractère puis cassure haussière. FVG / OB : zones. Premium & Discount : équilibre d’une jambe de prix. Signal : synthèse. | Chaque étape fournit des valeurs, une justification et des annotations pour le graphique ; « inconnu » ou « aucun niveau » est une sortie valide. |
+| Lire le résultat | « Marché fermé », « Pas encore de trade », plan achat. Retour attendu dans 3 699,24–3 713,61 et confirmation par rejet ou englobante. Entrée indicative 3 713,61 ; stop 3 698,39 ; TP1 3 728,82 ; TP2 3 744,04. Le texte distingue aussi le biais haussier au-dessus de 3 682,16 à la clôture M15. Niveaux définitifs annoncés après confirmation. | Séparer biais, condition de déclenchement, abandon avant entrée et protection après entrée. Montrer quand chaque niveau a été fixé. |
+| Comparer au résultat précédent | Horodatage d’écran passé de 17:20 à 17:23 ET ; mêmes niveaux sur marché déclaré fermé. | Exposer l’heure d’analyse **et** celle des données. Distinguer recalcul sur les mêmes bougies, résultat mémorisé et données nouvelles. |
+| « Parler aux agents » | Panneau attaché à XAU/USD · 15m, mode Général, compteur 50/50 et heure de renouvellement. À la question sur l’invalidation, réponse citant le stop 3 698,39, le retour en zone et la confirmation. Compteur ensuite à 49. | Chat attaché à la version du plan ; aucune réécriture rétroactive des niveaux. Expliquer de quel niveau on parle. |
+
+**Limites du test :** 15m, 1H, 4H et 1D étaient proposés ; seule la vue 15m a été testée. « Alertes activées » était visible, mais aucun déclenchement ni notification réelle n’a été observé. La conversation ne démontre ni les règles propriétaires, ni l’architecture interne, ni la rentabilité. L’historique exhaustif, les modalités de sortie et le calcul exact du rejet restent à vérifier.
+
+## Architecture proposée
+
+Deux voies réalistes : cinq appels modèles spécialisés, ou quatre analyses de prix calculées localement suivies d’une synthèse IA. **Recommandation : la seconde.** Les niveaux restent reproductibles, chaque annotation pointe vers des bougies précises et la synthèse peut s’abstenir. Cinq appels seraient pertinents si le but est de comparer des raisonnements indépendants ; ce n’est pas nécessaire pour reproduire le parcours observé.
+
+`Bougies MT5 clôturées → observations techniques → scénarios candidats → évaluation Jev → plan enregistré → suivi / graphique / alertes / chat`
+
+Le calcul détermine les niveaux possibles. Jev, modèle de décision structuré, évalue des questions explicites (par exemple achat, vente ou aucun scénario). Le code produit le plan à partir des candidats valides pour éviter des niveaux inventés. Le chat libre demande un modèle conversationnel distinct, alimenté par les mêmes faits. Un plan n’est pas un ordre. Proposition initiale : observation sur la démo, aucun changement des décisions live de Jev.
+
+## Lots et critères de réussite
+
+1. **Contrat de plan et jeux de bougies.** Sur une branche dédiée, définir symbole exact MT5, cadence, heure de clôture source, version des règles, biais, zone, confirmation, invalidation, stop, TP1/TP2, expiration et identifiant de révision. Préparer des cas haussier, baissier, indécis, marché fermé et données insuffisantes. Choisir les règles et seuils avant d’examiner les résultats.
+2. **Quatre analyses techniques traçables.** Liquidité : sommets/creux égaux et balayage suivi d’une réintégration ; structure : pivots confirmés et cassures en clôture ; FVG/OB : bornes, naissance et revisite ; premium/discount : deux pivots de référence et milieu de la jambe. Versionner tolérances, délai de confirmation des pivots et durée de validité. Rejouer les bougies une par une : modifier une bougie future ne doit jamais changer un constat passé. Les zones de liquidité sont des estimations dérivées des prix, pas des ordres institutionnels observés.
+3. **Synthèse et restitution dans la charte du terminal.** Onglet « Plans », choix symbole/cadence, « Nouvelle analyse », étapes et graphique annoté ; panneau final achat/vente/attente avec raison, condition exacte et niveaux indicatifs. Commencer sur `GOLD.pro` en M15 ; étendre ensuite aux symboles MT5 sélectionnés et aux quatre cadences exposées par Exunu. Prévoir explicitement une source D1 fiable avant d’afficher 1D comme disponible. Réutiliser les bougies, les primitives graphiques et la présentation du terminal ; isoler les réglages de ceux du Monitor. Afficher données périmées, erreurs partielles et coût éventuel ; pas de progression fictive.
+4. **Suivi, historique et alertes.** États : attente du prix → zone touchée → confirmation sur bougie clôturée → suivi des objectifs/stop ; sorties alternatives : invalidé, expiré, indéterminé. Un contact avec la zone seul ne confirme rien. Figer les niveaux confirmés, dater toutes les transitions, conserver aussi plans invalidés/perdants. À chaque événement une seule alerte dans le terminal, y compris après reconnexion. Si TP et stop sont touchés dans une même bougie sans ordre connu, afficher l’ambiguïté. Ne pas calculer de rendement global à deux objectifs sans règle préalable de répartition et de sortie.
+5. **Conversation sur un plan.** Questions libres et raccourcis « Pourquoi attendre ? », « Qu’est-ce qui invalide ce plan ? », « Comment est calculé TP1 ? ». Fournir au modèle la version du plan, son état, ses preuves et les derniers événements horodatés. Distinguer explication et nouvelle analyse. Afficher consommation et quota configurable ; ne pas supposer que le quota observé chez Exunu est une exigence pour notre produit.
+6. **Recette démo.** Prouver le parcours de bout en bout avec bougies contrôlées : un plan confirmé, un invalidé sans entrée, un expiré ; vérifier historique après redémarrage, alerte non dupliquée, chat cohérent et aucune transmission d’ordre. Sur marché ouvert, comparer les transitions réellement observées à celles du replay. Mesurer séparément combien de plans sont confirmés et ce que deviennent les plans confirmés après coûts.
+
+**Premier livrable recommandé :** un plan sur l’or en M15 que l’on peut créer, comprendre sur le graphique et revoir après sa confirmation ou son invalidation. La décision structurante avant implémentation est de savoir si une confirmation doit seulement avertir le trader ou aussi alimenter l’exécution automatique en démo ; ce second choix nécessite un contrat d’exécution distinct.
+
+## Reprise approuvée de l’onglet Signaux V2
+
+- Garder **la même navigation Calibrain** sur `8802`. Le moteur de `8800` fournit seulement les données, sans changer ses réglages ou écrire dans son journal depuis la V2.
+- Remplacer les cartes de démonstration par un espace de travail dominé par le graphique interactif, une colonne courte pour le plan, et une bande d’étapes compacte. Charbon et bleu pétrole pour le fond, blanc pour les valeurs, vert/rouge pour le sens, ambre pour l’état d’attente. Utiliser les polices existantes avec des chiffres tabulaires.
+- Les quatre modules locaux envoient leurs constats et tracés dès qu’ils sont prêts, puis un **vrai appel borné à Jev 1.14** choisit entre les scénarios admissibles ou l’attente. Montrer le nom du modèle, l’heure de la bougie, l’état de la cotation et l’état réellement reçu. Pas de minuteur pour simuler une analyse, ni de prix inventés par le modèle.
+- Les tracés se révèlent depuis la bougie d’origine ; la réduction des animations suit la préférence système. En cas de cotation périmée, l’analyse reste descriptive et ne peut pas produire un signal exécutable. Pas d’entrée réelle, de chat simulé ni de deuxième moteur de trading dans cette reprise. M15, H1 et H4 seulement tant que la source D1 n’est pas fiable.
+- Recette : démontrer une réponse Jev authentique, la géométrie des tracés sur le vrai graphique, l’absence d’ordre, le changement de symbole/cadence sans réutiliser un ancien résultat et aucun débordement à 390 px.
