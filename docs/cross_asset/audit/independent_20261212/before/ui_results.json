@@ -1,0 +1,387 @@
+{
+  "source": "Synthétique uniquement ; aucune connexion courtier, clé ou inférence.",
+  "sha256": {
+    "components/XAsset.tsx": "5ef61d29636acfde6364a3b5e745bbd01e4b94fb7849f45727fc5fc9c235dfad",
+    "components/XAssetReplay.tsx": "56b89135f52b980e976ae31c0f36df4dc65203b49f46576ee00d7876ea5fd0ea",
+    "components/Terminal.tsx": "f4e040801db5284f294c94e2b9c50448dee74a374264015e2ca454ee63d13be3",
+    "app/globals.css": "bd2239d656596d523bdc93081d0f4697771d0343a96eba68d61aceef993fa8b7",
+    "package-lock.json": "9e96642cd93a5a7e01a7792fe5bffddd5c68d0d30f900d40f9b9f593aaf24e1d"
+  },
+  "build_s": 15.9,
+  "completed": false,
+  "fixture": {
+    "market": "synthetic-ui-only",
+    "seed": 517,
+    "end": 1797086400,
+    "job": "7d377fb81192410d81acfe5a515edfd7",
+    "events": 1,
+    "breaks": 1,
+    "reuse": "963ae577f5af4bceae14121f6999df68"
+  },
+  "chromium": "159.0.8154.6",
+  "page_errors": [],
+  "blocked": [],
+  "actions": [
+    [
+      "Start research",
+      202,
+      "177ce34785f943b99d222d40f2170624",
+      "RUNNING",
+      80.1
+    ],
+    [
+      "Start research",
+      202,
+      "177ce34785f943b99d222d40f2170624",
+      "RUNNING",
+      71.8
+    ],
+    [
+      "pause",
+      200,
+      "177ce34785f943b99d222d40f2170624",
+      "PAUSED",
+      78.8
+    ],
+    [
+      "resume",
+      200,
+      "177ce34785f943b99d222d40f2170624",
+      "RUNNING",
+      81.4
+    ],
+    [
+      "cancel",
+      200,
+      "177ce34785f943b99d222d40f2170624",
+      "CANCELLED",
+      83.2
+    ]
+  ],
+  "layout": {
+    "1440": {
+      "doc": 1440,
+      "viewport": 1440,
+      "main": 1440,
+      "nav": 1032.5,
+      "cells": "12.5px",
+      "n": "10.4167px",
+      "scroll": [
+        [
+          "Market overview MT5 demo · read-only",
+          1382,
+          1382
+        ],
+        [
+          "Correlation heatmap",
+          1382,
+          1382
+        ],
+        [
+          "One-bar reaction diagnostic",
+          1382,
+          1382
+        ],
+        [
+          "Correlation breaks",
+          1382,
+          1382
+        ],
+        [
+          "Research agent developmental evidence only",
+          1382,
+          1788
+        ]
+      ],
+      "overflow": []
+    },
+    "1024": {
+      "doc": 1024,
+      "viewport": 1024,
+      "main": 1024,
+      "nav": 560.5,
+      "cells": "12.5px",
+      "n": "10.4167px",
+      "scroll": [
+        [
+          "Market overview MT5 demo · read-only",
+          966,
+          966
+        ],
+        [
+          "Correlation heatmap",
+          966,
+          966
+        ],
+        [
+          "One-bar reaction diagnostic",
+          966,
+          966
+        ],
+        [
+          "Correlation breaks",
+          966,
+          966
+        ],
+        [
+          "Research agent developmental evidence only",
+          966,
+          1788
+        ]
+      ],
+      "overflow": []
+    },
+    "390": {
+      "doc": 390,
+      "viewport": 390,
+      "main": 390,
+      "nav": 554.5,
+      "cells": "12.5px",
+      "n": "10.4167px",
+      "scroll": [
+        [
+          "Market overview MT5 demo · read-only",
+          332,
+          824
+        ],
+        [
+          "Correlation heatmap",
+          332,
+          773
+        ],
+        [
+          "One-bar reaction diagnostic",
+          332,
+          620
+        ],
+        [
+          "Correlation breaks",
+          332,
+          819
+        ],
+        [
+          "Research agent developmental evidence only",
+          332,
+          1788
+        ]
+      ],
+      "overflow": []
+    }
+  },
+  "timings_ms": {
+    "click_to_matrix": 116.1,
+    "initial_resource": [
+      [
+        "overview",
+        4.1
+      ],
+      [
+        "relationships",
+        8.1
+      ],
+      [
+        "predictions",
+        13.1
+      ],
+      [
+        "events",
+        14
+      ],
+      [
+        "performance",
+        14.4
+      ],
+      [
+        "research/runs",
+        16.5
+      ],
+      [
+        "data-quality?method=pearson&window=160&minutes=5",
+        42.7
+      ],
+      [
+        "correlations?method=pearson&window=160&minutes=5",
+        42.8
+      ],
+      [
+        "macro",
+        13.6
+      ],
+      [
+        "breaks",
+        16.1
+      ],
+      [
+        "ablation",
+        16.7
+      ],
+      [
+        "timing?method=pearson&window=160&minutes=5",
+        42.9
+      ],
+      [
+        "graph",
+        17.1
+      ]
+    ],
+    "method=spearman_response_plus_2_frames": 73.0,
+    "window=80&minutes=5_response_plus_2_frames": 64.7,
+    "minutes=5_response_plus_2_frames": 53.5,
+    "auto_recovery": 5805.6
+  },
+  "faults": {
+    "multi": "XASSET RESEARCH\n\n0 active relationships · INSUFFICIENT_EVIDENCE\n\nNo validated predictions. Observations and candidate experiments do not authorize trading.\n\nResearch model: deepseek/deepseek-v4.1-flash · DISABLED\n\nRefresh unavailable: correlation breaks, correlations, graph, macro, performance, predictions, shocks. Last displayed snapshot may be stale.\n\nMarket overview MT5 demo · read-only\nTimeframe\nCollector (M5)\nM1\nM5\nM15\nH1\nH4\nAsset class\nAll\nenergy\nforex\nindices\nmetals\nCorrelation\nPearson\nSpearman\nWindow\n80 intervals\n160 intervals\n320 intervals\n1000 intervals\n\nBar times in UTC. Broker clock: unavailable. Unobserved intervals include scheduled closures; they are not filled.\n\nExact symbol\tClass / type\tState\tLatest close (UTC)\tLog return\tBars / gaps\tStructure / volatility\nEURUSD.pro\tforex / CFD\tCURRENT\t2026-12-12 14:40\t+6.766%\t344 / 0\tup / high\nGBPUSD.pro\tforex / CFD\tCURRENT\t2026-12-12 14:40\t+0.160%\t344 / 0\tdown / high\nUSDJPY.pro\tforex / CFD\tCURRENT\t2026-12-12 14:40\t+0.009%\t344 / 0\tdown / low\nGOLD.pro\tmetals / CFD\tCURRENT\t2026-12-12 14:40\t-0.171%\t344 / 0\trange / high\nSILVER.pro\tmetals / CFD\tSTALE\t2026-12-12 13:40\t-0.201%\t332 / 0\tunknown / unknown\nUS100.pro\tindices / CFD\tUNAVAILABLE\t—\t—\t0 / 0\tunknown / unknown\nUS500.pro\tindices / CFD\tUNAVAILABLE\t—\t—\t0 / 0\tunknown / unknown\nOILWTI.pro\tenergy / CFD\tUNAVAILABLE\t—\t—\t0 / 0\tunknown / unknown\nCorrelation heatmap\n\nNo synchronized return data for this window.\n\nOne-bar reaction diagnostic\n\nNot executable. Descriptive timing only: negative lag and simultaneous returns are comparison diagnostics.\n\nSource → target\tNext bar r\tSimultaneous r\tReverse-time r\tPaired bars\nEURUSD.pro → SILVER.pro\t+0.08\t+0.09\t+0.03\t305\nGOLD.pro → EURUSD.pro\t-0.07\t-0.03\t+0.02\t317\nSILVER.pro → GBPUSD.pro\t+0.05\t-0.03\t-0.02\t306\nEURUSD.pro → USDJPY.pro\t-0.05\t+0.02\t+0.00\t317\nGBPUSD.pro → EURUSD.pro\t-0.04\t-0.06\t+0.01\t317\nGBPUSD.pro → USDJPY.pro\t+0.04\t+0.03\t+0.01\t317\nGBPUSD.pro → GOLD.pro\t+0.04\t+0.12\t+0.03\t317\nSILVER.pro → GOLD.pro\t+0.03\t-0.04\t+0.01\t306\nSILVER.pro → EURUSD.pro\t+0.03\t+0.09\t+0.08\t306\nGOLD.pro → GBPUSD.pro\t+0.03\t+0.12\t+0.04\t317\nGBPUSD.pro → SILVER.pro\t-0.02\t-0.03\t+0.05\t305\nEURUSD.pro → GOLD.pro\t+0.02\t-0.03\t-0.07\t317\nCorrelation breaks\n\nExploratory changes in simultaneous correlation, not predictive. Intervals are not adjusted for multiple comparisons.\n\nNo correlation break recorded at the collector timeframe.\n\nU.S. Treasury curve UNAVAILABLE\n\nNo Treasury observation available.\n\nMarket shocks\n\nNo persisted live shocks for this feed. A shock is not a forecast.\n\nIndependent relationship registry\nValidated information edges\n\nNo validated edges to display.\n\nNo validation vault is configured.\n\nShadow forecasts INSUFFICIENT_EVIDENCE\n\nA log-return forecast is not a probability, an executable price or a trade.\n\nNo shadow forecast recorded.\n\nMeasured shadow performance\n\nNo evaluation results.\n\nModel comparison BLOCKED\nno prospective six arm cohort\nshadow returns are continuous not calibrated classes\nno separate kairos arm in supported catalogue\nno matured real shadow forecast\nResearch agent developmental evidence only\n\nAutomatic scheduling: DISABLED\n\nCompleted UTC days\nExperiment budget\nStart research\nCampaign \nSelect a campaign\n2026-12-09 00:00 · M5 · CANCELLED · 177ce347\n2026-12-08 10:40 · M5 · COMPLETED · 963ae577\n2026-12-08 10:40 · M5 · COMPLETED · 7d377fb8\n\nCANCELLED · OBSERVE · 0/2 attempted\n\nExperiment history / lead–lag radar\nDecision \nAll\nCANDIDATE\nREJECTED\nPENDING\nSources → target\tDelay / horizon\tOrigin\tState\tOOS n\tMSE skill\tChallenge\nCampaign journal\n2026-12-12 14:40 UTC · start · RUNNING\n2026-12-12 14:40 UTC · pause · PAUSED\n2026-12-12 14:40 UTC · resume · RUNNING\n2026-12-12 14:40 UTC · cancel · CANCELLED",
+    "overview": {
+      "alert": "Refresh unavailable: fixture 503. Last displayed snapshot may be stale.",
+      "controls": true,
+      "frame": "60",
+      "cell": "+1.00\nn=320"
+    }
+  },
+  "initial": {
+    "headings": [
+      "XASSET RESEARCH",
+      "Market overview MT5 demo · read-only",
+      "Correlation heatmap",
+      "One-bar reaction diagnostic",
+      "Correlation breaks",
+      "Market shocks",
+      "Independent relationship registry",
+      "Validated information edges",
+      "Shadow forecasts INSUFFICIENT_EVIDENCE",
+      "Measured shadow performance",
+      "Model comparison BLOCKED",
+      "Research agent developmental evidence only"
+    ],
+    "quality": [
+      "EURUSD.pro\tforex / CFD\tCURRENT\t2026-12-12 14:40\t+6.766%\t184 / 0\tup / high",
+      "GBPUSD.pro\tforex / CFD\tCURRENT\t2026-12-12 14:40\t+0.160%\t184 / 0\tdown / high",
+      "USDJPY.pro\tforex / CFD\tCURRENT\t2026-12-12 14:40\t+0.009%\t184 / 0\tdown / low",
+      "GOLD.pro\tmetals / CFD\tCURRENT\t2026-12-12 14:40\t-0.171%\t184 / 0\trange / high",
+      "SILVER.pro\tmetals / CFD\tSTALE\t2026-12-12 13:40\t-0.201%\t172 / 0\tunknown / unknown",
+      "US100.pro\tindices / CFD\tUNAVAILABLE\t—\t—\t0 / 0\tunknown / unknown",
+      "US500.pro\tindices / CFD\tUNAVAILABLE\t—\t—\t0 / 0\tunknown / unknown",
+      "OILWTI.pro\tenergy / CFD\tUNAVAILABLE\t—\t—\t0 / 0\tunknown / unknown"
+    ],
+    "bars_api": [
+      184,
+      184,
+      184,
+      184,
+      172,
+      0,
+      0,
+      0
+    ],
+    "states_api": [
+      "CURRENT",
+      "CURRENT",
+      "CURRENT",
+      "CURRENT",
+      "STALE",
+      "UNAVAILABLE",
+      "UNAVAILABLE",
+      "UNAVAILABLE"
+    ],
+    "matrix_n": 160,
+    "shocks": "Market shocks\nEURUSD.pro · 2026-12-12 14:40 UTC · return +6.766% · robust z +41.14 · observed 2026-12-12 14:40 UTC",
+    "breaks": "Correlation breaks\n\nExploratory changes in simultaneous correlation, not predictive. Intervals are not adjusted for multiple comparisons.\n\nPair\tFrame\tReference r\tRecent r\tPaired counts\tDifference interval\tObserved (UTC)\nEURUSD.pro / GBPUSD.pro\tM5\t+0.98\t-0.31\t384 / 192\t-1.96 to -1.03\t2026-12-12 14:40",
+    "vault": "Independent relationship registry\nValidated information edges\n\nNo validated edges to display.\n\nNo validation vault is configured.",
+    "shadow": "Shadow forecasts INSUFFICIENT_EVIDENCE\n\nA log-return forecast is not a probability, an executable price or a trade.\n\nNo shadow forecast recorded.\n\nMeasured shadow performance\n\nNo evaluation results.",
+    "model": "Model comparison BLOCKED\nno prospective six arm cohort\nshadow returns are continuous not calibrated classes\nno separate kairos arm in supported catalogue\nno matured real shadow forecast"
+  },
+  "readonly_post": 403,
+  "bad_minutes": 400,
+  "metals": {
+    "rows": 2,
+    "cells": 4,
+    "shocks": "Market shocks",
+    "breaks": "Correlation breaks\n\nExploratory changes in simultaneous correlation, not predictive. Intervals are not adjusted for multiple comparisons.\n\nNo correlation break recorded at the collector timeframe."
+  },
+  "window80": {
+    "quality": "EURUSD.pro\tforex / CFD\tCURRENT\t2026-12-12 14:40\t+6.766%\t104 / 0\tup / high",
+    "cell": "+1.00\nn=80",
+    "spearman": {
+      "source": "eurusd-pro",
+      "target": "gbpusd-pro",
+      "n": 160,
+      "method": "spearman",
+      "correlation": -0.9475741239892184
+    },
+    "pearson": {
+      "source": "eurusd-pro",
+      "target": "gbpusd-pro",
+      "n": 160,
+      "method": "pearson",
+      "correlation": -0.2795613252402053
+    }
+  },
+  "delayed": {
+    "selection": "15",
+    "api_n": 0,
+    "display": "+1.00\nn=80",
+    "alert": []
+  },
+  "m15": {
+    "quality": "EURUSD.pro\tforex / CFD\tUNAVAILABLE\t—\t—\t0 / 0\tunknown / unknown",
+    "shocks": "Market shocks\nEURUSD.pro · 2026-12-12 14:40 UTC · return +6.766% · robust z +41.14 · observed 2026-12-12 14:40 UTC",
+    "breaks": "Correlation breaks\n\nExploratory changes in simultaneous correlation, not predictive. Intervals are not adjusted for multiple comparisons.\n\nPair\tFrame\tReference r\tRecent r\tPaired counts\tDifference interval\tObserved (UTC)\nEURUSD.pro / GBPUSD.pro\tM5\t+0.98\t-0.31\t384 / 192\t-1.96 to -1.03\t2026-12-12 14:40"
+  },
+  "history": "Research agent developmental evidence only\n\nAutomatic scheduling: DISABLED\n\nCampaign \nSelect a campaign\n2026-12-08 10:40 · M5 · COMPLETED · 963ae577\n2026-12-08 10:40 · M5 · COMPLETED · 7d377fb8\n\nCOMPLETED · LEARN · 2/2 attempted · INDEPENDENT_HOLDOUT_REQUIRED\n\nData and code manifest · 24 screening trials\n\nData f695cec46c91975253a120cf2c5c32d29672d54aaaa0ca9a4232abc6e3a07283\n\nCode 307f456ea7771af1dd8de69ed9d501ecd38c89cd88654164cdf678f7c6bb1821\n\nExperiment history / lead–lag radar\nDecision \nAll\nCANDIDATE\nREJECTED\nPENDING\nSources → target\tDelay / horizon\tOrigin\tState\tOOS n\tMSE skill\tChallenge\n\nGBPUSD.pro → USDJPY.pro\n\nNo trigger condition\n\nControls: eurusd-pro\n\nControl selection: EXPLORATORY_PROXY\n\n95% paired MSE difference interval: -1.039e-7 to 5.911e-9\n\n\t5m / 5m\tscreen\tREJECTED\t295\t-1.166%\tNO_ROBUST_INCREMENTAL_SKILL, UNSTABLE_ACROSS_WINDOWS\n\nEURUSD.pro + GBPUSD.pro → USDJPY.pro\n\t5m / 5m\tconditional-shock\tREJECTED\t0\t—\tINSUFFICIENT_OBSERVATIONS, MISSING_COMMON_FACTOR_BASELINE, NO_ROBUST_INCREMENTAL_SKILL, UNSTABLE_ACROSS_WINDOWS\nCampaign journal\n2026-12-12 14:40 UTC · start · RUNNING\n2026-12-12 14:40 UTC · plan_frozen · EXPERIMENT\n2026-12-12 14:40 UTC · complete · COMPLETED",
+  "decision": {
+    "CANDIDATE": 0,
+    "REJECTED": 2,
+    "PENDING": 0,
+    "all": 2
+  },
+  "reuse": {
+    "journal": {
+      "active": 0,
+      "attempted": 0,
+      "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+      "rejected": 2,
+      "reused": 2
+    },
+    "ui": "Research agent developmental evidence only\n\nAutomatic scheduling: DISABLED\n\nCampaign \nSelect a campaign\n2026-12-08 10:40 · M5 · COMPLETED · 963ae577\n2026-12-08 10:40 · M5 · COMPLETED · 7d377fb8\n\nCOMPLETED · LEARN · 2/2 attempted · INDEPENDENT_HOLDOUT_REQUIRED\n\nData and code manifest · 24 screening trials\nExperiment history / lead–lag radar\nDecision \nAll\nCANDIDATE\nREJECTED\nPENDING\nSources → target\tDelay / horizon\tOrigin\tState\tOOS n\tMSE skill\tChallenge\n\nGBPUSD.pro → USDJPY.pro\n\t5m / 5m\tscreen\tREJECTED\t295\t-1.166%\tNO_ROBUST_INCREMENTAL_SKILL, UNSTABLE_ACROSS_WINDOWS\n\nEURUSD.pro + GBPUSD.pro → USDJPY.pro\n\t5m / 5m\tconditional-shock\tREJECTED\t0\t—\tINSUFFICIENT_OBSERVATIONS, MISSING_COMMON_FACTOR_BASELINE, NO_ROBUST_INCREMENTAL_SKILL, UNSTABLE_ACROSS_WINDOWS\nCampaign journal"
+  },
+  "help_lists_xasset": false,
+  "budget_33_invalid": true,
+  "revoked": "XASSET write requires the local operator and opt-in",
+  "journal": {
+    "api_db": [
+      {
+        "stamp": 1797086437,
+        "action": "start",
+        "state": "RUNNING"
+      },
+      {
+        "stamp": 1797086437,
+        "action": "pause",
+        "state": "PAUSED"
+      },
+      {
+        "stamp": 1797086437,
+        "action": "resume",
+        "state": "RUNNING"
+      },
+      {
+        "stamp": 1797086437,
+        "action": "cancel",
+        "state": "CANCELLED"
+      }
+    ],
+    "ui": "Research agent developmental evidence only\n\nAutomatic scheduling: DISABLED\n\nCompleted UTC days\nExperiment budget\nStart research\nCampaign \nSelect a campaign\n2026-12-09 00:00 · M5 · CANCELLED · 177ce347\n2026-12-08 10:40 · M5 · COMPLETED · 963ae577\n2026-12-08 10:40 · M5 · COMPLETED · 7d377fb8\n\nCANCELLED · OBSERVE · 0/2 attempted\n\nExperiment history / lead–lag radar\nDecision \nAll\nCANDIDATE\nREJECTED\nPENDING\nSources → target\tDelay / horizon\tOrigin\tState\tOOS n\tMSE skill\tChallenge\nCampaign journal\n2026-12-12 14:40 UTC · start · RUNNING\n2026-12-12 14:40 UTC · pause · PAUSED\n2026-12-12 14:40 UTC · resume · RUNNING\n2026-12-12 14:40 UTC · cancel · CANCELLED"
+  },
+  "modes": {
+    "DISABLED": "XASSET DISABLED\n\n0 active relationships · INSUFFICIENT_EVIDENCE\n\nNo validated predictions. Observations and candidate experiments do not authorize trading.\n\nEnable CTB_XASSET_MODE=RESEARCH to connect this workspace.",
+    "UNAVAILABLE": "XASSET UNAVAILABLE\n\n0 active relationships · INSUFFICIENT_EVIDENCE\n\nNo validated predictions. Observations and candidate experiments do not authorize trading.\n\nXASSET could not start or its scheduler stopped. Check the local configuration and System log.",
+    "no_source": "XASSET RESEARCH\n\n0 active relationships · DATA_STALE\n\nNo validated predictions. Observations and candidate experiments do not authorize trading.\n\nResearch model: deepseek/deepseek-v4.1-flash · DISABLED\n\nMarket overview MT5 demo · read-only\nTimeframe\nCollector (M5)\nM1\nM5\nM15\nH1\nH4\nAsset class\nAll\nCorrelation\nPearson\nSpearman\nWindow\n80 intervals\n160 intervals\n320 intervals\n1000 intervals\n\nBar times in UTC. Broker clock: unavailable. Unobserved intervals include scheduled closures; they are not filled.\n\nNo observed data for this selection.\n\nCorrelation heatmap\n\nNo synchronized return data for this window.\n\nOne-bar reaction diagnostic\n\nNot executable. Descriptive timing only: negative lag and simultaneous returns are comparison diagnostics.\n\nNo matched return pairs available for this window.\n\nCorrelation breaks\n\nExploratory changes in simultaneous correlation, not predictive. Intervals are not adjusted for multiple comparisons.\n\nNo correlation break recorded at the collector timeframe.\n\nMarket shocks\n\nNo persisted live shocks for this feed. A shock is not a forecast.\n\nIndependent relationship registry\nValidated information edges\n\nNo validated edges to display.\n\nNo validation vault is configured.\n\nShadow forecasts DATA_STALE\n\nA log-return forecast is not a probability, an executable price or a trade.\n\nNo shadow forecast recorded.\n\nMeasured shadow performance\n\nNo evaluation results.\n\nModel comparison BLOCKED\nno prospective six arm cohort\nshadow returns are continuous not calibrated classes\nno separate kairos arm in supported catalogue\nno matured real shadow forecast\nResearch agent developmental evidence only\n\nAutomatic scheduling: DISABLED\n\nCompleted UTC days\nExperiment budget\nStart research\nCampaign \nSelect a campaign\n2026-12-09 00:00 · M5 · CANCELLED · 177ce347\n2026-12-08 10:40 · M5 · COMPLETED · 963ae577\n2026-12-08 10:40 · M5 · COMPLETED · 7d377fb8"
+  },
+  "shadow_fixture": {
+    "registry": "Independent relationship registry\nValidated information edges\nEURUSD.pro → GBPUSD.pro · 2 bars\nEURUSD.pro → GBPUSD.pro · VALIDATED · v1\n\nDelay 10m · horizon 5m · n=123 · BY q=0.0120 · expires 2026-12-13 14:40 UTC\n\nEvidence synthetic-ui",
+    "table": "Shadow forecasts SHADOW_FORECAST\n\nA log-return forecast is not a probability, an executable price or a trade.\n\nTarget\tIssued (UTC)\tEntry → end (UTC)\tForecast\tBaseline\tRealized\tStatus\nGBPUSD.pro · v1\t2026-12-12 14:20\t2026-12-12 14:30 → 2026-12-12 14:35\t+0.200%\n-0.100% to +0.300%\n\t+0.100%\t+0.250%\tSCORED\nMeasured shadow performance\nTarget\tIssued\tScored\tMissing\tMSE skill vs. frozen baseline\tDrift\nGBPUSD.pro · v1\t1\t1\t0\t+88.889%\tNo suspension",
+    "controls": 0,
+    "metals": "Independent relationship registry\nValidated information edges\nEURUSD.pro → GBPUSD.pro · 2 bars",
+    "failed": "Shadow forecasts SHADOW_FORECAST\n\nA log-return forecast is not a probability, an executable price or a trade.\n\nNo shadow forecast recorded.\n\nMeasured shadow performance\n\nNo evaluation results."
+  }
+}

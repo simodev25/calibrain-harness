@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "scope": "Calibrain Harness XASSET, audit local sur branche existante; aucun ordre ni déploiement",
+  "severity": {"P0": "CRITICAL", "P1": "HIGH", "P2": "MEDIUM", "P3": "LOW", "P4": "ENHANCEMENT"},
+  "findings": [
+    {
+      "id": "XA-01", "severity": "P0", "component": "Horloge des features", "status": "FIXED_TESTED",
+      "description": "Une barre courante à l'heure pouvait tirer un rendement ou un MAD d'une dépendance reçue après t.",
+      "location": "ctb/cross_asset/quant.py:32-57,138-200", "evidence": "BASELINE_TEST_FAILURES.txt ; échec à t=13200+45 pour les deux variantes",
+      "reproduce": "pytest -q tests/cross_asset/test_audit_invariants.py -k dependency_ingested",
+      "impact": "Contamination du contrat point-in-time, sans preuve d'un signal réel contaminé.", "root_cause": "Horloge de la barre courante, sans provenance transitive des features.",
+      "recommended_fix": "Propager le plus tardif des timestamps d'ingestion par feature et appliquer au join observé.",
+      "regression_test": "test_observed_design_never_uses_a_dependency_ingested_after_decision[False/True]"
+    },
+    {
+      "id": "XA-02", "severity": "P0", "component": "Baselines/attribution", "status": "FIXED_TESTED_FOR_LINEAR_REDUNDANCY",
+      "description": "Un signal affine déterminé par la cible et le contrôle améliore le ridge uniquement en réduisant sa pénalité.",
+      "location": "ctb/cross_asset/quant.py:251-302 ; ctb/cross_asset/validation.py:80-155", "evidence": "Variante du dépôt +0,30575 avant, <1e-10 après ; une reproduction indépendante plus forte donnait +73,1%.",
+      "reproduce": "pytest -q tests/cross_asset/test_audit_invariants.py -k affine_duplicate",
+      "impact": "Faux crédit de connaissance inter-marchés.", "root_cause": "Vérification limitée à la copie/negation exacte, modèle complet pénalisé dans un espace redondant.",
+      "recommended_fix": "Orthogonaliser les sources ex ante par fold ; auditer les facteurs et l'information redondante non linéaire.",
+      "regression_test": "test_affine_duplicate_source_does_not_improve_ridge_shrinkage"
+    },
+    {
+      "id": "XA-03", "severity": "P0", "component": "Risque de faux verdict", "status": "MITIGATED_KNOWN_COUNTEREXAMPLE",
+      "description": "Le bootstrap initial traitait des blocs adjacents corrélés comme échangeables.",
+      "location": "ctb/cross_asset/validation.py:98-168", "evidence": "6/24 verdicts dans la fixture avant ; 0/24 et 24 abstentions après ; 42/128 dans une variante indépendante.",
+      "reproduce": "pytest -q tests/cross_asset/test_audit_invariants.py -k persistent_equal_skill",
+      "impact": "Des relations sans avantage pouvaient être déclarées VALIDATED sous dépendance persistante.", "root_cause": "Blocs fixes, effectif nominal et effet minimal appliqué après le test.",
+      "recommended_fix": "Gardes blocs effectifs et multi-échelles, test du minimum effet et BY/Holm, puis calibrer la fréquence d'erreur sur un ensemble de scénarios réalistes inédit.",
+      "regression_test": "test_persistent_equal_skill_null_is_not_independent_evidence ; aucun dossier ancien éligible au shadow"
+    },
+    {
+      "id": "XA-04", "severity": "P1", "component": "Instruments", "status": "FIXED_TESTED",
+      "description": "Deux imports pouvaient attribuer le même symbole exact à deux IDs canoniques.",
+      "location": "ctb/cross_asset/data.py:158-187,207-214 ; runtime.py:57-66", "evidence": "BASELINE_TEST_FAILURES.txt ; la seconde identité n'était pas refusée.",
+      "reproduce": "pytest -q tests/cross_asset/test_audit_invariants.py -k two_ids",
+      "impact": "Risque de compter deux fois le même flux.", "root_cause": "Contrainte d'unicité sur le JSON complet, dont l'ID varie.",
+      "recommended_fix": "Adapter l'unicité au marché/symbole, refuser l'ambiguïté dans les anciennes données réexplorées.",
+      "regression_test": "test_two_ids_cannot_resolve_to_same_physical_symbol_across_imports"
+    },
+    {
+      "id": "XA-05", "severity": "P1", "component": "Ingestion", "status": "FIXED_TESTED",
+      "description": "Une page mal formée interrompait toute la collecte ; une page vide était OK.",
+      "location": "ctb/cross_asset/data.py:218-298", "evidence": "Enveloppe dict et ligne string sur source de test; AttributeError avant, statuts distincts après.",
+      "reproduce": "pytest -q tests/cross_asset/test_audit_invariants.py -k candle_payload",
+      "impact": "Perte de l'observation, potentiellement arrêt de TaskGroup.", "root_cause": "Un transport valide n'implique pas une enveloppe métier valide.",
+      "recommended_fix": "Valider enveloppe et ligne; retries bornés/ PARTIAL et NO_DATA explicite ; conserver autres actifs.",
+      "regression_test": "test_bad_candle_payload_does_not_interrupt_other_instruments"
+    },
+    {
+      "id": "XA-06", "severity": "P1", "component": "H4 runtime et shadow", "status": "FIXED_TESTED_FOR_OBSERVATION",
+      "description": "Toutes les barres H4 réellement sondées étaient hors phase Unix ; la prévision utilisait l'arrondi UTC.",
+      "location": "ctb/cross_asset/runtime.py:69-84,299-311 ; shadow.py:125-164", "evidence": "MARKET_EVIDENCE.json : 725 clôtures H4, phase 10800 s ; fixture avant DATA_STALE.",
+      "reproduce": "pytest -q tests/cross_asset/test_audit_invariants.py -k h4",
+      "impact": "No-op SHADOW sur les clôtures natives H4 ; aucun gap comblé après correction.", "root_cause": "Confusion UTC normalisé et grille horaire UTC du broker.",
+      "recommended_fix": "Planifier en horloge broker et prendre le timestamp exact observé dans le runner. Maintenir le blocage du protocole prospectif H4 non faisable.",
+      "regression_test": "test_actual_off_grid_h4_close_can_emit_a_shadow_forecast ; test_collector_wakes_at_native_h4_close_in_warsaw"
+    },
+    {
+      "id": "XA-07", "severity": "P1", "component": "Orchestrateur", "status": "FIXED_TESTED",
+      "description": "Un job non exécutable reste RUNNING, et la même seconde pouvait inverser FIFO.",
+      "location": "ctb/cross_asset/research.py:143-149,234-247 ; runtime.py:315-344", "evidence": "Deux jobs persistés auxquels le budget de grille est appliqué; le second peut désormais progresser après le premier.",
+      "reproduce": "pytest -q tests/cross_asset/test_audit_invariants.py -k failure_of_one_campaign",
+      "impact": "File bloquée ou traitement hors ordre.", "root_cause": "Pas de transition terminale pour certains échecs et rowid décroissant pour le tri FIFO.",
+      "recommended_fix": "Terminer chaque input déterministement invalide sous lease ; isoler ensuite les exceptions CPU et annulations.",
+      "regression_test": "test_failure_of_one_campaign_does_not_block_the_next"
+    },
+    {
+      "id": "XA-08", "severity": "P1", "component": "Contrat holdout/registre", "status": "MITIGATED_TESTED",
+      "description": "La preuve prospective pouvait omettre code de développement, empreinte de la cible et couverture des outcomes ; le régime de trous masquait une sélection.",
+      "location": "ctb/cross_asset/validation.py:323-443 ; quant.py:154-200", "evidence": "Tests d'empreinte manquante, cutoff et chemins incomplets ; anciens contrats non actionnables.",
+      "reproduce": "pytest -q tests/cross_asset/test_audit_invariants.py -k 'labels or validation_counts'; pytest -q tests/cross_asset/test_validation.py",
+      "impact": "Évidence difficile à rejouer; attrition potentiellement informative.", "root_cause": "Le join ne comptait que les labels existants et un hash ne couvrait pas la base de calcul.",
+      "recommended_fix": "Empreintes code/panel et compteurs avec abstention, puis réserver calendrier de tous les instants éligibles, signer preuves et isoler OS.",
+      "regression_test": "test_report_without_scored_snapshot_cannot_feed_shadow ; test_validation_counts_missing_future_labels_without_filling_the_gap"
+    },
+    {
+      "id": "XA-09", "severity": "P1", "component": "Dashboard/état runtime", "status": "FIXED_TESTED",
+      "description": "Démarrage en panne affiché DISABLED ; HTTP 503 d'une section masquait tout ; coffre absent et opt-out LLM trompeurs.",
+      "location": "ctb/server.py:948-956 ; ctb/cross_asset/runtime.py:143-174,356-375,415-453 ; web-next/components/XAsset.tsx:141-188",
+      "evidence": "Chromium et test HTTP du modèle, statut registre absent distinct.", "reproduce": "pytest -q tests/cross_asset/test_audit_invariants.py -k 'bad_xasset_startup or explicit_llm_off'; python tests/browser_xasset.py <journal>",
+      "impact": "Diagnostic et contrôles opérateur erronés, appels payants potentiellement inattendus.", "root_cause": "Erreur de création réduite à None ; agrégation Promise.all sans isolation ; variable modèle prioritaire.",
+      "recommended_fix": "Statuts explicites, dégradation par endpoint, opt-out prioritaire et idempotence par soumission.",
+      "regression_test": "test_bad_xasset_startup_is_not_reported_as_disabled ; test_explicit_llm_off_beats_override_and_no_vault_is_distinct ; scénario macro 503"
+    },
+    {
+      "id": "XA-10", "severity": "P1", "component": "Validation et production", "status": "OPEN",
+      "description": "Zéro relation de marché validée ; pas de performance prédictive prospective, marché frais et ouvert insuffisamment prouvé par seule cotation.",
+      "location": "ctb/cross_asset/validation.py:323-395 ; shadow.py:71-79,125-217", "evidence": "48/48 re-rejets plus 16 essais de l'audit rejetés ; smoke SHADOW abstention.",
+      "reproduce": "python docs/cross_asset/audit/live_smoke.py ; consulter AGENT_EVIDENCE.json et FINAL_QUANT_EVIDENCE.json",
+      "impact": "Ne pas activer conseil probabiliste, produit prédictif ou exécution.", "root_cause": "Faible signal mesuré, couverture et gouvernance du holdout réelles insuffisantes.",
+      "recommended_fix": "Droits OP, calendrier + vrais labels, nouveau candidat crédible, échantillon final indépendant, période shadow réellement capturée.",
+      "regression_test": "Futur GO seulement après revue de cohorte indépendante pré-enregistrée, sans modifier le verdict pour réussir."
+    },
+    {
+      "id": "XA-11", "severity": "P1", "component": "Intégration A–F", "status": "BLOCKED",
+      "description": "Pas de Kairos distinct, aucun contexte XASSET envoyé à Jev, pas de cible probabiliste commune.",
+      "location": "ctb/models.py:44-60 ; ctb/kairos/questions.py:86-126 ; ctb/cross_asset/ablation.py:45-133",
+      "evidence": "CLI --readiness BLOCKED ; fixture d'attrition expose maintenant les outcomes absents ; aucune dépense A–F.", "reproduce": "python -m ctb.cross_asset.ablation --readiness; pytest -q tests/cross_asset/test_ablation.py",
+      "impact": "Pas de plus-value, calibration, précision/recall ni comparaison latence en marché mesurable.", "root_cause": "Contrats de labels/versions non équivalents et preuves absentes.",
+      "recommended_fix": "Ne pas assimiler Jev/Kairos; construire une cohorte et un contrat partagé avec autorisations réelles.", "regression_test": "test_ablation_distinguishes_elapsed_without_outcome_from_future ; futures traces appariées"
+    },
+    {
+      "id": "XA-12", "severity": "P1", "component": "Couverture scientifique", "status": "OPEN",
+      "description": "Réaction t+1 et facteur quadratique absents du contrat; contrôles alphabétiques, pas de contagion ni de causalité qualifiée.",
+      "location": "ctb/cross_asset/quant.py:72-96,207-250 ; research.py:_make_plans", "evidence": "Fixtures first_bar, nonlinear, hidden_factor et sign_change dans BASELINE_QUANT_EVIDENCE.json.",
+      "reproduce": "PYTHONPATH=<référence-scipy> python docs/cross_asset/audit/probe.py --after --skip-load",
+      "impact": "Recherche de liens incomplets et risque de biais de variable omise.", "root_cause": "Grille petite, target proche non testable et ridge linéaire.",
+      "recommended_fix": "Séparer effet rapide statistique et contrat exécutable ; ajouter contrôles déclarés et placebo, comparer non-linéaire parcimonieux en premier.", "regression_test": "Futures simulations t+1 et interactions, exact tie et contrôle caché."
+    },
+    {
+      "id": "XA-13", "severity": "P1", "component": "Autonomie et droits", "status": "OPEN",
+      "description": "Pas de mémoire scientifique inter-campagne active ni de séparation OS validateur-agent ; pas de revalidation automatique.",
+      "location": "ctb/cross_asset/research.py:99-139,275-390 ; runtime.py:315-354 ; validation.py:107-139",
+      "evidence": "Cycles réels et pause/reprise réussis, mais aucun dialogue avec le coffre ou recherche inter-campagne ; stockage distinct appartient au même opérateur.",
+      "reproduce": "AGENT_EVIDENCE.json ; inspecter appels Agent.advance / CLI et vue traceability",
+      "impact": "Répétition de recherche et risque de gouvernance du holdout sous même utilisateur.", "root_cause": "MVP local à principe de moindre privilège logique, pas système.",
+      "recommended_fix": "Geler un compte validateur séparé et indexer résultats/précédents par instrument/règle/régime.", "regression_test": "Futurs tests de séparation sous OS et dédup inter-fenêtres."
+    },
+    {
+      "id": "XA-14", "severity": "P2", "component": "Dépendances et perf", "status": "OPEN",
+      "description": "pip de développement présente 6 avis distincts ; coût pair-à-pair quadratique et pas de charge service multi-univers.",
+      "location": "ctb/cross_asset/quant.py:209-245 ; ctb/cross_asset/runtime.py:57-66,315-344 ; .venv/bin/pip",
+      "evidence": "pip-audit, npm audit et FINAL_QUANT_EVIDENCE.json.", "reproduce": "pip-audit --path .venv/lib/python3.12/site-packages ; python docs/cross_asset/audit/probe.py --large-scan",
+      "impact": "Risque outillage avant exécution, coût CPU/API si cap augmenté.", "root_cause": "Outillage non mis à jour hors mandat ; exploration paire à paire.",
+      "recommended_fix": "Mettre à jour `pip` dans un environnement de build approuvé ; planifier cache/limites avant augmentation univers.", "regression_test": "Réexécuter scanners après mise à niveau ; test de charge du runtime séparé."
+    },
+    {
+      "id": "XA-15", "severity": "P2", "component": "Données macro et sessions", "status": "BLOCKED",
+      "description": "FRED/ALFRED et flux tiers absents, certificats de publication et contrats broker non prouvés ; un D1 en vue informative n'est pas un facteur intraday.",
+      "location": "ctb/cross_asset/data.py:50-98 ; treasury.py:14-65", "evidence": "MARKET_EVIDENCE.json et DATA_QUALITY_REPORT.md",
+      "reproduce": "Sonde de collecte et inspection liste des providers ; aucune requête FRED faite pour l'audit",
+      "impact": "Biais de sélection/couverture, pas d'extrapolation aux taux futurs ou crypto.", "root_cause": "Droits, versions/vintages et calendriers d'actifs non intégrés.",
+      "recommended_fix": "Brancher uniquement flux et calendriers autorisés/contractuels en distinguant fréquence, publication, révision et observation.", "regression_test": "Futur test PIT vintages/timestamps et roll contrôlé."
+    }
+  ]
+}

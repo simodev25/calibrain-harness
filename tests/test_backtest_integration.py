@@ -218,7 +218,8 @@ def test_paid_shape_fixture_remains_separate_from_live_journal(tmp_path):
                                      "mt5_commission_bp": 0., "require_big_move": False, "exploration_mode": True,
                                      "trade_trigger": "every_bar", "explore_min_lean_r": .1}})
         async with TestClient(TestServer(app)) as c:
-            assert (await (await c.get("/api/backtests/catalog")).json())["symbols"] == ["TEST.pro"]
+            assert (await (await c.get("/api/backtests/catalog")).json())["symbols"] == [
+                "BTCUSD", "ETHUSD", "GOLD.pro", "OILWTI.pro", "SILVER.pro", "SOLUSD", "TEST.pro", "US100.pro", "US500.pro"]
             info = await (await c.post("/api/backtests/preview", json={
                 "symbol": "TEST.pro", "start": "2026-12-03", "end": "2026-12-03", "timeframe": "5"})).json()
             assert info["launchable"] and model.count == 0

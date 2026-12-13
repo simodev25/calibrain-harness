@@ -1,0 +1,222 @@
+[
+  {
+    "name": "aiohappyeyeballs",
+    "version": "2.7.1",
+    "declared_license": "Python Software Foundation License"
+  },
+  {
+    "name": "aiohttp",
+    "version": "3.14.5",
+    "declared_license": "Apache-2.0 AND MIT"
+  },
+  {
+    "name": "aiosignal",
+    "version": "1.4.0",
+    "declared_license": "Apache Software License"
+  },
+  {
+    "name": "annotated-types",
+    "version": "0.8.0",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "anyio",
+    "version": "4.16.0",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "attrs",
+    "version": "26.1.0",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "certifi",
+    "version": "2026.11.20",
+    "declared_license": "Mozilla Public License 2.0 (MPL 2.0)"
+  },
+  {
+    "name": "cffi",
+    "version": "2.1.1",
+    "declared_license": "MIT-0"
+  },
+  {
+    "name": "click",
+    "version": "8.5.1",
+    "declared_license": "BSD-3-Clause"
+  },
+  {
+    "name": "cryptography",
+    "version": "50.0.2",
+    "declared_license": "Apache-2.0 OR BSD-3-Clause"
+  },
+  {
+    "name": "frozenlist",
+    "version": "1.8.0",
+    "declared_license": "Apache-2.0"
+  },
+  {
+    "name": "greenlet",
+    "version": "3.5.6",
+    "declared_license": "MIT AND PSF-2.0"
+  },
+  {
+    "name": "h11",
+    "version": "0.16.0",
+    "declared_license": "MIT License"
+  },
+  {
+    "name": "httpcore",
+    "version": "1.0.9",
+    "declared_license": "BSD-3-Clause"
+  },
+  {
+    "name": "httpx",
+    "version": "0.28.1",
+    "declared_license": "BSD License"
+  },
+  {
+    "name": "httpx-sse",
+    "version": "0.4.3",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "idna",
+    "version": "3.20",
+    "declared_license": "BSD-3-Clause"
+  },
+  {
+    "name": "iniconfig",
+    "version": "2.3.1",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "jsonschema",
+    "version": "4.26.0",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "jsonschema-specifications",
+    "version": "2025.9.1",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "mcp",
+    "version": "1.30.0",
+    "declared_license": "MIT License"
+  },
+  {
+    "name": "multidict",
+    "version": "7.2.1",
+    "declared_license": "Apache-2.0"
+  },
+  {
+    "name": "packaging",
+    "version": "26.4",
+    "declared_license": "Apache-2.0 OR BSD-2-Clause"
+  },
+  {
+    "name": "pip",
+    "version": "25.1.1",
+    "declared_license": "MIT License"
+  },
+  {
+    "name": "playwright",
+    "version": "1.65.2",
+    "declared_license": "Apache-2.0"
+  },
+  {
+    "name": "pluggy",
+    "version": "1.7.0",
+    "declared_license": "MIT License"
+  },
+  {
+    "name": "propcache",
+    "version": "0.5.4",
+    "declared_license": "Apache-2.0"
+  },
+  {
+    "name": "pycparser",
+    "version": "3.12",
+    "declared_license": "BSD-3-Clause"
+  },
+  {
+    "name": "pydantic",
+    "version": "2.14.4",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "pydantic-settings",
+    "version": "2.16.3",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "pydantic_core",
+    "version": "2.50.5",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "Pygments",
+    "version": "2.21.0",
+    "declared_license": "BSD-2-Clause"
+  },
+  {
+    "name": "PyJWT",
+    "version": "2.15.1",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "pytest",
+    "version": "9.2.0",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "python-dotenv",
+    "version": "1.2.4",
+    "declared_license": "BSD-3-Clause"
+  },
+  {
+    "name": "python-multipart",
+    "version": "0.0.34",
+    "declared_license": "Apache-2.0"
+  },
+  {
+    "name": "referencing",
+    "version": "0.37.0",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "rpds-py",
+    "version": "2026.9.1",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "sse-starlette",
+    "version": "3.7.1",
+    "declared_license": "BSD-3-Clause"
+  },
+  {
+    "name": "starlette",
+    "version": "1.10.0",
+    "declared_license": "BSD-3-Clause"
+  },
+  {
+    "name": "typing-inspection",
+    "version": "0.4.5",
+    "declared_license": "MIT"
+  },
+  {
+    "name": "typing_extensions",
+    "version": "4.16.0",
+    "declared_license": "PSF-2.0"
+  },
+  {
+    "name": "uvicorn",
+    "version": "0.54.0",
+    "declared_license": "BSD-3-Clause"
+  },
+  {
+    "name": "yarl",
+    "version": "1.25.1",
+    "declared_license": "Apache-2.0"
+  }
+]

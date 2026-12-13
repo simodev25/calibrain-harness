@@ -52,6 +52,13 @@ def stepped(value: float, step: float, rounding=ROUND_DOWN) -> float:
     return float((Decimal(str(value))/Decimal(str(step))).to_integral_value(rounding=rounding)*Decimal(str(step)))
 
 
+def owned_comment(request_id: str) -> str:
+    """The deterministic broker comment that marks an order/position as bot-owned."""
+    if not isinstance(request_id, str) or not request_id or len(request_id) > 100:
+        raise ValueError("A bounded request_id is required")
+    return "cb:"+hashlib.sha256(request_id.encode()).hexdigest()[:20]
+
+
 class Mt5Bridge:
     magic = MAGIC
 
@@ -265,6 +272,69 @@ class Mt5Bridge:
             raise PermissionError("Demo account no longer verified")
         return {"ticks": ticks, "covered": valid and before and after and len(raw) < 100_000}
 
+    def _demo_read(self) -> None:
+        if self._account().trade_mode != self.sdk.ACCOUNT_TRADE_MODE_DEMO:
+            raise PermissionError("This read requires a verified MT5 demo account")
+
+    @locked
+    def scraper_gold_ticks(self, start_ms: int, end_ms: int, symbol: str = "GOLD.pro") -> dict:
+        """Bounded raw sample for qualification, not a continuity guarantee."""
+        self._demo_read()
+        if not symbol or any(char in symbol for char in ("*", "?", ",")):
+            raise ValueError("An exact MT5 symbol is required")
+        if type(start_ms) is not int or type(end_ms) is not int or start_ms < 10_000 or not 0 < end_ms - start_ms <= 60_000:
+            raise ValueError("Tick samples must span at most one minute")
+        # A query after a reconnect or session gap must not silently claim
+        # continuous coverage. Request witnesses on either side of the window.
+        first, last = (datetime.fromtimestamp(self.clock.from_utc(ms / 1000), timezone.utc)
+                       for ms in (start_ms - 10_000, end_ms + 10_000))
+        raw = self.sdk.copy_ticks_range(symbol, first, last, self.sdk.COPY_TICKS_ALL)
+        if raw is None:
+            raise RuntimeError(f"MT5 {symbol} tick history unavailable")
+        if len(raw) >= 100_000:
+            raise RuntimeError(f"MT5 {symbol} tick sample hit the safety cap; shorten the interval")
+        ticks = []
+        prior, before, after = 0, False, False
+        for item in raw:
+            stamp_raw = int(item["time_msc"])
+            stamp = round(self.clock.to_utc(stamp_raw / 1000) * 1000)
+            if stamp <= 0 or stamp < prior:
+                raise ValueError("MT5 Gold ticks are out of SDK order")
+            prior = stamp
+            bid, ask = float(item["bid"]), float(item["ask"])
+            last_price, volume_real = float(item["last"]), float(item["volume_real"])
+            if not (all(math.isfinite(x) for x in (bid, ask, last_price, volume_real))
+                    and 0 < bid <= ask and last_price >= 0 and volume_real >= 0):
+                raise ValueError("Invalid MT5 Gold tick")
+            before |= stamp <= start_ms
+            after |= stamp >= end_ms
+            if start_ms <= stamp < end_ms:
+                ticks.append({"time_msc": stamp, "raw_time_msc": stamp_raw, "bid": bid, "ask": ask,
+                              "last": last_price, "flags": int(item["flags"]), "volume": int(item["volume"]),
+                              "volume_real": volume_real})
+        self._demo_read()
+        return {"symbol": symbol, "start_ms": start_ms, "end_ms": end_ms,
+                "bracketed": before and after, "ticks": ticks}
+
+    @locked
+    def pending_orders(self, symbol: str) -> list[dict]:
+        """Read raw broker orders with normalized timestamps, not reconciliation evidence."""
+        self._demo_read()
+        if not symbol or any(char in symbol for char in ("*", "?", ",")):
+            raise ValueError("An exact MT5 symbol is required")
+        items = self.sdk.orders_get(symbol=symbol)
+        if items is None:
+            raise RuntimeError("MT5 pending order snapshot unavailable")
+        snapshot = []
+        tickets = set()
+        for item in items:
+            if item.symbol != symbol or item.ticket <= 0 or item.ticket in tickets:
+                raise ValueError("Inconsistent MT5 pending order snapshot")
+            tickets.add(item.ticket)
+            snapshot.append(self.clock.normalize_row(row(item)))
+        self._demo_read()
+        return snapshot
+
     @locked
     def positions(self, include_stop_risk: bool = False) -> list[dict]:
         account = self._account()
@@ -385,7 +455,7 @@ class Mt5Bridge:
         self._account(write=True)
         if not isinstance(request_id, str) or not request_id or len(request_id) > 100:
             raise ValueError("A bounded request_id is required")
-        comment = "cb:"+hashlib.sha256(request_id.encode()).hexdigest()[:20]
+        comment = owned_comment(request_id)
         matches = [p for p in self.positions() if p["owned"] and p["comment"] == comment]
         if matches:
             return {"status": "filled", "ticket": matches[0]["ticket"], "position": matches[0], "duplicate": True}
@@ -442,6 +512,101 @@ class Mt5Bridge:
         return {"status": "filled" if found else "submitted", "ticket": found[0]["ticket"] if found else None,
                 "position": found[0] if found else None, "order": result.order, "deal": result.deal,
                 "volume": result.volume, "price": result.price, "request_comment": comment}
+
+    def _owned_comment(self, request_id: str) -> str:
+        return owned_comment(request_id)
+
+    @locked
+    def place_pending(self, symbol: str, side: str, volume: float, price: float, stop_loss: float,
+                      take_profit: float, request_id: str) -> dict:
+        """Submit a native stop entry with SL/TP. Gold only ever uses stop orders."""
+        self._account(write=True)
+        comment = self._owned_comment(request_id)
+        existing = [o for o in self.pending_orders(symbol) if o.get("comment") == comment]
+        if existing:
+            return {"status": "duplicate", "ticket": existing[0]["ticket"], "request_comment": comment}
+        now = time.time()
+        past = self.sdk.history_orders_get(
+            datetime.fromtimestamp(self.clock.from_utc(now-7*86400), timezone.utc),
+            datetime.fromtimestamp(self.clock.from_utc(now+5), timezone.utc))
+        if past is None:
+            raise RuntimeError("Cannot verify request history; refusing possible duplicate")
+        if any(x.magic == self.magic and x.comment == comment for x in past):
+            raise RuntimeError("Request already exists in broker history; reconcile, do not resubmit")
+        if side not in ("long", "short"):
+            raise ValueError("side must be long or short")
+        info, tick = self.symbol_info(symbol), self.quote(symbol)
+        if tick["stale"]:
+            raise ValueError("MT5 quote is stale or market is closed")
+        if info["trade_mode"] not in (4, 1 if side == "long" else 2):
+            raise PermissionError("Broker does not allow this direction")
+        volume = positive(volume, "volume")
+        step = positive(info["volume_step"], "volume step")
+        if not info["volume_min"] <= volume <= info["volume_max"] or abs(stepped(volume, step)-volume) > 1e-9:
+            raise ValueError("Volume violates broker lot limits/step")
+        tick_size = positive(info["trade_tick_size"], "tick size")
+        entry = stepped(positive(price, "price"), tick_size, ROUND_HALF_UP)
+        sl = stepped(positive(stop_loss, "stop_loss"), tick_size, ROUND_HALF_UP)
+        tp = stepped(positive(take_profit, "take_profit"), tick_size, ROUND_HALF_UP)
+        deal_type = self.sdk.ORDER_TYPE_BUY if side == "long" else self.sdk.ORDER_TYPE_SELL
+        if side == "long":
+            typ = self.sdk.ORDER_TYPE_BUY_STOP
+            if not entry > tick["ask"]:
+                raise ValueError("A long stop must be above the market")
+            if not sl < entry < tp:
+                raise ValueError("Invalid protected stop/target geometry")
+        else:
+            typ = self.sdk.ORDER_TYPE_SELL_STOP
+            if not entry < tick["bid"]:
+                raise ValueError("A short stop must be below the market")
+            if not tp < entry < sl:
+                raise ValueError("Invalid protected stop/target geometry")
+        minimum = max(info["trade_stops_level"], info["trade_freeze_level"])*info["point"]
+        if min(abs(entry-sl), abs(entry-tp)) < minimum:
+            raise ValueError("Stops are too close for this broker")
+        account = self._account(write=True)
+        margin = self.sdk.order_calc_margin(deal_type, symbol, volume, entry)
+        if margin is None or not math.isfinite(margin) or margin < 0 or margin > account.margin_free*.9:
+            raise ValueError("Insufficient/unknown broker margin")
+        filling = self.sdk.ORDER_FILLING_FOK if info["filling_mode"] & 1 else self.sdk.ORDER_FILLING_IOC
+        request = {"action": self.sdk.TRADE_ACTION_PENDING, "symbol": symbol, "volume": volume, "type": typ,
+                   "price": entry, "sl": sl, "tp": tp, "magic": self.magic, "comment": comment,
+                   "type_time": self.sdk.ORDER_TIME_GTC, "type_filling": filling}
+        result = self._checked_send(request)
+        return {"status": "submitted", "ticket": result.order, "order": result.order, "price": entry,
+                "request_comment": comment}
+
+    @locked
+    def cancel_pending(self, ticket: int) -> dict:
+        """Remove one owned pending order; never touches an order the bot does not own."""
+        self._account(write=True)
+        if isinstance(ticket, bool) or not isinstance(ticket, int) or ticket <= 0:
+            raise ValueError("A positive integer ticket is required")
+        values = self.sdk.orders_get(ticket=ticket)
+        if values is None:
+            raise RuntimeError("MT5 order lookup unavailable")
+        matches = [o for o in values if o.ticket == ticket]
+        if (len(matches) != 1 or matches[0].magic != self.magic
+                or not str(getattr(matches[0], "comment", "")).startswith("cb:")):
+            raise PermissionError("Order is not owned by this bot")
+        result = self._checked_send({"action": self.sdk.TRADE_ACTION_REMOVE, "order": ticket})
+        return {"removed": True, "ticket": ticket, "order": result.order}
+
+    @locked
+    def modify_position_stop(self, ticket: int, stop_loss: float) -> dict:
+        """Move the native stop of one owned position, keeping its target."""
+        self._account(write=True)
+        if isinstance(ticket, bool) or not isinstance(ticket, int) or ticket <= 0:
+            raise ValueError("A positive integer ticket is required")
+        matches = [p for p in self.positions() if p["ticket"] == ticket]
+        if len(matches) != 1 or not matches[0]["owned"]:
+            raise PermissionError("Position is not owned by this bot")
+        p = matches[0]
+        info = self.symbol_info(p["symbol"])
+        sl = stepped(positive(stop_loss, "stop_loss"), positive(info["trade_tick_size"], "tick size"), ROUND_HALF_UP)
+        result = self._checked_send({"action": self.sdk.TRADE_ACTION_SLTP, "position": ticket,
+                                     "symbol": p["symbol"], "sl": sl, "tp": p["tp"]})
+        return {"stop_loss": sl, "ticket": ticket, "order": result.order}
 
     @locked
     def close_position(self, ticket: int) -> dict:

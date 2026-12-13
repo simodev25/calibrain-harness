@@ -15,9 +15,14 @@ from typing import Any
 import aiohttp
 
 from .broker.mt5_mcp import Mt5McpClient
+from .broker.mcp_guard import McpGuard, reconnect_events
 from .broker.mt5_executor import Mt5Executor
 from .analytics import MarketModels
 from . import runs as runs_mod
+from . import symbol_models as symbol_routing
+from .scraper_gold_driver import GoldLiveService
+from .scraper_gold_executor import GoldExecutor
+from .scraper_gold_journal import GoldJournal
 from .calibration import Calibrator
 from .costs import CostModel
 from .ensemble import symmetrize
@@ -49,6 +54,10 @@ log = logging.getLogger("ctb.engine")
 _ANALYSIS_LOG_REPEAT_S = 120
 
 
+class SymbolModelConflict(ValueError):
+    """The requested route cannot safely replace the current one."""
+
+
 class Engine:
     def __init__(self, s: Settings):
         self.s = s
@@ -62,15 +71,20 @@ class Engine:
         self.subscribers: set[asyncio.Queue] = set()
         self.session: aiohttp.ClientSession | None = None
         self.executor: Mt5Executor | None = None
+        self._executor_spawned = False
         self.mcp = None
         self.mt5_error: str | None = "MT5 MCP not connected"
         self.budget = RateBudget(s.kairos_max_requests_per_hour)
         self.news_budget = RateBudget(s.kairos_news_max_per_hour)
         self.inflight: set[str] = set()
+        self._symbol_model_versions: dict[str, int] = {}
+        self._symbol_model_changed_at: dict[str, int] = {}
+        self.symbol_routes_frozen = False
         self._analysis_blocks: dict[str, tuple] = {}
         self._analysis_log_context: tuple[str | None, str, str] | None = None
         self._analysis_log_windows: dict[tuple[str, str], tuple[float, int]] = {}
         self.probe_tasks: set[asyncio.Task] = set()
+        self._probe_symbols: dict[asyncio.Task, str] = {}
         self.latest_state: dict[str, dict[str, Any]] = {}
         self.probe_rate = 0.05
         self.started_at = time.time()
@@ -85,6 +99,7 @@ class Engine:
         self.validation: dict[str, Any] = {}
         self.validated: dict[str, dict[str, Any]] = {}
         self.drift_state: dict[str, Any] = {}
+        self._pinned_validation: dict[tuple, tuple[dict, Calibrator]] = {}
         self._validation_generation = 0
         self._validation_wakeup = asyncio.Event()
         self.members: dict[str, SystemOneClient] = {}
@@ -195,6 +210,11 @@ class Engine:
             asyncio.create_task(self._validation_loop(), name="validation"),
             asyncio.create_task(self.supervisor.run(), name="position-supervisor"),
         ]
+        # Recover from a bridge hang: the MCP client never reconnects by itself.
+        self.tasks.append(asyncio.create_task(
+            McpGuard(self.mcp, on_event=reconnect_events(self._emit_event, self._ensure_executor_after_reconnect)).run(),
+            name="mcp-guard"))
+        self.tasks.append(asyncio.create_task(self._gold_loop(), name="scraper-gold"))
         if self.s.news_mode != 'legacy':
             news = WorldNews(self.store, self.s.db_path.with_suffix('.world-news.db'), self.s.world_news_command,
                              lambda: self.emit('news', {'source':'world_intel'}))
@@ -202,6 +222,185 @@ class Engine:
         self.db.event("info", "started", f"engine started; model={self.s.model_spec.label} ({self.kairos.model}) "
                                          f"{'ready' if self.kairos.configured else 'NOT CONFIGURED'}; "
                                          f"trading={'on' if self.s.trading_enabled else 'observe-only'}")
+
+    def _emit_event(self, level: str, kind: str, message: str) -> None:
+        self.emit("event", self.db.event(level, kind, message))
+
+    async def _gold_rows(self, symbol: str, now_ms: int) -> dict:
+        """M1 history for one routed symbol, refreshed at most once a minute."""
+        cache = getattr(self, "_gold_rows_cache", {})
+        stamp, cached = cache.get(symbol, (0, {}))
+        if now_ms - stamp < 60_000 and cached:
+            return cached
+        start = now_ms - 45 * 86400 * 1000
+        info = await self.mcp.call("symbol_info", {"symbol": symbol})
+        point = float(info["point"])
+        raw = await self.mcp.call("candles", {"symbol": symbol, "timeframe": "1",
+                                              "count": 1000, "start_ms": start, "end_ms": now_ms})
+        # The engine works in integer cents, like the tester's M1 history: prices x100
+        # and the spread converted from broker points to cents.
+        rows = {}
+        for r in raw:
+            t = int(r["time"])
+            rows[t] = (t, round(r["open"] * 100), round(r["high"] * 100), round(r["low"] * 100),
+                       round(r["close"] * 100), round(int(r.get("spread_points") or 0) * point * 100),
+                       int(r["tick_volume"]))
+        if not rows:
+            raise RuntimeError(f"{symbol} M1 history unavailable")
+        cache[symbol] = (now_ms, rows)
+        self._gold_rows_cache = cache
+        return rows
+
+    @staticmethod
+    def _gold_params(model: str):
+        """The routed model's own geometry, or None for Scraper Gold's defaults."""
+        from .backtest.scraper_clone import PARAMS as CLONE_PARAMS
+        return CLONE_PARAMS.get(model)
+
+    async def _gold_loop(self) -> None:
+        """Observe, and (only when CTB_GOLD_EXECUTION is on) execute intents for every
+        symbol routed to Scraper Gold."""
+        services: dict[str, GoldLiveService] = {}
+        self._gold_services = services
+        while True:
+            try:
+                await self._scraper_pass(services)
+            except Exception as exc:  # noqa: BLE001
+                # Not attributable to one symbol: keep it out of every model's log.
+                self.store.record_error("scraper_model", repr(exc))
+            await asyncio.sleep(15)
+
+    async def _scraper_pass(self, services: dict[str, GoldLiveService]) -> None:
+        """One observation/execution pass over every Scraper-routed symbol.
+
+        Each route logs under its own ``kind`` (``scraper_us500`` for US500.pro,
+        never ``scraper_gold``) and its own failure must not be masked by another
+        route's positive startup event."""
+        routed = [sym for sym in self.s.symbols if self.s.model_for(sym) in symbol_routing.LIVE_MODELS]
+        if not (self.mcp and self.mcp.connected):
+            routed = []
+        warm_seen = getattr(self, "_scraper_warm_seen", None)
+        if warm_seen is None:
+            warm_seen = self._scraper_warm_seen = {}
+        for sym in list(services):
+            if sym not in routed:
+                services.pop(sym)
+        for sym in routed:
+            model = self.s.model_for(sym)
+            kind = model.replace('-', '_')  # scraper_eth, scraper_us500, ...
+            label = symbol_routing.MODEL_LABELS.get(model, "Scraper")
+            try:
+                now_ms = int(time.time() * 1000)
+                rows = await self._gold_rows(sym, now_ms)
+                service = services.get(sym)
+                if service is None:
+                    service = GoldLiveService(self.mcp, GoldJournal(self.db), self.s, lambda: rows,
+                                              min(rows) * 1000, symbol=sym, model=model,
+                                              params=self._gold_params(model),
+                                              halted=lambda: self.model_recovery,
+                                              execution=self.s.gold_execution)
+                    services[sym] = service
+                    self.emit("event", self.db.event("info", kind,
+                        f"{label} loop started for {sym} "
+                        f"(execution={'on' if self.s.gold_execution else 'observe-only'})", sym))
+                else:
+                    service.rows_fn = lambda rows=rows: rows
+                result = await service.cycle(now_ms)
+                if result.get("mode") == "warming" and result.get("missing"):
+                    key = (sym, tuple(result["missing"]))
+                    if self._scraper_warm_seen.get(sym) != key:
+                        self._scraper_warm_seen[sym] = key
+                        self.emit("event", self.db.event("warn", kind,
+                            f"{label} {sym}: decision slot(s) missing from the warm-up rows "
+                            f"{result['missing']}", sym))
+                if result.get("applied"):
+                    self.emit("event", self.db.event("info", kind,
+                        f"{label} intents on {sym}: {result['applied']}", sym))
+            except Exception as exc:  # noqa: BLE001
+                self.store.record_error(kind, f"{sym}: {exc!r}")
+
+    def scraper_status(self, symbol: str) -> dict:
+        """The route's real state, not the global Auto-trade flag: observation, data
+        unavailable, risk block or ready."""
+        model = self.s.model_for(symbol)
+        label = symbol_routing.MODEL_LABELS.get(model, "Scraper")
+        service = getattr(self, "_gold_services", {}).get(symbol)
+        if not (self.mcp and self.mcp.connected):
+            return {"state": "data_unavailable", "message": f"{label}: MT5 disconnected; no quotes and no orders."}
+        if self.model_recovery:
+            return {"state": "risk_block", "message": f"{label}: paused while the account recovers."}
+        if service is None:
+            return {"state": "starting", "message": f"{label}: warming up on {symbol}."}
+        if getattr(service, "gap_halt", False):
+            return {"state": "risk_block",
+                    "message": f"{label}: tick coverage lost on {symbol}; reconcile before resuming."}
+        if not self.s.gold_execution:
+            return {"state": "observation", "message": f"{label}: observation only; no orders are sent."}
+        if service.factor is None:
+            if getattr(service, "last_mode", None) == "closed":
+                return {"state": "data_unavailable", "message": f"{label}: {symbol} market closed; no live quote."}
+            return {"state": "data_unavailable", "message": f"{label}: loading the {symbol} warm-up window."}
+        if getattr(service, "last_mode", None) == "warming":
+            return {"state": "data_unavailable",
+                    "message": f"{label}: waiting for the {symbol} decision bar to close."}
+        return {"state": "ready", "message": f"{label}: execution ready on {symbol}."}
+
+    def scraper_status_view(self) -> dict:
+        return {sym: self.scraper_status(sym) for sym in self.s.symbols
+                if self.s.model_for(sym) in symbol_routing.LIVE_MODELS}
+
+    def _scraper_executors(self):
+        """One executor per routed symbol: reuse a live service, else build a temporary one
+        so OFF / Stop all still sweep the broker after a restart or a dropped route."""
+        services = getattr(self, "_gold_services", {})
+        out = []
+        for sym in self.s.symbols:
+            model = self.s.model_for(sym)
+            if model not in symbol_routing.LIVE_MODELS:
+                continue
+            service = services.get(sym)
+            out.append(service.executor if service else
+                       GoldExecutor(self.mcp, GoldJournal(self.db), self.s, symbol=sym, model=model))
+        return out
+
+    async def gold_cancel_pending(self) -> list[int]:
+        """Cancel owned pending orders on every routed symbol (Auto-trade turned off)."""
+        cancelled: list[int] = []
+        for executor in self._scraper_executors():
+            cancelled += await executor.cancel_pending_all()
+        return cancelled
+
+    async def gold_kill(self) -> dict:
+        """KILL coverage: cancel owned pending orders and close owned positions on every routed symbol."""
+        result = {"cancelled": [], "closed": []}
+        for executor in self._scraper_executors():
+            part = await executor.kill()
+            result["cancelled"] += part["cancelled"]
+            result["closed"] += part["closed"]
+        return result
+
+    def _ensure_executor_after_reconnect(self) -> None:
+        """Schedule the post-reconnect work once, when there is no executor yet.
+
+        Idempotent: called on every successful reconnect by the MCP guard."""
+        if self._executor_spawned or self.executor is not None:
+            return
+        self._executor_spawned = True
+        asyncio.get_running_loop().create_task(self._after_reconnect())
+
+    async def _after_reconnect(self) -> None:
+        """Refresh broker context a boot failure may have left empty, then start the executor.
+
+        A bridge that failed at start-up leaves store.context without broker_account, so the demo
+        check below would never pass; warming up rebuilds it before deciding."""
+        if self.store.context.get("broker_account", {}).get("mode") != "demo":
+            try:
+                await self.feed.warmup()
+            except Exception as exc:  # noqa: BLE001
+                self._emit_event("warn", "mt5_warmup_failed", f"warmup after reconnect failed: {exc}")
+                return
+        if self.store.context.get("broker_account", {}).get("mode") == "demo":
+            await self._start_executor()
 
     async def _start_executor(self) -> None:
         self.executor = Mt5Executor(self.s, self.db, self.mcp, self.emit)
@@ -331,6 +530,77 @@ class Engine:
         from .models import get
         spec = get(model_id or self.s.model_id)
         return SystemOneClient(spec, self.session, timeout_s=self.s.kairos_timeout_s)
+
+    def decision_client(self, symbol: str | None = None) -> SystemOneClient | None:
+        model = self.s.model_for(symbol) if symbol is not None else self.s.model_id
+        if model in symbol_routing.LIVE_MODELS:
+            return None
+        return getattr(self, "kairos", None) if model == self.s.model_id else self._model_client(model)
+
+    async def set_symbol_models(self, updates: dict[str, str | None]) -> dict[str, str]:
+        """Hot-apply a patch to the currently watched symbols, never to Auto-trade."""
+        if self.symbol_routes_frozen:
+            raise SymbolModelConflict("Watchlist restart pending; reload Edit list after it completes")
+        for symbol, model in updates.items():
+            if symbol not in self.s.symbols:
+                raise ValueError(f"{symbol} is not in the active watchlist")
+            if model is not None and (not isinstance(model, str) or not symbol_routing.allowed(symbol, model, self.s.venue)):
+                raise ValueError(f"unsupported model for {symbol}")
+        changed = {sym for sym, model in updates.items() if self.s.symbol_models.get(sym) != model}
+        route_versions = {sym: self._symbol_model_versions.get(sym, 0) for sym in updates}
+        if changed:
+            mcp = self.mcp
+            if not mcp or not mcp.connected:
+                raise SymbolModelConflict("Model changes require a connected MT5 demo account")
+            try:
+                account = await mcp.call("account")
+                market_id = "mt5:" + hashlib.sha256(account["account_id"].encode()).hexdigest()[:20]
+            except Exception as exc:
+                raise SymbolModelConflict("Unable to verify MT5 demo identity") from exc
+            if account.get("mode") != "demo" or market_id != self.s.market_id:
+                raise SymbolModelConflict("Model changes require the verified MT5 demo account")
+            for symbol in sorted(changed):
+                try:
+                    pending = await mcp.call("pending_orders", {"symbol": symbol})
+                except Exception as exc:
+                    raise SymbolModelConflict(f"Cannot verify {symbol} pending orders with this MT5 bridge") from exc
+                if not isinstance(pending, list) or pending:
+                    raise SymbolModelConflict(f"Wait until {symbol} has no pending orders")
+            if mcp is not self.mcp or not mcp.connected or market_id != self.s.market_id:
+                raise SymbolModelConflict("MT5 account or connection changed; retry after verification")
+        # No await from here until persistence and the in-memory route agree.
+        if self.symbol_routes_frozen:
+            raise SymbolModelConflict("Watchlist restart pending; reload Edit list after it completes")
+        if any(self._symbol_model_versions.get(sym, 0) != version for sym, version in route_versions.items()):
+            raise SymbolModelConflict("A model assignment changed while checking; reload Edit list and retry")
+        before = self.s.symbol_models
+        overrides = {sym: model for sym, model in before.items() if sym in self.s.symbols}
+        if not changed:
+            return overrides
+        active = {r["symbol"] for r in self.db.query(
+            "SELECT symbol FROM trades WHERE status IN ('open','opening')")}
+        if (changed & (self.inflight | active) or self.model_recovery or any(
+                not task.done() and (task not in self._probe_symbols or self._probe_symbols[task] in changed)
+                for task in self.probe_tasks)):
+            raise SymbolModelConflict("Wait until affected model decisions, probes and trades are finished")
+        for symbol in changed:
+            if updates[symbol] is None:
+                overrides.pop(symbol, None)
+            else:
+                overrides[symbol] = updates[symbol]
+        save_env({symbol_routing.ENV_KEY: symbol_routing.encode(overrides)})
+        self.s.symbol_models = overrides
+        self._validation_wakeup.set()
+        switched_at = int(time.time() * 1000)
+        for symbol in changed:
+            self._symbol_model_versions[symbol] = self._symbol_model_versions.get(symbol, 0) + 1
+            self._symbol_model_changed_at[symbol] = switched_at
+            self.latest_state.pop(symbol, None)
+            self._analysis_blocks.pop(symbol, None)
+            self.emit("event", self.db.event("info", "symbol_model",
+                f"Model for {symbol}: {self.s.model_for(symbol)}", symbol))
+        self.emit("settings", {"symbol_models": overrides})
+        return overrides
 
     async def set_model(self, model_id: str) -> dict[str, Any]:
         """Switch the classification model. Only while flat: a run never mixes two models, so the
@@ -467,6 +737,8 @@ class Engine:
             for sym in self.s.symbols:
                 try:
                     ready = self._analysis_ready(sym)  # observability only; never schedules a model request
+                    if self.s.model_for(sym) in symbol_routing.LIVE_MODELS:
+                        continue
                     pos = self.executor.position_summary(sym) if self.executor else None
                     built = build_state(self.store, sym, self.s, position=pos, models=self.models,
                                         costs=self.costs.outcome_costs(symbol=sym), calendar_risk=self.calendar_risk(sym))
@@ -487,7 +759,9 @@ class Engine:
         return context
 
     def _analysis_blocked(self, symbol: str, code: str, detail: str, *, waiting: bool = False) -> bool:
-        signature = (*self._sync_analysis_log_context(), code)
+        model_id = self.s.model_for(symbol)
+        label = symbol_routing.MODEL_LABELS.get(model_id) or get_model(model_id).label
+        signature = (*self._sync_analysis_log_context(), model_id, code)
         if self._analysis_blocks.get(symbol) == signature:
             return False
         self._analysis_blocks[symbol] = signature
@@ -505,11 +779,14 @@ class Engine:
                 detail += f" ({grouped} repeated transitions grouped)"
         self.emit("event", self.db.event("info" if waiting else "warn",
             "model_waiting" if waiting else "model_blocked",
-            f"{self.s.model_spec.label} [{code}] {detail}; no model request sent", symbol))
+            f"{label} [{code}] {detail}; no model request sent", symbol))
         return False
 
     def _analysis_ready(self, symbol: str) -> bool:
         self._sync_analysis_log_context()  # a ready check can be the only observation of a new context
+        if self.s.model_for(symbol) in symbol_routing.LIVE_MODELS:
+            status = symbol_routing.gold_status()
+            return self._analysis_blocked(symbol, status["code"], status["message"])
         if self.model_recovery:
             return self._analysis_blocked(symbol, "recovery", "historical account/model recovery")
         if self.s.venue == "mt5":
@@ -520,7 +797,7 @@ class Engine:
                 age = ticker.get("quote_age_s")
                 code = "future_quote" if isinstance(age, (int, float)) and age < -5 else "stale_quote"
                 return self._analysis_blocked(symbol, code, f"MT5 quote rejected (age={age}s)")
-        if not getattr(getattr(self, "kairos", None), "configured", False):
+        if not getattr(self.decision_client(symbol), "configured", False):
             return self._analysis_blocked(symbol, "not_configured", "OpenRouter credential missing")
         if symbol in self.inflight:
             return False  # a real model_request event already explains the in-flight work
@@ -532,7 +809,7 @@ class Engine:
                 return self._analysis_blocked(symbol, "next_bar",
                     f"waiting for the next {self.s.decision_tf}m close; last closed bar starts "
                      f"{datetime.fromtimestamp(closed[-1].t/1000, timezone.utc).isoformat()}", waiting=True)
-        if not self.validation:
+        if not self._decision_calibration(symbol)[0]:
             return self._analysis_blocked(symbol, "validation_pending",
                 f"waiting for validation and calibrated weights for {self.s.decision_tf}m", waiting=True)
         previous = self._analysis_blocks.get(symbol)
@@ -543,17 +820,21 @@ class Engine:
                 return False
         if self._analysis_blocks.pop(symbol, None) is not None:
             self.emit("event", self.db.event("info", "model_ready",
-                f"{self.s.model_spec.label}: data checks recovered; awaiting the closed-bar decision trigger", symbol))
+                f"{get_model(self.s.model_for(symbol)).label}: data checks recovered; awaiting the closed-bar decision trigger", symbol))
         return True
 
-    async def on_bar_close(self, symbol: str, tf: str) -> None:
+    async def on_bar_close(self, symbol: str, tf: str, close_ms: int | None = None) -> None:
         if tf == "1":
             self.emit("bar", {"symbol": symbol})
         if tf != self.s.decision_tf:
             return
+        if close_ms is not None and close_ms <= self._symbol_model_changed_at.get(symbol, 0):
+            return
         generation = self._validation_generation
+        route = self._symbol_model_versions.get(symbol, 0)
         await asyncio.sleep(self.s.bar_settle_s)  # let the last trades of the closed bar arrive
-        if generation == self._validation_generation and tf == self.s.decision_tf:
+        if (generation == self._validation_generation and tf == self.s.decision_tf
+                and route == self._symbol_model_versions.get(symbol, 0)):
             await self.decide(symbol)
 
     # ------------------------------------------------------------------ ensemble members and validation
@@ -565,15 +846,16 @@ class Engine:
         self.members = {}
         self.member_budgets = {}
 
-    def _new_calibrator(self) -> Calibrator:
+    def _new_calibrator(self, model_id: str | None = None) -> Calibrator:
         return Calibrator(self.db, tf_fn=lambda: self.s.decision_tf, provider_fn=lambda: self.s.model_provider,
-                          sources_fn=lambda: ("model", *self._ensemble_names()), model_fn=lambda: self.s.model_id,
+                          sources_fn=lambda: ("model", *self._ensemble_names()), model_fn=lambda: model_id or self.s.model_id,
                           market_fn=lambda: self.s.market_id)
 
     def _invalidate_validation(self) -> None:
         self._validation_generation += 1
         self.validation, self.validated, self.drift_state = {}, {}, {}
         self.calibrator = self._new_calibrator()
+        self._pinned_validation.clear()
         self._validation_wakeup.set()
 
     def change_decision_tf(self, tf: str) -> dict[str, str]:
@@ -608,6 +890,38 @@ class Engine:
             self.emit("event", self.db.event("info", "model_drift_recovered",
                 f"drift no longer active on {', '.join(sorted(previous - current))}"))
 
+    def _decision_calibration(self, symbol: str):
+        model = self.s.model_for(symbol)
+        if model == self.s.model_id:
+            return self.validation, self.calibrator, self.validated, self.drift_state
+        entry = self._pinned_validation.get((model, self.s.decision_tf, self.s.market_id))
+        if entry:
+            report, cal = entry
+            return report, cal, report["validated"], report["drift"]
+        return {}, None, {}, {}
+
+    async def _refresh_pinned_validation(self) -> None:
+        models = {self.s.model_for(sym) for sym in self.s.symbols} - {self.s.model_id, *symbol_routing.LIVE_MODELS}
+        current = {(model, self.s.decision_tf, self.s.market_id) for model in models}
+        self._pinned_validation = {k: v for k, v in self._pinned_validation.items() if k in current}
+        generation = self._validation_generation
+        for key in sorted(current):
+            model, tf, market = key
+            report = await asyncio.to_thread(validation.compute, self.db, model=self.s.model_provider,
+                                             model_id=model, decision_tf=tf, market_id=market)
+            if (generation != self._validation_generation or (tf, market) != (self.s.decision_tf, self.s.market_id)
+                    or not any(self.s.model_for(sym) == model for sym in self.s.symbols)):
+                continue
+            overrides = {q: "drift" for q in report["drift"]["questions"]} if self.s.drift_action in ("base", "pause") else {}
+            entry = self._pinned_validation.get(key)
+            cal = entry[1] if entry else self._new_calibrator(model)
+            if entry is None:
+                cal.overrides = overrides
+                cal.refit()
+            else:
+                cal.set_overrides(overrides)
+            self._pinned_validation[key] = (report, cal)
+
     async def _validation_loop(self) -> None:
         """Refresh per-symbol validation and drift for the active model and timeframe every few minutes.
         Validation reads all runs of this model and timeframe: skill is a property of the model, not the run."""
@@ -615,6 +929,7 @@ class Engine:
             self._validation_wakeup.clear()
             try:
                 await self._refresh_validation()
+                await self._refresh_pinned_validation()
             except Exception as exc:  # noqa: BLE001
                 log.warning("validation: %s", exc)
             try:
@@ -633,6 +948,9 @@ class Engine:
 
     async def decide(self, symbol: str, *, force_probe: bool = False, execute: bool = True) -> dict[str, Any] | None:
         if not self._analysis_ready(symbol):
+            return None
+        _, cal, _, _ = self._decision_calibration(symbol)
+        if cal is None:
             return None
         if not self.budget.try_take():
             self.emit("event", self.db.event("warn", "budget", f"model hourly budget ({self.s.kairos_max_requests_per_hour}) exhausted; skipped {symbol}", symbol))
@@ -674,16 +992,21 @@ class Engine:
                 if res.get("parsed"):
                     members[name] = res["parsed"]
             if row.get("parsed_json") is not None:
+                # Validation can publish new drift overrides during the request.
+                # Read weights, validation and drift from the same current scope.
+                _, cal, validated, drift = self._decision_calibration(symbol)
+                if cal is None:
+                    return row
                 try:
-                    weights = self.calibrator.maybe_refit()
+                    weights = cal.maybe_refit()
                 except Exception as exc:  # noqa: BLE001
-                    weights = self.calibrator.weights
+                    weights = cal.weights
                     self.db.event("error", "calibration", f"calibration refit failed: {exc}", symbol)
                 used = symmetrize(row["parsed_json"], mirror_parsed)
                 # Model/queue awaits may have crossed a release or cache-age boundary.
                 meta["calendar_risk"] = self.calendar_risk(symbol)
-                meta["validated"] = self.validated.get(symbol) or {"ok": False, "why": "no validation for this symbol yet"}
-                meta["drift"] = self.drift_state
+                meta["validated"] = validated.get(symbol) or {"ok": False, "why": "no validation for this symbol yet"}
+                meta["drift"] = drift
                 decision = decide(used, meta, self.s, has_position=pos is not None, weights=weights, members=members)
                 dj = {**decision.as_dict(), "analysis_only": not execute, "cost_bp": meta["cost_bp"], "meta": meta, "parsed_used": used,
                       "symmetrized": mirror_parsed is not None, "members": members}
@@ -691,7 +1014,7 @@ class Engine:
                 row.update(decision_json=dj, action=decision.action)
                 self.emit("decision", self._decision_view(row))
                 self.emit("event", self.db.event("info", "model_decision",
-                    f"{self.s.model_spec.label} {decision.action.upper()}: {decision.reason}; "
+                    f"{get_model(self.s.model_for(symbol)).label} {decision.action.upper()}: {decision.reason}; "
                     f"EV long={decision.ev_long_r}R, short={decision.ev_short_r}R", symbol))
                 if not execute:
                     self.emit("event", self.db.event("info", "analysis_only",
@@ -711,7 +1034,9 @@ class Engine:
             if force_probe or random.random() < self.probe_rate:
                 task = asyncio.create_task(self._probes(symbol, state, questions, meta, row["id"]))
                 self.probe_tasks.add(task)
+                self._probe_symbols[task] = symbol
                 task.add_done_callback(self.probe_tasks.discard)
+                task.add_done_callback(self._probe_symbols.pop)
             return row
         finally:
             self.inflight.discard(symbol)
@@ -719,15 +1044,17 @@ class Engine:
     async def _ask_raw(self, state: dict, questions: dict, client: SystemOneClient | None = None, *,
                        symbol: str | None = None, role: str = "mirror") -> dict[str, Any]:
         """One request whose answer is used inside a decision (mirror leg, ensemble member)."""
-        client = client or self.kairos
+        client = client or self.decision_client(symbol)
+        if client is None:
+            raise RuntimeError("no remote client for decision route")
         try:
             async with self.kairos_sem:
                 self.emit("event", self.db.event("info", "model_request",
-                    f"{self.s.model_spec.label}: sending {role} analysis ({len(questions)} questions)", symbol))
+                    f"{client.spec.label}: sending {role} analysis ({len(questions)} questions)", symbol))
                 res = await client.ask(state, questions)
             parsed, issues = validate(res.answers, questions)
             self.emit("event", self.db.event("warn" if issues else "info", "model_response",
-                f"{self.s.model_spec.label}: {role} response in {res.latency_ms:.0f}ms; validation issues={len(issues)}", symbol))
+                f"{client.spec.label}: {role} response in {res.latency_ms:.0f}ms; validation issues={len(issues)}", symbol))
             return {"res": res, "parsed": parsed if all(q in parsed for q in ("long_bracket", "short_bracket")) else None, "issues": issues}
         except KairosError as exc:
             self.emit("event", self.db.event("error", "model_error",
@@ -738,7 +1065,7 @@ class Engine:
         row: dict[str, Any] = {
             "ts": time.time(), "symbol": symbol, "bar_time": meta.get("bar_time"), "qset_version": QUESTION_SET_VERSION,
             "probe": probe, "probe_of": probe_of, "decision_tf": self.s.decision_tf, "run_id": self.run["id"],
-            "model_provider": self.s.model_provider, "model_id": self.s.model_id, "market_id": self.s.market_id,
+            "model_provider": self.s.model_provider, "model_id": self.s.model_for(symbol), "market_id": self.s.market_id,
             "state_json": state, "questions_json": questions, "price": meta["price"],
             "sl_bp": meta["sl_bp"], "tp_bp": meta["tp_bp"], "horizon_min": meta["horizon_min"],
         }
@@ -753,10 +1080,13 @@ class Engine:
         self.db.insert("decisions", row)
 
     async def _ask(self, symbol: str, state: dict, questions: dict, meta: dict, *, probe: str | None, probe_of: int | None = None) -> dict[str, Any]:
+        client = self.decision_client(symbol)
+        if client is None:
+            raise RuntimeError("no remote client for decision route")
         row: dict[str, Any] = {
             "ts": time.time(), "symbol": symbol, "bar_time": meta.get("bar_time"), "qset_version": QUESTION_SET_VERSION,
             "probe": probe, "probe_of": probe_of, "decision_tf": self.s.decision_tf, "run_id": self.run["id"],
-            "model_provider": self.s.model_provider, "model_id": self.s.model_id, "market_id": self.s.market_id,
+            "model_provider": self.s.model_provider, "model_id": self.s.model_for(symbol), "market_id": self.s.market_id,
             "state_json": state, "questions_json": questions, "price": meta["price"],
             "testnet_price": meta.get("testnet_price"), "sl_bp": meta["sl_bp"], "tp_bp": meta["tp_bp"], "horizon_min": meta["horizon_min"],
         }
@@ -765,11 +1095,11 @@ class Engine:
         try:
             async with self.kairos_sem:
                 self.emit("event", self.db.event("info", "model_request",
-                    f"{self.s.model_spec.label}: sending {probe or 'primary'} analysis ({len(questions)} questions)", symbol))
-                res = await self.kairos.ask(state, questions)
+                    f"{client.spec.label}: sending {probe or 'primary'} analysis ({len(questions)} questions)", symbol))
+                res = await client.ask(state, questions)
             parsed, issues = validate(res.answers, questions)
             self.emit("event", self.db.event("warn" if issues else "info", "model_response",
-                f"{self.s.model_spec.label}: {probe or 'primary'} response in {res.latency_ms:.0f}ms; "
+                 f"{client.spec.label}: {probe or 'primary'} response in {res.latency_ms:.0f}ms; "
                 f"validation issues={len(issues)}", symbol))
             row.update(answers_json=res.answers, parsed_json=parsed, issues_json=issues, usage_json=res.usage,
                        model_meta_json=res.metadata, latency_ms=round(res.latency_ms, 1), attempts=res.attempts,

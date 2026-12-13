@@ -1,0 +1,15 @@
+# Architecture et intégration
+
+**Chemin mesuré :** terminal Next exporté → `ctb.server.make_app` (aiohttp) → `ctb.cross_asset.runtime` → tâches asyncio de collecte, recherche et éventuellement Trésor. Le collecteur lance `Mt5McpClient(..., allow_trading=False)` et vérifie le compte démo avant le `HistorySource`. La recherche exécute Python/SQLite in-process ou via `python -m ctb.cross_asset` ; le validateur prospectif s'exécute séparément via `python -m ctb.cross_asset.validation`. `shadow.py` ne sait lire que les artefacts du coffre ; `ablation.py` est un scorer offline, pas un orchestrateur des modèles. Il n'y a pas de nouvelle application à exploiter.
+
+| Composant | Bon choix / dette constatée |
+|---|---|
+| Réutilisation | BrokerClock/HistorySource, SQLite, métriques Jev, serveur et frontend en place. `data.py` dépend de helpers privés `backtest.history._clock_ranges` et `_historical_batch`, donc impact d'une modification de leur signature. Les dossiers existants backtest/supervisor ne fournissent ni le moteur XASSET ni un modèle Kairos distinct. |
+| Exécution | Collection et recherche dissociées ; leases et reprise à l'expérience ; H4 était décalé du broker, réparé en scheduling et dans la sélection shadow. Plans et frontières ont une empreinte ; un changement de code met les campagnes anciennes en échec plutôt que de mélanger les résultats. |
+| Stockage | DB `.xasset.sqlite3` et coffre distinct, WAL, protocole et résultats persistés. Création par `CREATE TABLE IF NOT EXISTS` sans version/migration centralisée ni rétention. Pas de réécriture des archives de référence ; anciennes preuves prospectives conservées mais non actionnables. Pas d'intégrité cryptographique face au propriétaire OS. |
+| Interfaces | Une douzaine de GET/commandes autour de `/api/cross-asset/v1`; contrats implicites ou TypeScript locaux, pas OpenAPI ni SDK. `Rule` = JSON fermé, pas code arbitraire. Modèle payé/canaux backend dissociés de l'exécuteur. |
+| Inactifs et partiels | `Journal.relationships()` est un stub utilisé dans les tests, jamais la projection effective servie par `runtime.relationships()`. `graph` renvoie une liste d'arêtes au lecteur API ; la page n'effectue pas de rendu réseau ni d'analyse multi-sauts. Le profil `supports_news_return` n'installe pas Kairos. |
+| Saturation/reprise | `asyncio.to_thread` ne tue pas un thread déjà engagé, et 1 processus peut calculer pendant une autre instance. Les leases protègent les mutations, pas la totalité du CPU. Les erreurs d'entrée déterministes ne bloquent plus le plus ancien job ; timeout/kill du calcul par campagne restent inachevés. |
+| Contrats | Sous-ensemble continu et observation, conditions ET uniquement. Strictement aucun changement aux garde-fous d'ordre ou aux modèles par défaut du terminal live. |
+
+**Recommandation:** rester monolithe SQLite, formaliser un module provider commun et des DTOs versionnés, puis séparer réellement l'administrateur validateur par droits OS avant toute mise en service. Ne pas ajouter de bus, de base graphe ou de stockage distribué tant que la charge mesurée ne le justifie pas.

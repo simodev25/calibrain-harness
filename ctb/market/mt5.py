@@ -72,10 +72,19 @@ class Mt5Feed:
         self._last_minute: int | None = None
         self._clock_warnings: set[tuple] = set()
 
-    async def warmup(self) -> None:
+    async def _verified_account(self, *, allow_bind: bool = False) -> dict:
         account = await self.client.call("account")
-        if account.get("mode") != "demo":
+        if account.get("mode") != "demo" or not account.get("account_id"):
+            self.store.ws_connected = False
             raise PermissionError("MT5 integration requires a verified demo account")
+        previous = self.store.context.get("broker_account", {}).get("account_id")
+        if (previous is None and not allow_bind) or (previous is not None and previous != account["account_id"]):
+            self.store.ws_connected = False
+            raise PermissionError("MT5 feed account identity is unbound or changed")
+        return account
+
+    async def warmup(self) -> None:
+        account = await self._verified_account(allow_bind=True)
         self.store.context["broker_account"] = account
         self.store.context["market_id"] = "mt5:"+hashlib.sha256(account["account_id"].encode()).hexdigest()[:20]
         for symbol in self.store.symbols:
@@ -125,13 +134,13 @@ class Mt5Feed:
         newest = max(st.closed_bars(tf), key=lambda b: b.t, default=None)
         if newest and newest.t > previous and close_is_recent(newest.t, tf, now/1000, close_time_ms=newest.end_t):
             for callback in self.on_bar_close:
-                task = asyncio.create_task(callback(symbol, tf))
+                task = asyncio.create_task(callback(symbol, tf, newest.end_t))
                 self._callbacks.add(task)
                 task.add_done_callback(self._callbacks.discard)
 
     async def poll_once(self) -> None:
         # Revalidate account identity on every polling round.
-        await self.client.call("account")
+        await self._verified_account()
         minute = int(time.time())//60
         bars_due = minute != self._last_minute
         for symbol in self.store.symbols:
@@ -155,6 +164,7 @@ class Mt5Feed:
                 pass
 
     async def fetch_1m(self, symbol: str, start_ms: int, end_ms: int) -> list[tuple]:
+        await self._verified_account()
         raw = await self.client.call("candles", {"symbol": symbol, "timeframe": "1", "count": 10000,
                                                "start_ms": start_ms, "end_ms": end_ms})
         now = int(time.time()*1000)

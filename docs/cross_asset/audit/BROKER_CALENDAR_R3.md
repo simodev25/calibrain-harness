@@ -1,0 +1,34 @@
+# Calendrier du pilote FX — état des preuves R3
+
+Le sondage de reprise, samedi **12 décembre 2026, 13:28 UTC**, a vérifié via le pont local MT5 un compte **démo** et une session **lecture seule**, zone broker normalisée `Europe/Warsaw`. Sur chacun de `EURUSD.pro`, `GBPUSD.pro`, `USDJPY.pro`, la requête des 24 heures a retourné **102** bougies M5 clôturées jusqu'au **11/12 à 22:00 UTC**. Les trois derniers ticks étaient entre **21:58:59.68 et 21:58:59.91 UTC**, marqués périmés. Ce constat est cohérent avec le week-end ; il ne valide pas une règle d'horaires ordinaire, une ouverture le dimanche, les micro-pauses, ni un calendrier annuel. Il ne permet pas non plus de conclure à une panne IPC : les requêtes au pont ont réussi.
+
+Les fiches publiques OANDA TMS Europe de [EURUSD.pro](https://www.oanda.com/eu-en/trading/forex/eurusd), [GBPUSD.pro](https://www.oanda.com/eu-en/trading/forex/gbpusd) et [USDJPY.pro](https://www.oanda.com/eu-en/trading/forex/usdjpy), consultées le 12/12/2026, affichent toutes le même horaire ordinaire : lun.–jeu. 00:00–22:59 et 23:05–24:00, ven. 00:00–22:59, dim. 23:05–24:00. La [spécification CFD](https://www.oanda.com/eu-en/document/50) est aussi publiée. L'[annonce Europe 2026/2027](https://www.oanda.com/eu-en/news/trading-hours-during-the-holiday-season-2026/2027) prévoit pour le FX une fin à 22:59 les 24 et 31 décembre, et une fermeture totale les 25 décembre et 1er janvier. Ces horaires publics ne prouvent pas le fuseau d'affichage, leur application au serveur **démo** ou l'absence d'autres exceptions. Ne pas les remplacer par les horaires OANDA BVI ou US.
+
+**Scénario plafond, non attesté :** du 14/12/2026 00:00 au 17/03/2027 00:00, en supposant l'heure de Varsovie, en prenant 23:00 comme première minute exclue après 22:59, et en appliquant uniquement ces exceptions, on compte 93 275 minutes d'ouverture affichée. Cela donne au plus **1 429 blocs consécutifs de 64 minutes entièrement dans une même plage**, avant chauffe, horizon et données manquantes. Le calcul fusionne les plages contiguës à minuit et somme `floor(durée_minutes / 64)` par plage. Il s'agit d'un ordre de grandeur pour le dimensionnement, pas d'un calendrier utilisé en exécution ni d'un calcul de puissance.
+
+**À obtenir avant évaluation R3 :** les sessions par symbole du serveur du compte démo et leur fuseau de référence, les pauses récurrentes, les fériés/réouvertures et maintenances connues dans la fenêtre, idéalement via la fiche instrument MT5/OANDA TMS correspondante. Les normaliser en UTC et les vérifier sur deux vraies séances et une transition DST documentée. Un document public partiel, une multi-session empirique ou une bougie récupérée plus tard ne suffisent pas à qualifier une future fenêtre.
+
+## Recoupement direct, lecture seule — 12 décembre 2026
+
+Le rattachement au démo a été revérifié. Les [preuves existantes de normalisation de l'horloge](../../superpowers/2026-11-26-clock-verification.md) soutiennent `Europe/Warsaw` pour convertir les horodatages natifs du serveur. Ce fuseau de conversion ne veut pas dire que toutes les heures d'ouverture restent fixes à Varsovie. Dans des fenêtres M1 de 90 minutes à partir de 20:55 UTC, les trois symboles ont donné la même première barre disponible :
+
+| Dimanche | Première M1, UTC | Heure Varsovie |
+|---|---:|---:|
+| 18/10/2026 | 21:05 | 23:05 CEST |
+| 25/10/2026 | 21:05 | **22:05 CET** |
+| 01/11/2026 | 22:05 | 23:05 CET |
+| 06/12/2026 | 22:05 | 23:05 CET |
+
+Le 10/12 autour du changement de jour du broker, les trois historiques passent de la barre ouverte à **21:58 UTC** à celle ouverte à **22:05 UTC**. Le 11/12, la dernière M1 dans la fenêtre vérifiée s'ouvre à **21:58 UTC** sur les trois. Ce sont des observations ponctuelles, pas des attestations de début/fin de séance. Par exemple, USDJPY a aussi des minutes sans barre après la reprise du 06/12 : elles ne sont pas des fermetures déduites.
+
+`symbol_info` ne renvoie pas les plages hebdomadaires dans le pont Python utilisé. Pour la preuve restante, relever **cotations** et **trading** séparément sous [MT5 → Observation du marché → Spécification](https://www.metatrader5.com/en/terminal/help/trading/market_watch#specification) sur le compte démo ; rapprocher dates de validité, exceptions OANDA TMS et fuseau de référence. Le changement observé le 25/10 doit être expliqué par les exceptions attestées, avant de calculer des sessions futures. Ne pas appliquer un horaire fixe toute l'année. Aucun fichier `SessionCalendar` n'est publié à partir de ces observations.
+
+Empreintes des réponses publiques consultées le 12/12/2026, pour identifier la version et non pour attester le compte : spécification PDF `sif-tms-13.12.26_0.pdf` (442 727 octets, SHA-256 `38014516afbaeb0311a14fb8ae1ecba96978ae9d4405e083c299264741f1e51f`) ; page HTML des fêtes (SHA-256 de la réponse `e5b4e0b95ea82e53ed7a00c8efcad01ea1b13da4e4061d646119be6d6992295c`, le rendu HTML peut varier sans changement des horaires).
+
+## Vérification avant les fenêtres du 14 et du 15 décembre
+
+À 14:57 UTC le 12/12, la lecture directe du pont confirme le même compte démo épinglé, en lecture seule. Pour chaque symbole, `symbol_info` expose notamment `session_open` et `session_close`, mais **pas** les plages hebdomadaires de cotation et de trading. Ces champs de prix ne sont pas des horaires. Les commandes [MQL5 de cotation](https://www.mql5.com/en/docs/marketinformation/symbolinfosessionquote) et [de trading](https://www.mql5.com/en/docs/marketinformation/symbolinfosessiontrade) sont des appels distincts côté terminal ; le pont Python actuel ne les expose pas. Aucune session de compte n'a été exportée par ces appels. L'interface d'accessibilité du terminal Wine n'a pas exposé la fiche de spécification pour une lecture fiable ; aucune automation par clics n'a été lancée.
+
+**Recoupement du créneau seulement :** lecture de `bars.end, bars.ingested` dans l'archive publique `xasset-poc-2026-12-12.xasset.sqlite3` (SHA-256 `00246be88e76fed8ad6f88f15a7eea5f0fe046244a96967abe14f0f1c05faba7`). Pour chacun des lundis/mardis 16–17, 23–24 et 30 novembre–1er décembre, puis 7–8 décembre, comparaison aux 24 clôtures M5 `08:00 < end ≤ 10:00 UTC`. Les trois symboles ont **24/24** clôtures sur chacune des huit fenêtres (**576** au total), toutes récupérées après le seuil de 45 s. Cela corrobore le choix du créneau, sans attester le calendrier ni mesurer la fiabilité future des réceptions.
+
+Preuve restante : relevé dans **Observation du marché → Spécification** pour `EURUSD.pro`, `GBPUSD.pro`, `USDJPY.pro`, avec les deux tableaux **Cotations** et **Trading**, fuseau ou convention d'heure serveur, date de relevé et exceptions applicables. Ne pas appliquer ces heures à d'autres symboles ou à toutes les dates par défaut. Aucune modification de R3 ni levée du verrou prédictif.

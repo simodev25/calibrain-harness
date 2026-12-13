@@ -1,0 +1,115 @@
+{
+  "run_id": "36e9d92286624dbf887076be307b0134",
+  "protocol": {
+    "budget": 8,
+    "control_policy": [
+      [
+        "eurusd-pro",
+        [
+          [
+            "gbpusd-pro",
+            "USD quote-currency co-movement proxy, not a causal factor"
+          ]
+        ]
+      ],
+      [
+        "gbpusd-pro",
+        [
+          [
+            "eurusd-pro",
+            "USD quote-currency co-movement proxy, not a causal factor"
+          ]
+        ]
+      ],
+      [
+        "gold-cfd",
+        [
+          [
+            "silver-cfd",
+            "precious metals co-movement proxy, with different industrial exposures"
+          ],
+          [
+            "eurusd-pro",
+            "USD exposure proxy, not a direct dollar index"
+          ]
+        ]
+      ],
+      [
+        "silver-cfd",
+        [
+          [
+            "gold-cfd",
+            "precious metals co-movement proxy, not proof of common cause"
+          ],
+          [
+            "eurusd-pro",
+            "USD exposure proxy, not a direct dollar index"
+          ]
+        ]
+      ],
+      [
+        "us100-cfd",
+        [
+          [
+            "us500-cfd",
+            "US equity index co-movement proxy with overlapping constituents"
+          ],
+          [
+            "eurusd-pro",
+            "USD exposure proxy if equity control is a source or unavailable"
+          ]
+        ]
+      ],
+      [
+        "us500-cfd",
+        [
+          [
+            "us100-cfd",
+            "US equity index co-movement proxy with overlapping constituents"
+          ],
+          [
+            "eurusd-pro",
+            "USD exposure proxy if equity control is a source or unavailable"
+          ]
+        ]
+      ]
+    ],
+    "minutes": 60,
+    "seed": 217,
+    "start": 1789948800,
+    "stop": 1797033600,
+    "symbols": [
+      "eurusd-pro",
+      "gbpusd-pro",
+      "gold-cfd",
+      "silver-cfd",
+      "us100-cfd",
+      "us500-cfd"
+    ]
+  },
+  "bar_counts": {
+    "eurusd-pro": 1437,
+    "gbpusd-pro": 1437,
+    "gold-cfd": 1374,
+    "silver-cfd": 1374,
+    "us100-cfd": 1371,
+    "us500-cfd": 1371
+  },
+  "summary": {
+    "active": 0,
+    "attempted": 8,
+    "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+    "rejected": 8
+  },
+  "screen_trials": 120,
+  "data_sha256": "bc9a5beb82a972419d4cf82eefa7b904cf2d33f23ebb2de950ec2b862c10304f",
+  "code_sha256": "d19621f6da79788f252c1803edaecf9ece533d80f2c554bf8c684b444e9e54c5",
+  "verdicts": {
+    "REJECTED": 8
+  },
+  "controls": {
+    "DECLARED": 8
+  },
+  "scored": 4,
+  "llm_calls": 0
+}

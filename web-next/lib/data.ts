@@ -4,11 +4,14 @@ import { api, post, WS_URL } from "./api";
 import { getState, liveScope, pushBar, setState, type Book, type Tick } from "./store";
 import { createRequestGate } from "./latest-request";
 import { handleTradeEntry } from "./trade-sound";
+import { overrideFor, type ModelOverrides } from "./symbol-models";
 
 const overviewRequests = createRequestGate(), decisionRequests = createRequestGate();
 const newsRequests = createRequestGate(() => JSON.stringify([getState().ov?.settings.market_id,getState().ov?.settings.symbols]));
 const monitorRequests = createRequestGate(liveScope), performanceRequests = createRequestGate(liveScope);
 const bookRequests = createRequestGate(() => JSON.stringify([getState().ov?.settings.market_id, getState().symbol]));
+const modelRouteKey = (settings?: { model_id?: string; symbol_models?: ModelOverrides; market_id?: string }) =>
+  JSON.stringify([settings?.market_id, settings?.model_id, Object.entries(settings?.symbol_models ?? {}).sort()]);
 
 export async function requestStopAll() {
   const revision = getState().stopAll.revision + 1;
@@ -20,22 +23,31 @@ export async function requestStopAll() {
   }
 }
 
-export async function loadOverview() {
+export async function loadOverview(opts?: RequestInit) {
   const current = overviewRequests.start();
   const previous = getState().ov?.settings;
-  const ov = await api("/api/overview");
+  const ov = await api("/api/overview", opts);
   if (!current()) return;
   const changed = !!previous && (previous.model_id !== ov.settings.model_id || previous.market_id !== ov.settings.market_id);
+  const modelChanges = new Set<string>((ov.settings.symbols as string[]).filter((symbol) => !!previous &&
+    overrideFor(previous.symbol_models ?? {}, symbol) !== overrideFor(ov.settings.symbol_models ?? {}, symbol)));
   const newsChanged = !!previous && (previous.market_id !== ov.settings.market_id || JSON.stringify(previous.symbols) !== JSON.stringify(ov.settings.symbols));
   if (changed) bookRequests.cancel();
+  if (modelChanges.size) monitorRequests.cancel();
   setState((s) => ({
     ov,
     ...(newsChanged ? {news:{headlines:[],forecasts:[]}} : {}),
     symbol: ov.settings.symbols.includes(s.symbol) ? s.symbol : ov.settings.symbols[0],
     tf: s.ov ? s.tf : String(ov.settings.decision_tf_minutes),
     ...(changed ? { decisions: [], latest: {}, mkt: null, ticks: {}, book: null, mon: null, perf: {} } : {}),
+    ...(!changed && modelChanges.size ? {
+      decisions: s.decisions.filter((d) => !modelChanges.has(d.symbol)),
+      latest: Object.fromEntries(Object.entries(s.latest).filter(([symbol]) => !modelChanges.has(symbol))),
+      mon: s.mon?.rows ? { ...s.mon, rows: s.mon.rows.map((r: any) =>
+        modelChanges.has(r.symbol) ? { ...r, decision: null } : r) } : s.mon,
+    } : {}),
   }));
-  if (changed) await loadDecisions();
+  if (changed || modelChanges.size) await loadDecisions();
   if (newsChanged) await loadNews();
 }
 export async function loadMonitor() {
@@ -53,15 +65,20 @@ export async function loadMarket() {
 }
 export async function loadDecisions() {
   const current = decisionRequests.start();
-  const modelId = getState().ov?.settings.model_id;
-  const marketId = getState().ov?.settings.market_id;
+  const settings = getState().ov?.settings;
+  const route = modelRouteKey(settings);
+  const modelId = settings?.model_id;
+  const marketId = settings?.market_id;
+  const overrides: ModelOverrides = settings?.symbol_models ?? {};
   const q = new URLSearchParams({ limit: "400" });
-  if (modelId) q.set("model_id", modelId);
+  if (Object.keys(overrides).length) q.set("scope", "effective");
+  else if (modelId) q.set("model_id", modelId);
   const rows = await api<any[]>("/api/decisions?" + q);
-  if (!current() || (modelId && modelId !== getState().ov?.settings.model_id) ||
-      marketId !== getState().ov?.settings.market_id) return;
-  const selected = getState().ov?.settings.model_id;
-  const decisions = rows.filter((d) => (!selected || d.model_id === selected) && (!marketId || d.market_id === marketId));
+  if (!current() || route !== modelRouteKey(getState().ov?.settings)) return;
+  const decisions = rows.filter((d) => {
+    const selected = overrideFor(overrides, d.symbol) || modelId;
+    return (!selected || d.model_id === selected) && (!marketId || d.market_id === marketId);
+  });
   const latest: Record<string, any> = {};
   for (const d of decisions) if (!latest[d.symbol] && !d.probe) latest[d.symbol] = d;
   setState({ decisions, latest });

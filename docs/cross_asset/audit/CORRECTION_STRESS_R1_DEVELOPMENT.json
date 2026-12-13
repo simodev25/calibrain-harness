@@ -1,0 +1,245 @@
+{
+  "scope": "SYNTHETIC_R1_ONLY",
+  "stage": "development",
+  "trial_seed": 317021,
+  "replications": 32,
+  "protocol_sha256": "bed2084f8ccc99001a8371afaf494ef8b28fdba0bbadad384d7feb3cf1ecb6fb",
+  "profiles": {
+    "iid": {
+      "xasset-prospective-4": {
+        "counts": {
+          "VALIDATED": 1,
+          "REJECTED": 31,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.03125,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.19994986923739236,
+        "criterion_met": false
+      },
+      "xasset-prospective-5": {
+        "counts": {
+          "VALIDATED": 1,
+          "REJECTED": 31,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.03125,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.19994986923739236,
+        "criterion_met": false
+      }
+    },
+    "seasonal": {
+      "xasset-prospective-4": {
+        "counts": {
+          "VALIDATED": 0,
+          "REJECTED": 32,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.0,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.14309337819352647,
+        "criterion_met": false
+      },
+      "xasset-prospective-5": {
+        "counts": {
+          "VALIDATED": 0,
+          "REJECTED": 32,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.0,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.14309337819352647,
+        "criterion_met": false
+      }
+    },
+    "heteroscedastic": {
+      "xasset-prospective-4": {
+        "counts": {
+          "VALIDATED": 0,
+          "REJECTED": 32,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.0,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.14309337819352647,
+        "criterion_met": false
+      },
+      "xasset-prospective-5": {
+        "counts": {
+          "VALIDATED": 0,
+          "REJECTED": 32,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.0,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.14309337819352647,
+        "criterion_met": false
+      }
+    },
+    "student3": {
+      "xasset-prospective-4": {
+        "counts": {
+          "VALIDATED": 1,
+          "REJECTED": 31,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.03125,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.19994986923739236,
+        "criterion_met": false
+      },
+      "xasset-prospective-5": {
+        "counts": {
+          "VALIDATED": 0,
+          "REJECTED": 32,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.0,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.14309337819352647,
+        "criterion_met": false
+      }
+    },
+    "outliers": {
+      "xasset-prospective-4": {
+        "counts": {
+          "VALIDATED": 2,
+          "REJECTED": 30,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.0625,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.24809296614214532,
+        "criterion_met": false
+      },
+      "xasset-prospective-5": {
+        "counts": {
+          "VALIDATED": 0,
+          "REJECTED": 32,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.0,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.14309337819352647,
+        "criterion_met": false
+      }
+    },
+    "persistent": {
+      "xasset-prospective-4": {
+        "counts": {
+          "VALIDATED": 6,
+          "REJECTED": 9,
+          "INSUFFICIENT_EVIDENCE": 17
+        },
+        "scored_total": 32768,
+        "rate": 0.1875,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.40811962079075964,
+        "criterion_met": false
+      },
+      "xasset-prospective-5": {
+        "counts": {
+          "VALIDATED": 4,
+          "REJECTED": 11,
+          "INSUFFICIENT_EVIDENCE": 17
+        },
+        "scored_total": 32768,
+        "rate": 0.125,
+        "mean_scored": 1024.0,
+        "simultaneous_upper_cp95": 0.3325661668396396,
+        "criterion_met": false
+      }
+    },
+    "missing_sessions": {
+      "xasset-prospective-4": {
+        "counts": {
+          "VALIDATED": 1,
+          "REJECTED": 31,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 28160,
+        "rate": 0.03125,
+        "mean_scored": 880.0,
+        "simultaneous_upper_cp95": 0.19994986923739236,
+        "criterion_met": false
+      },
+      "xasset-prospective-5": {
+        "counts": {
+          "VALIDATED": 1,
+          "REJECTED": 31,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 28160,
+        "rate": 0.03125,
+        "mean_scored": 880.0,
+        "simultaneous_upper_cp95": 0.19994986923739236,
+        "criterion_met": false
+      }
+    },
+    "useful_5_pct": {
+      "xasset-prospective-4": {
+        "counts": {
+          "VALIDATED": 2,
+          "REJECTED": 30,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.0625,
+        "mean_scored": 1024.0,
+        "lower_cp95": 0.011219494363880114,
+        "criterion_met": false
+      },
+      "xasset-prospective-5": {
+        "counts": {
+          "VALIDATED": 0,
+          "REJECTED": 32,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.0,
+        "mean_scored": 1024.0,
+        "lower_cp95": 0.0,
+        "criterion_met": false
+      }
+    },
+    "moderate_15_pct": {
+      "xasset-prospective-4": {
+        "counts": {
+          "VALIDATED": 27,
+          "REJECTED": 5,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.84375,
+        "mean_scored": 1024.0,
+        "lower_cp95": 0.699158305734552,
+        "criterion_met": false
+      },
+      "xasset-prospective-5": {
+        "counts": {
+          "VALIDATED": 15,
+          "REJECTED": 17,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "scored_total": 32768,
+        "rate": 0.46875,
+        "mean_scored": 1024.0,
+        "lower_cp95": 0.3154412661109413,
+        "criterion_met": false
+      }
+    }
+  },
+  "qualified": false,
+  "duration_seconds": 27.428
+}

@@ -1,0 +1,48 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_____________ test_a_second_vault_cannot_reserve_overlapping_bars ______________
+tests/cross_asset/test_independent_audit.py:126: in test_a_second_vault_cannot_reserve_overlapping_bars
+    with pytest.raises(ValueError, match="overlap"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_________ test_research_mode_does_not_load_holdout_for_model_selection _________
+tests/cross_asset/test_independent_audit.py:148: in test_research_mode_does_not_load_holdout_for_model_selection
+    asyncio.run(check())
+/usr/local/Cellar/python@3.12/3.12.11/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/Cellar/python@3.12/3.12.11/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/Cellar/python@3.12/3.12.11/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/cross_asset/test_independent_audit.py:146: in check
+    assert await (await cli.get(BASE+path)).json() == {"items":[], "status":"DEVELOPMENT_ONLY"}
+E   AssertionError: assert {'items': [],..._UNAVAILABLE'} == {'items': [],...LOPMENT_ONLY'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'status': 'REGISTRY_UNAVAILABLE'} != {'status': 'DEVELOPMENT_ONLY'}
+E     Use -v to get more diff
+_____ test_a_model_that_only_beats_the_common_baseline_is_not_a_candidate ______
+tests/cross_asset/test_independent_audit.py:157: in test_a_model_that_only_beats_the_common_baseline_is_not_a_candidate
+    assert "NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES" in _challenge(scores,scores)
+E   AssertionError: assert 'NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES' in []
+E    +  where [] = <function _challenge at 0x10e631620>({'n': 300, 'folds_scored': 5, 'folds': [{'mse_improvement': 0.1}, {'mse_improvement': 0.1}, {'mse_improvement': 0.1}, {'mse_improvement': 0.1}, {'mse_improvement': 0.1}], 'comparison': 'target_and_common', ...}, {'n': 300, 'folds_scored': 5, 'folds': [{'mse_improvement': 0.1}, {'mse_improvement': 0.1}, {'mse_improvement': 0.1}, {'mse_improvement': 0.1}, {'mse_improvement': 0.1}], 'comparison': 'target_and_common', ...})
+____ test_statistical_trial_is_not_resampled_after_adding_an_unused_series _____
+tests/cross_asset/test_independent_audit.py:180: in test_statistical_trial_is_not_resampled_after_adding_an_unused_series
+    assert again["reused_from"]["run"] == first["id"]
+           ^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'reused_from'
+_________________ test_quality_counter_excludes_feature_warmup _________________
+tests/cross_asset/test_independent_audit.py:192: in test_quality_counter_excludes_feature_warmup
+    assert stats["quality"][0]["bars_in_window"] == 80
+E   assert 104 == 80
+=========================== short test summary info ============================
+FAILED tests/cross_asset/test_independent_audit.py::test_a_second_vault_cannot_reserve_overlapping_bars
+FAILED tests/cross_asset/test_independent_audit.py::test_research_mode_does_not_load_holdout_for_model_selection
+FAILED tests/cross_asset/test_independent_audit.py::test_a_model_that_only_beats_the_common_baseline_is_not_a_candidate
+FAILED tests/cross_asset/test_independent_audit.py::test_statistical_trial_is_not_resampled_after_adding_an_unused_series
+FAILED tests/cross_asset/test_independent_audit.py::test_quality_counter_excludes_feature_warmup
+5 failed, 14 deselected in 1.32s

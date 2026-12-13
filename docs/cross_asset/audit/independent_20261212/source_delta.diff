@@ -1,0 +1,770 @@
+--- a/ctb/cross_asset/data.py
++++ b/ctb/cross_asset/data.py
+@@ -116,19 +116,27 @@
+ BAR_COLUMNS = ", ".join(f.name for f in fields(Bar))
+ 
+ 
++def _validate_prices(o, h, l, c):
++    try:
++        valid = all(type(v) in (float, int) and math.isfinite(v) and v > 0 for v in (o, h, l, c))
++    except OverflowError:
++        valid = False
++    if not valid:
++        raise ValueError("Invalid candle prices")
++    if not l <= min(o, c) <= max(o, c) <= h:
++        raise ValueError("Invalid OHLC envelope")
++
++
+ def normalize(raw: dict, *, step: int, ingested: int) -> Bar | None:
+     if not isinstance(raw, dict):
+         raise ValueError("Malformed candle")
+     start, end = raw.get("time"), raw.get("close_time")
+-    if type(start) is not int or type(end) is not int or end - start != step:
++    if type(start) is not int or type(end) is not int or not 0 <= start < end < 2**63 or end - start != step:
+         raise ValueError("Invalid candle interval")
+     if end + DELAY > ingested:
+         return None
+     o, h, l, c = (raw.get(k) for k in ("open", "high", "low", "close"))
+-    if not all(type(v) in (float, int) and math.isfinite(v) and v > 0 for v in (o, h, l, c)):
+-        raise ValueError("Invalid candle prices")
+-    if not l <= min(o, c) <= max(o, c) <= h:
+-        raise ValueError("Invalid OHLC envelope")
++    _validate_prices(o, h, l, c)
+     def count(k):
+         value = raw.get(k)
+         return value if type(value) is int and 0 <= value < 2**63 else None
+@@ -156,6 +164,8 @@
+             db.close()
+ 
+     def ingest(self, market: str, inst: Instrument, minutes: int, bars: list[Bar]) -> int:
++        if type(minutes) is not int or minutes not in FRAMES:
++            raise ValueError("Invalid stored candle timeframe")
+         meta = canonical(asdict(inst)).decode()
+         with self.connect() as db:
+             db.execute("BEGIN IMMEDIATE")
+@@ -176,6 +186,11 @@
+                                  (*key, bar.start)).fetchone()
+                 values = tuple(asdict(bar).values())
+                 if row is None:
++                    if (not all(type(t) is int for t in (bar.start, bar.end, bar.available, bar.ingested)) or
++                            not 0 <= bar.start < bar.end < bar.available <= bar.ingested < 2**63 or
++                            bar.end - bar.start != minutes*60 or bar.available != bar.end+DELAY):
++                        raise ValueError("Invalid stored candle availability or interval")
++                    _validate_prices(bar.open, bar.high, bar.low, bar.close)
+                     db.execute("INSERT INTO bars VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (*key, *values))
+                     inserted += 1
+                 elif row[:3] + row[4:] != values[:3] + values[4:]:
+--- a/ctb/cross_asset/demo_pilot.py
++++ b/ctb/cross_asset/demo_pilot.py
+@@ -110,8 +110,10 @@
+             result["signal_status"] = "DATA_STALE"
+         return result
+ 
+-    async def _disconnect(self, status):
++    async def _disconnect(self, status, *, reason=None):
+         self.market, self.collection, self.quote_probe = None, {"status": status}, {}
++        if reason:
++            self.collection["reason"] = reason
+         client, self._source = self._source, None
+         if client:
+             await client.stop()
+@@ -170,7 +172,8 @@
+                 self.identity_blocked = True
+                 await self._disconnect("ACCOUNT_BLOCKED")
+             except TimeoutError:
+-                await self._disconnect("SOURCE_UNAVAILABLE")
++                await self._disconnect("SOURCE_UNAVAILABLE", reason="QUOTE_PROBE_TIMEOUT")
++                self.next_collect = int(time.time()) + 15
+             except (OSError, ValueError, RuntimeError, TypeError, KeyError):
+                 self.quote_probe = {}
+ 
+--- a/ctb/cross_asset/monitoring.py
++++ b/ctb/cross_asset/monitoring.py
+@@ -82,8 +82,8 @@
+     for a, b in combinations(sorted(panel), 2):
+         left, right = panel[a], panel[b]
+         paired = [(t, f.ret, right[t].ret) for t, f in left.items() if t in right and f.ret is not None
+-                  and right[t].ret is not None and max(f.bar.available, right[t].bar.available,
+-                                                      f.bar.ingested, right[t].bar.ingested) <= now]
++                  and right[t].ret is not None and f.ret_ready is not None and right[t].ret_ready is not None
++                  and max(f.ret_ready, right[t].ret_ready) <= now]
+         if not paired or now - paired[-1][0] > step + 30:
+             continue
+         end = paired[-1][0]
+--- a/ctb/cross_asset/quant.py
++++ b/ctb/cross_asset/quant.py
+@@ -75,6 +75,23 @@
+             raise ValueError("Invalid feature comparison")
+ 
+ 
++def _canonical_conditions(conditions):
++    bounds = defaultdict(dict)
++    for c in conditions:
++        lower = c.operator.startswith(">")
++        group = bounds[c.symbol, c.feature]
++        old = group.get(lower)
++        if old is None or ((c.value if lower else -c.value), len(c.operator) == 1) > (
++                (old.value if lower else -old.value), len(old.operator) == 1):
++            group[lower] = c
++    for group in bounds.values():
++        lower, upper = group.get(True), group.get(False)
++        if lower and upper and (lower.value > upper.value or lower.value == upper.value and (
++                lower.operator == ">" or upper.operator == "<")):
++            raise ValueError("Contradictory XASSET rule conditions")
++    return tuple(sorted(c for group in bounds.values() for c in group.values()))
++
++
+ @dataclass(frozen=True)
+ class Rule:
+     sources: tuple[str, ...]
+@@ -98,6 +115,7 @@
+                 or not isinstance(self.conditions, tuple) or len(self.conditions) > 3
+                 or any(not isinstance(c, Condition) or c.symbol not in self.sources for c in self.conditions)):
+             raise ValueError("Invalid XASSET rule")
++        object.__setattr__(self, "conditions", _canonical_conditions(self.conditions))
+ 
+     @classmethod
+     def parse(cls, raw: dict, universe: set[str]) -> Rule:
+@@ -234,15 +252,18 @@
+     return ranks
+ 
+ 
+-def simultaneous(panel, *, method: str = "pearson", since: int = 0, until: int = 2**63 - 1) -> list[dict]:
++def simultaneous(panel, *, method: str = "pearson", since: int = 0, until: int = 2**63 - 1,
++                 observed: bool = False) -> list[dict]:
+     if method not in ("pearson", "spearman"):
+         raise ValueError("Unknown correlation method")
+     keys = sorted(panel)
++    keyed = {s: {t: f.ret for t, f in panel[s].items() if since <= t <= until and f.ret is not None
++                 and (ready := f.ret_ready if observed else f.bar.available) is not None and ready <= until}
++             for s in keys}
+     result = []
+     for a in keys:
+         for b in keys:
+-            valid = [(f.ret, panel[b][t].ret) for t, f in panel[a].items()
+-                     if since <= t <= until and f.ret is not None and t in panel[b] and panel[b][t].ret is not None]
++            valid = [(x, keyed[b][t]) for t, x in keyed[a].items() if t in keyed[b]]
+             x, y = map(list, zip(*valid)) if valid else ([], [])
+             result.append({"source": a, "target": b, "n": len(x), "method": method,
+                            "correlation": correlation(_rank(x), _rank(y)) if method == "spearman" else correlation(x, y)})
+--- a/ctb/cross_asset/replay.py
++++ b/ctb/cross_asset/replay.py
+@@ -29,7 +29,8 @@
+ PROMPT = (
+     "Explique en français en 1 à 3 phrases les observations XASSET déjà calculées à cet instant du replay. "
+     "Contexte: archives, jamais du direct. Les faits fournis sont les seules données; ne complète pas les "
+-    "prix, la cause, la suite ou le sens du marché. Distingue mouvement inhabituel, absence de choc et "
++    "prix, la cause, la suite ou le sens du marché. Explique d'abord le constat pour le symbole sélectionné. "
++    "Il n'existe pas de note de qualification d'un actif. Distingue mouvement inhabituel, absence de choc et "
+     "données insuffisantes. Un choc ou des mouvements simultanés ne sont pas des prévisions. Aucun ordre, "
+     "conseil, objectif, probabilité, règle, ni affirmation de validation. Réponds en JSON: "
+     '{"explanation":"texte en français"}.'
+@@ -89,8 +90,9 @@
+ 
+ 
+ def explanation_context(snapshot):
++    selected = next(f["symbol"] for f in snapshot["facts"] if f["id"] == snapshot["symbol"])
+     return {"mode": "archive_replay_observation_only", "minutes": snapshot["minutes"],
+-            "selected": snapshot["symbol"], "qualification": snapshot["policy"], "observations": [
++            "selected": selected, "shock_threshold_abs": RETURN_SHOCK_Z, "observations": [
+                 {"symbol": f["symbol"], "status": f["status"],
+                  "change_pct": round(f["change_pct"], 5) if f["change_pct"] is not None else None,
+                  "score": round(f["score"], 3) if f["score"] is not None else None}
+--- a/ctb/cross_asset/research.py
++++ b/ctb/cross_asset/research.py
+@@ -423,6 +423,11 @@
+         reasons.append("MISSING_COMMON_FACTOR_BASELINE")
+     if not ci or ci[0] <= 0 or skill is None or skill <= POLICY["min_skill"]:
+         reasons.append("NO_ROBUST_INCREMENTAL_SKILL")
++    if any(part.get("mse_full") is not None and any(
++        part[key] is not None and part["mse_full"] >= part[key]
++        for key in ("mse_historical", "mse_target_only")
++    ) for part in (evidence, rolling)):
++        reasons.append("NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES")
+     if (rolling["folds_scored"] < POLICY["min_folds"] or (rolling.get("mse_skill") or 0) <= 0 or
+              any(sum(f["mse_improvement"] > 0 for f in part.get("folds", ())) < POLICY["min_folds"]
+                  for part in (evidence, rolling))):
+@@ -472,16 +477,19 @@
+                     "reason": "INDEPENDENT_HOLDOUT_REQUIRED" if attempts else "INSUFFICIENT_COVERAGE", "active": 0})
+                 return
+             plan = pending[0]
+-            trial = _digest({"market":p.market,"timeframe":p.minutes,"period":[p.start,p.stop],"data":digest,
+-                             "code":state["manifest"]["code_sha256"],"rule":plan["signature"],
+-                             "controls":plan["controls"],"policy":plan["policy"]})
+-            if self.journal.trial(trial):
+-                self.journal.record(run,worker,plan["signature"],None,"REJECTED",trial=trial)
+-                return
+             if not self._cached or self._cached[0] != (digest, p.minutes):
+                 self._cached = (digest, p.minutes), features(filtered, p.minutes)
+             rule = Rule.parse(plan["rule"], set(p.symbols))
+             rows = rows_for(self._cached[1], rule, controls=tuple(plan["controls"]))
++            # The manifest still fingerprints the full input snapshot. An experiment
++            # is identified by its aligned statistical sample, not unused bars.
++            trial = _digest({"market":p.market,"timeframe":p.minutes,"period":[p.start,p.stop],
++                              "sample":[asdict(row) for row in rows if row.active],
++                              "code":state["manifest"]["code_sha256"],"rule":plan["signature"],
++                              "controls":plan["controls"],"policy":plan["policy"]})
++            if self.journal.trial(trial):
++                self.journal.record(run,worker,plan["signature"],None,"REJECTED",trial=trial)
++                return
+             # Repeating a run with a different campaign seed must not resample an
+             # identical statistical hypothesis until a favorable CI appears.
+             args = {"start": p.start, "stop": p.stop, "step": p.minutes * 60, "seed":int(trial[:8],16)}
+--- a/ctb/cross_asset/runtime.py
++++ b/ctb/cross_asset/runtime.py
+@@ -93,6 +93,7 @@
+     step = minutes * 60
+     store = journal.store
+     since = max(0, now - (window + 25) * step)
++    window_start = now - window * step
+     series = {i.instrument_id: store.bars(market, i.instrument_id, minutes, since, now,
+                                          limit=window + 25, observed=True, public=True) for i in universe}
+     panel = features(series, minutes)
+@@ -104,7 +105,8 @@
+         last_end = latest.end if latest else None
+         age = now - last_end if latest else None
+         current = bool(latest and age <= step + 30)
+-        gaps = sum((b.start - a.end) // step for a, b in zip(candles, candles[1:]) if b.start > a.end)
++        counted = [b for b in candles if b.end > window_start]
++        gaps = sum((b.start - a.end) // step for a, b in zip(counted, counted[1:]) if b.start > a.end)
+         recent = []
+         for item in reversed(candles):
+             if recent and recent[-1].start != item.end:
+@@ -118,8 +120,8 @@
+         rank = (sum(x < vols[-1] for x in vols[:-1])+.5 * sum(x == vols[-1] for x in vols[:-1])) / (
+             len(vols)-1) if len(vols) >= 16 else None
+         regime = classify_regime(rank, close)
+-        quality.append({**asdict(inst), "minutes": minutes, "bars_in_window": len(candles),
+-                        "timely_bars_in_window": sum(b.ingested <= b.end + MAX_INGEST_LAG_S for b in candles),
++        quality.append({**asdict(inst), "minutes": minutes, "bars_in_window": len(counted),
++                         "timely_bars_in_window": sum(b.ingested <= b.end + MAX_INGEST_LAG_S for b in counted),
+                         "unobserved_intervals": gaps, "latest_close_epoch": last_end, "age_s": age,
+                         "latest_ingest_epoch": latest.ingested if latest else None,
+                         "state": "CURRENT" if current else "STALE" if latest else "UNAVAILABLE",
+@@ -132,7 +134,7 @@
+                                "symbol": symbol, "type": "return_shock", "bar_end": last_end,
+                                "observed_at": now, "return": f.ret, "robust_z": f.return_zscore})
+     result = {"quality": quality, "events": events, "minutes": minutes, "method": method,
+-              "correlations": simultaneous(panel, method=method, since=now - window * step, until=now)}
++              "correlations": simultaneous(panel, method=method, since=window_start+1, until=now, observed=True)}
+     if include_timing:
+         # Reuse the same as-of panel, but keep the timing endpoint's bounded
+         # lookback and its exclusion of first-bar returns without a predecessor.
+@@ -440,7 +442,7 @@
+                 "signal_status": "SCHEDULER_STOPPED" if stopped else status}
+ 
+     def relationships(self):
+-        if not (self.vault and self.market):
++        if self.mode != "SHADOW" or not (self.vault and self.market):
+             return []
+         market = self.market
+         entries = registered(self.vault, market, now=int(time.time()))
+@@ -520,6 +522,8 @@
+         if kind in ("relationships", "graph"):
+             if not rt.vault:
+                 return reply({"items": [], "status": "REGISTRY_NOT_CONFIGURED"})
++            if rt.mode != "SHADOW":
++                return reply({"items": [], "status": "DEVELOPMENT_ONLY"})
+             try:
+                 registry = await asyncio.to_thread(rt.relationships)
+             except (OSError, sqlite3.Error, ValueError):
+--- a/ctb/cross_asset/shadow.py
++++ b/ctb/cross_asset/shadow.py
+@@ -12,7 +12,7 @@
+ from .quant import FEATURES, OPS, Rule, Sample, _forecast, features
+ from .research import Protocol
+ from .sessions import SessionCalendar
+-from .validation import MAX_INGEST_LAG_S, bind_holdout, registered
++from .validation import MAX_INGEST_LAG_S, bind_holdout, input_warmups, registered
+ 
+ QUOTE_MAX_AGE = 20
+ DRIFT_WINDOWS = 30
+@@ -169,7 +169,10 @@
+                 continue
+             entry = stamp + rule.lag_bars * step
+             exit_ = entry + rule.horizon_bars * step
+-            if calendar and not calendar.contains(rule.target, stamp-2*step, exit_, step=step):
++            if calendar and (not calendar.contains(rule.target, stamp-2*step, exit_, step=step) or any(
++                not calendar.contains(name, stamp-warmup*step, stamp, step=step)
++                for name, warmup in input_warmups(rule, spec.controls).items()
++            )):
+                 schedule_blocked = True
+                 continue
+             row = Sample(now, entry, exit_ + MAX_INGEST_LAG_S, data[rule.target].ret,
+--- a/ctb/cross_asset/validation.py
++++ b/ctb/cross_asset/validation.py
+@@ -53,22 +53,41 @@
+ 
+ def _verdict(check: EvidenceCheck, adjusted: float, p_holm: float) -> str:
+     skill, ci = check.skill, check.improvement_ci95
+-    if (type(check.n) is not int or type(check.blocks) is not int or check.n < 0 or check.blocks < 0 or
+-            type(adjusted) not in (int, float) or not 0 <= adjusted <= 1):
++    if (type(check.n) is not int or type(check.blocks) is not int or not 0 <= check.blocks <= check.n or
++            any(type(p) not in (float, int) or not 0 <= p <= 1 for p in (check.p, adjusted, p_holm))):
+         raise ValueError("Invalid validation report metrics")
++    if check.stability is not None:
++        if (set(check.stability) != {"q1", "q2", "q3", "q4"} or any(
++            type(x["blocks"]) is not int or type(x["positive_blocks"]) is not int or
++            not 0 <= x["positive_blocks"] <= x["blocks"] <= check.n or
++            not _finite_metric(x["improvement_above_minimum"]) for x in check.stability.values()
++        )):
++            raise ValueError("Invalid validation stability evidence")
++    refs = check.reference_mse
++    if refs is not None:
++        if (not {"full", "common"} <= set(refs) or any(not _finite_metric(v) or v < 0 for v in refs.values()) or
++                skill is not None and (refs["common"] <= 0 or not _finite_metric(skill) or not math.isclose(
++                    skill, 1 - refs["full"]/refs["common"], rel_tol=1e-10, abs_tol=1e-12))):
++            raise ValueError("Inconsistent validation squared losses")
+     coverage = check.coverage
+     if (skill is None or (coverage is not None and _unbounded_attrition(coverage)) or
+             (check.stability is not None and any(x["blocks"]==0 for x in check.stability.values()))):
+         return "INSUFFICIENT_EVIDENCE"
+-    if (type(skill) not in (int, float) or not math.isfinite(skill) or not isinstance(ci, list) or len(ci) != 2 or
+-            not all(type(v) in (float, int) and math.isfinite(v) for v in ci) or ci[0] > ci[1]):
++    if (not _finite_metric(skill) or skill > 1 or not isinstance(ci, list) or len(ci) != 2 or
++            not all(_finite_metric(v) for v in ci) or ci[0] > ci[1]):
+         raise ValueError("Invalid validation report skill")
+-    refs = check.reference_mse
+     comparison_ok = not refs or refs["full"] < min(v for name, v in refs.items() if name != "full")
+     stable = check.stability is None or all(x["improvement_above_minimum"] > 0 and x["positive_blocks"]*2 > x["blocks"]
+                                             for x in check.stability.values())
+     return ("VALIDATED" if stable and comparison_ok and check.n >= POLICY["min_scored"] and check.blocks >= MIN_PROSPECTIVE_BLOCKS
+-            and skill > POLICY["min_skill"] and ci[0] > 0 and adjusted <= .05 and p_holm <= .05 else "REJECTED")
++             and skill > POLICY["min_skill"] and ci[0] > 0 and adjusted <= .05 and p_holm <= .05 else "REJECTED")
++
++
++def _finite_metric(value):
++    try:
++        return type(value) in (int, float) and math.isfinite(value)
++    except OverflowError:
++        return False
+ 
+ 
+ def _coverage_blocked(coverage):
+@@ -358,14 +377,18 @@
+     return fingerprint("validation", "quant", "research", "data", "sessions")
+ 
+ 
+-def _planned_closes(calendar, rule, controls, start, stop):
+-    step = rule.minutes*60
+-    # A slow feature must be warmed on its own instrument, and every input
+-    # needs its closes after the cohort boundary (the panel is cut there).
++def input_warmups(rule, controls):
+     warmups = {name:2 for name in (*rule.sources, *controls)}
+     for condition in rule.conditions:
+         warmups[condition.symbol] = max(warmups[condition.symbol],
+                                         {"return":2,"acceleration":3,"return_zscore":26}[condition.feature])
++    return warmups
++
++
++def _planned_closes(calendar, rule, controls, start, stop):
++    step = rule.minutes*60
++    # A slow feature needs its own full history inside both the session and cohort.
++    warmups = input_warmups(rule, controls)
+     closes = calendar.decision_closes(rule.target,step,rule.lag_bars+rule.horizon_bars,start,stop)
+     return tuple(t for t in closes if t-2*step>=start and all(
+         t-warmup*step>=start and calendar.contains(name,t-warmup*step,t,step=step)
+@@ -428,6 +451,14 @@
+             reserved = int(time.time()) if now is None else now
+             if seal and reserved >= begin:
+                 raise ValueError("Blackout must be bound before the prospective window")
++            if seal:
++                existing = conn.execute("SELECT market,begins,ends FROM research_seal_bindings WHERE seal=?",
++                                        (seal,)).fetchone()
++                if existing == (market, begin, end):
++                    return
++                if existing or conn.execute("SELECT 1 FROM research_embargo WHERE market=? AND begins<? AND ends>?",
++                                            (market, end, begin)).fetchone():
++                    raise ValueError("Prospective reservation overlaps an existing evidence blackout")
+             for (document,) in conn.execute("SELECT protocol FROM research_runs"):
+                 p = Protocol(**json.loads(document))
+                 if market == p.market and p.start < end and begin < p.stop:
+--- /dev/null
++++ b/tests/cross_asset/test_independent_audit.py
+@@ -0,0 +1,194 @@
++"""Counterexamples from the independent XASSET audit, not market qualification."""
++import asyncio
++from dataclasses import replace
++import random
++
++import pytest
++
++from ctb.cross_asset.data import DEFAULT_INSTRUMENTS, MarketData, normalize
++from ctb.cross_asset.monitoring import correlation_breaks
++from ctb.cross_asset.quant import Condition, Rule, features, simultaneous
++from ctb.cross_asset.replay import explanation_context
++from ctb.cross_asset.sessions import SessionCalendar
++from ctb.cross_asset.shadow import ShadowRunner
++from ctb.cross_asset.validation import EvidenceCheck, _planned_closes, _verdict, embargo_window
++from test_quant import bars
++from test_shadow import fixture
++
++
++def test_typed_import_does_not_expose_a_future_close(tmp_path):
++    store = MarketData(tmp_path / "market.sqlite3")
++    inst = DEFAULT_INSTRUMENTS[0]
++    first, future = bars([.01, -.02])
++    with pytest.raises(ValueError):
++        store.ingest("fixture", inst, 5, [first, replace(future, available=305, ingested=306)])
++    assert not store.bars("fixture", inst.instrument_id, 5, 0, 306, observed=True)
++
++
++def test_huge_broker_price_is_a_bad_row_not_an_uncaught_overflow():
++    with pytest.raises(ValueError):
++        normalize(dict(time=0, close_time=300, open=1., high=10**400, low=1., close=1.),
++                  step=300, ingested=310)
++
++
++def test_correlation_cutoff_is_not_permission_to_use_an_unpublished_close():
++    raw = bars([.001, -.003] * 16)
++    panel = features({"aa": raw, "bb": raw}, 5)
++    assert simultaneous(panel, until=9600)[1]["n"] == 30
++    assert simultaneous(panel, until=9605)[1]["n"] == 31
++
++
++def test_breaks_respect_receipt_of_the_predecessor_used_for_a_return():
++    rng = random.Random(724)
++    x = [rng.gauss(0, .001) for _ in range(610)]
++    y = x[:-192] + [-v for v in x[-192:]]
++    a, b = bars(x), bars(y)
++    now = a[-1].end + 15
++    a[-2] = replace(a[-2], ingested=now + 1)
++    panel = features({"aa": a, "bb": b}, 5)
++    assert not correlation_breaks(panel, 5, now=now)
++    assert len(correlation_breaks(panel, 5, now=now + 1)) == 1
++
++
++@pytest.mark.parametrize("closed", ["aa", "cc"])
++def test_shadow_uses_the_same_session_constraints_as_validation(tmp_path, closed):
++    store, _, spec = fixture(tmp_path)
++    cal = SessionCalendar("fixture", {k: ((0, 8700 if k == closed else 12000),) for k in ("aa","bb","cc")})
++    assert 9000 not in _planned_closes(cal, spec.rule, spec.controls, 0, 12000)
++    runner = ShadowRunner(store)
++    assert runner.tick("market", 5, [spec], {"bb": 9013}, now=9015, calendar=cal,
++                       require_calendar=True) == "MARKET_SCHEDULE_BLOCKED"
++    assert runner.predictions("market") == []
++
++
++def test_rule_refuses_empty_intersection_and_keeps_a_singleton():
++    lower = Condition("aa", "return", ">=", 0)
++    upper = Condition("aa", "return", "<", 0)
++    with pytest.raises(ValueError):
++        Rule(("aa",), "bb", 5, 1, 1, (lower, upper))
++    assert Rule(("aa",), "bb", 5, 1, 1, (lower, replace(upper, operator="<=")))
++
++
++def test_redundant_bounds_cannot_create_new_trials():
++    looser = Condition("aa", "return", ">=", .01)
++    strict = Condition("aa", "return", ">", .01)
++    assert Rule(("aa",), "bb", 5, 1, 1, (looser, strict)).signature == Rule(
++        ("aa",), "bb", 5, 1, 1, (strict,)).signature
++
++
++def test_model_input_cannot_confuse_policy_qualification_with_selected_asset():
++    fact = {"symbol":"GOLD.pro", "id":"gold-cfd", "status":"OBSERVED", "change_pct":.04879, "score":.705}
++    context = explanation_context({"minutes":5, "symbol":"gold-cfd", "facts":[fact], "policy":"NOT_QUALIFIED"})
++    assert context["selected"] == "GOLD.pro"
++    assert "qualification" not in context and "NOT_QUALIFIED" not in str(context)
++    assert context["shock_threshold_abs"] == 3.5
++
++
++@pytest.mark.parametrize("changes", [
++    dict(skill=1.2), dict(blocks=601),
++    dict(reference_mse={"full":.99, "common":1., "target":1.1, "historical":1.2}),
++    dict(stability={"q1":{"improvement_above_minimum":1., "blocks":30, "positive_blocks":31}}),
++])
++def test_incoherent_statistics_cannot_validate(changes):
++    check = EvidenceCheck("synthetic", 600, .2, [.001,.002], .01, 30)
++    with pytest.raises(ValueError):
++        _verdict(replace(check, **changes), .01, .01)
++
++
++def test_probe_timeout_records_reason_and_recovers_before_next_m5(tmp_path, monkeypatch):
++    from ctb.cross_asset.demo_pilot import DemoPilot
++    from ctb.cross_asset.research import Journal
++
++    class DroppedBridge:
++        connected = True
++
++        async def call(self, name):
++            raise TimeoutError("do not expose transport details")
++
++        async def stop(self):
++            self.connected = False
++
++    pilot = DemoPilot(None, Journal(tmp_path / "pilot.sqlite3"), expected_market="fixture")
++    pilot._source, pilot.market, pilot.next_collect = DroppedBridge(), "fixture", 1300
++    monkeypatch.setattr("ctb.cross_asset.demo_pilot.time.time", lambda: 1000)
++    asyncio.run(pilot._probe_quotes())
++    assert pilot._source is None and pilot.market is None
++    assert 1000 < pilot.next_collect <= 1030
++    assert pilot.collection == {"status":"SOURCE_UNAVAILABLE", "reason":"QUOTE_PROBE_TIMEOUT"}
++
++
++def test_a_second_vault_cannot_reserve_overlapping_bars(tmp_path):
++    from ctb.cross_asset.research import Journal
++
++    journal = Journal(tmp_path / "paired.sqlite3")
++    embargo_window(journal.path, "fixture", 2000, 3000, seal="first", now=1000)
++    embargo_window(journal.path, "fixture", 2000, 3000, seal="first", now=1100)
++    with pytest.raises(ValueError, match="overlap"):
++        embargo_window(journal.path, "fixture", 2000, 2700, seal="second", now=1200)
++    with journal.store.connect() as db:
++        assert db.execute("SELECT seal,reserved FROM research_seal_bindings").fetchall() == [("first", 1000)]
++
++
++def test_research_mode_does_not_load_holdout_for_model_selection(tmp_path):
++    from ctb.cross_asset.research import Journal
++    from ctb.cross_asset.runtime import Runtime, register_routes, BASE
++    from aiohttp import web
++    from aiohttp.test_utils import TestClient, TestServer
++
++    rt = Runtime(Journal(tmp_path / "research.sqlite3"), (), mode="RESEARCH", vault=tmp_path / "not-readable.sqlite3")
++    rt.market = "fixture"
++
++    async def check():
++        app = web.Application()
++        register_routes(app, lambda: rt)
++        async with TestClient(TestServer(app)) as cli:
++            for path in ("/relationships", "/graph"):
++                assert await (await cli.get(BASE+path)).json() == {"items":[], "status":"DEVELOPMENT_ONLY"}
++
++    asyncio.run(check())
++
++
++def test_a_model_that_only_beats_the_common_baseline_is_not_a_candidate():
++    from ctb.cross_asset.research import _challenge
++
++    scores = dict(n=300, folds_scored=5, folds=[{"mse_improvement":.1}]*5,
++                  comparison="target_and_common", mse_skill=.2, improvement_ci95=[.1,.2],
++                  mse_common=2., mse_full=1.6, mse_target_only=1., mse_historical=3.)
++    assert "NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES" in _challenge(scores,scores)
++    assert not _challenge({**scores,"mse_target_only":1.8},{**scores,"mse_target_only":1.8})
++
++
++def test_statistical_trial_is_not_resampled_after_adding_an_unused_series(tmp_path):
++    from ctb.cross_asset.research import Agent, Journal, Protocol
++
++    rng = random.Random(17)
++    x = [rng.gauss(0,.004) for _ in range(1400)]
++    sample = {"aa":bars(x),"bb":bars([0.,0.]+x[:-2]),"cc":bars([rng.gauss(0,.002) for _ in x])}
++    journal = Journal(tmp_path / "provenance.sqlite3")
++    protocol = Protocol("fixture", 5, 0, 420006, tuple(sample), budget=1)
++
++    def mission(key, data):
++        run = journal.start(key, replace(protocol, symbols=tuple(data)))
++        for _ in range(3):
++            Agent(journal).advance(run, data)
++        return journal.run(run), journal.experiments(run)[0]
++
++    first, original = mission("original",sample)
++    second, again = mission("larger",{**sample,"zz":bars([.001,-.002])})
++    assert first["manifest"]["data_sha256"] != second["manifest"]["data_sha256"]
++    assert again["signature"] == original["signature"]
++    assert again["reused_from"]["run"] == first["id"]
++
++
++def test_quality_counter_excludes_feature_warmup(tmp_path):
++    from ctb.cross_asset.research import Journal
++    from ctb.cross_asset.runtime import observation
++
++    inst = DEFAULT_INSTRUMENTS[0]
++    j = Journal(tmp_path / "window.sqlite3")
++    seq = bars([.001,-.002] * 90)
++    j.store.ingest("fixture", inst, 5, seq)
++    stats = observation(j, "fixture", (inst,), 5, seq[-1].ingested, window=80)
++    assert stats["quality"][0]["bars_in_window"] == 80
++    assert stats["quality"][0]["timely_bars_in_window"] == 80
++    assert stats["correlations"][0]["n"] == 80
+--- a/tests/cross_asset/test_qualification.py
++++ b/tests/cross_asset/test_qualification.py
+@@ -10,7 +10,7 @@
+ 
+ def calendar(*rows):
+     return SessionCalendar.parse({"version":1,"basis":"UTC","provenance":"fixture exchange schedule",
+-                                  "instruments":{"bb":[list(row) for row in rows]}})
++                                  "instruments":{s:[list(row) for row in rows] for s in ("aa", "bb", "cc")}})
+ 
+ 
+ def test_calendar_is_exactly_utc_and_cannot_join_across_a_break():
+@@ -176,7 +176,7 @@
+     rule=Rule(("aa",),"bb",5,1,1)
+     seal=vault.seal("demo","run",now-2000,now-1000,[{"signature":rule.signature,"rule":rule.document()}],now=now-3000)
+     vault.evaluate(seal,lambda *_:[EvidenceCheck(rule.signature,700,.1,[.001,.002],.01,40)],now=now-900)
+-    rt=Runtime(store,(),vault=vault.path)
++    rt=Runtime(store,(),vault=vault.path,mode="SHADOW")
+     rt.market="demo"
+     assert rt.relationships()[0]["state"]=="VALIDATED"
+     with store.store.connect() as db:
+--- a/web-next/components/XAsset.tsx
++++ b/web-next/components/XAsset.tsx
+@@ -140,9 +140,14 @@
+   </div>;
+ }
+ 
+-export function ShadowPanel({ predictions, performance, status, names = {} }:
+-  { predictions: Prediction[]; performance: ShadowPerformance[]; status: string; names?: Record<string, string> }) {
++export function ShadowPanel({ predictions, performance, status, names = {}, predictionState, performanceState }:
++  { predictions: Prediction[]; performance: ShadowPerformance[]; status: string; names?: Record<string, string>;
++    predictionState?: string; performanceState?: string }) {
+   const pct = (value: number | null) => value == null ? "—" : `${signed(value * 100, 3)}%`;
++  const empty = (state: string | undefined, noun: string, fallback: string) =>
++    state === "UNAVAILABLE" ? `${noun} unavailable.` : state === "NOT_QUALIFIED" ?
++      "Market forecasting policy is not qualified." : state === "DATA_STALE" ?
++        `${noun} cannot be confirmed with stale or missing data.` : fallback;
+   return <section className="pnl xasset-panel">
+     <h2>Shadow forecasts <span className="xasset-tag">{status}</span></h2>
+     <p className="muted">A log-return forecast is not a probability, an executable price or a trade.</p>
+@@ -154,18 +159,19 @@
+             {p.empirical_return_interval.map(pct).join(" to ")}
+           </div>}</td>
+         <td>{pct(p.baseline_return)}</td><td>{pct(p.actual_return)}</td><td>{p.status}</td></tr>)}</tbody>
+-    </table></div> : <p>No shadow forecast recorded.</p>}
++    </table></div> : <p>{empty(predictionState, "Forecast history", "No shadow forecast recorded for this selection.")}</p>}
+     <h3>Measured shadow performance</h3>
+     {performance.length ? <div className="xasset-scroll"><table className="t">
+       <thead><tr>{["Target", "Issued", "Scored", "Missing", "MSE skill vs. frozen baseline", "Drift"].map(t => <th key={t}>{t}</th>)}</tr></thead>
+       <tbody>{performance.map(p => <tr key={`${p.rule}/${p.evidence}`}><td>{names[p.target] || p.target} · v{p.version}</td>
+         <td>{p.issued}</td><td>{p.scored}</td><td>{p.missing}</td><td>{pct(p.mse_skill)}</td>
+         <td>{p.degraded ? "Suspended" : "No suspension"}</td></tr>)}</tbody>
+-    </table></div> : <p className="muted">No evaluation results.</p>}
++    </table></div> : <p className="muted">{empty(performanceState, "Evaluation history", "No evaluation results for this selection.")}</p>}
+   </section>;
+ }
+ 
+-export function BreakPanel({ events, names = {} }: { events: Break[]; names?: Record<string, string> }) {
++export function BreakPanel({ events, names = {}, unavailable = false }:
++  { events: Break[]; names?: Record<string, string>; unavailable?: boolean }) {
+   return <section className="pnl xasset-panel">
+     <h2>Correlation breaks</h2>
+     <p className="muted">Exploratory changes in simultaneous correlation, not predictive. Intervals are not adjusted for multiple comparisons.</p>
+@@ -175,7 +181,8 @@
+         <td>{names[e.source] ?? e.source} / {names[e.target] ?? e.target}</td><td>{frame(e.minutes)}</td>
+         <td>{signed(e.reference_r)}</td><td>{signed(e.recent_r)}</td><td>{e.reference_n} / {e.recent_n}</td>
+         <td>{e.delta_ci95.map(x => signed(x)).join(" to ")}</td><td>{utc(e.observed_at)}</td></tr>)}</tbody>
+-    </table></div> : <p>No correlation break recorded at the collector timeframe.</p>}
++    </table></div> : <p>{unavailable ? "Correlation break history unavailable." :
++      "No correlation break recorded for this selection at the collector timeframe."}</p>}
+   </section>;
+ }
+ 
+@@ -190,6 +197,10 @@
+   const [relationships, setRelationships] = useState<Relationship[]>([]);
+   const [predictions, setPredictions] = useState<Prediction[]>([]);
+   const [performance, setPerformance] = useState<ShadowPerformance[]>([]);
++  const [predictionState, setPredictionState] = useState<string>();
++  const [performanceState, setPerformanceState] = useState<string>();
++  const [panelFailures, setPanelFailures] = useState<string[]>([]);
++  const [snapshotReady, setSnapshotReady] = useState(false);
+   const [macro, setMacro] = useState<Macro | null>(null);
+   const [ablation, setAblation] = useState<Ablation | null>(null);
+   const [registryStatus, setRegistryStatus] = useState("");
+@@ -247,6 +258,9 @@
+         setOverview(info); setQuality(data.items); setHeatmap(matrix.items); setEvents(shocks.items);
+         setRuns(queue.items); setDetail(evidence); setRelationships(registry.items); setRegistryStatus(registry.status);
+         setError(failures.sort().join(", "));
++        setPanelFailures(failures);
++        setSnapshotReady(true);
++        setPredictionState(shadow.status); setPerformanceState(shadowPerformance.status);
+         setPredictions(shadow.items); setPerformance(shadowPerformance.items); setMacro(context); setBreaks(breaks.items);
+         setAblation(comparison);
+         setTiming(radar.items); setEdges(graph.items);
+@@ -288,13 +302,17 @@
+   const names = Object.fromEntries(quality.map(x => [x.instrument_id, x.provider_symbol]));
+   const visible = quality.filter(x => !assetClass || x.asset_class === assetClass);
+   const filtered = new Set(visible.map(x => x.instrument_id));
++  const visibleEvents = events.filter(x => !assetClass || filtered.has(x.symbol));
++  const matchingEdges = new Set(edges.filter(e => filtered.has(e.source) || filtered.has(e.target)).map(e => e.id));
++  const failed = (name: string) => panelFailures.includes(name);
+   const d = detail?.run.id === selected ? detail : null;
+   const recorded = new Map(d?.experiments.map(e => [e.signature, e]));
+   if (!overview) return <div className="empty" role="status">{error || "Loading XASSET…"}</div>;
+   return <main className="xasset">
+     <XAssetStatus overview={overview} />
+     {error && <p role="alert">Refresh unavailable: {error}. Last displayed snapshot may be stale.</p>}
+-    {["RESEARCH", "SHADOW"].includes(overview.mode) && <>
++    {["RESEARCH", "SHADOW"].includes(overview.mode) && !snapshotReady && <p role="status">Loading XASSET observations…</p>}
++    {["RESEARCH", "SHADOW"].includes(overview.mode) && snapshotReady && <>
+       <section className="pnl xasset-panel">
+         <h2>Market overview <span className="xasset-tag">MT5 demo · read-only</span></h2>
+         <div className="xasset-controls">
+@@ -310,7 +328,8 @@
+         {overview.collection_provenance === "MT5_HISTORY_RPC_WITH_ACTUAL_RECEIPT_TIME" && <p className="muted">
+           MT5 history requests retrieve closed bars. The journal records when each bar was first received, including backfill.
+         </p>}
+-        {!visible.length ? <p>No observed data for this selection.</p> : <div className="xasset-scroll"><table className="t">
++        {failed("data quality") ? <p>Data quality unavailable.</p> : !visible.length ?
++          <p>No observed data for this selection.</p> : <div className="xasset-scroll"><table className="t">
+           <thead><tr>{["Exact symbol", "Class / type", "State", "Latest close (UTC)", "Log return", "Bars / gaps", "Structure / volatility"].map(x => <th key={x}>{x}</th>)}</tr></thead>
+           <tbody>{visible.map(x => <tr key={x.instrument_id}><td>{x.provider_symbol}</td><td>{x.asset_class} / {x.market_type}</td>
+             <td>{x.state}{overview.minutes === Number(minutes || overview.minutes) && overview.collection?.instruments?.[x.instrument_id]?.status === "PARTIAL" ? " · partial collection" : ""}</td>
+@@ -319,27 +338,31 @@
+         </table></div>}
+       </section>
+       <section className="pnl xasset-panel"><h2>Correlation heatmap</h2>
+-        <Heatmap rows={heatmap.filter(x => !assetClass || filtered.has(x.source) && filtered.has(x.target))} names={names} />
++        {failed("correlations") ? <p>Correlations unavailable.</p> :
++          <Heatmap rows={heatmap.filter(x => !assetClass || filtered.has(x.source) && filtered.has(x.target))} names={names} />}
+       </section>
+       <TimingRadar rows={timing.filter(x => !assetClass || filtered.has(x.source) && filtered.has(x.target))} names={names} />
+-      <BreakPanel events={breaks.filter(x => !assetClass || filtered.has(x.source) && filtered.has(x.target))} names={names} />
++      <BreakPanel events={breaks.filter(x => !assetClass || filtered.has(x.source) && filtered.has(x.target))}
++        unavailable={failed("correlation breaks")} names={names} />
+       {macro && macro.status !== "DISABLED" && <section className="pnl xasset-panel">
+         <h2>U.S. Treasury curve <span className="xasset-tag">{macro.status}</span></h2>
+         {macro.item ? <><p>2Y {macro.item.years_2.toFixed(2)}% · 10Y {macro.item.years_10.toFixed(2)}% ·
+           30Y {macro.item.years_30.toFixed(2)}% · 2s10s {signed(macro.item.curve_2s10s_bp, 1)} bp</p>
+           <p className="muted">{macro.item.source} · daily observation dated {macro.item.effective_date} ·
+             retrieved {utc(macro.item.available_at)} UTC. No intraday or historical model input.</p></> :
+-          <p>No Treasury observation available.</p>}
++           <p>{failed("macro") ? "Treasury feed unavailable." : "No Treasury observation available."}</p>}
+       </section>}
+       <section className="pnl xasset-panel"><h2>Market shocks</h2>
+-        {events.length ? <ul>{events.filter(x => !assetClass || filtered.has(x.symbol)).map(x => <li key={x.id}>
++        {failed("shocks") ? <p>Shock history unavailable.</p> : visibleEvents.length ? <ul>{visibleEvents.map(x => <li key={x.id}>
+           {names[x.symbol] ?? x.symbol} · {utc(x.bar_end)} UTC · return {signed(x.return * 100, 3)}% · robust z {signed(x.robust_z)} · observed {utc(x.observed_at)} UTC
+-        </li>)}</ul> : <p className="muted">No persisted live shocks for this feed. A shock is not a forecast.</p>}
++        </li>)}</ul> : <p className="muted">No persisted shocks for this selection. A shock is not a forecast.</p>}
+       </section>
+       <section className="pnl xasset-panel"><h2>Independent relationship registry</h2>
+-        <RelationshipGraph edges={edges} names={names} />
++        {failed("graph") ? <p>Relationship graph unavailable.</p> :
++          <RelationshipGraph edges={edges.filter(e => !assetClass || matchingEdges.has(e.id))} names={names} />}
+         {registryStatus === "REGISTRY_UNAVAILABLE" ? <p>Validation vault unavailable.</p> :
+           registryStatus === "REGISTRY_NOT_CONFIGURED" ? <p>No validation vault is configured.</p> :
++          registryStatus === "DEVELOPMENT_ONLY" ? <p>Holdout evidence is not exposed in research mode.</p> :
+           !relationships.length ? <p className="muted">No prospective verdicts. Candidate experiments are shown below, not in this graph.</p> :
+           <ul>{relationships.filter(r => !assetClass || filtered.has(r.rule.target) ||
+             r.rule.sources.some(s => filtered.has(s))).map(r => <li key={r.id}>
+@@ -352,7 +375,8 @@
+           </li>)}</ul>}
+       </section>
+       <ShadowPanel predictions={predictions.filter(x => !assetClass || filtered.has(x.target))}
+-        performance={performance.filter(x => !assetClass || filtered.has(x.target))} status={overview.signal_status} names={names} />
++         performance={performance.filter(x => !assetClass || filtered.has(x.target))} status={overview.signal_status}
++         predictionState={predictionState} performanceState={performanceState} names={names} />
+       {ablation && <section className="pnl xasset-panel">
+         <h2>Model comparison <span className="xasset-tag">{ablation.status}</span></h2>
+         {!!ablation.blockers?.length && <ul>{ablation.blockers.map(b => <li key={b}>{b.replaceAll("_", " ").toLowerCase()}</li>)}</ul>}
+--- a/web-next/tests/xasset.cjs
++++ b/web-next/tests/xasset.cjs
+@@ -136,6 +136,19 @@
+   assert.equal(replayStart("2026-02-30T09:00"), null);
+ });
+ 
++test("failed shadow and break feeds never render an empty-result claim", () => {
++  const { ShadowPanel, BreakPanel } = require("../components/XAsset.tsx");
++  const shadow = renderToStaticMarkup(React.createElement(ShadowPanel, {
++    predictions: [], performance: [], status: "SHADOW_FORECAST", predictionState: "UNAVAILABLE", performanceState: "NOT_QUALIFIED",
++  }));
++  assert.match(shadow, /Forecast history unavailable/);
++  assert.match(shadow, /Market forecasting policy is not qualified/);
++  assert.doesNotMatch(shadow, /No shadow forecast recorded|No evaluation results/);
++  const breaks = renderToStaticMarkup(React.createElement(BreakPanel, { events: [], unavailable: true }));
++  assert.match(breaks, /Correlation break history unavailable/);
++  assert.doesNotMatch(breaks, /No correlation break recorded/);
++});
++
+ test("replay separates an observation from a missing candle and hides another step's AI reply", () => {
+   const { ReplayObservation } = require("../components/XAssetReplay.tsx");
+   const step = {symbol:"eur",at:300,as_of:305,bars:[],facts:[{id:"eur",symbol:"EURUSD.pro",status:"NO_BAR",change_pct:null,score:null}]};

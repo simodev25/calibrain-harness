@@ -1,0 +1,1340 @@
+{
+  "python": "3.12.11 (main, Jun  3 2025, 15:41:47) [Clang 17.0.0 (clang-1700.0.13.3)]",
+  "script": "7b6e1ac4ac5160ca3c879b974e9555df22ad8428023ebadb6f0c07307eb172a9",
+  "sources": {
+    "demo_pilot.py": "b23ad5c6a6e67ed920b5c8cfb5348069749044b5badeb092228a655d785478d6",
+    "sessions.py": "ff399fef3c303d9a95c108256ba2415c9557ae2d0c5dd45e8b35a8a8dfeda613",
+    "release.py": "3478a7829e908001519cb818a4d05d2c2b3453e7f4eb33b7e8849171f7bdf787",
+    "research.py": "802cfd138d4bcf5d658455b08834b02c3610ccc350bfdfa6e86a4cbe7d8ba262",
+    "monitoring.py": "d04996fc4d1f2c29103d8de3e4d2b55c1032caf993c8a63c880174c179e7af02",
+    "feasibility.py": "95b8a88dd937e13bea3903d33540f4979e6387a42dd2e6fb2f7668080e4b3cfe",
+    "ablation.py": "3e29d60abb24e3905ee96b30a610cca3920dfc18633608971d3a9d1137b10278",
+    "__init__.py": "59726b85ed349cae57092275048ae0b8719fca4e7540d6de1666ae53e6310e73",
+    "lead_lag.py": "74702fce07630bfb2c911a1975136b0a157ba6eab5f6befb143f5372bfd8d04f",
+    "runtime.py": "1b7edfc00b23214cfda714240327a78f0e16c80e42ed5828a948af3e4dd86ddb",
+    "proposer.py": "0716b367af837b764ea11afd10fcd80f6a38181ad57459654b449ba551dfcf49",
+    "replay.py": "011a538a1bf419cdd1a895fee654fc0ffa62cce8fd6bbc7e9550545bf3cef41a",
+    "scheduling.py": "a8c3243d40e7859eebb2a3887e1ce4dd5af0b35968d72ba7daa583b6f02b3004",
+    "quant.py": "49db368eb69147b20efe5a83a595e7608d36f2fd50b1713891a70abd2a37ea2c",
+    "treasury.py": "8f78543625aa734f7c23dfd06124b68d8ebc5a8308bc144dbe63987fa810d474",
+    "provenance.py": "7990f3c2715b3a351fec340bfbda89f4db1b6823658b170526aa74f64a58b566",
+    "shadow.py": "d31495721a4a6cdfd768e5629b8e99f9dc456e05adeda1392a4ab1ec3a5cbc1d",
+    "__main__.py": "3406981d10c7313fc9c06c7fe4777b5f264e37a9847b2c5c440c8aa417c68d4a",
+    "data.py": "169cb589a064f56f2a9f168ab2947b6b7a05bd20a22c0dd7c6d272313280716b",
+    "validation.py": "67274db931ab6bd7c8e1a5c5ed7c1ec7591cee6f6a19f12da174a68370d8fcae"
+  },
+  "archives": [
+    {
+      "path": "data/xasset-evidence/2026-12-12/xasset-llm-2026-12-12.xasset.sqlite3",
+      "sha256": "17d6d99bf80cf1d9edc214a352fc57c8c3db27a3142e4b94d03f1e74679d671b",
+      "id": "d15052eaabc043798a5a5ff4016557d9",
+      "started": 1797069691,
+      "model": "deepseek/deepseek-v4.1-flash",
+      "state": "PROPOSED",
+      "reported_usd": 0.00015969,
+      "budget": 12,
+      "code": "850a1390e1af74cdaad4daf10ef0b4f1ba695d0af73026a9df28652a32606b56",
+      "data": "610003a5a4141c5cc9d8cb98c3795ededd57c8a585444257c99018f066434580",
+      "proposals": [
+        {
+          "signature": "d626e18e2eb7752eb24dac45319a0307772f6d630de729083e9f6d865cba62f6",
+          "rule": {
+            "sources": [
+              "eurusd-pro",
+              "gold-cfd",
+              "silver-cfd"
+            ],
+            "target": "us500-cfd",
+            "minutes": 5,
+            "lag_bars": 1,
+            "horizon_bars": 6,
+            "conditions": [
+              {
+                "symbol": "eurusd-pro",
+                "feature": "return",
+                "operator": ">=",
+                "value": 0.0
+              },
+              {
+                "symbol": "gold-cfd",
+                "feature": "return",
+                "operator": "<=",
+                "value": 0.0
+              }
+            ],
+            "schema_version": 1
+          },
+          "executed": true,
+          "decision": "REJECTED",
+          "n": 238,
+          "skill": -0.01515578642001647,
+          "reasons": [
+            "NO_ROBUST_INCREMENTAL_SKILL",
+            "UNSTABLE_ACROSS_WINDOWS"
+          ]
+        },
+        {
+          "signature": "c6a53eae22d4b8feb00e97d9b06968bfec049a6b2cb5eb233d7c7674790d98f7",
+          "rule": {
+            "sources": [
+              "gold-cfd",
+              "us500-cfd",
+              "wti-cfd"
+            ],
+            "target": "eurusd-pro",
+            "minutes": 5,
+            "lag_bars": 1,
+            "horizon_bars": 6,
+            "conditions": [
+              {
+                "symbol": "gold-cfd",
+                "feature": "return",
+                "operator": "<=",
+                "value": 0.0
+              },
+              {
+                "symbol": "wti-cfd",
+                "feature": "return",
+                "operator": ">=",
+                "value": 0.0
+              }
+            ],
+            "schema_version": 1
+          },
+          "executed": true,
+          "decision": "REJECTED",
+          "n": 289,
+          "skill": 0.004170450797941094,
+          "reasons": [
+            "NO_ROBUST_INCREMENTAL_SKILL",
+            "UNSTABLE_ACROSS_WINDOWS"
+          ]
+        },
+        {
+          "signature": "b96aef10c96db257f73f76f78d01315dc075bb481dc5e6d6e7b810770e0e7f4f",
+          "rule": {
+            "sources": [
+              "gold-cfd",
+              "silver-cfd"
+            ],
+            "target": "wti-cfd",
+            "minutes": 5,
+            "lag_bars": 2,
+            "horizon_bars": 8,
+            "conditions": [
+              {
+                "symbol": "gold-cfd",
+                "feature": "return",
+                "operator": "<=",
+                "value": 0.0
+              },
+              {
+                "symbol": "silver-cfd",
+                "feature": "return_zscore",
+                "operator": ">=",
+                "value": 1.0
+              }
+            ],
+            "schema_version": 1
+          },
+          "executed": true,
+          "decision": "REJECTED",
+          "n": 0,
+          "skill": null,
+          "reasons": [
+            "INSUFFICIENT_OBSERVATIONS",
+            "MISSING_COMMON_FACTOR_BASELINE",
+            "NO_ROBUST_INCREMENTAL_SKILL",
+            "UNSTABLE_ACROSS_WINDOWS"
+          ]
+        }
+      ],
+      "log": [
+        [
+          "start",
+          "RUNNING"
+        ],
+        [
+          "propose_reserved",
+          "OBSERVE"
+        ],
+        [
+          "proposal",
+          "PROPOSED"
+        ],
+        [
+          "plan_frozen",
+          "EXPERIMENT"
+        ],
+        [
+          "complete",
+          "COMPLETED"
+        ]
+      ]
+    },
+    {
+      "path": "data/xasset-evidence/2026-12-12/xasset-m15-followup-2026-12-12.xasset.sqlite3",
+      "sha256": "768bb2d97b20435f00ebed024accf4085dba1a492592d6ad255981dd6eed6b60",
+      "id": "bc232b7944c84dfcb09f2b41f0e969c5",
+      "started": 1797071151,
+      "model": "deepseek/deepseek-v4.1-flash",
+      "state": "NO_ACCEPTED_RULE",
+      "reported_usd": 0.000153028,
+      "budget": 20,
+      "code": "41be7bc5f6cf22ba3eeb31cd82742efb08138f9d17a97c1227bd4d569c138e03",
+      "data": "352e97d8667d9346d8ed900c1e4a7049a71106c406716078132ee99db9d8f591",
+      "proposals": [],
+      "log": [
+        [
+          "start",
+          "RUNNING"
+        ],
+        [
+          "propose_reserved",
+          "OBSERVE"
+        ],
+        [
+          "proposal",
+          "NO_ACCEPTED_RULE"
+        ],
+        [
+          "plan_frozen",
+          "EXPERIMENT"
+        ],
+        [
+          "complete",
+          "COMPLETED"
+        ]
+      ]
+    },
+    {
+      "path": "data/xasset-audit-evidence/2026-12-12/audit-xasset-h1-autumn.xasset.sqlite3",
+      "sha256": "4845f6a3f1132bac3d1fb33fdb8946705c097ce6f0fa7a80dbeb64be71e73037",
+      "id": "572f495da9f74551911f32d8a97be859",
+      "started": 1797072518,
+      "model": "deepseek/deepseek-v4.1-flash",
+      "state": "PROPOSED",
+      "reported_usd": 0.000143088,
+      "budget": 8,
+      "code": "caa3eb42680d84f4dcdccc237c6f018d01b651a6b500239843ce0c446daadaae",
+      "data": "d3e6fa0f2deb931d1b04d03753c4c3a158079f4b688a94bd90e538d53d693fbe",
+      "proposals": [
+        {
+          "signature": "64285ae56d937946b124205ca372ba8239a0badebeb22669eead7792bbf829d3",
+          "rule": {
+            "sources": [
+              "eurusd-pro",
+              "gbpusd-pro"
+            ],
+            "target": "usdjpy-pro",
+            "minutes": 60,
+            "lag_bars": 1,
+            "horizon_bars": 3,
+            "conditions": [
+              {
+                "symbol": "eurusd-pro",
+                "feature": "return",
+                "operator": ">",
+                "value": 0.0
+              },
+              {
+                "symbol": "gbpusd-pro",
+                "feature": "return",
+                "operator": ">",
+                "value": 0.0
+              }
+            ],
+            "schema_version": 1
+          },
+          "executed": true,
+          "decision": "REJECTED",
+          "n": 113,
+          "skill": -0.015676261860293472,
+          "reasons": [
+            "INSUFFICIENT_OBSERVATIONS",
+            "NO_ROBUST_INCREMENTAL_SKILL",
+            "UNSTABLE_ACROSS_WINDOWS"
+          ]
+        },
+        {
+          "signature": "3fdda7dd1d4a70488687251a58620fd1c777f441e8624635fae46304e8eb8b50",
+          "rule": {
+            "sources": [
+              "gbpusd-pro",
+              "usdjpy-pro"
+            ],
+            "target": "eurusd-pro",
+            "minutes": 60,
+            "lag_bars": 1,
+            "horizon_bars": 3,
+            "conditions": [
+              {
+                "symbol": "gbpusd-pro",
+                "feature": "acceleration",
+                "operator": ">",
+                "value": 0.0
+              },
+              {
+                "symbol": "usdjpy-pro",
+                "feature": "return_zscore",
+                "operator": "<",
+                "value": -1.0
+              }
+            ],
+            "schema_version": 1
+          },
+          "executed": true,
+          "decision": "REJECTED",
+          "n": 0,
+          "skill": null,
+          "reasons": [
+            "INSUFFICIENT_OBSERVATIONS",
+            "MISSING_COMMON_FACTOR_BASELINE",
+            "NO_ROBUST_INCREMENTAL_SKILL",
+            "UNSTABLE_ACROSS_WINDOWS"
+          ]
+        },
+        {
+          "signature": "d31bd6e4e33e2f9b6372a7bc5edf517052d23150ba62136abb8e73401e3a084b",
+          "rule": {
+            "sources": [
+              "eurusd-pro",
+              "usdjpy-pro"
+            ],
+            "target": "gbpusd-pro",
+            "minutes": 60,
+            "lag_bars": 2,
+            "horizon_bars": 2,
+            "conditions": [
+              {
+                "symbol": "eurusd-pro",
+                "feature": "return_zscore",
+                "operator": ">",
+                "value": 1.0
+              },
+              {
+                "symbol": "usdjpy-pro",
+                "feature": "acceleration",
+                "operator": "<",
+                "value": 0.0
+              }
+            ],
+            "schema_version": 1
+          },
+          "executed": false
+        }
+      ],
+      "log": [
+        [
+          "start",
+          "RUNNING"
+        ],
+        [
+          "propose_reserved",
+          "OBSERVE"
+        ],
+        [
+          "proposal",
+          "PROPOSED"
+        ],
+        [
+          "plan_frozen",
+          "EXPERIMENT"
+        ],
+        [
+          "complete",
+          "COMPLETED"
+        ]
+      ]
+    },
+    {
+      "path": "data/xasset-audit-evidence/2026-12-12/audit-xasset-m5-dec.xasset.sqlite3",
+      "sha256": "9c549766a7da7c1497cb5deed9c1f8c93da64d7d750702407707d52a42a92714",
+      "id": "3c0f50a270a54ae69b5c96f173dba6b5",
+      "started": 1797072187,
+      "model": "deepseek/deepseek-v4.1-flash",
+      "state": "NO_ACCEPTED_RULE",
+      "reported_usd": 0.00011086,
+      "budget": 8,
+      "code": "bffe82584bf06f1141ed63f9a44bc074a46b5211baa9eee639d59f06ea1a2857",
+      "data": "28cf7ea791bbb0452757d7de4bf2942846638061da26d0fbdd13c982f5aff464",
+      "proposals": [],
+      "log": [
+        [
+          "start",
+          "RUNNING"
+        ],
+        [
+          "propose_reserved",
+          "OBSERVE"
+        ],
+        [
+          "proposal",
+          "NO_ACCEPTED_RULE"
+        ],
+        [
+          "plan_frozen",
+          "EXPERIMENT"
+        ],
+        [
+          "complete",
+          "COMPLETED"
+        ]
+      ]
+    }
+  ],
+  "checks": {
+    "idempotent": true,
+    "lease_first_other_expired": [
+      true,
+      false,
+      true
+    ],
+    "restart": {
+      "child": {
+        "pid": 4786,
+        "steps": [
+          [
+            "RUNNING",
+            "OBSERVE",
+            0
+          ],
+          [
+            "RUNNING",
+            "EXPERIMENT",
+            0
+          ],
+          [
+            "RUNNING",
+            "EXPERIMENT",
+            1
+          ],
+          [
+            "RUNNING",
+            "EXPERIMENT",
+            2
+          ]
+        ]
+      },
+      "parent_pid": 4785,
+      "status": "PAUSED",
+      "saved": 2,
+      "pending": 10
+    },
+    "B_seed": [
+      {
+        "signature": "68b0b33f7ac6cf8b4777651041c3aea664c0f67fe8eff3380cf4bf3fbf305a37",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -3.831849944669106e-10,
+          9.99477937747834e-11
+        ],
+        "ci_b": [
+          -3.831849944669106e-10,
+          9.99477937747834e-11
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "1e8ead3d7e43ed165df1d78e6b0e4475e83a0642f63e16b330befee56ba8064d",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -1.5742148187868756e-09,
+          1.2840633422333395e-09
+        ],
+        "ci_b": [
+          -1.5742148187868756e-09,
+          1.2840633422333395e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "659d99a0c7171f09a1447050a81a92238c7f1254e721010ccaa90ad3e8730af7",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -3.040618005834365e-08,
+          -2.779215830322434e-09
+        ],
+        "ci_b": [
+          -3.040618005834365e-08,
+          -2.779215830322434e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "5dea0b01cbfc3fb139095e7fc5d348ba267515a4e6596c992d9da304a79b813d",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -2.4950333999573444e-09,
+          3.7388957803388874e-09
+        ],
+        "ci_b": [
+          -2.4950333999573444e-09,
+          3.7388957803388874e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "d0355a42e0952f5f96b4ab3ed14304b5e0bde1be5ba3c399374881d33846ebdf",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -6.560764139880177e-10,
+          5.23202376654776e-09
+        ],
+        "ci_b": [
+          -6.560764139880177e-10,
+          5.23202376654776e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "724e48fb06d1560dabf307a4650bb47c650abe21c0ba2256ce7bf9c54fa3001b",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -5.453232583650799e-09,
+          5.939262325799099e-10
+        ],
+        "ci_b": [
+          -5.453232583650799e-09,
+          5.939262325799099e-10
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "7785ff6a8554771004324781b093be0e61d790a2d1d07e8968fcb416fe7afb45",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -3.1525986310380805e-10,
+          1.1161851462024177e-10
+        ],
+        "ci_b": [
+          -3.1525986310380805e-10,
+          1.1161851462024177e-10
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "da3cddee3c9e0381befe992d981a0e109c09c53c20582dc78389d3f1155cc4ad",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "5b3057525a9c93df7d034e9ffd1337aefbac73bdb98d981f10e1b4b2e8cbcb08",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "5410b2737c65abe467a8efc7a7fc7e1b02bda1bd15c9410c2219d0f272deb7a6",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "0680c6f7fac13f5651de343e483fab3efa3a8d1620ae8e8b67fbaaf0a6f0ee92",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "a4655ffd73c165b0beb3bcb3ed43c3beb669fda507afacef575347a72c6eaa33",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      }
+    ],
+    "B_plus": [
+      {
+        "signature": "68b0b33f7ac6cf8b4777651041c3aea664c0f67fe8eff3380cf4bf3fbf305a37",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -3.831849944669106e-10,
+          9.99477937747834e-11
+        ],
+        "ci_b": [
+          -3.831849944669106e-10,
+          9.99477937747834e-11
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "1e8ead3d7e43ed165df1d78e6b0e4475e83a0642f63e16b330befee56ba8064d",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -1.5742148187868756e-09,
+          1.2840633422333395e-09
+        ],
+        "ci_b": [
+          -1.5742148187868756e-09,
+          1.2840633422333395e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "659d99a0c7171f09a1447050a81a92238c7f1254e721010ccaa90ad3e8730af7",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -3.040618005834365e-08,
+          -2.779215830322434e-09
+        ],
+        "ci_b": [
+          -3.040618005834365e-08,
+          -2.779215830322434e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "5dea0b01cbfc3fb139095e7fc5d348ba267515a4e6596c992d9da304a79b813d",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -2.4950333999573444e-09,
+          3.7388957803388874e-09
+        ],
+        "ci_b": [
+          -2.4950333999573444e-09,
+          3.7388957803388874e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "da3cddee3c9e0381befe992d981a0e109c09c53c20582dc78389d3f1155cc4ad",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "5b3057525a9c93df7d034e9ffd1337aefbac73bdb98d981f10e1b4b2e8cbcb08",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "5410b2737c65abe467a8efc7a7fc7e1b02bda1bd15c9410c2219d0f272deb7a6",
+        "reused": true,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      }
+    ],
+    "B_cold": [
+      {
+        "signature": "68b0b33f7ac6cf8b4777651041c3aea664c0f67fe8eff3380cf4bf3fbf305a37",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -3.831849944669106e-10,
+          9.99477937747834e-11
+        ],
+        "ci_b": [
+          -3.831849944669106e-10,
+          9.99477937747834e-11
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "1e8ead3d7e43ed165df1d78e6b0e4475e83a0642f63e16b330befee56ba8064d",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -1.5742148187868756e-09,
+          1.2840633422333395e-09
+        ],
+        "ci_b": [
+          -1.5742148187868756e-09,
+          1.2840633422333395e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "659d99a0c7171f09a1447050a81a92238c7f1254e721010ccaa90ad3e8730af7",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -3.040618005834365e-08,
+          -2.779215830322434e-09
+        ],
+        "ci_b": [
+          -3.040618005834365e-08,
+          -2.779215830322434e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "5dea0b01cbfc3fb139095e7fc5d348ba267515a4e6596c992d9da304a79b813d",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -2.4950333999573444e-09,
+          3.7388957803388874e-09
+        ],
+        "ci_b": [
+          -2.4950333999573444e-09,
+          3.7388957803388874e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "d0355a42e0952f5f96b4ab3ed14304b5e0bde1be5ba3c399374881d33846ebdf",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -6.560764139880177e-10,
+          5.23202376654776e-09
+        ],
+        "ci_b": [
+          -6.560764139880177e-10,
+          5.23202376654776e-09
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "724e48fb06d1560dabf307a4650bb47c650abe21c0ba2256ce7bf9c54fa3001b",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -5.453232583650799e-09,
+          5.939262325799099e-10
+        ],
+        "ci_b": [
+          -5.453232583650799e-09,
+          5.939262325799099e-10
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "7785ff6a8554771004324781b093be0e61d790a2d1d07e8968fcb416fe7afb45",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": [
+          -3.1525986310380805e-10,
+          1.1161851462024177e-10
+        ],
+        "ci_b": [
+          -3.1525986310380805e-10,
+          1.1161851462024177e-10
+        ],
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "da3cddee3c9e0381befe992d981a0e109c09c53c20582dc78389d3f1155cc4ad",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "5b3057525a9c93df7d034e9ffd1337aefbac73bdb98d981f10e1b4b2e8cbcb08",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "5410b2737c65abe467a8efc7a7fc7e1b02bda1bd15c9410c2219d0f272deb7a6",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "0680c6f7fac13f5651de343e483fab3efa3a8d1620ae8e8b67fbaaf0a6f0ee92",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      },
+      {
+        "signature": "a4655ffd73c165b0beb3bcb3ed43c3beb669fda507afacef575347a72c6eaa33",
+        "reused": false,
+        "equal": true,
+        "folds_equal": true,
+        "ci_a": null,
+        "ci_b": null,
+        "decision": [
+          "REJECTED",
+          "REJECTED"
+        ]
+      }
+    ],
+    "dsl": {
+      "extra": "rejected",
+      "probability": "rejected",
+      "active": "rejected",
+      "unknown": "rejected",
+      "self_target": "rejected",
+      "timeframe": "rejected",
+      "zero_lag": "rejected",
+      "horizon": "rejected",
+      "bad_feature": "rejected",
+      "nan": "rejected",
+      "size": "rejected",
+      "OR": "rejected",
+      "NOT": "rejected",
+      "regime": "rejected",
+      "session": "rejected",
+      "direction": "rejected",
+      "contradiction": "rejected",
+      "duplicate_normalized": true,
+      "redundant_bound_normalized": true,
+      "promotion": "denied"
+    },
+    "automatic": [
+      {
+        "start": 1795046400,
+        "stop": 1796256000,
+        "status": "SCHEDULED",
+        "id": "ccb3df589d374a7693f17e3b0e9172bb"
+      },
+      {
+        "start": 1795046400,
+        "stop": 1796256000,
+        "status": "SCHEDULED",
+        "id": "ccb3df589d374a7693f17e3b0e9172bb"
+      },
+      {
+        "start": 1795046400,
+        "stop": 1796256000,
+        "status": "SCHEDULED",
+        "id": "ccb3df589d374a7693f17e3b0e9172bb"
+      },
+      "COMPLETED"
+    ],
+    "drift": [
+      "FAILED",
+      {
+        "reason": "FROZEN_MANIFEST_MISMATCH"
+      },
+      [
+        {
+          "stamp": 1797086723,
+          "action": "start",
+          "state": "RUNNING"
+        },
+        {
+          "stamp": 1797086723,
+          "action": "plan_frozen",
+          "state": "EXPERIMENT"
+        },
+        {
+          "stamp": 1797086723,
+          "action": "complete",
+          "state": "FAILED"
+        }
+      ]
+    ],
+    "cancel": [
+      "CANCELLED",
+      2,
+      0,
+      [
+        {
+          "stamp": 1797086723,
+          "action": "start",
+          "state": "RUNNING"
+        },
+        {
+          "stamp": 1797086723,
+          "action": "plan_frozen",
+          "state": "EXPERIMENT"
+        },
+        {
+          "stamp": 1797086723,
+          "action": "cancel",
+          "state": "CANCELLED"
+        }
+      ]
+    ]
+  },
+  "missions": {
+    "A": {
+      "bars": 11078,
+      "grid": 48,
+      "prior": 0,
+      "revisits": 0,
+      "plans": 12,
+      "decisions": {
+        "REJECTED": 12
+      },
+      "origins": {
+        "screen": 6,
+        "nonlinear-paired-sensitivity": 1,
+        "conditional-shock": 5
+      },
+      "distinct_edges": 8,
+      "targets": {
+        "gold-cfd": 4,
+        "silver-cfd": 3,
+        "eurusd-pro": 4,
+        "us500-cfd": 1
+      },
+      "scored": 8,
+      "challenges": {
+        "NO_ROBUST_INCREMENTAL_SKILL": 12,
+        "NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES": 7,
+        "UNSTABLE_ACROSS_WINDOWS": 12,
+        "INSUFFICIENT_OBSERVATIONS": 5,
+        "MISSING_COMMON_FACTOR_BASELINE": 4
+      },
+      "positive_skill": 1,
+      "id": "8dbabc9692d7439ba4bfd8a93b63c299",
+      "summary": {
+        "active": 0,
+        "attempted": 12,
+        "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+        "rejected": 12,
+        "reused": 0
+      },
+      "status": "COMPLETED"
+    },
+    "B": {
+      "bars": 11126,
+      "grid": 48,
+      "prior": 12,
+      "revisits": 0,
+      "plans": 12,
+      "decisions": {
+        "REJECTED": 12
+      },
+      "origins": {
+        "screen": 6,
+        "nonlinear-paired-sensitivity": 1,
+        "conditional-shock": 5
+      },
+      "distinct_edges": 8,
+      "targets": {
+        "eurusd-pro": 4,
+        "us500-cfd": 6,
+        "silver-cfd": 1,
+        "gold-cfd": 1
+      },
+      "scored": 8,
+      "challenges": {
+        "NO_ROBUST_INCREMENTAL_SKILL": 12,
+        "NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES": 8,
+        "UNSTABLE_ACROSS_WINDOWS": 12,
+        "INSUFFICIENT_OBSERVATIONS": 5,
+        "MISSING_COMMON_FACTOR_BASELINE": 4
+      },
+      "positive_skill": 2,
+      "id": "aacb0de2a0c14664b383a72260165d0f",
+      "summary": {
+        "active": 0,
+        "attempted": 12,
+        "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+        "rejected": 12,
+        "reused": 0
+      },
+      "status": "COMPLETED"
+    },
+    "B_seed": {
+      "bars": 11126,
+      "grid": 48,
+      "prior": 12,
+      "revisits": 0,
+      "plans": 12,
+      "decisions": {
+        "REJECTED": 12
+      },
+      "origins": {
+        "screen": 6,
+        "nonlinear-paired-sensitivity": 1,
+        "conditional-shock": 5
+      },
+      "distinct_edges": 8,
+      "targets": {
+        "eurusd-pro": 4,
+        "us500-cfd": 6,
+        "silver-cfd": 1,
+        "gold-cfd": 1
+      },
+      "scored": 8,
+      "challenges": {
+        "NO_ROBUST_INCREMENTAL_SKILL": 12,
+        "NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES": 8,
+        "UNSTABLE_ACROSS_WINDOWS": 12,
+        "INSUFFICIENT_OBSERVATIONS": 5,
+        "MISSING_COMMON_FACTOR_BASELINE": 4
+      },
+      "positive_skill": 2,
+      "id": "15185f99b9d54f4c9c61448c37bfb9b7",
+      "summary": {
+        "active": 0,
+        "attempted": 0,
+        "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+        "rejected": 12,
+        "reused": 12
+      },
+      "status": "COMPLETED"
+    },
+    "B_plus": {
+      "bars": 13885,
+      "grid": 80,
+      "prior": 12,
+      "revisits": 0,
+      "plans": 12,
+      "decisions": {
+        "REJECTED": 12
+      },
+      "origins": {
+        "screen": 6,
+        "nonlinear-paired-sensitivity": 1,
+        "conditional-shock": 5
+      },
+      "distinct_edges": 9,
+      "targets": {
+        "eurusd-pro": 7,
+        "us500-cfd": 4,
+        "silver-cfd": 1
+      },
+      "scored": 9,
+      "challenges": {
+        "NO_ROBUST_INCREMENTAL_SKILL": 12,
+        "NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES": 9,
+        "UNSTABLE_ACROSS_WINDOWS": 12,
+        "INSUFFICIENT_OBSERVATIONS": 5,
+        "MISSING_COMMON_FACTOR_BASELINE": 3
+      },
+      "positive_skill": 1,
+      "id": "f5af68e0dc3a42bcb756c0331165da56",
+      "summary": {
+        "active": 0,
+        "attempted": 5,
+        "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+        "rejected": 12,
+        "reused": 7
+      },
+      "status": "COMPLETED"
+    },
+    "B_cold": {
+      "bars": 11126,
+      "grid": 48,
+      "prior": 0,
+      "revisits": 0,
+      "plans": 12,
+      "decisions": {
+        "REJECTED": 12
+      },
+      "origins": {
+        "screen": 6,
+        "nonlinear-paired-sensitivity": 1,
+        "conditional-shock": 5
+      },
+      "distinct_edges": 8,
+      "targets": {
+        "eurusd-pro": 4,
+        "us500-cfd": 6,
+        "silver-cfd": 1,
+        "gold-cfd": 1
+      },
+      "scored": 8,
+      "challenges": {
+        "NO_ROBUST_INCREMENTAL_SKILL": 12,
+        "NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES": 8,
+        "UNSTABLE_ACROSS_WINDOWS": 12,
+        "INSUFFICIENT_OBSERVATIONS": 5,
+        "MISSING_COMMON_FACTOR_BASELINE": 4
+      },
+      "positive_skill": 2,
+      "id": "46d5941391a94b1cb5fc2729d9decaca",
+      "summary": {
+        "active": 0,
+        "attempted": 12,
+        "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+        "rejected": 12,
+        "reused": 0
+      },
+      "status": "COMPLETED"
+    },
+    "DSL": {
+      "bars": 11078,
+      "grid": 48,
+      "prior": 0,
+      "revisits": 0,
+      "plans": 4,
+      "decisions": {
+        "REJECTED": 4
+      },
+      "origins": {
+        "screen": 2,
+        "conditional-shock": 2
+      },
+      "distinct_edges": 3,
+      "targets": {
+        "gold-cfd": 3,
+        "silver-cfd": 1
+      },
+      "scored": 3,
+      "challenges": {
+        "NO_ROBUST_INCREMENTAL_SKILL": 4,
+        "NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES": 3,
+        "UNSTABLE_ACROSS_WINDOWS": 4,
+        "INSUFFICIENT_OBSERVATIONS": 2,
+        "MISSING_COMMON_FACTOR_BASELINE": 1
+      },
+      "positive_skill": 0,
+      "id": "729846142b424811a251c30d494cb371",
+      "summary": {
+        "active": 0,
+        "attempted": 0,
+        "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+        "rejected": 4,
+        "reused": 4
+      },
+      "status": "COMPLETED"
+    },
+    "Replay": {
+      "bars": 27715,
+      "grid": 80,
+      "prior": 0,
+      "revisits": 0,
+      "plans": 12,
+      "decisions": {
+        "REJECTED": 12
+      },
+      "origins": {
+        "screen": 6,
+        "model-proposal": 3,
+        "nonlinear-paired-sensitivity": 1,
+        "conditional-shock": 2
+      },
+      "distinct_edges": 9,
+      "targets": {
+        "silver-cfd": 4,
+        "eurusd-pro": 4,
+        "us500-cfd": 3,
+        "wti-cfd": 1
+      },
+      "scored": 11,
+      "challenges": {
+        "NO_ROBUST_INCREMENTAL_SKILL": 12,
+        "NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES": 9,
+        "UNSTABLE_ACROSS_WINDOWS": 12,
+        "INSUFFICIENT_OBSERVATIONS": 3,
+        "MISSING_COMMON_FACTOR_BASELINE": 1
+      },
+      "positive_skill": 5,
+      "id": "3439cb7a13f0450d8469d417078f45ef",
+      "summary": {
+        "active": 0,
+        "attempted": 12,
+        "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+        "rejected": 12,
+        "reused": 0
+      },
+      "status": "COMPLETED"
+    },
+    "M15": {
+      "bars": 7353,
+      "grid": 224,
+      "prior": 0,
+      "revisits": 0,
+      "plans": 8,
+      "decisions": {
+        "REJECTED": 8
+      },
+      "origins": {
+        "screen": 4,
+        "nonlinear-paired-sensitivity": 1,
+        "conditional-shock": 3
+      },
+      "distinct_edges": 6,
+      "targets": {
+        "us500-cfd": 5,
+        "us100-cfd": 2,
+        "gbpusd-pro": 1
+      },
+      "scored": 5,
+      "challenges": {
+        "INSUFFICIENT_OBSERVATIONS": 8,
+        "NO_ROBUST_INCREMENTAL_SKILL": 8,
+        "NO_INCREMENTAL_SKILL_VS_OTHER_BASELINES": 5,
+        "UNSTABLE_ACROSS_WINDOWS": 8,
+        "MISSING_COMMON_FACTOR_BASELINE": 3
+      },
+      "positive_skill": 0,
+      "id": "ccb3df589d374a7693f17e3b0e9172bb",
+      "summary": {
+        "active": 0,
+        "attempted": 8,
+        "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+        "rejected": 8,
+        "reused": 0
+      },
+      "status": "COMPLETED"
+    },
+    "Empty": {
+      "bars": 0,
+      "grid": 224,
+      "prior": 0,
+      "revisits": 0,
+      "plans": 0,
+      "decisions": {},
+      "origins": {},
+      "distinct_edges": 0,
+      "targets": {},
+      "scored": 0,
+      "challenges": {},
+      "positive_skill": 0,
+      "id": "485619a1f8744b23b99d3319c727937c",
+      "summary": {
+        "active": 0,
+        "attempted": 0,
+        "reason": "INSUFFICIENT_COVERAGE",
+        "rejected": 0,
+        "reused": 0
+      },
+      "status": "COMPLETED"
+    }
+  }
+}

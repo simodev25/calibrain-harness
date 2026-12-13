@@ -1,0 +1,25 @@
+# EURUSD.pro M15: historical check of 0% versus 10% Jev
+
+On 2026-12-05 the user requested a historical test now, rather than waiting for the prospective cohort. This is a retrospective replication on an earlier period, not a live or prospective result. Freeze the historical comparison before examining any of its outcomes or generating replies.
+
+- **Cohort:** ten complete UTC weeks starting 2026-06-29 00:00, ending 2026-09-07 00:00 (exclusive). This ends before the September–November sample used for the weight grid and before the EURUSD Laya training partition. No pooling with previously evaluated windows. Import OANDA TMS demo history in a separate read-only session with the standard warmup. No calendar archive, ticks, live configuration changes, or simulated entries.
+- **Eligibility:** reuse `jev_eurusd_fixed_check.prepare` with this period and the saved Jev 1.14 market-only, non-mirrored profile. Sample chronologically; six per UTC week, two per UTC day, no overlapping outcome horizons, no cross-week maturity, contiguous M1 through maturity, and a valid contemporaneous historical baseline for both sides. Require at least 30 sampled windows in at least five weeks before sending any Jev request. Never select by realized target/stop outcome.
+- **Calls:** freeze a fresh sampling plan, verify the demo scope and hash, and use the existing isolated runner once, with one attempt per input and no retries. Maximum 60 attempts or 660,660 µUSD at the conservative tariff. No payments if coverage is insufficient. No modification of old replay records.
+- **Score:** compare only 0% and 10% Jev (with 100% or 90% historical frequencies) using the same matched long/short multiclass TP/SL outcomes and the same reply. Drop a pair from both arms when an outcome/reply is unknown or ambiguous. Report paired mean Brier, gain by ISO week, and a descriptive 90% week-block bootstrap interval with at least five evaluated weeks. Treat fewer than 30 labeled pairs or an interval crossing zero as insufficient evidence of improvement; do not retune or change live settings.
+
+Artifacts: `data/analyses/2026-12-05-jev-eurusd-historical-holdout/`.
+
+## Coverage fallback, frozen before scoring
+
+The first import supplied only four eligible M1 windows, all in the last week. No Jev replies or realized outcomes were inspected and no calls were sent. Because the user asked to use available history, use the already frozen September–November demo candle archive for a second coverage check: sample the eight complete UTC weeks from 2026-09-07 up to 2026-11-02. Exclude every horizon overlapping any of the 57 original/mirrored Jev study horizons, including those not used to select 10%. The November Explore replay and recorded live periods start after this cutoff. If the first eight weeks do not yield 30 candidates, also allow 2026-11-23 00:00 to 2026-11-26 13:45 UTC, the known gap between the inspected Jev horizons. Cap the gap at six windows and require maturity strictly before its end. Keep the other criteria and tariff unchanged. This is new test horizons, not new market weeks independent of all previous work; some weeks also appeared in prior model research. Do not lower the M1 requirement or run if fewer than 30 eligible windows result.
+
+The chronological scan found 23 windows (18 from September–October and five in the November gap), so neither scan launched. Last coverage-only check: combine the full broker M1 week beginning August 31 with those fallback dates, and within each week choose by earliest maturity (ties by earliest start), then store in decision-time order. This gives shorter eligible horizons precedence to pack more disjoint windows; report that sampling change and the horizon distribution. All thresholds, exclusion periods, profile, and fixed weights stay unchanged. Never merge with previously scored Jev windows to reach 30. If this coverage check fails, stop the new M1 experiment without model calls.
+
+The last check found **29** candidate windows across seven weeks, at horizons of 240–1,335 minutes (median 450). It produced no paid run. As a separate, zero-cost diagnostic, evaluate 0% and 10% on the already recorded, original (unmirrored) forecasts after the weight-selection cutoff: first on the remaining original study windows, then on the November 27–December 3 reference replay. Inspect both reports separately; do not count either as new or pool them with the 11-window holdout or with the new candidates. Earlier studies had inspected these forecasts at other weights.
+
+| Recorded cohort | Paired windows | Brier at 0% | Brier at 10% | Weeks won by 10% |
+|---|---:|---:|---:|---:|
+| Original study after the selection cutoff, November 2–18 | 18 | 0.645563 | 0.647424 | 2 of 3 |
+| Reference replay, decisions November 27–December 3 | 7 | 0.682206 | 0.670726 | 2 of 2 |
+
+Mixed results, no interval with so few weeks, and no new independent validation. No model cost, trade execution, deployment, or change to live settings. Files: `packed-coverage.json` and `recorded-diagnostic.json` in the artifact directory.

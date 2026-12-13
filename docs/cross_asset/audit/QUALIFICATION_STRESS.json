@@ -1,0 +1,58 @@
+{
+  "scope": "SYNTHETIC_FIXED_FORECASTS_NOT_EMPIRICAL_QUALIFICATION",
+  "seed": 822120,
+  "trials_per_profile": 32,
+  "nuisance": "Known forecast means, multiple deterministic data-generating processes; no market data or tuning",
+  "profiles": {
+    "independent": {
+      "truth": "ZERO_SKILL",
+      "scored_windows": 16384,
+      "VALIDATED": 0,
+      "INSUFFICIENT_EVIDENCE": 0,
+      "REJECTED": 32
+    },
+    "seasonal": {
+      "truth": "ZERO_SKILL",
+      "scored_windows": 16384,
+      "VALIDATED": 0,
+      "INSUFFICIENT_EVIDENCE": 32,
+      "REJECTED": 0
+    },
+    "heteroscedastic": {
+      "truth": "ZERO_SKILL",
+      "scored_windows": 16384,
+      "VALIDATED": 2,
+      "INSUFFICIENT_EVIDENCE": 0,
+      "REJECTED": 30
+    },
+    "rare_outliers": {
+      "truth": "ZERO_SKILL",
+      "scored_windows": 16384,
+      "VALIDATED": 2,
+      "INSUFFICIENT_EVIDENCE": 0,
+      "REJECTED": 30
+    },
+    "regime_persistence": {
+      "truth": "ZERO_SKILL",
+      "scored_windows": 16384,
+      "VALIDATED": 1,
+      "INSUFFICIENT_EVIDENCE": 31,
+      "REJECTED": 0
+    },
+    "constant_true": {
+      "truth": "POSITIVE_SKILL",
+      "scored_windows": 16384,
+      "VALIDATED": 32,
+      "INSUFFICIENT_EVIDENCE": 0,
+      "REJECTED": 0
+    },
+    "noisy_true": {
+      "truth": "POSITIVE_SKILL",
+      "scored_windows": 16384,
+      "VALIDATED": 31,
+      "INSUFFICIENT_EVIDENCE": 1,
+      "REJECTED": 0
+    }
+  },
+  "wall_s": 20.108335207914934
+}

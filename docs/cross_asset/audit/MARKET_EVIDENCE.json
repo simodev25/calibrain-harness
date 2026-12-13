@@ -1,0 +1,265 @@
+{
+  "mt5_demo_read_only": true,
+  "instruments": {
+    "EURUSD.pro": {
+      "name": "EURUSD.pro",
+      "currency_base": "EUR",
+      "currency_profit": "USD",
+      "description": "EUR/USD",
+      "trade_calc_mode": 0,
+      "trade_mode": 4,
+      "point": 1e-05
+    },
+    "GBPUSD.pro": {
+      "name": "GBPUSD.pro",
+      "currency_base": "GBP",
+      "currency_profit": "USD",
+      "description": "GBP/USD",
+      "trade_calc_mode": 0,
+      "trade_mode": 4,
+      "point": 1e-05
+    },
+    "USDJPY.pro": {
+      "name": "USDJPY.pro",
+      "currency_base": "USD",
+      "currency_profit": "JPY",
+      "description": "USD/JPY",
+      "trade_calc_mode": 0,
+      "trade_mode": 4,
+      "point": 0.001
+    },
+    "GOLD.pro": {
+      "name": "GOLD.pro",
+      "currency_base": "USD",
+      "currency_profit": "USD",
+      "description": "GOLD Spot (XAUUSD)",
+      "trade_calc_mode": 4,
+      "trade_mode": 4,
+      "point": 0.01
+    },
+    "SILVER.pro": {
+      "name": "SILVER.pro",
+      "currency_base": "USD",
+      "currency_profit": "USD",
+      "description": "SILVER Spot (XAGUSD)",
+      "trade_calc_mode": 4,
+      "trade_mode": 4,
+      "point": 0.001
+    },
+    "US100.pro": {
+      "name": "US100.pro",
+      "currency_base": "USD",
+      "currency_profit": "USD",
+      "description": "E-mini NASDAQ 100 Futures (CME)",
+      "trade_calc_mode": 4,
+      "trade_mode": 4,
+      "point": 0.1
+    },
+    "US500.pro": {
+      "name": "US500.pro",
+      "currency_base": "USD",
+      "currency_profit": "USD",
+      "description": "E-mini S&P 500 Futures (CME)",
+      "trade_calc_mode": 4,
+      "trade_mode": 4,
+      "point": 0.1
+    },
+    "OILWTI.pro": {
+      "name": "OILWTI.pro",
+      "currency_base": "USD",
+      "currency_profit": "USD",
+      "description": "WTI CRUDE OIL Futures (NYMEX)",
+      "trade_calc_mode": 4,
+      "trade_mode": 4,
+      "point": 0.01
+    }
+  },
+  "m240": {
+    "seconds": 5.137192959082313,
+    "phase": {
+      "eurusd-pro": {
+        "n": 93,
+        "phase_s": [
+          10800
+        ],
+        "last_close": 1797030000
+      },
+      "gbpusd-pro": {
+        "n": 93,
+        "phase_s": [
+          10800
+        ],
+        "last_close": 1797030000
+      },
+      "usdjpy-pro": {
+        "n": 93,
+        "phase_s": [
+          10800
+        ],
+        "last_close": 1797030000
+      },
+      "gold-cfd": {
+        "n": 90,
+        "phase_s": [
+          10800
+        ],
+        "last_close": 1797030000
+      },
+      "silver-cfd": {
+        "n": 90,
+        "phase_s": [
+          10800
+        ],
+        "last_close": 1797030000
+      },
+      "us100-cfd": {
+        "n": 88,
+        "phase_s": [
+          10800
+        ],
+        "last_close": 1797030000
+      },
+      "us500-cfd": {
+        "n": 88,
+        "phase_s": [
+          10800
+        ],
+        "last_close": 1797030000
+      },
+      "wti-cfd": {
+        "n": 90,
+        "phase_s": [
+          10800
+        ],
+        "last_close": 1797030000
+      }
+    },
+    "warnings": {
+      "eurusd-pro": [],
+      "gbpusd-pro": [],
+      "usdjpy-pro": [],
+      "gold-cfd": [],
+      "silver-cfd": [],
+      "us100-cfd": [],
+      "us500-cfd": [],
+      "wti-cfd": []
+    }
+  },
+  "m15": {
+    "seconds": 1.3571680419845507,
+    "phase": {
+      "eurusd-pro": {
+        "n": 376,
+        "phase_s": [
+          0
+        ],
+        "last_close": 1797026400
+      },
+      "gbpusd-pro": {
+        "n": 375,
+        "phase_s": [
+          0
+        ],
+        "last_close": 1797026400
+      },
+      "usdjpy-pro": {
+        "n": 376,
+        "phase_s": [
+          0
+        ],
+        "last_close": 1797026400
+      },
+      "gold-cfd": {
+        "n": 364,
+        "phase_s": [
+          0
+        ],
+        "last_close": 1797026400
+      },
+      "silver-cfd": {
+        "n": 364,
+        "phase_s": [
+          0
+        ],
+        "last_close": 1797026400
+      },
+      "us100-cfd": {
+        "n": 364,
+        "phase_s": [
+          0
+        ],
+        "last_close": 1797026400
+      },
+      "us500-cfd": {
+        "n": 364,
+        "phase_s": [
+          0
+        ],
+        "last_close": 1797026400
+      },
+      "wti-cfd": {
+        "n": 364,
+        "phase_s": [
+          0
+        ],
+        "last_close": 1797026400
+      }
+    },
+    "warnings": {
+      "eurusd-pro": [],
+      "gbpusd-pro": [],
+      "usdjpy-pro": [],
+      "gold-cfd": [],
+      "silver-cfd": [],
+      "us100-cfd": [],
+      "us500-cfd": [],
+      "wti-cfd": []
+    },
+    "incremental_inserted": {
+      "eurusd-pro": 0,
+      "gbpusd-pro": 0,
+      "usdjpy-pro": 0,
+      "gold-cfd": 0,
+      "silver-cfd": 0,
+      "us100-cfd": 0,
+      "us500-cfd": 0,
+      "wti-cfd": 0
+    }
+  },
+  "mt5_rpc": {
+    "account": {
+      "calls": 4,
+      "seconds": 0.0274
+    },
+    "instrument": {
+      "calls": 8,
+      "seconds": 0.0774
+    },
+    "symbols": {
+      "calls": 3,
+      "seconds": 0.2367
+    },
+    "candles": {
+      "calls": 80,
+      "seconds": 2.528
+    }
+  },
+  "wall_s": 10.16044129198417,
+  "treasury": {
+    "seconds": 0.3266432500677183,
+    "data": {
+      "source": "U.S. Treasury \u00b7 Daily Treasury Par Yield Curve Rates",
+      "frequency": "D1",
+      "scope": "OBSERVATION_ONLY",
+      "effective_date": "2026-12-11",
+      "available_at": 1797072192,
+      "published_at": null,
+      "unit": "percent",
+      "years_2": 4.74,
+      "years_10": 4.88,
+      "years_30": 5.26,
+      "curve_2s10s_bp": 14.0,
+      "date_age_days": 1
+    }
+  }
+}

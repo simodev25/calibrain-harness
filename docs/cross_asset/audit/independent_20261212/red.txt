@@ -1,0 +1,70 @@
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_______________ test_typed_import_does_not_expose_a_future_close _______________
+tests/cross_asset/test_independent_audit.py:22: in test_typed_import_does_not_expose_a_future_close
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_________ test_huge_broker_price_is_a_bad_row_not_an_uncaught_overflow _________
+tests/cross_asset/test_independent_audit.py:29: in test_huge_broker_price_is_a_bad_row_not_an_uncaught_overflow
+    normalize(dict(time=0, close_time=300, open=1., high=10**400, low=1., close=1.),
+ctb/cross_asset/data.py:128: in normalize
+    if not all(type(v) in (float, int) and math.isfinite(v) and v > 0 for v in (o, h, l, c)):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ctb/cross_asset/data.py:128: in <genexpr>
+    if not all(type(v) in (float, int) and math.isfinite(v) and v > 0 for v in (o, h, l, c)):
+                                           ^^^^^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+____ test_correlation_cutoff_is_not_permission_to_use_an_unpublished_close _____
+tests/cross_asset/test_independent_audit.py:36: in test_correlation_cutoff_is_not_permission_to_use_an_unpublished_close
+    assert simultaneous(panel, until=9600)[1]["n"] == 30
+E   assert 31 == 30
+_______ test_breaks_respect_receipt_of_the_predecessor_used_for_a_return _______
+tests/cross_asset/test_independent_audit.py:48: in test_breaks_respect_receipt_of_the_predecessor_used_for_a_return
+    assert not correlation_breaks(panel, 5, now=now)
+E   AssertionError: assert not [{'source': 'aa', 'target': 'bb', 'state': 'BREAK_OBSERVATION', 'minutes': 5, ...}]
+E    +  where [{'source': 'aa', 'target': 'bb', 'state': 'BREAK_OBSERVATION', 'minutes': 5, ...}] = correlation_breaks({'aa': {300: Feature(bar=Bar(start=0, end=300, available=305, ingested=306, open=100.0, high=100.05870552722224, low=1...4, return_zscore=None, acceleration=-0.00033539172443664, ret_ready=1206, z_ready=None, acceleration_ready=1206), ...}}, 5, now=183015)
+_______ test_shadow_uses_the_same_session_constraints_as_validation[aa] ________
+tests/cross_asset/test_independent_audit.py:58: in test_shadow_uses_the_same_session_constraints_as_validation
+    assert runner.tick("market", 5, [spec], {"bb": 9013}, now=9015, calendar=cal,
+E   AssertionError: assert 'SHADOW_FORECAST' == 'MARKET_SCHEDULE_BLOCKED'
+E     
+E     - MARKET_SCHEDULE_BLOCKED
+E     + SHADOW_FORECAST
+_______ test_shadow_uses_the_same_session_constraints_as_validation[cc] ________
+tests/cross_asset/test_independent_audit.py:58: in test_shadow_uses_the_same_session_constraints_as_validation
+    assert runner.tick("market", 5, [spec], {"bb": 9013}, now=9015, calendar=cal,
+E   AssertionError: assert 'SHADOW_FORECAST' == 'MARKET_SCHEDULE_BLOCKED'
+E     
+E     - MARKET_SCHEDULE_BLOCKED
+E     + SHADOW_FORECAST
+__________ test_rule_refuses_empty_intersection_and_keeps_a_singleton __________
+tests/cross_asset/test_independent_audit.py:66: in test_rule_refuses_empty_intersection_and_keeps_a_singleton
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________________ test_redundant_bounds_cannot_create_new_trials ________________
+tests/cross_asset/test_independent_audit.py:74: in test_redundant_bounds_cannot_create_new_trials
+    assert Rule(("aa",), "bb", 5, 1, 1, (looser, strict)).signature == Rule(
+E   AssertionError: assert '63ca3b15601f...a5231b31b4453' == '33314078ca7c...6125da527da60'
+E     
+E     - 33314078ca7cfeab578b2407c09764b4f6432ae6b30824ce6686125da527da60
+E     + 63ca3b15601f67546c3e7be698b728fe4e2ee2f289d989650cda5231b31b4453
+___ test_model_input_cannot_confuse_policy_qualification_with_selected_asset ___
+tests/cross_asset/test_independent_audit.py:81: in test_model_input_cannot_confuse_policy_qualification_with_selected_asset
+    assert context["selected"] == "GOLD.pro"
+E   AssertionError: assert 'gold-cfd' == 'GOLD.pro'
+E     
+E     - GOLD.pro
+E     + gold-cfd
+=========================== short test summary info ============================
+FAILED tests/cross_asset/test_independent_audit.py::test_typed_import_does_not_expose_a_future_close
+FAILED tests/cross_asset/test_independent_audit.py::test_huge_broker_price_is_a_bad_row_not_an_uncaught_overflow
+FAILED tests/cross_asset/test_independent_audit.py::test_correlation_cutoff_is_not_permission_to_use_an_unpublished_close
+FAILED tests/cross_asset/test_independent_audit.py::test_breaks_respect_receipt_of_the_predecessor_used_for_a_return
+FAILED tests/cross_asset/test_independent_audit.py::test_shadow_uses_the_same_session_constraints_as_validation[aa]
+FAILED tests/cross_asset/test_independent_audit.py::test_shadow_uses_the_same_session_constraints_as_validation[cc]
+FAILED tests/cross_asset/test_independent_audit.py::test_rule_refuses_empty_intersection_and_keeps_a_singleton
+FAILED tests/cross_asset/test_independent_audit.py::test_redundant_bounds_cannot_create_new_trials
+FAILED tests/cross_asset/test_independent_audit.py::test_model_input_cannot_confuse_policy_qualification_with_selected_asset
+9 failed in 0.75s

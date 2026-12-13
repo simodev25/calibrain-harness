@@ -1,0 +1,39 @@
+
+> web-next@0.1.0 build
+> next build
+
+⚠ You are running Next.js on an Apple Silicon Mac with Rosetta 2 translation, which may cause degraded performance. You may have accidentally installed an x86-64 version of Node.js.
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 6.5s
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1444ms
+  Running TypeScript ...
+  Finished TypeScript in 4.7s ...
+  Collecting page data using 5 workers ...
+  Generating static pages using 5 workers (0/4) ...
+  Generating static pages using 5 workers (1/4) 
+  Generating static pages using 5 workers (2/4) 
+  Generating static pages using 5 workers (3/4) 
+✓ Generating static pages using 5 workers (4/4) in 619ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+└ ○ /icon.svg
+
+
+○  (Static)  prerendered as static content
+
+npm notice
+npm notice New minor version of npm available! 11.12.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+Navigation, matrice et qualité
+Campagnes, lisibilité
+Contrôles via le journal local
+Défaillances, rafraîchissement, états
+Replay isolé, sans clé
+Résultats : /Users/mbensass/projetPreso/mt5/calibrain-harness/docs/cross_asset/audit/independent_20261212/ui_results.json

@@ -178,17 +178,17 @@ def test_normalized_feed_emits_current_close_once_not_warmup_or_backfill(monkeyp
         store = MarketStore(["EURUSD.pro"])
         feed = feed_mod.Mt5Feed(store, Client())
         calls = []
-        async def close(symbol, tf):
-            calls.append((symbol, tf))
+        async def close(symbol, tf, end_t):
+            calls.append((symbol, tf, end_t))
         feed.on_bar_close.append(close)
         await feed._bars("EURUSD.pro", "15", warmup=True)
         assert not calls
         clock.value += 2
         await feed._bars("EURUSD.pro", "15")
         await asyncio.gather(*feed._callbacks)
-        assert calls == [("EURUSD.pro", "15")]
+        assert calls == [("EURUSD.pro", "15", epoch("2026-11-26T13:00:00") * 1000)]
         await feed._bars("EURUSD.pro", "15")
-        assert calls == [("EURUSD.pro", "15")]
+        assert calls == [("EURUSD.pro", "15", epoch("2026-11-26T13:00:00") * 1000)]
         assert store["EURUSD.pro"].closed_bars("15")[-1].t == epoch("2026-11-26T12:45:00")*1000
     asyncio.run(run())
 
@@ -234,7 +234,7 @@ def test_autumn_h4_bar_is_not_closed_an_hour_early(monkeypatch):
         clock.value = epoch("2026-10-25T03:00:01")
         await feed._bars("EURUSD.pro", "240")
         await asyncio.gather(*feed._callbacks)
-        assert seen == [("EURUSD.pro", "240")]
+        assert seen == [("EURUSD.pro", "240", epoch("2026-10-25T03:00:00") * 1000)]
     asyncio.run(run())
 
 

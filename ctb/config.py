@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .models import DEFAULT_SUPERVISOR_MODEL
+from . import symbol_models as symbol_routing
 
 ROOT = Path(__file__).resolve().parents[1]  # source tree (or the bundled app's resources)
 # Where mutable state lives: .env (keys + settings), data/ctb.db, KILL. Defaults to the source tree so
@@ -161,6 +162,8 @@ class Settings:
     # --- models (legacy kairos_* budget attribute names retained for compatibility) ---
     model_provider: str = field(default="openrouter", init=False)
     model_id: str = field(default_factory=lambda: os.environ.get("CTB_OPENROUTER_MODEL", "typesafe/jev-1.14").strip())
+    symbol_models: dict[str, str] = field(default_factory=lambda: symbol_routing.load(
+        os.environ.get(symbol_routing.ENV_KEY, "{}")))
     kairos_base_url: str = field(default="https://openrouter.ai/api", init=False)
     kairos_timeout_s: float = _f("CTB_KAIROS_TIMEOUT_S", 120)
     kairos_max_requests_per_hour: int = _i("CTB_KAIROS_MAX_RPH", 120)
@@ -168,6 +171,7 @@ class Settings:
     kairos_news_enabled: bool = field(default=False, init=False)
     kairos_news_max_per_hour: int = _i("CTB_KAIROS_NEWS_MAX_RPH", 20)
     news_mode: str = field(default_factory=lambda: os.environ.get('CTB_NEWS_MODE','legacy'))
+    gold_execution: bool = field(default_factory=lambda: _b("CTB_GOLD_EXECUTION", False))
     world_news_command: str = field(default_factory=lambda: os.environ.get('CTB_WORLD_NEWS_COMMAND',
         str(ROOT.parent/'.runtime/world-intel/venv/bin/world-intel-mcp')))
     supervisor_enabled: bool = field(default_factory=lambda: _b("CTB_SUPERVISOR_ENABLED", False))
@@ -304,6 +308,9 @@ class Settings:
         from .models import get
         return get(self.model_id)
 
+    def model_for(self, symbol: str) -> str:
+        return self.symbol_models.get(symbol, self.model_id)
+
     @property
     def round_trip_cost_bp(self) -> float:
         return 2 * (self.taker_fee_bp + self.slippage_bp)
@@ -316,7 +323,9 @@ class Settings:
         """Kairos requests/hour a trading timeframe needs: one per closed bar per symbol, plus probes."""
         minutes = int(tf or self.decision_tf)
         per_decision = 2 if self.symmetrize else 1  # real + mirrored market
-        return int(round(len(self.symbols) * (60 / minutes) * (per_decision + 3 * probe_rate)))
+        # Every Scraper-routed symbol is driven by its own loop, so it costs no Jev request.
+        n = sum(self.model_for(symbol) not in symbol_routing.LIVE_MODELS for symbol in self.symbols)
+        return int(round(n * (60 / minutes) * (per_decision + 3 * probe_rate)))
 
     def apply_tf_profile(self, tf: str) -> dict[str, str]:
         p = TF_PROFILES[tf]
@@ -327,6 +336,8 @@ class Settings:
         """Settings safe to show in the dashboard (no secrets)."""
         return {
             "symbols": self.symbols,
+            "symbol_models": {sym: self.symbol_models[sym] for sym in self.symbols if sym in self.symbol_models},
+            "gold_model_status": symbol_routing.gold_status(),
             "decision_tf": self.decision_tf,
             "tf_profiles": {tf: {**p, "horizon_minutes": p["horizon_bars"] * int(tf), "required_rph": self.required_rph(tf)}
                             for tf, p in TF_PROFILES.items()},

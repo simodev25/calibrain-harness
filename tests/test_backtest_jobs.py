@@ -158,7 +158,7 @@ def test_model_switch_keeps_current_run_and_refreshes_new_previews(tmp_path):
         db = BacktestJournal(tmp_path / "jobs.db")
         providers = {a: Provider(a, 10), b: Provider(b, 12)}
         svc = BacktestService(db, lambda _: asyncio.sleep(0, result=dataset()), None,
-                              provider_for=providers.get, worker=worker, delay_s=0)
+                               provider_for=lambda manifest: providers.get(manifest.get("model")), worker=worker, delay_s=0)
         pa = await svc.preview(dataset().request, manifest={"model": a})
         pb = await svc.preview(dataset().request, manifest={"model": b})
         assert pa["launchable"] and pb["launchable"]

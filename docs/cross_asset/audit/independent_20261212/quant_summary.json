@@ -1,0 +1,64 @@
+{
+  "versions": [
+    "3.12.11",
+    "2.5.5",
+    "1.18.1"
+  ],
+  "sources": {
+    "ctb/quant.py": "f4d2c2a75a41ebcf658a0c60167a0a0db3f17fc1d3288fa2ed1b52d8e366c361",
+    "ctb/cross_asset/__init__.py": "59726b85ed349cae57092275048ae0b8719fca4e7540d6de1666ae53e6310e73",
+    "ctb/cross_asset/__main__.py": "3406981d10c7313fc9c06c7fe4777b5f264e37a9847b2c5c440c8aa417c68d4a",
+    "ctb/cross_asset/ablation.py": "3e29d60abb24e3905ee96b30a610cca3920dfc18633608971d3a9d1137b10278",
+    "ctb/cross_asset/data.py": "169cb589a064f56f2a9f168ab2947b6b7a05bd20a22c0dd7c6d272313280716b",
+    "ctb/cross_asset/demo_pilot.py": "b23ad5c6a6e67ed920b5c8cfb5348069749044b5badeb092228a655d785478d6",
+    "ctb/cross_asset/feasibility.py": "95b8a88dd937e13bea3903d33540f4979e6387a42dd2e6fb2f7668080e4b3cfe",
+    "ctb/cross_asset/lead_lag.py": "74702fce07630bfb2c911a1975136b0a157ba6eab5f6befb143f5372bfd8d04f",
+    "ctb/cross_asset/monitoring.py": "d04996fc4d1f2c29103d8de3e4d2b55c1032caf993c8a63c880174c179e7af02",
+    "ctb/cross_asset/proposer.py": "0716b367af837b764ea11afd10fcd80f6a38181ad57459654b449ba551dfcf49",
+    "ctb/cross_asset/provenance.py": "7990f3c2715b3a351fec340bfbda89f4db1b6823658b170526aa74f64a58b566",
+    "ctb/cross_asset/quant.py": "49db368eb69147b20efe5a83a595e7608d36f2fd50b1713891a70abd2a37ea2c",
+    "ctb/cross_asset/release.py": "3478a7829e908001519cb818a4d05d2c2b3453e7f4eb33b7e8849171f7bdf787",
+    "ctb/cross_asset/replay.py": "011a538a1bf419cdd1a895fee654fc0ffa62cce8fd6bbc7e9550545bf3cef41a",
+    "ctb/cross_asset/research.py": "802cfd138d4bcf5d658455b08834b02c3610ccc350bfdfa6e86a4cbe7d8ba262",
+    "ctb/cross_asset/runtime.py": "1b7edfc00b23214cfda714240327a78f0e16c80e42ed5828a948af3e4dd86ddb",
+    "ctb/cross_asset/scheduling.py": "a8c3243d40e7859eebb2a3887e1ce4dd5af0b35968d72ba7daa583b6f02b3004",
+    "ctb/cross_asset/sessions.py": "ff399fef3c303d9a95c108256ba2415c9557ae2d0c5dd45e8b35a8a8dfeda613",
+    "ctb/cross_asset/shadow.py": "d31495721a4a6cdfd768e5629b8e99f9dc456e05adeda1392a4ab1ec3a5cbc1d",
+    "ctb/cross_asset/treasury.py": "8f78543625aa734f7c23dfd06124b68d8ebc5a8308bc144dbe63987fa810d474",
+    "ctb/cross_asset/validation.py": "67274db931ab6bd7c8e1a5c5ed7c1ec7591cee6f6a19f12da174a68370d8fcae"
+  },
+  "bars": 145778,
+  "breaks": 1065,
+  "features": {
+    "return": 144677,
+    "acceleration": 143578,
+    "return_zscore": 119235
+  },
+  "plans": 72,
+  "conditions": 36,
+  "candidates": 0,
+  "pearson": {
+    "n": 97,
+    "max_abs": 5.551115123125783e-16
+  },
+  "spearman": {
+    "n": 97,
+    "max_abs": 1.6653345369377348e-16
+  },
+  "timing": {
+    "n": 582,
+    "max_abs": 5.551115123125783e-16
+  },
+  "screen": {
+    "n": 776,
+    "max_abs": 6.938893903907228e-17
+  },
+  "expanding": {
+    "n": 56,
+    "max_abs": 3.6415315207705135e-14
+  },
+  "rolling": {
+    "n": 55,
+    "max_abs": 2.90878432451791e-14
+  }
+}

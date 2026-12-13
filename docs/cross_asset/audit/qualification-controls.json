@@ -1,0 +1,8 @@
+{
+  "eurusd-pro": [["gbpusd-pro", "USD quote-currency co-movement proxy, not a causal factor"]],
+  "gbpusd-pro": [["eurusd-pro", "USD quote-currency co-movement proxy, not a causal factor"]],
+  "gold-cfd": [["silver-cfd", "precious metals co-movement proxy, with different industrial exposures"], ["eurusd-pro", "USD exposure proxy, not a direct dollar index"]],
+  "silver-cfd": [["gold-cfd", "precious metals co-movement proxy, not proof of common cause"], ["eurusd-pro", "USD exposure proxy, not a direct dollar index"]],
+  "us100-cfd": [["us500-cfd", "US equity index co-movement proxy with overlapping constituents"], ["eurusd-pro", "USD exposure proxy if equity control is a source or unavailable"]],
+  "us500-cfd": [["us100-cfd", "US equity index co-movement proxy with overlapping constituents"], ["eurusd-pro", "USD exposure proxy if equity control is a source or unavailable"]]
+}

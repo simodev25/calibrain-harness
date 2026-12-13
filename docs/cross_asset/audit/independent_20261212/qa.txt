@@ -1,0 +1,3 @@
+16 rapports/notes et liens ; 50 empreintes de sources ; 24 anomalies
+{'FIXED_LOCAL_VERIFIED': 11, 'OPEN_BLOCKING_OPERATIONAL': 2, 'OPEN': 9, 'BLOCKED': 1, 'DEFERRED': 1}
+Pondération 4.90 → 5.53 ; données, scores appariés, preuves du coffre, états UI et PID confirmés par artefacts.

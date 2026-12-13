@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  ArrowLeftRight, ChartNoAxesCombined, KeyRound, LayoutGrid, Newspaper, OctagonX, ScrollText, Search, ShieldCheck, SlidersHorizontal, Workflow,
+  ArrowLeftRight, ChartNoAxesCombined, FlaskConical, KeyRound, LayoutGrid, Newspaper, OctagonX, ScrollText, Search, ShieldCheck, SlidersHorizontal, Workflow,
 } from "lucide-react";
-import { post } from "@/lib/api";
+import { post, RESEARCH_LAB_HREF } from "@/lib/api";
 import { loadOverview, requestStopAll, selectSymbol, selectTf } from "@/lib/data";
 import { getState, setState, useStore, venueOf } from "@/lib/store";
 import { age, quoteStatus, short } from "@/lib/format";
@@ -37,6 +37,7 @@ const PLACEHOLDER = "Broker symbol or command (EURUSD.pro, ASK, EVAL)";
 const VIEWS = [
   ["mon", "F1", "Monitor", LayoutGrid], ["eval", "F2", "Evaluate", ChartNoAxesCombined], ["valid", "F6", "Validation", ShieldCheck],
   ["backtest", "F7", "Backtest", ChartNoAxesCombined],
+  ["xasset", "XASSET", "XASSET", Workflow],
   ["trades", "F3", "Trades", ArrowLeftRight], ["news", "F4", "News", Newspaper], ["log", "F5", "Log", ScrollText],
 ] as const;
 
@@ -63,7 +64,7 @@ export function AppHeader() {
     const tfm = ({ "1M": "1", "5M": "5", "15M": "15", "1H": "60", "4H": "240" } as Record<string, string>)[raw];
     const pc = raw.match(/^(?:POS|MAXPOS)\s+(\d+)$/);
     const ttf = raw.match(/^(?:TF|TRADE)\s+(1M|5M|15M|1H)$/);
-    const views: Record<string, any> = { MON: "mon", EVAL: "eval", VALID: "valid", VAL: "valid", BACKTEST: "backtest", TRD: "trades", TRADES: "trades", NEWS: "news", N: "news", LOG: "log" };
+    const views: Record<string, any> = { MON: "mon", EVAL: "eval", VALID: "valid", VAL: "valid", BACKTEST: "backtest", XASSET: "xasset", TRD: "trades", TRADES: "trades", NEWS: "news", N: "news", LOG: "log" };
     if (pc) return setPosCap(Number(pc[1]));
     if (ttf) return setState({ modal: { kind: "tf", data: ({ "1M": "1", "5M": "5", "15M": "15", "1H": "60" } as any)[ttf[1]] } });
     if (sym) return selectSymbol(sym);
@@ -100,6 +101,9 @@ export function AppHeader() {
             <Icon size={15} strokeWidth={1.6} aria-hidden="true" />{l}
           </button>
         ))}
+        <a className="tab" href={RESEARCH_LAB_HREF} data-tip="Read-only research results">
+          <FlaskConical size={15} strokeWidth={1.6} aria-hidden="true" />Research Lab
+        </a>
       </nav>
       <div className="cmd-right">
         <TradeSoundControl />
@@ -146,7 +150,7 @@ export async function ask(probe: boolean) {
   try {
     const result = await post("/api/decide", { symbol: sym, probe });
     if (result.skipped) {
-      setState({ cmdHint: "Analysis skipped: check the Log for freshness, bar-close or budget limits. No order sent." });
+      setState({ cmdHint: result.message ?? "Analysis skipped: check the Log for freshness, bar-close or budget limits. No order sent." });
       return;
     }
     setState({ cmdHint: "Analysis complete. No order sent (manual analysis only)." });
@@ -250,10 +254,16 @@ export function Alerts() {
   const ov = useStore((s) => s.ov);
   const sock = useStore((s) => s.socket.connected);
   if (!ov) return null;
+  if (ov.session_mode === "xasset_archive_preview") return <div className="alerts"><div className="alert">
+    <b>XASSET archive preview.</b> Using archived MT5 demo data, not a live feed. Jev and order execution are off.
+  </div></div>;
+  if (ov.session_mode === "xasset_demo_pilot") return <div className="alerts"><div className="alert">
+    <b>XASSET isolated demo research.</b> MT5 is read-only. See quote freshness below. Jev and order execution are off.
+  </div></div>;
   const a: React.ReactNode[] = [];
   const keys = (e: React.MouseEvent) => { e.preventDefault(); setState({ modal: { kind: "keys" } }); };
   if (ov.model_recovery) a.push(<div key="recovery" className="alert"><b>Historical positions block new decisions.</b> Only bot-owned positions on this MT5 account can be managed here; resolve foreign-venue positions externally.</div>);
-  if (!ov.kairos.configured) a.push(<div key="k" className="alert"><b>OpenRouter key not set.</b> Market data is live; no decisions are made yet.<a href="#" onClick={keys}>Add key</a></div>);
+  if (!ov.kairos.configured) a.push(<div key="k" className="alert"><b>OpenRouter key not set.</b> Jev decisions are unavailable.<a href="#" onClick={keys}>Add key</a></div>);
   if (ov.kairos.last_error) a.push(<div key="ke" className="alert crit"><b>{ov.kairos.label || "Model"} error.</b> {ov.kairos.last_error}</div>);
   if (ov.account?.halted_reason) a.push(<div key="h" className="alert crit"><b>Trading halted.</b> {ov.account.halted_reason}</div>);
   if (ov.executor_error) a.push(<div key="x" className="alert crit"><b>MT5 MCP.</b> {ov.executor_error}<a href="#" onClick={keys}>Connection</a></div>);

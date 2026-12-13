@@ -59,6 +59,29 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 ::selection { background: rgba(255, 255, 255, .18); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
+.xasset { display: grid; gap: 12px; padding: 14px; max-width: 1540px; margin: auto; }
+.xasset-panel { padding: 14px; min-width: 0; }
+.xasset-panel h2 { font-size: 15px; margin: 0 0 8px; }
+.xasset-panel h3 { font-size: 13px; margin-bottom: 6px; }
+.xasset-tag { font-size: 10px; padding: 3px 6px; color: var(--warn); background: var(--raise); border-radius: var(--r-xs); }
+.xasset-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; margin: 8px 0; }
+.xasset-controls label { display: grid; gap: 4px; }
+.xasset :is(input, select) { color: var(--text); background: var(--bg-2); border: 1px solid var(--line-hi); border-radius: var(--r-xs); padding: 5px 7px; font: inherit; }
+.xasset-scroll { overflow: auto; max-width: 100%; }
+.xasset .t { margin: 6px 0; }
+.xasset .t th { text-align: left; }
+.xasset .xasset-heatmap td { text-align: center; }
+.xasset-heatmap small { display: block; color: var(--muted); }
+.xasset-heatmap caption { text-align: left; margin-bottom: 5px; }
+.xasset summary { cursor: pointer; }
+.xasset code { overflow-wrap: anywhere; }
+.xa-preview-nav { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1540px; margin: auto; padding: 10px 14px 0; }
+.xa-preview-nav button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.xa-replay-chart { margin: 14px 0 0; color: var(--text-2); }
+.xa-replay-chart svg { display: block; width: 100%; max-height: 340px; background: var(--bg-2); border: 1px solid var(--line); }
+.xa-replay-chart figcaption { margin-top: 6px; }
+.xa-replay-model { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.xa-replay-model [role=status] { margin-top: 8px; overflow-wrap: anywhere; }
 /* ================================================================ app header */
 .backtest .bt-toolbar { align-items: end; flex-wrap: wrap; }
 .backtest .bt-toolbar label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; color: var(--text-2); }
@@ -78,6 +101,10 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .backtest .bt-replay-chart { position: relative; height: clamp(280px, 48vh, 620px); }
 .backtest .bt-replay-controls { margin-bottom: 0; }
 .backtest .bt-replay-controls input[type="range"] { flex: 1 1 140px; min-width: 0; }
+.backtest .bt-forecast-model { border-top: 1px solid var(--line); }
+.backtest .bt-forecast-model label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.backtest .bt-forecast-model table { max-width: 540px; margin-top: 8px; }
+.backtest .bt-forecast-model caption { text-align: left; }
 .backtest .bt-replay-pnl { border-top: 1px solid var(--line); display: grid; gap: 8px; }
 .backtest .bt-pnl-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .backtest .bt-pnl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }

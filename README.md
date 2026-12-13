@@ -1,5 +1,8 @@
 # Calibrain Harness — MT5 MCP + OpenRouter
 
+Optional **XASSET** adds read-only inter-market research to the existing terminal.
+It is disabled by default and cannot place orders. See the [operator guide and research evidence](docs/cross_asset/report.md).
+
 Demo-only research terminal: broker MT5 quotes, bars and protected orders over a
 backend-owned MCP connection. Jev 1.14 (default) or 1.13 through **OpenRouter only**.
 No Bybit runtime data or execution. Historical records remain in SQLite.
@@ -218,6 +221,45 @@ No calendar filter (simulation only)** and create a new preview. This mode
 does not read the archive, keeps the other strategy and execution filters,
 and does not reproduce the full live strategy. The mode is saved with each
 run; strict remains the default and live trading settings are unaffected.
+
+**Backtest model.** Before Preview, choose **Jev · OpenRouter** (the configured
+Jev version) or **Laya classic · local** (EURUSD.pro M15). The preview freezes
+that model for launch and resume. Laya answers the same complete question set
+and reads the same decision-time market state via its long-input windowing API.
+Its own answers and measured inference latency drive the same policy, execution
+simulation, scores and P&L. Local inference has zero API cost, still respects
+the call limit, and never falls back to Jev. The chart shows the recorded model's
+forecast. No live model setting changes.
+
+Laya is optional. In a macOS/Linux source checkout its worker uses a separate Python environment and a
+pinned English checkpoint, not the live server's dependencies. Install once
+(from the project root; on Apple Silicon use a native ARM Python):
+
+```bash
+models=data/replay-models
+laya="$models/laya-classic"
+revision=ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5
+uv venv --python python3.12 "$laya/venv"
+uv pip install --python "$laya/venv/bin/python" 'laya==0.5.12'
+hf download convaiinnovations/laya --revision "$revision" --local-dir "$laya/$revision" \
+  --include 'model.safetensors' --include 'rl_agent_config.json' --include 'tokenizer/*' --include 'encoder/*'
+```
+
+Use the `replay-models` directory next to `CTB_DB_PATH` when using a custom
+data directory. On an Apple Silicon Mac with PyTorch MPS support,
+set `CTB_BACKTEST_LAYA_DEVICE=mps` on the server to run new Laya previews on the GPU
+in full precision. The default is `cpu`; a saved preview or run keeps its original
+device. A GPU run does not fall back silently to CPU. This setting does not affect Jev,
+live trading, or the bracket-only cache.
+
+Separately, for offline bracket-only research on a recorded run, use
+`"$laya/venv/bin/python" scripts/replay_laya.py "$models" --db data/ctb.db.backtests.sqlite3 --run <run-id>`.
+The batch input is read-only. Laya receives the two saved bracket questions
+and a compact projection of the decision-time state (price, horizon, stop/
+target, base rates, M15/H1/H4 indicators, costs, 24-hour change and UTC
+hour). This keeps market evidence within the classic checkpoint's token
+budget; it does not receive Jev's answer. The UI flags truncation; cache
+entries are specific to the checkpoint, adapter, state and questions.
 
 Read-only isolated check:
 `.venv/bin/python scripts/backtest_smoke.py EURUSD.pro 2026-11-26 2026-11-26`.

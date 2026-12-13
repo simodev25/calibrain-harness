@@ -19,7 +19,7 @@ from aiohttp import web
 
 from .config import (HOME, ROOT, TF_PROFILES, config_env, config_view, key_hint, load_settings, parse_config,
                      save_env)
-from .engine import Engine
+from .engine import Engine, SymbolModelConflict
 from .evaluation import metrics as metrics_mod
 from .evaluation import report as report_mod
 from .evaluation import validation as validation_mod
@@ -29,8 +29,10 @@ from .market.mt5_activity import mt5_quote_activity
 from .market.mt5_depth import Mt5Depth, unavailable_depth
 from .market.store import TIMEFRAMES
 from .market.news_selection import selected as selected_news, dashboard as news_dashboard
+from .research_dashboard import register_research_dashboard
 from . import runs as runs_mod
 from . import universe as universe_mod
+from . import symbol_models as symbol_routing
 from .supervisor.worker import SupervisorConfig
 
 log = logging.getLogger("ctb.server")
@@ -104,12 +106,17 @@ def make_app(engine: Engine) -> web.Application:
     stops_in_progress = 0
     depth = Mt5Depth(s)
     from .backtest.routes import register_backtest_routes
+    from .backtest.replay_models import ReplayModels
     from .backtest.runtime import open_backtests, runtime_manifest
+    from .cross_asset.runtime import Runtime as CrossAssetRuntime, register_routes as register_xasset_routes
 
     backtests = None
+    xasset = None
+    xasset_startup_failed = False
+    register_xasset_routes(app, lambda: xasset, lambda: xasset_startup_failed)
     register_backtest_routes(app, lambda: backtests, catalogue=lambda: s.symbols if s.venue == "mt5" else [],
-                             manifest=lambda request, control, *, calendar_mode:
-                                 runtime_manifest(s, request, control, calendar_mode=calendar_mode))
+                             replay_models=ReplayModels(s.db_path.resolve().parent / "replay-models"),
+                             manifest=lambda request, control, **opts: runtime_manifest(s, request, control, **opts))
 
     def mt5_status() -> dict:
         mcp, ex = engine.mcp, engine.executor
@@ -143,7 +150,7 @@ def make_app(engine: Engine) -> web.Application:
         ex = engine.executor
         st = engine.store
         return j({
-            "settings": s.public_view(),
+            "settings": {**s.public_view(), "scraper_status": engine.scraper_status_view()},
             "run": getattr(engine, "run", None),
             "model_recovery": engine.model_recovery,
             "uptime_s": time.time() - engine.started_at,
@@ -216,11 +223,26 @@ def make_app(engine: Engine) -> web.Application:
     async def decisions(req: web.Request) -> web.Response:
         sym = req.query.get("symbol")
         limit = min(int(req.query.get("limit", 100)), 1000)
-        where = "probe IS NULL AND model_provider=? AND model_id=? AND market_id=?" + (" AND symbol=?" if sym else "")
-        params = [s.model_provider, req.query.get("model_id") or s.model_id, s.market_id]
+        where = "probe IS NULL AND model_provider=? AND market_id=?"
+        params = [s.model_provider, s.market_id]
+        requested = req.query.get("model_id")
+        if not requested and not sym and req.query.get("scope") == "effective":
+            # Match the routing before LIMIT; stale decisions from a prior route
+            # must not crowd out the current version or appear as Gold signals.
+            scope = [(name, s.model_for(name)) for name in s.symbols if s.model_for(name) != symbol_routing.GOLD_MODEL]
+            if not scope:
+                return j([])
+            where += " AND (" + " OR ".join("(symbol=? AND model_id=?)" for _ in scope) + ")"
+            params.extend(x for pair in scope for x in pair)
+        else:
+            where += " AND model_id=?"
+            params.append(requested or (s.model_for(sym) if sym else s.model_id))
+        if sym:
+            where += " AND symbol=?"
+            params.append(sym)
         rows = engine.db.query(f"SELECT id, ts, symbol, action, decision_json, latency_ms, error_kind, error_msg, issues_json, parsed_json, "
                                f"price, sl_bp, tp_bp, horizon_min, label_json, probe, qset_version, model_provider, model_id, market_id "
-                               f"FROM decisions WHERE {where} ORDER BY id DESC LIMIT ?", params + ([sym] if sym else []) + [limit])
+                               f"FROM decisions WHERE {where} ORDER BY id DESC LIMIT ?", params + [limit])
         return j([engine._decision_view(r) for r in rows])
 
     @routes.get("/api/decision/{id}")
@@ -493,6 +515,8 @@ def make_app(engine: Engine) -> web.Application:
             if s.kill_file.exists():
                 return j({"error": "kill file is present"}, 409)
         s.trading_enabled = enabled
+        if not enabled:
+            await engine.gold_cancel_pending()  # turning Auto-trade off stops new Gold exposure
         engine.emit("event", engine.db.event("warn", "trading_toggled", f"{s.venue} trading {'ENABLED' if enabled else 'disabled'} from dashboard"))
         return j({"trading_enabled": s.trading_enabled})
 
@@ -511,8 +535,9 @@ def make_app(engine: Engine) -> web.Application:
         engine.emit("stop_all", {"pending": True})
         try:
             result = await engine.executor.kill("dashboard kill switch") if engine.executor else {"ok": False, "unresolved": ["MT5 unavailable"]}
+            gold = await engine.gold_kill()
             s.trading_enabled = False
-            return j({"killed": True, "result": result})
+            return j({"killed": True, "result": result, "scraper_gold": gold})
         finally:
             stops_in_progress -= 1
             engine.emit("stop_all", {"pending": bool(stops_in_progress)})
@@ -525,9 +550,12 @@ def make_app(engine: Engine) -> web.Application:
         sym = str(body.get("symbol", ""))
         if sym not in engine.store.state:
             return j({"error": "unknown symbol"}, 404)
-        if not engine.kairos.configured:
-            return j({"error": f"{engine.kairos.spec.key_env} is not set"}, 400)
+        model_client = engine.decision_client(sym)
+        if model_client is not None and not model_client.configured:
+            return j({"error": f"{model_client.spec.key_env} is not set"}, 400)
         row = await engine.decide(sym, force_probe=bool(body.get("probe")), execute=False)
+        if model_client is None:
+            return j({"skipped": True, **symbol_routing.gold_status()})
         return j(engine._decision_view(row) if row else {"skipped": True})
 
     @routes.post("/api/decision-tf")
@@ -649,17 +677,17 @@ def make_app(engine: Engine) -> web.Application:
         now = time.time()
         universe = mt5_market_map(engine.store, now)
         changes = {r["symbol"]: r["pct24h"] for r in universe}
-        latest = {r["symbol"]: r for r in engine.db.query(
-            "SELECT d.symbol, d.ts, d.action, d.error_kind, d.decision_json FROM decisions d "
-            "JOIN (SELECT symbol, MAX(id) mid FROM decisions WHERE probe IS NULL AND market_id=? AND model_id=? "
-            "AND model_provider=? GROUP BY symbol) m ON d.id = m.mid", (s.market_id, s.model_id, s.model_provider))}
+        latest = {(r["symbol"], r["model_id"]): r for r in engine.db.query(
+            "SELECT d.symbol, d.model_id, d.ts, d.action, d.error_kind, d.decision_json FROM decisions d "
+            "JOIN (SELECT symbol, model_id, MAX(id) mid FROM decisions WHERE probe IS NULL AND market_id=? "
+            "AND model_provider=? GROUP BY symbol, model_id) m ON d.id = m.mid", (s.market_id, s.model_provider))}
         for sym in s.symbols:
             st = engine.store[sym]
             t = quote_display(st, now, bool(engine.mcp and engine.mcp.connected and engine.store.ws_connected))
             c15 = st.closes("15")[-96:]  # 24h of 15m closes
             last = t.get("lastPrice")
             tn = st.testnet_ticker.get("lastPrice")
-            d = latest.get(sym)
+            d = latest.get((sym, s.model_for(sym)))
             rows.append({
                 "symbol": sym, "last": last, "mark": t.get("markPrice"), "index": t.get("indexPrice"),
                 "bid": t.get("bid1Price"), "ask": t.get("ask1Price"),
@@ -789,11 +817,27 @@ def make_app(engine: Engine) -> web.Application:
             cands = await universe_mod.candidates(engine.mcp, s.symbols)
         except Exception as exc:
             return j({"error": str(exc)}, 503)
-        per_sym = s.required_rph(probe_rate=engine.probe_rate) / max(1, len(s.symbols))
+        per_sym = (60 / s.decision_tf_minutes) * ((2 if s.symmetrize else 1) + 3 * engine.probe_rate)
         return j({"selected": s.symbols, "candidates": cands, "max_symbols": universe_mod.MAX_SYMBOLS,
                   "budget_per_hour": s.kairos_max_requests_per_hour, "rph_per_symbol": round(per_sym, 2),
                   "decision_tf": s.decision_tf, "thin_depth_usd": s.max_notional_usdt,
-                  "max_entry_slip_bp": s.max_entry_slip_bp})
+                  "max_entry_slip_bp": s.max_entry_slip_bp,
+                  "default_model_id": s.model_id, "model_options": symbol_routing.catalogue(),
+                  "model_overrides": {sym: model for sym, model in s.symbol_models.items() if sym in s.symbols},
+                  "gold_status": symbol_routing.gold_status()})
+
+    @routes.post("/api/symbol-models")
+    async def set_symbol_models(req: web.Request) -> web.Response:
+        body = await req.json()
+        if not isinstance(body, dict) or not isinstance(body.get("models"), dict):
+            return j({"error": "models must map watched symbols to model IDs or null"}, 400)
+        try:
+            overrides = await engine.set_symbol_models(body["models"])
+        except SymbolModelConflict as exc:
+            return j({"error": str(exc)}, 409)
+        except ValueError as exc:
+            return j({"error": str(exc)}, 400)
+        return j({"ok": True, "model_overrides": overrides})
 
     @routes.post("/api/symbols")
     async def set_symbols(req: web.Request) -> web.Response:
@@ -813,8 +857,12 @@ def make_app(engine: Engine) -> web.Application:
         if dropped := sorted(open_syms - set(syms)):
             return j({"error": f"{', '.join(dropped)} still has an open bot trade; close it (or wait for its exit) before removing it"}, 409)
         minutes = s.decision_tf_minutes
-        need = int(round(len(syms) * (60 / minutes) * (1 + 3 * engine.probe_rate)))
+        overrides = {sym: model for sym, model in s.symbol_models.items() if sym in syms}
+        request_symbols = sum(overrides.get(sym) != symbol_routing.GOLD_MODEL for sym in syms)
+        need = int(round(request_symbols * (60 / minutes) * ((2 if s.symmetrize else 1) + 3 * engine.probe_rate)))
         updates = {"CTB_MT5_SYMBOLS": ",".join(syms)}
+        if overrides != s.symbol_models:
+            updates[symbol_routing.ENV_KEY] = symbol_routing.encode(overrides)
         if need > s.kairos_max_requests_per_hour:
             if not body.get("raise_budget"):
                 return j({"error": f"{len(syms)} symbols on {minutes}m bars need ~{need} Kairos requests/hour; the cap is "
@@ -822,6 +870,7 @@ def make_app(engine: Engine) -> web.Application:
                           "need": need}, 409)
             updates["CTB_KAIROS_MAX_RPH"] = str(need)
         save_env(updates)
+        engine.symbol_routes_frozen = True
         s.trading_enabled = False
         engine.emit("event", engine.db.event("warn", "symbols", f"universe set to {len(syms)} symbols ({', '.join(syms)}); "
                                              f"~{need} model req/h; restarting with auto-trade off"))
@@ -919,13 +968,14 @@ def make_app(engine: Engine) -> web.Application:
         """Icons and small files the export writes at its root (favicon.ico, icon.svg, ...)."""
         return web.FileResponse(export_file(req.match_info["name"]))
 
+    register_research_dashboard(routes, s.db_path.parent)
     app.add_routes(routes)
     app.router.add_get("/_next/{tail:.+}", next_asset)
     app.router.add_get(r"/{name:[A-Za-z0-9_.-]+\.(?:ico|svg|png|webmanifest|txt)}", root_asset)
 
     async def on_startup(_: web.Application) -> None:
         global _loop
-        nonlocal backtests
+        nonlocal backtests, xasset, xasset_startup_failed
         _loop = asyncio.get_running_loop()
         await engine.start()
         if s.venue == "mt5":
@@ -939,19 +989,31 @@ def make_app(engine: Engine) -> web.Application:
                 logging.getLogger(__name__).exception("Backtest service disabled")
             else:
                 backtests.http = backtest_http
+            try:
+                xasset = CrossAssetRuntime.open(s)
+            except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
+                xasset_startup_failed = True
+                log.warning("XASSET configuration unavailable (%s)", type(exc).__name__)
+            else:
+                if xasset is not None:
+                    xasset.start()
 
     async def on_cleanup(_: web.Application) -> None:
         try:
-            try:
-                if backtests:
-                    try:
-                        await backtests.close()
-                    finally:
-                        await backtests.http.close()
-            finally:
-                await depth.close()
+            if xasset is not None:
+                await xasset.close()
         finally:
-            await engine.stop()
+            try:
+                try:
+                    if backtests:
+                        try:
+                            await backtests.close()
+                        finally:
+                            await backtests.http.close()
+                finally:
+                    await depth.close()
+            finally:
+                await engine.stop()
 
     async def on_shutdown(_: web.Application) -> None:
         # close live sockets so a stop (restart, quit) does not wait out the shutdown timeout

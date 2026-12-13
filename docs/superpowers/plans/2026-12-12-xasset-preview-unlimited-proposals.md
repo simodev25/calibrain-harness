@@ -1,0 +1,11 @@
+# Quota de propositions DeepSeek — aperçu XASSET
+
+**But :** enlever le quota quotidien local de 3 appels pour les campagnes de recherche de l'aperçu sur archives `8812`, tel que demandé dans la discussion sur `model-proposal`. Garder un seul appel par campagne distincte, les règles de reprise, le budget minimal, le contrôle des prix, la taille de requête et les délais. Les limites d'OpenRouter et le décompte des commentaires du replay ne changent pas.
+
+**Approche :** option explicite transmise par le lanceur archives à `Runtime.open(..., proposal_daily_cap=None)`, puis au proposeur. Le comportement par défaut des autres runtimes, de la CLI et du pilote garde le quota. Une configuration sans quota ne peut pas activer les campagnes périodiques. Aucun changement au journal d'origine ni aux paramètres du compte. Arbre local existant, c'est là que se trouvent les sources non suivies ; tests et données isolés.
+
+- [x] Écrire et exécuter un test rouge : trois campagnes avec le quota normal, quatrième bloquée, quatrième acceptée avec l'option de l'aperçu, même campagne non répétée. Tester également le refus de combiner cette option avec le lancement périodique.
+- [x] Implémenter l'option avec défaut conservateur dans `proposer.py` et la transmettre dans `runtime.py`. Aucun changement des chemins replay et validation. Tests ciblés : 28 réussis. Le lanceur archive passe `None` ; les autres instances et appels directs continuent d'utiliser le défaut.
+- [x] Recharger uniquement l'aperçu `8812` avec le même journal et la même interface statique. Campagne `8006c63f` terminée avant la bascule. Nouvelle instance PID `43525` ; l'API confirme `research_model_daily_cap: null`, mode archive et aucun signal. Les 10 campagnes, 3 propositions et 5 commentaires déjà enregistrés sont conservés ; aucun appel supplémentaire au rechargement. PID `8800`, `8801`, `8813` et observateur inchangés. Chromium replay vérifié sur cette instance avec modèle de test. Suite Python : **1 357 réussis, 2 ignorés**. Pas de commit, de push ni d'ordre.
+
+**Ruling de déploiement :** au contrôle précédent, une campagne utilisateur `8006c63f` était encore dans les expériences (22/32). Attendre qu'elle soit terminée ; ne pas fermer le processus au milieu de ses calculs. Le déploiement ne relance pas les campagnes terminées ou annulées.

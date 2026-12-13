@@ -1,0 +1,77 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_observed_design_never_uses_a_dependency_ingested_after_decision[False] __
+tests/cross_asset/test_audit_invariants.py:30: in test_observed_design_never_uses_a_dependency_ingested_after_decision
+    assert t+45 not in stamps
+E   assert (13200 + 45) not in {645, 945, 1245, 1545, 1845, 2145, ...}
+__ test_observed_design_never_uses_a_dependency_ingested_after_decision[True] __
+tests/cross_asset/test_audit_invariants.py:30: in test_observed_design_never_uses_a_dependency_ingested_after_decision
+    assert t+45 not in stamps
+E   assert (13200 + 45) not in {7845, 8145, 8445, 8745, 9045, 9345, ...}
+______ test_two_ids_cannot_resolve_to_same_physical_symbol_across_imports ______
+tests/cross_asset/test_audit_invariants.py:37: in test_two_ids_cannot_resolve_to_same_physical_symbol_across_imports
+    with pytest.raises(ValueError, match="already mapped"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_________ test_bad_candle_payload_does_not_interrupt_other_instruments _________
+tests/cross_asset/test_audit_invariants.py:56: in test_bad_candle_payload_does_not_interrupt_other_instruments
+    result = asyncio.run(collect(Source(),journal.store,universe,5,0,400,clock=lambda:405))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/Cellar/python@3.12/3.12.11/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/Cellar/python@3.12/3.12.11/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/Cellar/python@3.12/3.12.11/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+ctb/cross_asset/data.py:248: in collect
+    if item.get("clock_warning"):
+       ^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'get'
+___________ test_actual_off_grid_h4_close_can_emit_a_shadow_forecast ___________
+tests/cross_asset/test_audit_invariants.py:76: in test_actual_off_grid_h4_close_can_emit_a_shadow_forecast
+    assert engine.tick("demo",240,[spec],{"bb":current+13},now=current+15)=="SHADOW_FORECAST"
+E   AssertionError: assert 'DATA_STALE' == 'SHADOW_FORECAST'
+E     
+E     - SHADOW_FORECAST
+E     + DATA_STALE
+_____________ test_failure_of_one_campaign_does_not_block_the_next _____________
+tests/cross_asset/test_audit_invariants.py:92: in test_failure_of_one_campaign_does_not_block_the_next
+    asyncio.run(scenario())
+/usr/local/Cellar/python@3.12/3.12.11/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/Cellar/python@3.12/3.12.11/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/Cellar/python@3.12/3.12.11/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/cross_asset/test_audit_invariants.py:89: in scenario
+    assert journal.run(broken)["status"]=="FAILED"
+E   AssertionError: assert 'RUNNING' == 'FAILED'
+E     
+E     - FAILED
+E     + RUNNING
+________ test_affine_duplicate_source_does_not_improve_ridge_shrinkage _________
+tests/cross_asset/test_audit_invariants.py:104: in test_affine_duplicate_source_does_not_improve_ridge_shrinkage
+    assert abs(result["mse_skill"]) < 1e-10
+E   assert 0.30575167282384974 < 1e-10
+E    +  where 0.30575167282384974 = abs(0.30575167282384974)
+_________ test_persistent_equal_skill_null_is_not_independent_evidence _________
+tests/cross_asset/test_audit_invariants.py:122: in test_persistent_equal_skill_null_is_not_independent_evidence
+    assert sum(p.skill is not None and p.skill > .001 and p.p <= .05 and p.improvement_ci95[0]>0 for p in score) <= 2
+E   assert 6 <= 2
+E    +  where 6 = sum(<generator object test_persistent_equal_skill_null_is_not_independent_evidence.<locals>.<genexpr> at 0x10bc164d0>)
+=========================== short test summary info ============================
+FAILED tests/cross_asset/test_audit_invariants.py::test_observed_design_never_uses_a_dependency_ingested_after_decision[False]
+FAILED tests/cross_asset/test_audit_invariants.py::test_observed_design_never_uses_a_dependency_ingested_after_decision[True]
+FAILED tests/cross_asset/test_audit_invariants.py::test_two_ids_cannot_resolve_to_same_physical_symbol_across_imports
+FAILED tests/cross_asset/test_audit_invariants.py::test_bad_candle_payload_does_not_interrupt_other_instruments
+FAILED tests/cross_asset/test_audit_invariants.py::test_actual_off_grid_h4_close_can_emit_a_shadow_forecast
+FAILED tests/cross_asset/test_audit_invariants.py::test_failure_of_one_campaign_does_not_block_the_next
+FAILED tests/cross_asset/test_audit_invariants.py::test_affine_duplicate_source_does_not_improve_ridge_shrinkage
+FAILED tests/cross_asset/test_audit_invariants.py::test_persistent_equal_skill_null_is_not_independent_evidence
+8 failed in 1.41s

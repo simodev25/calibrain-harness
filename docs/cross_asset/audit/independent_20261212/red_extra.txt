@@ -1,0 +1,34 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_____________ test_incoherent_statistics_cannot_validate[changes0] _____________
+tests/cross_asset/test_independent_audit.py:94: in test_incoherent_statistics_cannot_validate
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____________ test_incoherent_statistics_cannot_validate[changes1] _____________
+tests/cross_asset/test_independent_audit.py:94: in test_incoherent_statistics_cannot_validate
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____________ test_incoherent_statistics_cannot_validate[changes2] _____________
+tests/cross_asset/test_independent_audit.py:94: in test_incoherent_statistics_cannot_validate
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____________ test_incoherent_statistics_cannot_validate[changes3] _____________
+tests/cross_asset/test_independent_audit.py:94: in test_incoherent_statistics_cannot_validate
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________ test_probe_timeout_records_reason_and_recovers_before_next_m5 _________
+tests/cross_asset/test_independent_audit.py:116: in test_probe_timeout_records_reason_and_recovers_before_next_m5
+    assert 1000 < pilot.next_collect <= 1030
+E   assert 1300 <= 1030
+E    +  where 1300 = <ctb.cross_asset.demo_pilot.DemoPilot object at 0x111f1d670>.next_collect
+=========================== short test summary info ============================
+FAILED tests/cross_asset/test_independent_audit.py::test_incoherent_statistics_cannot_validate[changes0]
+FAILED tests/cross_asset/test_independent_audit.py::test_incoherent_statistics_cannot_validate[changes1]
+FAILED tests/cross_asset/test_independent_audit.py::test_incoherent_statistics_cannot_validate[changes2]
+FAILED tests/cross_asset/test_independent_audit.py::test_incoherent_statistics_cannot_validate[changes3]
+FAILED tests/cross_asset/test_independent_audit.py::test_probe_timeout_records_reason_and_recovers_before_next_m5
+5 failed, 9 deselected in 0.67s

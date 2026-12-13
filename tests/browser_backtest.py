@@ -50,7 +50,7 @@ async def fixture(route, advanced=False):
     payload = None
     if p == "/api/backtests/catalog":
         payload = {"symbols": ["EURUSD.pro"], "timeframes": ["1","5","15","60"],
-                   "max_days_by_timeframe": {"1": 7, "5": 93, "15": 93, "60": 93},
+                   "max_days_by_timeframe": {"1": 7, "5": 366, "15": 366, "60": 366},
                    "horizon_minutes_by_timeframe": {"1": 30, "5": 120, "15": 240, "60": 720}}
     if p == "/api/backtests/runs":
         payload = [RUN, NO_CALENDAR_RUN]
@@ -60,6 +60,16 @@ async def fixture(route, advanced=False):
         payload = NO_CALENDAR_RUN
     if p.endswith("/journal"):
         payload = {"rows": [{"ordinal":0,"at_ms":1796292000000,"action":"flat","model_status":"ok"}], "next_cursor":None}
+    if '/forecast/' in p:
+        candidate = ('model=laya-classic' in route.request.url or
+                     (route.request.method == 'POST' and route.request.post_data_json == {'model':'laya-classic'}))
+        ordinal = int(p.rsplit('/',1)[1])
+        target = (.6 if ordinal == 1 else .4) if candidate else .2
+        prob = {'target_first':target, 'stop_first':.2, 'neither':round(.8-target,2)}
+        payload = {'status':'ready', 'model':'convaiinnovations/laya' if candidate else 'Jev fixture',
+                   'brackets':{'long_bracket':prob,'short_bracket':prob}, 'truncated':candidate}
+        if candidate and 'disabled-run' in p and route.request.method == 'GET':
+            payload = {'status':'not_computed'}
     if p == "/api/backtests/runs/fixture-run/replay":
         payload = replay_fixture(terminal=advanced)
         if advanced:
@@ -86,6 +96,9 @@ async def fixture(route, advanced=False):
                    "calendar_coverage": {"clear": 1, "blocked": 1, "unknown": 1},
                    "max_calls": 100, "max_cost_microusd": 1000000, "estimate_max_microusd": 30}
         payload["calendar_mode"] = mode
+        payload['model'] = 'convaiinnovations/laya' if route.request.post_data_json.get('model') == 'laya-classic' else 'typesafe/jev-1.14'
+        if payload['model']=='convaiinnovations/laya':
+            payload.update(estimate_max_microusd=0)
         if mode == "disabled":
             payload.update(calendar_coverage=None, warnings=[], calendar_sources=[])
     if p == "/api/backtests/previews/fixture-preview/replay":
@@ -118,6 +131,8 @@ async def check(folder):
             await page.get_by_role("navigation", name="Screens").get_by_role("button", name="Backtest", exact=True).click()
             main = page.get_by_role("main")
             await expect(main.get_by_text("Simulation", exact=True)).to_be_visible()
+            run_model = main.get_by_role('combobox', name='Backtest model', exact=True)
+            await expect(run_model).to_have_value('jev')
             await expect(main.get_by_text("Run #fixture-", exact=True)).to_be_visible()
             await expect(main.get_by_role("button", name="Stop run")).to_be_visible()
             replay = main.get_by_role("region", name="Price replay")
@@ -125,6 +140,9 @@ async def check(folder):
             execution = replay.locator("aside")
             await expect(replay.locator("canvas").first).to_be_visible()
             await expect(pnl.get_by_text("+1.50 R", exact=True)).to_be_visible()
+            forecast = replay.get_by_role('region',name='Bracket forecast')
+            await expect(forecast.get_by_role('row',name='Long 20.0% 20.0% 60.0%')).to_be_visible()
+            await expect(pnl.get_by_text('+1.50 R',exact=True)).to_be_visible()
             await expect(replay.get_by_text("Historical calendar unavailable", exact=False).first).to_be_visible()
             await expect(replay.get_by_text("no market event on this bar", exact=True)).to_be_hidden()
             await replay.get_by_text("Details", exact=True).click()
@@ -139,6 +157,7 @@ async def check(folder):
                 await expect(replay.get_by_text("New saved decision")).to_be_visible()
             await replay.get_by_role("button", name="Replay start").click()
             await expect(replay.get_by_text("Fixture signal")).to_be_visible()
+            await expect(forecast.get_by_role('row',name='Long 20.0% 20.0% 60.0%')).to_be_visible()
             await expect(execution.get_by_text("+1.50 R")).to_have_count(0)
             await expect(pnl.get_by_text("No measured closes yet")).to_be_visible()
             for _ in range(3):
@@ -166,7 +185,7 @@ async def check(folder):
             await symbol.select_option("EURUSD.pro")
             assert await main.evaluate("""() => {
               const elements = [...document.querySelectorAll('.backtest form label :is(select,input[type=date])')];
-               return elements.length === 7 && elements.every(el => el.getBoundingClientRect().height === 32);
+               return elements.length === 8 && elements.every(el => el.getBoundingClientRect().height === 32);
             }""")
             await expect(main.get_by_role("button", name="Preview")).to_be_enabled()
             overflow = await page.evaluate("""() => {
@@ -205,6 +224,7 @@ async def check(folder):
                 await main.get_by_role("button", name="Preview").click()
             assert (await strict.value).post_data_json["calendar_mode"] == "strict"
             await expect(replay.get_by_text("Price preview only")).to_be_visible()
+            await expect(forecast).to_have_count(0)
             await expect(pnl).to_have_count(0)
             await expect(main.get_by_text("1 clear · 1 blocked · 1 uncovered", exact=False)).to_be_visible()
             await expect(replay.get_by_text("H1", exact=True)).to_be_visible()
@@ -237,6 +257,17 @@ async def check(folder):
                 await replay.get_by_role("button", name="Next replay step").click()
             await expect(pnl.get_by_text("1 indeterminate outcome excluded from P&L.")).to_be_visible()
             await expect(pnl.get_by_text("+1.50 R", exact=True)).to_be_visible()
+            await run_model.select_option('laya-classic')
+            await expect(main.get_by_role('button',name='Preview')).to_be_disabled()
+            await cadence.select_option('15')
+            async with page.expect_request(lambda r:r.method=='POST' and r.url.endswith('/preview')) as local:
+                await main.get_by_role('button',name='Preview').click()
+            assert (await local.value).post_data_json['model']=='laya-classic'
+            await expect(main.get_by_text('Laya classic · local inference · $0 API cost')).to_be_visible()
+            await expect(main.get_by_label('Max API cost (USD)')).to_have_count(0)
+            await run_model.select_option('jev')
+            await expect(main.get_by_role('button',name='Run backtest')).to_have_count(0)
+            assert len(posted)==3 and all(u.endswith('/api/backtests/preview') for u in posted)
             await page.close()
             print(f"{width}px: controls, keyboard, layout and active run recovery")
         await browser.close()

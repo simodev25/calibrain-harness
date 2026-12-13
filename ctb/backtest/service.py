@@ -23,14 +23,14 @@ class BacktestService:
         self.preview_lock = asyncio.Lock()
 
     def _provider(self, manifest):
-        return self.provider_for(manifest.get("model")) if self.provider_for is not None else self.provider
+        return self.provider_for(manifest) if self.provider_for is not None else self.provider
 
     async def preview(self, request, *, manifest=None):
         manifest = dict(manifest or {})
         calendar_mode = manifest.get("calendar_mode", "strict")
         provider = self._provider(manifest)
         async with self.preview_lock:
-            options = ({"include_ticks": bool(provider and provider.available),
+            options = ({"include_ticks": manifest.get('replay_mode') != 'events' and bool(provider and provider.available),
                         "min_tail_minutes": exit_history_minutes(request.timeframe, manifest.get("profile", {}))}
                        if self.import_ticks else {})
             dataset = await self.importer(request, **options)
@@ -63,14 +63,14 @@ class BacktestService:
                 calendar_coverage[key] += 1
                 calendar_sources.update(risk.get("sources", ()))
             if manifest.get("policy_version") and calendar_coverage["unknown"] == len(dataset.candidates):
-                notes.append("No historical calendar for this symbol and period. Jev predictions can be scored, but entries remain vetoed.")
+                notes.append("No historical calendar for this symbol and period. Model predictions can be scored, but entries remain vetoed.")
             elif manifest.get("policy_version") and calendar_coverage["unknown"]:
                 notes.append("Historical calendar is partial. Entries remain vetoed at uncovered instants.")
         if (manifest or {}).get("policy_version") and manifest.get("profile", {}).get("mt5_commission_bp") is None:
             notes.append("Broker commission unknown. Simulated entries remain vetoed.")
         info = self.journal.save_preview(dataset, bound, manifest=manifest)
         return {**info, "launchable": not blockers, "blockers": blockers,
-                "digest": dataset.digest, "symbol": request.symbol, "timeframe": request.timeframe,
+                "digest": dataset.digest, "symbol": request.symbol, "timeframe": request.timeframe, "model": manifest.get('model'),
                 "start_ms": request.period.start_ms, "end_ms": request.period.end_ms,
                 "calendar_mode": calendar_mode, "calendar_coverage": calendar_coverage,
                  "calendar_sources": sorted(calendar_sources),
@@ -114,6 +114,10 @@ class BacktestService:
         candidates = summary.pop("candidates")
         # Full calendar snapshots are never needed by a progress poll.
         public = {k: v for k, v in manifest.items() if k != "calendar"}
+        if manifest.get('replay_mode') == 'events':
+            last = self.journal.steps(run['id'], cursor=run['processed'] - 2, limit=1) if run['processed'] else []
+            return {**run, **summary, 'report': report, 'total': run['processed'], 'manifest': public,
+                    'last_at_ms': last[0]['at_ms'] if last else None}
         return {**run, **summary, "report": report, "total": len(candidates), "manifest": public,
                 "last_at_ms": candidates[min(run["processed"], len(candidates)) - 1] if candidates and run["processed"] else None}
 
@@ -132,6 +136,8 @@ class BacktestService:
                     self.journal.finish(run["id"], "error")
                 finally:
                     self.worker_provider = None
+                    if hasattr(provider, 'close'):
+                        await provider.close()
             self.task = asyncio.create_task(handle(), name=f"backtest-{run['id']}")
 
     async def answer(self, ident, ordinal, payload):

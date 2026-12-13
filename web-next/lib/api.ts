@@ -1,7 +1,11 @@
 // In production the static export is served by the Python server itself (same origin).
 // Under `next dev` (port 3000) the API lives on 127.0.0.1:8800.
 const DEV = typeof window !== "undefined" && window.location.port === "3000";
-export const API_BASE = DEV ? "http://127.0.0.1:8800" : "";
+const LOCAL_BACKEND = "http://127.0.0.1:8800";
+export const API_BASE = DEV ? LOCAL_BACKEND : "";
+// Next inlines NODE_ENV in both the server preview and the client bundle.
+// Unlike an API request, the anchor must already be correct before hydration.
+export const RESEARCH_LAB_HREF = `${process.env.NODE_ENV === "development" ? LOCAL_BACKEND : ""}/research-lab`;
 export const WS_URL = (): string =>
   DEV ? "ws://127.0.0.1:8800/ws" : `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/ws`;
 

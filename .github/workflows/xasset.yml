@@ -1,0 +1,40 @@
+name: XASSET research checks
+
+on:
+  pull_request:
+    paths:
+      - 'ctb/**'
+      - 'tests/cross_asset/**'
+      - 'tests/browser_xasset.py'
+      - 'requirements*.txt'
+      - 'web-next/**'
+      - '.github/workflows/xasset.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  loopback-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      CTB_ENV_FILE: /dev/null
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web-next/package-lock.json
+      - run: python -m pip install -r requirements.txt -r requirements-e2e.txt
+      - run: python -m pytest -q tests/cross_asset
+      - run: npm ci --prefix web-next
+      - run: npm test --prefix web-next
+      - run: npm run build --prefix web-next
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser_xasset.py

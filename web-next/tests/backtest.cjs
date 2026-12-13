@@ -37,6 +37,13 @@ test("backtest starts in simulation mode with visible labelled controls", () => 
   assert.match(html, /Symbol<select[^>]*required[^>]*><option[^>]*value=""/);
 });
 
+test("Scraper Gold accepts the validated symbols, not only gold", () => {
+  const { scraperGoldSymbols } = require("../lib/backtest.ts");
+  assert.deepEqual(scraperGoldSymbols, ["GOLD.pro", "SILVER.pro", "OILWTI.pro", "ETHUSD", "BTCUSD", "SOLUSD", "US100.pro", "US500.pro"]);
+  assert.ok(scraperGoldSymbols.includes("ETHUSD"));
+  assert.ok(!scraperGoldSymbols.includes("EURUSD.pro"));
+});
+
 test("calendar veto is summarized and other reasons are still available", () => {
   const { ReplayDecisionReason } = require("../components/BacktestReplay.tsx");
   const reason = "historical economic calendar unavailable; no market event on this bar; not validated: insufficient";
@@ -80,4 +87,12 @@ test("backtest cadence metadata matches the Monitor", () => {
   assert.equal(decisionPeriodError("2026-11-27", "2026-12-03", 7), "");
   assert.match(decisionPeriodError("2026-11-26", "2026-12-03", 7), /7 UTC days/);
   assert.match(previewBudgetText({calls: 10080, max_calls: 10000}), /10080.*10000/);
+});
+
+test("every Scraper model is a local replay with no API cost", () => {
+  const { isLocalScraperModel } = require("../lib/backtest.ts");
+  for (const m of ["scraper-gold", "scraper-eth", "scraper-btc", "scraper-sol", "scraper-us100", "scraper-us500"])
+    assert.ok(isLocalScraperModel(m), m);
+  for (const m of ["jev", "laya-classic", "", null, undefined])
+    assert.ok(!isLocalScraperModel(m), String(m));
 });

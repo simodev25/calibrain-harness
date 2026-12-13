@@ -7,12 +7,13 @@ import {
   type SeriesMarker, type Time, type UTCTimestamp,
 } from "lightweight-charts";
 import { ChevronLeft, ChevronRight, Pause, Play, SkipBack } from "lucide-react";
-import { decisionTimeframeLabel, type ReplayEvent, type ReplayFrame, type ReplaySource } from "@/lib/backtest";
+import { decisionTimeframeLabel, formatReplayCash, type ReplayEvent, type ReplayFrame, type ReplaySource } from "@/lib/backtest";
 import { cssVar } from "@/lib/format";
-import { replayMarkerAnchor, replaySpeeds, summarizeReplayPerformance, useBacktestPlayback, visibleFrames,
+import { replayMarkerAnchor, replayPositions, replaySpeeds, summarizeReplayCash, summarizeReplayPerformance, useBacktestPlayback, visibleFrames,
   type ReplaySpeed } from "@/lib/backtest-playback";
 import { baseOpts, DN, UP } from "./Charts";
 import { Ph, Sym } from "./ui";
+import { ReplayForecastModel } from "./ReplayForecastModel";
 
 const utc = (ms: number) => new Date(ms).toISOString().slice(0, ms % 1000 ? 23 : 19).replace("T", " ") + " UTC";
 const chartTime = (ms: number) => (ms / 1000) as UTCTimestamp;
@@ -51,8 +52,16 @@ function eventState(events: ReplayEvent[]) {
   return {decision, execution, entry};
 }
 
-function ReplayPnl({events, start, cursor}: {events: ReplayEvent[]; start: number; cursor: number}) {
-  const pnl = useMemo(() => summarizeReplayPerformance(events), [events]);
+function ReplayPnl({events, start, cursor, cash}: {events: ReplayEvent[]; start: number; cursor: number; cash: boolean}) {
+  const pnl = useMemo(() => {
+    if (cash) {
+      const value = summarizeReplayCash(events);
+      return {...value, net: value.net_cents, drawdown: value.drawdown_cents, indeterminate: 0};
+    }
+    const value = summarizeReplayPerformance(events);
+    return {...value, net: value.net_r, drawdown: value.drawdown_r};
+  }, [events, cash]);
+  const format = cash ? formatReplayCash : r;
   let low = 0, high = 0;
   for (const [, value] of pnl.curve) {
     low = Math.min(low, value);
@@ -62,15 +71,15 @@ function ReplayPnl({events, start, cursor}: {events: ReplayEvent[]; start: numbe
   const y = (v: number) => high === low ? 44 : 8 + (high - v) / (high - low) * 72;
   const zero = y(0);
   return <section className="pb bt-replay-pnl" aria-label="P&L at replay time">
-    <div className="bt-pnl-heading"><b>P&amp;L at replay time</b><span className="muted">Original strategy · R = risk units</span></div>
+    <div className="bt-pnl-heading"><b>P&amp;L at replay time</b><span className="muted">{cash ? "Realized P&L · USD" : "Original strategy · R = risk units"}</span></div>
     <dl className="bt-pnl-stats">
-      <div><dt>Net P&amp;L</dt><dd className={pnl.net_r == null ? "muted" : pnl.net_r > 0 ? "up" : pnl.net_r < 0 ? "dn" : ""}>{r(pnl.net_r)}</dd></div>
-      <div><dt>Max drawdown</dt><dd>{r(pnl.drawdown_r == null ? null : -pnl.drawdown_r)}</dd></div>
+      <div><dt>Net P&amp;L</dt><dd className={pnl.net == null ? "muted" : pnl.net > 0 ? "up" : pnl.net < 0 ? "dn" : ""}>{format(pnl.net)}</dd></div>
+      <div><dt>Max drawdown</dt><dd>{format(pnl.drawdown == null ? null : -pnl.drawdown)}</dd></div>
       <div><dt>Closed trades</dt><dd>{pnl.closed}</dd></div>
       <div><dt>Win rate</dt><dd>{pnl.win_rate == null ? "—" : `${(pnl.win_rate * 100).toFixed(0)}%`}</dd></div>
     </dl>
-    {pnl.net_r == null ? <p className="muted">No measured closes yet</p> :
-      <svg className="bt-pnl-curve" viewBox="0 0 500 88" preserveAspectRatio="none" role="img" aria-label="Cumulative net P&L in R">
+    {pnl.net == null ? <p className="muted">No measured closes yet</p> :
+      <svg className="bt-pnl-curve" viewBox="0 0 500 88" preserveAspectRatio="none" role="img" aria-label={`Cumulative net P&L in ${cash ? "USD" : "R"}`}>
         <path d={`M8 ${zero} H492`} fill="none" stroke="var(--muted)" strokeDasharray="4 4" vectorEffect="non-scaling-stroke"/>
         <path d={`M8 ${zero} ${pnl.curve.map(([t, v]) => `H${x(t)} V${y(v)}`).join(" ")} H${x(cursor)}`}
           fill="none" stroke="var(--accent)" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
@@ -79,7 +88,7 @@ function ReplayPnl({events, start, cursor}: {events: ReplayEvent[]; start: numbe
   </section>;
 }
 
-function ReplayChart({frames, digits, entry}: {frames: ReplayFrame[]; digits: number | null; entry?: Entry}) {
+function ReplayChart({frames, digits, positions}: {frames: ReplayFrame[]; digits: number | null; positions: Entry[]}) {
   const host = useRef<HTMLDivElement>(null);
   const chart = useRef<IChartApi | null>(null);
   const candles = useRef<ISeriesApi<"Candlestick"> | null>(null);
@@ -95,17 +104,19 @@ function ReplayChart({frames, digits, entry}: {frames: ReplayFrame[]; digits: nu
     for (const f of frames) {
       for (const e of f.events) {
         if (e.kind !== "entry" && e.kind !== "exit") continue;
-        const anchor = replayMarkerAnchor(anchors, e.at_ms);
+        const anchor = replayMarkerAnchor(anchors, e.at_ms, e.position_id != null);
         if (anchor == null) continue;
         if (e.kind === "entry") visible.push({
           time: chartTime(anchor), position: e.action === "long" ? "belowBar" : "aboveBar",
           shape: e.action === "long" ? "arrowUp" : "arrowDown", color: e.action === "long" ? UP : DN,
-          text: e.action === "long" ? "Long entry" : "Short entry",
+          text: `${e.action === "long" ? "Long entry" : "Short entry"}${e.position_id == null ? "" : ` #${e.position_id}`}`,
         });
-        if (e.kind === "exit") visible.push({
-          time: chartTime(anchor), position: "aboveBar", shape: "circle",
-          color: e.net_r == null || e.net_r === 0 ? cssVar("--muted") : e.net_r > 0 ? UP : DN, text: "Exit",
-        });
+        if (e.kind === "exit") {
+          const value = e.pnl_cents ?? e.net_r;
+          visible.push({time: chartTime(anchor), position: "aboveBar", shape: "circle",
+            color: value == null || value === 0 ? cssVar("--muted") : value > 0 ? UP : DN,
+            text: e.position_id == null ? "Exit" : `Exit #${e.position_id} ${formatReplayCash(e.pnl_cents)}`});
+        }
       }
     }
     return visible;
@@ -156,22 +167,34 @@ function ReplayChart({frames, digits, entry}: {frames: ReplayFrame[]; digits: nu
     if (!s) return;
     lines.current.forEach(line => s.removePriceLine(line));
     lines.current = [];
-    if (!entry) return;
-    for (const [price, title, color] of [
-      [entry.price, "Entry", cssVar("--accent")], [entry.sl, "SL", DN], [entry.tp, "TP", UP],
-    ] as const) {
-      if (price != null) lines.current.push(s.createPriceLine({price, title, color, lineStyle: LineStyle.Dashed}));
+    for (const entry of positions) {
+      const suffix = entry.position_id == null ? "" : ` #${entry.position_id}`;
+      for (const [price, title, color] of [
+        [entry.price, `Entry${suffix}`, cssVar("--accent")], [entry.sl, `SL${suffix}`, DN], [entry.tp, `TP${suffix}`, UP],
+      ] as const) {
+        if (price != null) lines.current.push(s.createPriceLine({price, title, color, lineStyle: LineStyle.Dashed}));
+      }
     }
-  }, [entry]);
+  }, [positions]);
 
   return <div className="chart-wrap bt-replay-chart"><div className="chart-host" ref={host}/></div>;
 }
 
-export function BacktestReplay({source, symbol, timeframe}: {source: ReplaySource; symbol: string; timeframe: string | null}) {
-  const p = useBacktestPlayback(source);
+export function BacktestReplay({source, symbol, timeframe, recordedModel, cashReplay = false}: {
+  source: ReplaySource; symbol: string; timeframe: string | null; recordedModel?: string; cashReplay?: boolean;
+}) {
+  const p = useBacktestPlayback(source, cashReplay);
   const visible = useMemo(() => visibleFrames(p.frames, p.cursorMs), [p.frames, p.cursorMs]);
   const events = useMemo(() => visible.flatMap(f => f.events), [visible]);
   const {decision, execution, entry} = useMemo(() => eventState(events), [events]);
+  const openPositions = useMemo(() => replayPositions(events), [events]);
+  const positions = useMemo(() => cashReplay ? openPositions : entry ? [entry] : [], [cashReplay, openPositions, entry]);
+  const exits = useMemo(() => {
+    if (!cashReplay) return [];
+    const visibleExits = events.filter(e => e.kind === "exit");
+    const latest = visibleExits.at(-1)?.at_ms;
+    return visibleExits.filter(e => e.at_ms === latest);
+  }, [cashReplay, events]);
   const lastCandle = visible.findLast(f => f.candle)?.candle;
   const digits = p.page?.digits ?? null;
   const price = (n: number | null | undefined) => n == null ? "—" : digits == null ? n.toPrecision(7) : n.toFixed(digits);
@@ -193,18 +216,27 @@ export function BacktestReplay({source, symbol, timeframe}: {source: ReplaySourc
         {p.error && <p className="empty bt-warn" role="alert">{p.error}</p>}
         {p.loading ? <p className="empty" role="status">Loading frozen history…</p>
           : p.page && !p.page.price_available ? <p className="empty">Price history unavailable</p>
-          : p.page && <ReplayChart frames={visible} digits={digits} entry={entry}/>}
+          : p.page && <ReplayChart frames={visible} digits={digits} positions={positions}/>}
       </div>
       <aside className="pb bt-body">
-        <b>Decision at replay time</b>
+        <b>{cashReplay ? "Positions at replay time" : "Decision at replay time"}</b>
         {p.restoring ? <p className="muted">Restoring the saved replay position…</p>
-        : !decision ? <p className="muted">{source.kind === "preview" ? "No Jev calls. Browse historical prices for free."
+        : cashReplay ? <>
+          {!positions.length && <p className="muted">No open position at this time.</p>}
+          {openPositions.map(position => <p key={position.position_id}>
+            #{position.position_id} · {position.action === "long" ? "Long" : "Short"} · Entry {price(position.price)} · SL {price(position.sl)} · TP {price(position.tp)}
+            {position.initial_sl != null && position.initial_sl !== position.sl && <> · Initial SL {price(position.initial_sl)}</>}
+            <br/><span className="muted">{utc(position.at_ms)}</span></p>)}
+          {exits.map(e => <p key={e.ordinal}>Exit #{e.position_id} · {human(e.reason)} · {price(e.price)} · <b>{formatReplayCash(e.pnl_cents)}</b>
+            <br/><span className="muted">{utc(e.at_ms)}</span></p>)}
+        </>
+        : !decision ? <p className="muted">{source.kind === "preview" ? "No model calls. Browse historical prices for free."
           : "Waiting for a saved decision at this time."}</p> :
           <ReplayDecisionReason key={decision.ordinal} action={decision.action} reason={decision.reason}
             modelStatus={decision.model_status} at={decision.at_ms}/>}
-        {entry && <p>Simulated position · Entry {price(entry.price)} · SL {price(entry.sl)} · TP {price(entry.tp)}
+        {!cashReplay && entry && <p>Simulated position · Entry {price(entry.price)} · SL {price(entry.sl)} · TP {price(entry.tp)}
           <br/><span className="muted">{utc(entry.at_ms)}</span></p>}
-        {currentExec?.kind === "exit" && <p>Simulated exit · {human(currentExec.reason)} · {price(currentExec.price)}
+        {!cashReplay && currentExec?.kind === "exit" && <p>Simulated exit · {human(currentExec.reason)} · {price(currentExec.price)}
           {" · "}<span className={currentExec.net_r == null || currentExec.net_r === 0 ? "" : currentExec.net_r > 0 ? "up" : "dn"}>
             {r(currentExec.net_r)}</span><br/><span className="muted">{utc(currentExec.at_ms)}</span></p>}
         {currentExec?.kind === "execution_status" && <p className="bt-warn">
@@ -217,7 +249,7 @@ export function BacktestReplay({source, symbol, timeframe}: {source: ReplaySourc
       <button type="button" className="btn sm" aria-label="Replay start" disabled={!p.page || p.restoring} onClick={() => p.seek(p.page!.start_ms)}><SkipBack size={15}/></button>
       <button type="button" className="btn sm" aria-label="Previous replay step" disabled={index === 0}
         onClick={() => p.step(-1)}><ChevronLeft size={15}/></button>
-      <button type="button" className="btn sm" disabled={(!p.playing && index >= p.timeline.length - 1)}
+      <button type="button" className="btn sm" disabled={!p.canPlay}
         onClick={p.togglePlay}>{p.playing ? <><Pause size={15}/>Pause</> : <><Play size={15}/>Play</>}</button>
       <button type="button" className="btn sm" aria-label="Next replay step" disabled={index >= p.timeline.length - 1}
         onClick={() => p.step(1)}><ChevronRight size={15}/></button>
@@ -226,10 +258,12 @@ export function BacktestReplay({source, symbol, timeframe}: {source: ReplaySourc
       <input aria-label="Replay timeline" aria-valuetext={selectedAt == null ? undefined : utc(selectedAt)} type="range"
         min={0} max={Math.max(1, p.timeline.length - 1)} value={index} disabled={p.timeline.length < 2}
         onChange={e => p.seek(p.timeline[Number(e.target.value)].at_ms)}/>
-      {source.active && !p.restoring && (p.following
+      {!cashReplay && source.active && !p.restoring && (p.following
         ? <button type="button" className="btn sm" onClick={() => p.seek(p.cursorMs)}>Pause follow</button>
         : <button type="button" className="btn sm" onClick={p.follow}>Follow run</button>)}
     </div>
-    {source.kind === "run" && p.page && !p.restoring && <ReplayPnl events={events} start={p.page.start_ms} cursor={p.cursorMs}/>}
+    {source.kind === "run" && symbol === "EURUSD.pro" && timeframe === "15" &&
+      <ReplayForecastModel key={source.id} runId={source.id} ordinal={p.restoring ? undefined : decision?.ordinal} recorded={recordedModel}/>}
+    {source.kind === "run" && p.page && !p.restoring && <ReplayPnl events={events} start={p.page.start_ms} cursor={p.cursorMs} cash={cashReplay}/>}
   </section>;
 }

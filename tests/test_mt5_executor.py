@@ -624,8 +624,8 @@ def test_account_view_distinguishes_local_intents_from_unknown_broker_orders(exe
                                  "market_id": executor.s.market_id, "venue": "mt5"})
     view = executor.account_view()
     assert view.get("opening_intents") == 1
-    assert "pending_orders" in view and view["pending_orders"] is None
-    assert view.get("open_orders") is None
+    assert view["pending_orders"] == 0            # no owned pending orders synchronized yet
+    assert view.get("open_orders") == []
     assert not executor.client.calls
 
 
@@ -661,3 +661,39 @@ def test_recovered_position_uses_saved_quote_without_backfilling_latency(executo
     assert row["entry_slip_bp"] == pytest.approx(1.)
     assert row["entry_latency_ms"] is None
     assert len(executor.client.sdk.sent) == 1
+
+
+def test_pending_snapshot_only_sweeps_scraper_routes_and_owned_orders(tmp_path):
+    async def check():
+        calls = []
+
+        class C:
+            async def call(self, name, args=None):
+                calls.append((name, args or {}))
+                if name == "pending_orders":
+                    sym = args["symbol"]
+                    return [{"ticket": 1, "symbol": sym, "comment": "cb:x", "type": 4,
+                             "volume_current": 0.4, "price_open": 100, "sl": 90, "tp": 110},
+                            {"ticket": 2, "symbol": sym, "comment": "manual", "type": 4}]
+                return {}
+
+        s = Settings(venue="mt5", symbols=["BTCUSD", "EURUSD.pro"], market_id="mt5:" + "0" * 20)
+        s.symbol_models = {"BTCUSD": "scraper-btc"}
+        ex = Mt5Executor(s, DB(tmp_path / "e.db"), C(), lambda *a: None)
+        orders = await ex._pending_snapshot()
+        assert [o["ticket"] for o in orders] == [1]                 # only the owned cb: order
+        assert [a for n, a in calls] == [{"symbol": "BTCUSD"}]      # only the Scraper-routed symbol
+
+    asyncio.run(check())
+
+
+def test_account_view_exposes_pending_orders(tmp_path):
+    s = Settings(venue="mt5", symbols=["BTCUSD"], market_id="mt5:" + "0" * 20)
+    s.symbol_models = {"BTCUSD": "scraper-btc"}
+    ex = Mt5Executor(s, DB(tmp_path / "e.db"), Client(), lambda *a: None)
+    ex.open_orders = [{"ticket": 1, "symbol": "BTCUSD", "type": 4, "volume_current": 0.4,
+                       "price_open": 48604.79, "sl": 48361.91, "tp": 49243.95}]
+    view = ex.account_view()
+    assert view["pending_orders"] == 1
+    assert view["open_orders"] == [{"ticket": 1, "symbol": "BTCUSD", "side": "buy", "kind": "stop",
+                                    "volume": 0.4, "price": 48604.79, "sl": 48361.91, "tp": 49243.95}]

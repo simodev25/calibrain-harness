@@ -1,0 +1,7 @@
+xasset-llm-2026-12-12 160 12
+xasset-poc-2026-12-12 448 16
+xasset-m15-followup-2026-12-12 448 20
+audit-xasset-h1-autumn 160 8
+audit-xasset-m5-dec 96 8
+audit-xasset-qualification-h1 240 8
+{'versions': ['3.12.11', '2.5.5', '1.18.1'], 'bars': 145778, 'breaks': 1065, 'features': {'return': 144677, 'acceleration': 143578, 'return_zscore': 119235}, 'plans': 72, 'conditions': 36, 'candidates': 0, 'pearson': {'n': 97, 'max_abs': 5.551115123125783e-16}, 'spearman': {'n': 97, 'max_abs': 1.6653345369377348e-16}, 'timing': {'n': 582, 'max_abs': 5.551115123125783e-16}, 'screen': {'n': 776, 'max_abs': 6.938893903907228e-17}, 'expanding': {'n': 56, 'max_abs': np.float64(3.6415315207705135e-14)}, 'rolling': {'n': 55, 'max_abs': np.float64(2.90878432451791e-14)}}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "XASSET developmental candidate v1",
+  "description": "Conjunction of conditions. The runtime also validates configured symbols, distinct sources/target, lag and horizon against the timeframe, and feature-specific units.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sources", "target", "minutes", "lag_bars", "horizon_bars", "conditions"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "sources": {"type": "array", "uniqueItems": true, "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/symbol"}},
+    "target": {"$ref": "#/$defs/symbol"},
+    "minutes": {"enum": [1, 5, 15, 60, 240]},
+    "lag_bars": {"type": "integer", "minimum": 1, "maximum": 60},
+    "horizon_bars": {"type": "integer", "minimum": 1, "maximum": 24},
+    "conditions": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/condition"}},
+    "model": {"enum":["linear","quadratic"],"default":"linear","description":"Fixed development model family, not a verdict or a selection on the scored fold."}
+  },
+  "$defs": {
+    "symbol": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$"},
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbol", "feature", "operator", "value"],
+      "properties": {
+        "symbol": {"$ref": "#/$defs/symbol"},
+        "feature": {"enum": ["return", "return_zscore", "acceleration"]},
+        "operator": {"enum": [">", ">=", "<", "<="]},
+        "value": {"type": "number", "minimum": -20, "maximum": 20}
+      }
+    }
+  }
+}

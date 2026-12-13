@@ -1,0 +1,120 @@
+{
+  "archives": [
+    {
+      "path": "data/xasset-audit-evidence/2026-12-12/audit-xasset-h1-autumn.xasset.sqlite3",
+      "bytes": 1302528,
+      "sha256": "4845f6a3f1132bac3d1fb33fdb8946705c097ce6f0fa7a80dbeb64be71e73037",
+      "wal_bytes": null,
+      "columns": [
+        "run",
+        "started",
+        "model",
+        "state",
+        "rules",
+        "cost_usd"
+      ],
+      "proposals": [
+        {
+          "run": "572f495da9f74551911f32d8a97be859",
+          "model": "deepseek/deepseek-v4.1-flash",
+          "state": "PROPOSED",
+          "usd": 0.000143088
+        }
+      ]
+    },
+    {
+      "path": "data/xasset-audit-evidence/2026-12-12/audit-xasset-m5-dec.xasset.sqlite3",
+      "bytes": 1757184,
+      "sha256": "9c549766a7da7c1497cb5deed9c1f8c93da64d7d750702407707d52a42a92714",
+      "wal_bytes": null,
+      "columns": [
+        "run",
+        "started",
+        "model",
+        "state",
+        "rules",
+        "cost_usd"
+      ],
+      "proposals": [
+        {
+          "run": "3c0f50a270a54ae69b5c96f173dba6b5",
+          "model": "deepseek/deepseek-v4.1-flash",
+          "state": "NO_ACCEPTED_RULE",
+          "usd": 0.00011086
+        }
+      ]
+    },
+    {
+      "path": "data/xasset-audit-evidence/2026-12-12/audit-xasset-market-sample.xasset.sqlite3",
+      "bytes": 692224,
+      "sha256": "8972af7174490c710bf2c045e78bcdf0e0423a330f6ad77c69285bceef1a9c15",
+      "wal_bytes": null,
+      "columns": [],
+      "proposals": []
+    },
+    {
+      "path": "data/xasset-audit-evidence/2026-12-12/audit-xasset-qualification-h1.xasset.sqlite3",
+      "bytes": 1511424,
+      "sha256": "cdd6549f0e92bdcccd431daa9d78f532d778923c27b2383a56963431c6d8b784",
+      "wal_bytes": null,
+      "columns": [],
+      "proposals": []
+    },
+    {
+      "path": "data/xasset-evidence/2026-12-12/xasset-llm-2026-12-12.xasset.sqlite3",
+      "bytes": 4648960,
+      "sha256": "17d6d99bf80cf1d9edc214a352fc57c8c3db27a3142e4b94d03f1e74679d671b",
+      "wal_bytes": 0,
+      "columns": [
+        "run",
+        "started",
+        "model",
+        "state",
+        "rules",
+        "cost_usd"
+      ],
+      "proposals": [
+        {
+          "run": "d15052eaabc043798a5a5ff4016557d9",
+          "model": "deepseek/deepseek-v4.1-flash",
+          "state": "PROPOSED",
+          "usd": 0.00015969
+        }
+      ]
+    },
+    {
+      "path": "data/xasset-evidence/2026-12-12/xasset-m15-followup-2026-12-12.xasset.sqlite3",
+      "bytes": 8163328,
+      "sha256": "768bb2d97b20435f00ebed024accf4085dba1a492592d6ad255981dd6eed6b60",
+      "wal_bytes": 0,
+      "columns": [
+        "run",
+        "started",
+        "model",
+        "state",
+        "rules",
+        "cost_usd"
+      ],
+      "proposals": [
+        {
+          "run": "bc232b7944c84dfcb09f2b41f0e969c5",
+          "model": "deepseek/deepseek-v4.1-flash",
+          "state": "NO_ACCEPTED_RULE",
+          "usd": 0.000153028
+        }
+      ]
+    },
+    {
+      "path": "data/xasset-evidence/2026-12-12/xasset-poc-2026-12-12.xasset.sqlite3",
+      "bytes": 7417856,
+      "sha256": "00246be88e76fed8ad6f88f15a7eea5f0fe046244a96967abe14f0f1c05faba7",
+      "wal_bytes": 0,
+      "columns": [],
+      "proposals": []
+    }
+  ],
+  "main_bytes": 25493504,
+  "unique_proposals": 4,
+  "known_costs": 4,
+  "known_usd": "0.000566666"
+}

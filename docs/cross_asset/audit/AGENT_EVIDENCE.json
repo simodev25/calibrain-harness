@@ -1,0 +1,126 @@
+[
+  {
+    "run_id": "3c0f50a270a54ae69b5c96f173dba6b5",
+    "timeframe_minutes": 5,
+    "bar_counts": {
+      "eurusd-pro": 2558,
+      "gold-cfd": 2462,
+      "silver-cfd": 2462,
+      "us500-cfd": 2472
+    },
+    "screen_trials": 48,
+    "data_sha256": "28cf7ea791bbb0452757d7de4bf2942846638061da26d0fbdd13c982f5aff464",
+    "code_sha256": "bffe82584bf06f1141ed63f9a44bc074a46b5211baa9eee639d59f06ea1a2857",
+    "summary": {
+      "active": 0,
+      "attempted": 8,
+      "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+      "rejected": 8
+    },
+    "log": [
+      {
+        "stamp": 1797072187,
+        "action": "start",
+        "state": "RUNNING"
+      },
+      {
+        "stamp": 1797072187,
+        "action": "propose_reserved",
+        "state": "OBSERVE"
+      },
+      {
+        "stamp": 1797072189,
+        "action": "proposal",
+        "state": "NO_ACCEPTED_RULE"
+      },
+      {
+        "stamp": 1797072189,
+        "action": "plan_frozen",
+        "state": "EXPERIMENT"
+      },
+      {
+        "stamp": 1797072190,
+        "action": "complete",
+        "state": "COMPLETED"
+      }
+    ],
+    "model_bills": [
+      [
+        "deepseek/deepseek-v4.1-flash",
+        "NO_ACCEPTED_RULE",
+        0.00011086
+      ]
+    ],
+    "rejected": 8,
+    "scored": 4,
+    "attempt_origins": {
+      "conditional-shock": 4,
+      "screen": 4
+    },
+    "best_skill_observed": 0.0020051400701945887,
+    "collection_seconds": null
+  },
+  {
+    "run_id": "572f495da9f74551911f32d8a97be859",
+    "timeframe_minutes": 60,
+    "bar_counts": {
+      "eurusd-pro": 1437,
+      "gbpusd-pro": 1437,
+      "gold-cfd": 1374,
+      "silver-cfd": 1374,
+      "usdjpy-pro": 1437
+    },
+    "screen_trials": 80,
+    "data_sha256": "d3e6fa0f2deb931d1b04d03753c4c3a158079f4b688a94bd90e538d53d693fbe",
+    "code_sha256": "caa3eb42680d84f4dcdccc237c6f018d01b651a6b500239843ce0c446daadaae",
+    "summary": {
+      "active": 0,
+      "attempted": 8,
+      "reason": "INDEPENDENT_HOLDOUT_REQUIRED",
+      "rejected": 8
+    },
+    "log": [
+      {
+        "stamp": 1797072518,
+        "action": "start",
+        "state": "RUNNING"
+      },
+      {
+        "stamp": 1797072518,
+        "action": "propose_reserved",
+        "state": "OBSERVE"
+      },
+      {
+        "stamp": 1797072519,
+        "action": "proposal",
+        "state": "PROPOSED"
+      },
+      {
+        "stamp": 1797072520,
+        "action": "plan_frozen",
+        "state": "EXPERIMENT"
+      },
+      {
+        "stamp": 1797072520,
+        "action": "complete",
+        "state": "COMPLETED"
+      }
+    ],
+    "model_bills": [
+      [
+        "deepseek/deepseek-v4.1-flash",
+        "PROPOSED",
+        0.000143088
+      ]
+    ],
+    "rejected": 8,
+    "scored": 5,
+    "attempt_origins": {
+      "conditional-shock": 2,
+      "model-proposal": 2,
+      "screen": 4
+    },
+    "best_skill_observed": 0.040700516845097234,
+    "collection_seconds": null
+  }
+]

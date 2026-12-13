@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/Users/mbensass/projetPreso/mt5/calibrain-harness/ctb/cross_asset/quant.py", line 129, in parse
+    rule = cls(**{**raw, "sources": tuple(raw["sources"]),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 11, in __init__
+  File "/Users/mbensass/projetPreso/mt5/calibrain-harness/ctb/cross_asset/quant.py", line 118, in __post_init__
+    object.__setattr__(self, "conditions", _canonical_conditions(self.conditions))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mbensass/projetPreso/mt5/calibrain-harness/ctb/cross_asset/quant.py", line 91, in _canonical_conditions
+    raise ValueError("Contradictory XASSET rule conditions")
+ValueError: Contradictory XASSET rule conditions
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/mbensass/projetPreso/mt5/calibrain-harness/docs/cross_asset/audit/independent_20261212/agent_probe.py", line 258, in <module>
+    main(Path(tmp))
+  File "/Users/mbensass/projetPreso/mt5/calibrain-harness/docs/cross_asset/audit/independent_20261212/agent_probe.py", line 220, in main
+    checks["dsl"], results["DSL"] = probes(j, a)
+                                    ^^^^^^^^^^^^
+  File "/Users/mbensass/projetPreso/mt5/calibrain-harness/docs/cross_asset/audit/independent_20261212/agent_probe.py", line 177, in probes
+    rule = Rule.parse(impossible, set(p.symbols))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mbensass/projetPreso/mt5/calibrain-harness/ctb/cross_asset/quant.py", line 132, in parse
+    raise ValueError("Invalid XASSET rule payload") from exc
+ValueError: Invalid XASSET rule payload

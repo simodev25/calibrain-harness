@@ -3,7 +3,18 @@ import { api, post } from "./api";
 export type DecisionTimeframe = "1" | "5" | "15" | "60";
 export type CalendarMode = "strict" | "disabled";
 export type Form = { symbol: string; start: string; end: string; timeframe: DecisionTimeframe; control: string;
-  calendar_mode: CalendarMode };
+  calendar_mode: CalendarMode; model: string };
+export const localBacktestModel = "convaiinnovations/laya";
+export const localScraperGoldModel = "scraper-gold";
+// Every Scraper model (gold + clones) is a local deterministic replay with no API cost.
+export const isLocalScraperModel = (model?: string | null): boolean => !!model && model.startsWith("scraper-");
+// Scraper clones: one editable model per validated symbol (id -> symbol).
+export const scraperClones: Record<string, string> = {
+  "scraper-eth": "ETHUSD", "scraper-btc": "BTCUSD", "scraper-sol": "SOLUSD",
+  "scraper-us100": "US100.pro", "scraper-us500": "US500.pro",
+};
+// Symbols the Scraper Gold local replay accepts (gold is exact; others are volatility-scaled).
+export const scraperGoldSymbols = ["GOLD.pro", "SILVER.pro", "OILWTI.pro", "ETHUSD", "BTCUSD", "SOLUSD", "US100.pro", "US500.pro"];
 export type Catalogue = {
   symbols: string[];
   timeframes: DecisionTimeframe[];
@@ -11,6 +22,7 @@ export type Catalogue = {
   horizon_minutes_by_timeframe?: Partial<Record<DecisionTimeframe, number>>;
 };
 export type Preview = {
+  model?: string;
   id: string; expires_at: number; launchable: boolean; blockers: string[]; calls: number;
   start_ms: number; end_ms: number; coverage_from_ms: number | null; coverage_to_ms: number | null;
   warmup_start_ms: number; tail_end_ms: number; unknown_ranges: [number, number][]; warnings: string[];
@@ -31,19 +43,20 @@ export type Segment = {
 export type Run = {
   id: string; status: string; symbol: string; start_ms: number; end_ms: number; timeframe: string | null;
   archive_missing?: boolean;
-  manifest: { model?: string; context?: string[]; control_ms?: number; calendar_mode?: CalendarMode };
+  manifest: { model?: string; replay_mode?: "events"; context?: string[]; control_ms?: number; calendar_mode?: CalendarMode };
   last_at_ms: number | null; processed: number; total: number;
   usage: { attempts: number; succeeded: number; errors: number; confirmed_microusd: number; uncertain_microusd: number };
-  report: { partial: boolean; model_errors: number; skipped_context: number; segments: Record<string, Segment> } | null;
+  report: { partial: boolean; model_errors?: number; skipped_context?: number; balance_cents?: number; error?: string; segments: Record<string, Segment> } | null;
 };
 export type JournalRow = { ordinal: number; at_ms: number; model_status: string; action: string | null; reason?: string;
-  outcomes?: Record<string, { status: string; reason?: string; net_r?: number; cost_r?: number; price?: number;
+  outcomes?: Record<string, { status: string; reason?: string; net_r?: number; cost_r?: number; price?: number; pnl_cents?: number;
     entry?: {price?: number; at_ms?: number} }> };
 
 export type ReplayEvent = { at_ms: number; ordinal: number } & (
   | { kind: "decision"; action: string | null; model_status: string | null; reason: string | null }
-  | { kind: "entry"; action: "long" | "short"; price: number; sl: number | null; tp: number | null }
-  | { kind: "exit"; price: number | null; net_r: number | null; reason: string | null }
+  | { kind: "entry"; action: "long" | "short"; price: number; sl: number | null; tp: number | null; position_id?: number }
+  | { kind: "stop_update"; position_id: number; sl: number }
+  | { kind: "exit"; price: number | null; net_r: number | null; reason: string | null; position_id?: number; pnl_cents?: number }
   | { kind: "execution_status"; status: "expired" | "indeterminate"; reason: string | null }
 );
 export type ReplayFrame = { at_ms: number; candle?: [number, number, number, number, number, number]; events: ReplayEvent[] };
@@ -52,8 +65,17 @@ export type ReplayPage = {
   digits: number | null; next_after_ms: number | null; frames: ReplayFrame[];
 };
 export type ReplaySource = { kind: "preview" | "run"; id: string; active?: boolean; revision?: string };
+export type ForecastModel = "recorded" | "laya-classic";
+type Bracket = {target_first: number; stop_first: number; neither: number};
+export type ReplayForecast =
+  | {status:"ready"; model:string; brackets:{long_bracket:Bracket; short_bracket:Bracket}; truncated?:boolean}
+  | {status:"missing_input" | "no_forecast" | "unsupported_questions" | "not_installed" | "not_computed" | "busy"};
 
 const root = "/api/backtests";
+export const readForecast = (id: string, ordinal: number, model: ForecastModel, signal: AbortSignal) =>
+  api<ReplayForecast>(`${root}/runs/${encodeURIComponent(id)}/forecast/${ordinal}?model=${model}`, {signal});
+export const computeLayaForecast = (id: string, ordinal: number) =>
+  post<ReplayForecast>(`${root}/runs/${encodeURIComponent(id)}/forecast/${ordinal}`, {model:"laya-classic"});
 export const getCatalogue = () => api<Catalogue>(`${root}/catalog`);
 export const previewRun = (form: Form) => post<Preview>(`${root}/preview`, form);
 export const getRuns = () => api<Run[]>(`${root}/runs`);
@@ -71,6 +93,8 @@ export const getReplay = (kind: ReplaySource["kind"], id: string, after: number 
     { signal });
 
 const day = 86_400_000;
+const signedUsd = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD", signDisplay: "exceptZero"});
+export const formatReplayCash = (cents: number | null | undefined) => cents == null ? "—" : signedUsd.format(cents / 100);
 export const dateUTC = (stamp: number) => new Date(stamp).toISOString().slice(0, 10);
 export const decisionTimeframeLabel = (tf: string) => tf === "60" ? "H1" : `M${tf}`;
 export function decisionPeriodError(start: string, end: string, maxDays: number) {
@@ -81,7 +105,7 @@ export function decisionPeriodError(start: string, end: string, maxDays: number)
   return "";
 }
 export function previewBudgetText({calls, max_calls}: Pick<Preview, "calls" | "max_calls">) {
-  return calls > max_calls ? `${calls} candidate instants · up to ${max_calls} calls allowed` : `${calls} possible Jev calls`;
+  return calls > max_calls ? `${calls} candidate instants · up to ${max_calls} calls allowed` : `${calls} possible model calls`;
 }
 
 export function presetDates(preset: "week" | "month", now = new Date()) {

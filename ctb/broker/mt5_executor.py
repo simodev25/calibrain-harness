@@ -12,6 +12,10 @@ from time import monotonic
 from ..policy import risk_pct_for
 from .mt5_bridge import MAGIC
 
+#: MT5 order type -> readable side/kind (2=buy limit, 4=buy stop, ...).
+_ORDER_SIDE = {2: "buy", 3: "sell", 4: "buy", 5: "sell", 6: "buy", 7: "sell"}
+_ORDER_KIND = {2: "limit", 3: "limit", 4: "stop", 5: "stop", 6: "stop limit", 7: "stop limit"}
+
 
 def _slippage_bp(side, price, reference, *, entry):
     """Signed adverse basis points; absent historical references stay unknown."""
@@ -27,6 +31,7 @@ class Mt5Executor:
         self.s, self.db, self.client, self.emit = settings, db, client, emit
         self.wallet, self.account = {}, {}
         self.positions, self.open_orders = [], []
+        self._orders_at = 0.
         self.position_revisions: dict[int, int] = {}
         self._position_revision = 0
         self.instruments = {}
@@ -89,6 +94,23 @@ class Mt5Executor:
             raise RuntimeError("MT5 account identity changed; entries halted")
         return account, await self.client.call("positions")
 
+    async def _pending_snapshot(self):
+        """Owned pending orders on the Scraper routes, so the UI can show them.
+
+        The bridge reads pending orders per exact symbol; only the Scraper-routed
+        symbols are swept (the Jev path owns market positions, not this book)."""
+        from .. import symbol_models as symbol_routing
+        out = []
+        for symbol in self.s.symbols:
+            if self.s.model_for(symbol) not in symbol_routing.LIVE_MODELS:
+                continue
+            try:
+                orders = await self.client.call("pending_orders", {"symbol": symbol})
+            except Exception:  # noqa: BLE001
+                continue
+            out += [o for o in orders if str(o.get("comment", "")).startswith("cb:")]
+        return out
+
     @staticmethod
     def _owned_position(trade, positions):
         # A confirmed identifier survives broker ticket changes. Before confirmation,
@@ -108,6 +130,8 @@ class Mt5Executor:
                 account, positions = await self._position_snapshot()
                 self._track_position_revisions(positions)
                 self.account, self.positions = account, positions
+                if time.time() - self._orders_at >= 10:
+                    self.open_orders, self._orders_at = await self._pending_snapshot(), time.time()
                 self.wallet = {"equity": account["equity"], "balance": account["balance"],
                                "available": account["free_margin"], "unrealized_pnl": account["profit"],
                                "margin": account["margin"], "currency": account["currency"]}
@@ -447,7 +471,11 @@ class Mt5Executor:
                                "upnl": p["profit"], "sl": p["sl"], "tp": p["tp"], "owned": p["owned"]}
                               for p in self.positions],
                 "opening_intents": sum(t["status"] == "opening" for t in self.active()),
-                "pending_orders": None, "open_orders": None,  # broker pending orders are not monitored
+                "pending_orders": len(self.open_orders), "open_orders": [
+                    {"ticket": o["ticket"], "symbol": o["symbol"],
+                     "side": _ORDER_SIDE.get(o.get("type"), "—"), "kind": _ORDER_KIND.get(o.get("type"), "—"),
+                     "volume": o.get("volume_current"), "price": o.get("price_open"),
+                     "sl": o.get("sl"), "tp": o.get("tp")} for o in self.open_orders],
                 "daily_pnl": self.daily_pnl(), "halted_reason": self.halted_reason,
                 "trading_enabled": self.s.trading_enabled, "last_sync": self.last_sync,
                 "sync_error": self.sync_error, "private_stream": False, "venue": "mt5", "cost_realism": False}

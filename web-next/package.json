@@ -25,5 +25,8 @@
     "eslint-config-next": "16.4.6",
     "simple-icons": "^16.38.1",
     "typescript": "^5"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2"
   }
 }

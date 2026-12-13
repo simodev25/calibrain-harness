@@ -1,0 +1,126 @@
+{
+  "8800": {
+    "/api/health": {
+      "pid": 10870,
+      "collection": null,
+      "feed": null,
+      "n": null
+    },
+    "/api/cross-asset/v1/overview": 404,
+    "/api/cross-asset/v1/ablation": 404,
+    "/api/cross-asset/v1/predictions": 404
+  },
+  "8801": {
+    "/api/health": {
+      "pid": 37669,
+      "collection": null,
+      "feed": null,
+      "n": null
+    },
+    "/api/cross-asset/v1/overview": 404,
+    "/api/cross-asset/v1/ablation": 404,
+    "/api/cross-asset/v1/predictions": 404
+  },
+  "8812": {
+    "/api/health": {
+      "pid": 89416,
+      "collection": null,
+      "feed": null,
+      "n": null
+    },
+    "/api/cross-asset/v1/overview": {
+      "mode": "RESEARCH",
+      "signal_status": "INSUFFICIENT_EVIDENCE",
+      "market_policy_status": "NOT_QUALIFIED",
+      "controls": true,
+      "collection": "ARCHIVE_ONLY",
+      "feed": null,
+      "n": null
+    },
+    "/api/cross-asset/v1/ablation": {
+      "status": "BLOCKED",
+      "blockers": [
+        "NO_PROSPECTIVE_SIX_ARM_COHORT",
+        "SHADOW_RETURNS_ARE_CONTINUOUS_NOT_CALIBRATED_CLASSES",
+        "NO_SEPARATE_KAIROS_ARM_IN_SUPPORTED_CATALOGUE",
+        "NO_MATURED_REAL_SHADOW_FORECAST"
+      ],
+      "collection": null,
+      "feed": null,
+      "n": null
+    },
+    "/api/cross-asset/v1/predictions": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "collection": null,
+      "feed": null,
+      "n": 0
+    }
+  },
+  "8813": {
+    "/api/health": {
+      "pid": 67786,
+      "collection": null,
+      "feed": null,
+      "n": null
+    },
+    "/api/cross-asset/v1/overview": {
+      "mode": "RESEARCH",
+      "signal_status": "DATA_STALE",
+      "market_policy_status": "NOT_QUALIFIED",
+      "controls": false,
+      "pilot_campaign_status": "ALREADY_RECORDED",
+      "collection": "SOURCE_UNAVAILABLE",
+      "feed": "SOURCE_UNAVAILABLE",
+      "n": null
+    },
+    "/api/cross-asset/v1/ablation": {
+      "status": "BLOCKED",
+      "blockers": [
+        "NO_PROSPECTIVE_SIX_ARM_COHORT",
+        "SHADOW_RETURNS_ARE_CONTINUOUS_NOT_CALIBRATED_CLASSES",
+        "NO_SEPARATE_KAIROS_ARM_IN_SUPPORTED_CATALOGUE",
+        "NO_MATURED_REAL_SHADOW_FORECAST"
+      ],
+      "collection": null,
+      "feed": null,
+      "n": null
+    },
+    "/api/cross-asset/v1/predictions": {
+      "status": "NOT_QUALIFIED",
+      "collection": null,
+      "feed": null,
+      "n": 0
+    }
+  },
+  "transitions_utc": [
+    [
+      "2026-12-12 14:33:36",
+      "{\"status\": \"SOURCE_UNAVAILABLE\", \"fresh\": []}"
+    ],
+    [
+      "2026-12-12 14:30:20",
+      "{\"status\": \"CONNECTED_QUOTES_STALE\", \"fresh\": []}"
+    ],
+    [
+      "2026-12-12 14:22:35",
+      "{\"status\": \"SOURCE_UNAVAILABLE\", \"fresh\": []}"
+    ],
+    [
+      "2026-12-12 14:20:19",
+      "{\"status\": \"CONNECTED_QUOTES_STALE\", \"fresh\": []}"
+    ],
+    [
+      "2026-12-12 14:14:04",
+      "{\"status\": \"SOURCE_UNAVAILABLE\", \"fresh\": []}"
+    ],
+    [
+      "2026-12-12 13:41:30",
+      "{\"status\": \"CONNECTED_QUOTES_STALE\", \"fresh\": []}"
+    ],
+    [
+      "2026-12-12 13:41:25",
+      "{\"status\": \"SOURCE_UNAVAILABLE\", \"fresh\": []}"
+    ]
+  ],
+  "at": "2026-12-12T14:39:04.710091+00:00"
+}

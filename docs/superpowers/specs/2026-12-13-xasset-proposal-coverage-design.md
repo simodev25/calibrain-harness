@@ -1,0 +1,9 @@
+# XASSET — couverture indicative des propositions DeepSeek
+
+Sur l'aperçu d'archives `8812`, montrer le nombre de cas disponibles avant de noter une nouvelle proposition DeepSeek. Le problème est la rareté des cas utilisables, pas nécessairement celle des bougies. Le précomptage est **informatif** : aucun rejet, aucune mise en pause, aucun nouveau seuil ou appel au modèle.
+
+**Approches :** prolonge systématiquement l'historique (change l'échantillon et ne garantit pas la couverture), écarter automatiquement les règles rares (modifierait la sélection), ou compter sur la première moitié et afficher un avertissement non bloquant. La dernière approche préserve les tests et a été approuvée.
+
+**Contrat :** utiliser uniquement la première moitié, coupée sur la disponibilité des bougies ; conserver les conditions, le contrôle, le délai et l'horizon de la règle ; exclure les chemins incomplets, les cibles au-delà de la coupure et les résultats qui se chevauchent. Afficher « Couverture indicative : N cas sans chevauchement sur la première moitié » et, si `N < 200`, recommander un historique plus long avec la précision que le test continue. Il n'y a pas d'estimation du score ni de garantie sur le nombre de cas de la seconde moitié. Le calcul est enregistré avec le plan avant le premier score ; l'interface l'affiche dès la prochaine lecture du plan (pas de délai artificiel pour attendre le navigateur). Le résultat final est présenté séparément, sans changement des seuils. Une campagne existante est lisible telle quelle, sans précomptage ajouté rétroactivement.
+
+**Périmètre :** nouveaux plans `model-proposal` de l'aperçu archives uniquement. Pas de modification des autres Calibrain, du pilote, des commentaires du replay, d'Auto-trade, ni d'intégration automatique des sous-agents dans cette livraison.

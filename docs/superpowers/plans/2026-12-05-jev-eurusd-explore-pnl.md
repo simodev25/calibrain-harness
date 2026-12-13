@@ -1,0 +1,14 @@
+# EURUSD Jev Explore P&L comparison
+
+- Fixed comparison: EURUSD.pro M15 from 2026-11-02 through 2026-11-20 UTC, with a pre-period warmup and a post-period exit tail. These weeks were not used for Jev P&L selection. One continuous replay, plus reporting by UTC week of the decision.
+- Use the saved original Jev 1.14 replay profile, where Explore is enabled, and the existing paired `original` versus `positive_explore` scenarios. The latter blocks only Explore signals whose estimated net EV is not strictly positive. Same replies, same execution, separate position occupancy. No mirror in this standard replay. Do not select or refit strategy knobs after seeing results.
+- Freeze OANDA demo quote history using the read-only importer, executable tick entries and standard conservative M1 exits. No historical calendar archive; use the existing simulation-only disabled mode. Do not impute unknown fills/exits or attribute later gaps to either scenario without evidence.
+- Do not spend API budget unless executable entry-minute coverage is at least 95% overall and 90% in each week. Log M1 gaps; unknown later exits remain partial.
+- Use one attempt per decision, at most 1,500 attempts and an absolute confirmed-plus-reserved API budget of USD 1.00. Do not reset a budget-limited replay or substitute calls. Set no live settings or orders; keep the run in an isolated journal.
+- Report attempted signals, measured entries, closed/unknown/expired positions, net known P&L and drawdown in R for each variant. Keep the known-only result visibly partial if applicable. Low trade count is not evidence of profitability.
+
+- [x] Freeze and audit tick and M1 coverage before API calls. Digest `fbebedb57ff975781631b74f658051ebde6c92cff27c5eaac27d5b94cc043db5`: 1,433 candidates, 1,417 verified entry minutes (98.88%), 161,034 ticks, 21,504 M1 candles. Week entry-minute coverage 474/480, 475/480, and 468/473. All 23 targeted checks passed.
+- [x] Run the existing paired simulation once at the fixed cap. Isolated job `820073dcc8ca428a828f0fd224035501`: 1,433/1,433 answers, USD 0.234723 confirmed and no uncertain charges. Active demo/model/Auto-trade unchanged. Full Python suite: 766 passed.
+- [x] Recompute aggregate and weekly P&L read-only and verify exact reproduction. Standard Explore: 31 filled, 25 closed, 6 unknown exits, −0.427577 R known P&L, 5.318444 R measured drawdown. Positive only: 14 filled, 10 closed, 4 unknown exits, −1.443499 R known P&L, 3.653674 R measured drawdown. There were 12 shared fills, 19 original-only fills and 2 positive-only fills due to distinct position occupancy. Both results partial, with no established profitability.
+
+Isolated run and price data are under `data/analyses/2026-12-05-jev-eurusd-explore/`. Reuse `scripts/jev_eurusd_explore_trial.py score` to evaluate the recorded replay without sending a model request.

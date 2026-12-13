@@ -1,0 +1,25 @@
+{
+  "8800": {
+    "pid": 10870,
+    "overview": 404,
+    "predictions": 404
+  },
+  "8801": {
+    "pid": 37669,
+    "overview": 404,
+    "predictions": 404
+  },
+  "8812": {
+    "pid": 89416,
+    "overview": "INSUFFICIENT_EVIDENCE",
+    "predictions": "INSUFFICIENT_EVIDENCE"
+  },
+  "8813": {
+    "pid": 67786,
+    "overview": "DATA_STALE",
+    "pilot_feed": "CONNECTED_QUOTES_STALE",
+    "predictions": "NOT_QUALIFIED"
+  },
+  "receipt_observer": 73648,
+  "checked_utc": "2026-12-12T14:45:10.460271+00:00"
+}

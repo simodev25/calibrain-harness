@@ -46,6 +46,16 @@ test("missing model credential directs the user to an OpenRouter key", () => {
   setState({ ov: { settings, kairos: { label: "Jev 1.13", configured: false }, data: {}, account: null } });
   const html = renderToStaticMarkup(React.createElement(Alerts));
   assert.match(html, /OpenRouter.*key not set/);
+  assert.doesNotMatch(html, /Market data is live/);
+});
+
+test("archive preview does not prompt for Jev credentials or imply a live feed", () => {
+  setState({ ov: { settings, session_mode:"xasset_archive_preview", kairos:{label:"Jev 1.13",configured:false},
+    data:{ws_connected:false}, mt5:{connected:false}, account:null, executor_error:"Archive disconnected" } });
+  const html=renderToStaticMarkup(React.createElement(Alerts));
+  assert.match(html,/XASSET archive preview/);
+  assert.match(html,/Jev and order execution are off/);
+  assert.doesNotMatch(html,/key not set|Add key|Market data is live|MT5 MCP\.|Live stream reconnecting/);
 });
 
 test("switching model clears the previous model's signal and refreshes its history", async () => {
@@ -61,6 +71,31 @@ test("switching model clears the previous model's signal and refreshes its histo
     await loadOverview();
     assert.deepEqual(getState().decisions, []);
     assert.deepEqual(getState().latest, {});
+  } finally {
+    global.fetch = oldFetch;
+  }
+});
+
+test("a model override invalidates only the affected signal and loads effective decisions", async () => {
+  const prior = { ...settings, symbols: ["BTCUSDT", "GOLD.pro"] };
+  const current = { ...prior, symbol_models: { "GOLD.pro": "scraper-gold" } };
+  const btc = { id: 2, symbol: "BTCUSDT", model_id: settings.model_id };
+  const gold = { id: 1, symbol: "GOLD.pro", model_id: settings.model_id };
+  const book = { symbol: "GOLD.pro" };
+  setState({ ov: { settings: prior }, latest: { BTCUSDT: btc, "GOLD.pro": gold }, book });
+  const oldFetch = global.fetch;
+  const urls = [];
+  global.fetch = async (url) => {
+    urls.push(url);
+    if (url === "/api/overview") return Response.json({ settings: current });
+    if (url.startsWith("/api/decisions?")) return Response.json([btc, gold]);
+    throw new Error(`Unexpected URL ${url}`);
+  };
+  try {
+    await loadOverview();
+    assert.deepEqual(getState().latest, { BTCUSDT: btc });
+    assert.equal(getState().book, book);
+    assert.ok(urls.some((url) => url.includes("scope=effective")));
   } finally {
     global.fetch = oldFetch;
   }
@@ -159,7 +194,8 @@ test("broker dashboard shows measured 24h returns and no collecting or funding c
   const symbol = "EURUSD.pro";
   setState({ symbol, ticks: { [symbol]: { last: "1.1", pct24h: 999, ts: Date.now() } },
     ov: { settings: { ...settings, symbols: [symbol], market_id: "mt5:A" }, kairos: {}, data: {},
-      account: { wallet: {}, positions: [], opening_intents: 2, pending_orders: null, currency: "EUR" } },
+      account: { wallet: {}, positions: [], opening_intents: 2, pending_orders: 1, currency: "EUR",
+        open_orders: [{ ticket: 1, symbol, side: "buy", kind: "stop", volume: 0.4, price: 1.2, sl: 1.1, tp: 1.3 }] } },
     mon: { rows: [{ symbol, last: 1.1, pct24h: 2.5, quote_age_s: 1, quote_stale: false, bid: 1.0999, ask: 1.1001 }] },
     mkt: { symbol, pct24h: 2.5, ticker: { lastPrice: 1.1, price24hPcnt: 999, bid1Price: 1.0999, ask1Price: 1.1001 },
       bars: [], instrument: {}, state_preview: null }, decisions: [], latest: {} });
@@ -176,7 +212,9 @@ test("broker dashboard shows measured 24h returns and no collecting or funding c
   assert.match(stats, /unavailable/i);
   assert.doesNotMatch(stats, /collecting|Open interest|\$—|Funding 8h/);
   assert.match(acct, /2 opening intents/);
-  assert.match(acct, /pending orders not monitored/i);
+  assert.match(acct, /1 broker pending orders/);
+  assert.match(acct, /Pending orders/);
+  assert.match(acct, /buy stop/);
   const footer = renderToStaticMarkup(React.createElement(StatusLine));
   assert.doesNotMatch(footer, /funding in/i);
   assert.match(footer, /quote/i);

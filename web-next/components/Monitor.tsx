@@ -4,6 +4,7 @@ import { Fragment, memo, useLayoutEffect, useRef } from "react";
 import { api, post } from "@/lib/api";
 import { loadOverview, selectSymbol, selectTf } from "@/lib/data";
 import { setState, useModelLabel, useStore, venueOf } from "@/lib/store";
+import { isScraperModel, overrideFor, scraperModelLabel } from "@/lib/symbol-models";
 import { age, cssVar, dt, fx, hhmm, hhmmss, isNum, px, quoteStatus, sg, short, TFL, ud, usd } from "@/lib/format";
 import { IndicatorsMenu, PerfChart, PerfLegend, PriceChart } from "./Charts";
 import { BrokerBookPanel } from "./BrokerBook";
@@ -13,6 +14,7 @@ import { CircleCheck, CircleSlash, Minus, Radar, TrendingDown, TrendingUp } from
 
 
 export function MonitorView({ hidden }: { hidden: boolean }) {
+  const { localScraper } = useSignalModel();
   return (
     <main className="view on" style={hidden ? { display: "none" } : undefined}>
       <div className="grid-mon">
@@ -27,7 +29,7 @@ export function MonitorView({ hidden }: { hidden: boolean }) {
           <PriceChart />
         </section>
         <section className="pnl a-kai">
-          <Ph code="KRS" right={<><button className="mini" onClick={() => ask(false)} data-tip="Analysis only, no order. May include mirror analysis and sampled probes; subject to freshness and model budget.">Analyze now</button><button className="mini" onClick={() => ask(true)} aria-label="Analyze with consistency probes" data-tip="Analysis only, no order. Includes extra repeat/mirror calls within the model budget."><Radar size={13} strokeWidth={1.7} /></button></>}><ModelBadge /> signal</Ph>
+          <Ph code="KRS" right={localScraper ? null : <><button className="mini" onClick={() => ask(false)} data-tip="Analysis only, no order. May include mirror analysis and sampled probes; subject to freshness and model budget.">Analyze now</button><button className="mini" onClick={() => ask(true)} aria-label="Analyze with consistency probes" data-tip="Analysis only, no order. Includes extra repeat/mirror calls within the model budget."><Radar size={13} strokeWidth={1.7} /></button></>}><ModelBadge /> signal</Ph>
           <div className="pb scroll"><KairosPanel /></div>
         </section>
         <section className="pnl a-acct"><Account /></section>
@@ -169,11 +171,21 @@ function ChartHeader() {
 
 /* ---------------------------------------------------------------- model signal */
 function ModelName() {
-  return <>{useModelLabel()}</>;
+  const global = useModelLabel();
+  const overrides = useStore((s) => s.ov?.settings?.symbol_models);
+  return <>{Object.keys(overrides ?? {}).length ? "by symbol" : global}</>;
+}
+function useSignalModel() {
+  const settings = useStore((s) => s.ov?.settings);
+  const symbol = useStore((s) => s.symbol);
+  const global = useModelLabel();
+  const id = overrideFor(settings?.symbol_models ?? {}, symbol ?? "") || settings?.model_id;
+  const localScraper = isScraperModel(id);
+  return { id, localScraper, label: scraperModelLabel(id) ?? settings?.models?.[id]?.label ?? global };
 }
 function ModelBadge() {
-  const p = "jev";
-  return <><ModelLogo provider={p} size={18} /><ModelName /></>;
+  const { label, localScraper } = useSignalModel();
+  return <>{!localScraper && <ModelLogo provider="jev" size={18} />}{label}</>;
 }
 
 function PBars({ probs, labels }: { probs: Record<string, number>; labels?: Record<string, string> }) {
@@ -188,16 +200,27 @@ function KairosPanel() {
   const d = useStore((s) => (s.symbol ? s.latest[s.symbol] : undefined));
   const mkt = useStore((s) => s.mkt);
   const ov = useStore((s) => s.ov);
+  const { id, label, localScraper } = useSignalModel();
   useNow(5000);
+  if (localScraper) {
+    const status = ov?.settings?.scraper_status?.[symbol ?? ""];
+    return <div className="sig-hero">
+      <span className="sig-act flat"><Minus size={20} strokeWidth={1.8} aria-hidden="true" />{status?.state === "ready" ? "Ready" : "Local"}</span>
+      <div className="sig-meta"><b>{label} · M15</b>
+        <span className="muted">{status?.message ?? ov?.settings?.gold_model_status?.message ?? "Local replay: no Jev request and no OpenRouter cost."}</span>
+      </div>
+    </div>;
+  }
+  const configured = ov?.settings?.models?.[id]?.configured ?? ov?.kairos.configured;
   const pv = mkt?.symbol === symbol ? mkt?.state_preview : null;
   if (!d)
     return (
       <>
         <div className="sig-hero">
           <span className="sig-act flat"><Minus size={20} strokeWidth={1.8} aria-hidden="true" />Waiting</span>
-          <div className="sig-meta"><b>No signal yet</b><span className="muted">{ov?.kairos.configured ? `${ov.kairos.label} is asked via OpenRouter on every closed ${ov.settings.decision_tf_minutes}m bar. Ask now asks straight away.` : "Add your OpenRouter key in Keys to start receiving Jev signals."}</span></div>
+          <div className="sig-meta"><b>No signal yet</b><span className="muted">{configured ? `${label} is asked via OpenRouter on every closed ${ov.settings.decision_tf_minutes}m bar. Ask now asks straight away.` : "Add your OpenRouter key in Keys to start receiving Jev signals."}</span></div>
         </div>
-        {!ov?.kairos.configured && <button className="btn primary" style={{ marginBottom: 12 }} onClick={() => setState({ modal: { kind: "keys" } })}>Add OpenRouter key</button>}
+        {!configured && <button className="btn primary" style={{ marginBottom: 12 }} onClick={() => setState({ modal: { kind: "keys" } })}>Add OpenRouter key</button>}
         {pv && <dl className="facts">
           <div><dt>Next stop</dt><dd>{fx(pv.meta.sl_bp / 100, 2)}%</dd></div><div><dt>Next target</dt><dd>{fx(pv.meta.tp_bp / 100, 2)}%</dd></div><div><dt>Horizon</dt><dd>{pv.meta.horizon_min} min</dd></div>
         </dl>}
@@ -296,7 +319,7 @@ function Account() {
     ["Unrealised", <span key="u" className={ud(w.unrealized_pnl)}>{sg(w.unrealized_pnl)} {a.currency}</span>, "Broker account currency"],
     ["Today P&L", <span key="d" className={ud(a.daily_pnl)}>{sg(a.daily_pnl)}</span>,
       a.cost_realism ? `booked, realism −${fx(a.realism_adj_today ?? 0)}, halts at −${st.daily_loss_limit_pct}%` : `halts at −${st.daily_loss_limit_pct}%`],
-    ["Positions", <span key="p">{a.positions.length}/{st.max_positions} <button className="mini" onClick={() => setPosCap()} data-tip="Change the max number of open positions. Applies to new entries only.">Cap</button></span>, `${a.opening_intents ?? "—"} opening intents · broker pending orders not monitored`],
+    ["Positions", <span key="p">{a.positions.length}/{st.max_positions} <button className="mini" onClick={() => setPosCap()} data-tip="Change the max number of open positions. Applies to new entries only.">Cap</button></span>, `${a.opening_intents ?? "—"} opening intents · ${a.pending_orders ?? 0} broker pending orders`],
     ["Risk per trade", `${st.exploration_mode ? Math.min(st.explore_risk_pct, st.risk_per_trade_pct) : st.risk_per_trade_pct}%`, `native SL/TP · risk in ${a.currency || "account currency"}`],
   ];
   return (
@@ -324,6 +347,24 @@ function Account() {
             ))}
           </ul>
         ) : <div className="empty">No open positions</div>}
+        <div className="pos-head"><PhIcon code="PST" /><span>Pending orders</span><span className="muted">{a.open_orders?.length ? `${a.open_orders.length} waiting` : ""}</span></div>
+        {a.open_orders?.length ? (
+          <ul className="pos-list">
+            {a.open_orders.map((x: any) => (
+              <li key={x.ticket} className="pos">
+                <div className="pos-l1">
+                  <Sym symbol={x.symbol} size={18} />
+                  <span className={`tag ${x.side}`}>{x.side} {x.kind}</span>
+                  <span className="pos-sz muted">{x.volume} lots</span>
+                </div>
+                <div className="pos-l2">
+                  <span><i>trigger</i> {x.price}</span>
+                  <span><i>stop</i> {x.sl || "—"}</span><span><i>target</i> {x.tp || "—"}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : <div className="empty">No pending orders</div>}
       </div>
     </>
   );

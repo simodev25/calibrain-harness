@@ -96,7 +96,7 @@ def test_catalogue_matches_monitor_and_m1_limit_applies_before_import(tmp_path):
         async with TestClient(TestServer(app)) as c:
             cat = await (await c.get("/api/backtests/catalog")).json()
             assert cat["timeframes"] == ["1", "5", "15", "60"]
-            assert cat["max_days_by_timeframe"] == {"1": 7, "5": 93, "15": 93, "60": 93}
+            assert cat["max_days_by_timeframe"] == {"1": 7, "5": 366, "15": 366, "60": 366}
             assert cat["horizon_minutes_by_timeframe"] == {"1": 30, "5": 120, "15": 240, "60": 720}
             p = {"symbol": "TEST.pro", "start": "2026-11-26", "end": "2026-12-03", "timeframe": "1"}
             refused = await c.post("/api/backtests/preview", json=p)

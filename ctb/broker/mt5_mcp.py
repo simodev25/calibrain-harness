@@ -10,6 +10,17 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 
+class Mt5TransportError(RuntimeError):
+    """The bridge/session failed (timeout, closed pipe, protocol): the connection is suspect."""
+
+
+class Mt5ToolError(RuntimeError):
+    """The bridge answered with a domain error (unknown symbol, no quote, risk refused...).
+
+    Keeping this distinct from a transport failure stops ordinary rejected calls from tearing
+    down a healthy connection."""
+
+
 def subprocess_env(allow_trading: bool, *, timezone_name: str = "UTC", timezone_server: str = "") -> dict[str, str]:
     allowed = {"PATH", "HOME", "USER", "LANG", "LC_ALL", "SYSTEMROOT", "WINDIR", "TEMP", "TMP",
                "APPDATA", "LOCALAPPDATA", "MT5_WINEPREFIX", "MT5_TERMINAL_PATH", "MT5_RUNTIME_ROOT"}
@@ -25,6 +36,8 @@ class Mt5McpClient:
         self.timezone_name, self.timezone_server = timezone_name, timezone_server
         self.connected = False
         self.error: str | None = None
+        self._fail_streak = 0
+        self._inflight = 0
         self._task: asyncio.Task | None = None
         self._queue: asyncio.Queue = asyncio.Queue()
         self.tools: set[str] = set()
@@ -60,22 +73,25 @@ class Mt5McpClient:
                             continue
                         try:
                             if name not in self.tools:
-                                raise RuntimeError(f"MT5 MCP capability unavailable: {name}")
+                                raise Mt5ToolError(f"MT5 MCP capability unavailable: {name}")
                             result = await session.call_tool(name, args)
                             if result.isError:
-                                raise RuntimeError(" ".join(getattr(x, "text", "") for x in result.content))
+                                raise Mt5ToolError(" ".join(getattr(x, "text", "") for x in result.content))
                             value = result.structuredContent
                             if value is None:
                                 value = json.loads("".join(getattr(x, "text", "") for x in result.content))
                             if isinstance(value, dict) and set(value) == {"result"}:
                                 value = value["result"]
                             if not isinstance(value, (dict, list)):
-                                raise RuntimeError("Malformed MT5 MCP response")
+                                raise Mt5TransportError("Malformed MT5 MCP response")
                             if not current.done():
                                 current.set_result(value)
+                        except Mt5ToolError as exc:
+                            if not current.done():
+                                current.set_exception(exc)
                         except Exception as exc:
                             if not current.done():
-                                current.set_exception(RuntimeError(str(exc)))
+                                current.set_exception(Mt5TransportError(str(exc)))
                         current = None
         except BaseException as exc:
             self.error = str(exc)[:500]
@@ -84,7 +100,7 @@ class Mt5McpClient:
         finally:
             self.connected = False
             if current and not current.done():
-                current.set_exception(RuntimeError("MT5 MCP disconnected; write result may be uncertain"))
+                current.set_exception(Mt5TransportError("MT5 MCP disconnected; write result may be uncertain"))
             while not self._queue.empty():
                 item = self._queue.get_nowait()
                 if item and not item[2].done():
@@ -95,12 +111,54 @@ class Mt5McpClient:
             raise RuntimeError(self.error or "MT5 MCP is not connected")
         future = asyncio.get_running_loop().create_future()
         await self._queue.put((name, args or {}, future))
+        self._inflight += 1
         try:
-            return await asyncio.wait_for(future, timeout)
+            value = await asyncio.wait_for(future, timeout)
         except asyncio.TimeoutError as exc:
-            self.connected = False
-            self.error = "MT5 MCP timeout; write result uncertain, reconnect and reconcile before retry"
+            self.mark_down("MT5 MCP timeout; write result uncertain, reconnect and reconcile before retry")
             raise RuntimeError(self.error) from exc
+        except Exception as exc:  # domain errors keep the connection; transport failures do not
+            self._on_call_error(exc)
+            raise
+        else:
+            self._note_success()
+            return value
+        finally:
+            self._inflight -= 1
+
+    def mark_down(self, reason: str) -> None:
+        """The bridge is considered unusable; the guard will restart it."""
+        self.error = reason or self.error
+        self.connected = False
+        self._fail_streak = 0
+
+    def _note_success(self) -> None:
+        self._fail_streak = 0
+
+    def _on_call_error(self, exc: Exception) -> None:
+        # Only a transport/liveness failure counts. A domain (tool) error must never take the
+        # connection down: two rejected calls in a row would otherwise restart a healthy bridge.
+        if isinstance(exc, Mt5TransportError):
+            self._note_failure(exc)
+
+    def _note_failure(self, exc: Exception) -> None:
+        self._fail_streak += 1
+        if self._fail_streak >= 2:
+            self.mark_down(str(exc) or "MT5 MCP call failed repeatedly")
+
+    async def probe(self, *, timeout: float = 5) -> bool:
+        """Cheap liveness check so a silently broken bridge is noticed without waiting for a
+        decision cycle. Skipped while a real call is in flight (it would queue behind it and a
+        short timeout could then kill a busy-but-healthy bridge)."""
+        if self._inflight > 0:
+            return True
+        try:
+            await self.call("account", timeout=timeout)
+        except Exception as exc:  # noqa: BLE001
+            self.mark_down(str(exc) or "MT5 MCP probe failed")
+            return False
+        self._note_success()
+        return True
 
     async def stop(self) -> None:
         if self._task:
@@ -108,3 +166,8 @@ class Mt5McpClient:
             await asyncio.gather(self._task, return_exceptions=True)
             self._task = None
         self.connected = False
+
+    async def restart(self) -> None:
+        """Tear down and re-establish the bridge. Safe after a timeout marked the client down."""
+        await self.stop()
+        await self.start()

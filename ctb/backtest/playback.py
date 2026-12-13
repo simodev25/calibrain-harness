@@ -59,6 +59,9 @@ def _price_snapshot(journal, preview_id, _size):
 
 def _events(row):
     at, ordinal = row["at_ms"], row["ordinal"]
+    if "replay_event" in row:
+        yield {**row["replay_event"], "at_ms": at, "ordinal": ordinal}
+        return
     action, reason = row.get("action"), row.get("reason")
     yield {"kind": "decision", "at_ms": at, "ordinal": ordinal, "action": action,
            "model_status": row.get("model_status"), "reason": reason}
@@ -125,7 +128,7 @@ def playback_page(journal, *, preview_id=None, run_id=None, after_ms=None, limit
     run = journal.playback_state(run_id) if run_id is not None else None
     if run is not None:
         preview_id = run["preview_id"]
-    summary, _ = journal.run_summary(run) if run is not None else journal.summary(preview_id)
+    summary, manifest = journal.run_summary(run) if run is not None else journal.summary(preview_id)
     start, end = summary["start_ms"], summary["end_ms"]
     candidates = summary["candidates"]
     bars, digits = (), None
@@ -141,7 +144,8 @@ def playback_page(journal, *, preview_id=None, run_id=None, after_ms=None, limit
         archive = _event_archive(journal, run_id)
         archive.update(journal, run)
         events = archive.events
-        if run["status"] == "completed" and run["processed"] == len(candidates) and not summary.get("archive_missing"):
+        if (run["status"] == "completed" and not summary.get("archive_missing") and
+                (manifest.get('replay_mode') == 'events' or run["processed"] == len(candidates))):
             # Outcome events are independently archived. An unresolved
             # execution may occur after the last available price candle.
             available = max(end, archive.tail_at)
@@ -152,6 +156,11 @@ def playback_page(journal, *, preview_id=None, run_id=None, after_ms=None, limit
                      for bar in _bounded(bars, after_ms, available, lambda b: b.end_ms))
     event_frames = ({"at_ms": at, "events": list(group)}
                     for at, group in groupby(_bounded(events, after_ms, available, lambda e: e["at_ms"]), key=lambda e: e["at_ms"]))
+    if run is not None and run['status'] == 'completed' and manifest.get('replay_mode') == 'events' and (
+            available >= end and (after_ms is None or after_ms < end)):
+        # Preserve a reachable period end during a market break. Merge rather
+        # than append it so a last candle with the same timestamp appears once.
+        event_frames = merge(event_frames, ({'at_ms': end, 'events': []},), key=lambda f: f['at_ms'])
     combined = groupby(merge(candle_frames, event_frames, key=lambda f: f["at_ms"]), key=lambda f: f["at_ms"])
     frames = []
     for _, group in islice(combined, limit + 1):

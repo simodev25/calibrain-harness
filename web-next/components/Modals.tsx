@@ -7,6 +7,7 @@ import { age, dt, fx, hrs, sg, short, ud, usd } from "@/lib/format";
 import { ModelLogo, PhIcon, Switch, Sym, VenueLogo } from "./ui";
 import { ShieldCheck, X } from "lucide-react";
 import { filterBrokerSymbols, SYMBOL_FILTER_OPTIONS, type SymbolFilter } from "@/lib/symbol-filter";
+import { isScraperModel, modelEdits, needsJevRequests, overrideFor, symbolModelChoices, type ModelOverrides } from "@/lib/symbol-models";
 
 function Dialog({ className, children }: { className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -237,25 +238,49 @@ function KeysModal() {
 
 /* ---------------------------------------------------------------- symbol universe */
 function UniverseModal() {
-  const venue = useVenue();
   const [u, setU] = useState<any>(null);
   const [sel, setSel] = useState<string[]>([]);
+  const [models, setModels] = useState<ModelOverrides>({});
+  const [modelNotice, setModelNotice] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [category, setCategory] = useState<SymbolFilter>("all");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [restarting, setRestarting] = useState(false);
   useEffect(() => {
-    api("/api/universe").then((x) => { setU(x); setSel(x.selected); }).catch((e) => setErr(e.message));
+    api("/api/universe").then((x) => {
+      setU(x);
+      setSel(x.selected);
+      setModels(x.model_overrides ?? {});
+    }).catch((e) => setErr(e.message));
   }, []);
+  const liveDefault = useStore((s) => s.ov?.settings?.model_id);
   if (restarting) return <div className="restarting">Restarting with {sel.length} markets, reconnecting…</div>;
   const toggle = (sym: string) => setSel((cur) => (cur.includes(sym) ? cur.filter((x) => x !== sym) : cur.length >= (u?.max_symbols ?? 30) ? cur : [...cur, sym]));
-  const need = u ? Math.round(sel.length * u.rph_per_symbol) : 0;
+  const edits = modelEdits(u?.selected ?? [], u?.model_overrides ?? {}, models);
+  const modelsChanged = Object.keys(edits).length > 0;
+  const need = u ? Math.round(sel.filter((sym) => needsJevRequests(models, sym, u.default_model_id)).length * u.rph_per_symbol) : 0;
   const over = u && need > u.budget_per_hour;
   const added: string[] = u ? sel.filter((x) => !u.selected.includes(x)) : [];
   const dropped: string[] = u ? u.selected.filter((x: string) => !sel.includes(x)) : [];
   const changed = added.length + dropped.length > 0;
   const rows = filterBrokerSymbols(u?.candidates || [], category, q, sel);
+  const applyModels = async () => {
+    setBusy(true);
+    setErr(null);
+    setModelNotice(null);
+    try {
+      const { model_overrides } = await post("/api/symbol-models", { models: edits });
+      setU((current: any) => ({ ...current, model_overrides }));
+      setModels(model_overrides);
+      setModelNotice("Models saved. Auto-trade unchanged.");
+      void loadOverview().catch(() => {});
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
   const apply = async (raise: boolean) => {
     setBusy(true);
     setErr(null);
@@ -272,8 +297,8 @@ function UniverseModal() {
   return (
     <Dialog>
       <div className="ph"><PhIcon code="UNIV" />MT5 broker symbols</div>
-      <p>Exact names from the connected broker. Each needs ~{u ? fx(u.rph_per_symbol, 1) : "—"} model requests/hour.
-        Markets may close; stale quotes block entries. Volume is ticks, not centralized turnover.</p>
+      <p>Exact broker symbols. Each Jev symbol needs ~{u ? fx(u.rph_per_symbol, 1) : "—"} requests/hour.
+        Default follows the top-bar model. Scraper models use no OpenRouter requests.</p>
       <div className="unibar">
         <label htmlFor="symbol-type-filter">Type</label>
         <select id="symbol-type-filter" value={category} disabled={!u || busy}
@@ -285,14 +310,19 @@ function UniverseModal() {
         <span className={`pill${over ? " bad" : ""}`}>~{need} of {u?.budget_per_hour ?? "—"} model requests/h</span>
         {changed && <span className="muted">+{added.map(short).join(" +") || "0"} · −{dropped.map(short).join(" −") || "0"}</span>}
         <span style={{ marginLeft: "auto" }} />
-        <button className="btn sm" onClick={() => u && setSel(u.selected)}>Reset</button>
+        <button className="btn sm" disabled={busy} onClick={() => {
+          if (!u) return;
+          setSel(u.selected);
+          setModels(u.model_overrides ?? {});
+          setModelNotice(null);
+        }}>Reset</button>
       </div>
       {!u ? <div className="empty">{err || "Loading broker catalogue…"}</div> : (
         <div className="unigrid">
           <table className="t">
-            <thead><tr><th /><th>Exact symbol</th><th>Description</th><th>Group</th><th>Status</th></tr></thead>
+            <thead><tr><th /><th>Exact symbol</th><th>Description</th><th>Group</th><th>Status</th><th>Model</th></tr></thead>
             <tbody>
-              {!rows.length && <tr><td colSpan={5}><div className="empty">No symbols match this type and search.</div></td></tr>}
+              {!rows.length && <tr><td colSpan={6}><div className="empty">No symbols match this type and search.</div></td></tr>}
               {rows.map((c: any) => {
                 const on = sel.includes(c.symbol);
                 const can = c.available;
@@ -301,6 +331,20 @@ function UniverseModal() {
                     <td><input type="checkbox" readOnly checked={on} disabled={!can} /></td>
                     <td className="sym"><Sym symbol={c.symbol} /></td>
                     <td>{c.description}</td><td>{c.path}</td><td>{can ? "listed" : "unavailable"}</td>
+                    <td onClick={(event) => { if (on && u.selected.includes(c.symbol)) event.stopPropagation(); }}>
+                      {on && u.selected.includes(c.symbol) && u.model_options ? (
+                        <select aria-label={`Model for ${c.symbol}`} disabled={busy || changed}
+                          value={overrideFor(models, c.symbol)}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setModels((previous) => ({ ...previous, [c.symbol]: value }));
+                            setModelNotice(null);
+                          }}>
+                          {symbolModelChoices(u.model_options, liveDefault || u.default_model_id, c.symbol)
+                            .map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                        </select>
+                      ) : "—"}
+                    </td>
                   </tr>
                 );
               })}
@@ -310,12 +354,17 @@ function UniverseModal() {
       )}
       {over && <div className="warnbox" style={{ margin: "6px 10px" }}><b className="amb">Budget.</b> {sel.length} symbols need ~{need} model requests/hour, above the cap of {u.budget_per_hour}. Remove symbols, switch to a slower trading timeframe, or raise the cap.</div>}
       {err && <div className="keymsg bad" style={{ margin: "6px 10px" }}>{err}</div>}
+      {modelNotice && <div className="keymsg" role="status" style={{ margin: "6px 10px" }}>{modelNotice}</div>}
+      {sel.some((sym) => isScraperModel(overrideFor(models, sym))) && u?.gold_status &&
+        <div className="warnbox" style={{ margin: "6px 10px" }}>{u.gold_status.message}</div>}
       <div className="keyactions" style={{ margin: "8px 10px" }}>
+        <button className={`btn${modelsChanged ? " primary" : ""}`} disabled={busy || !modelsChanged}
+          onClick={applyModels}>Apply model changes</button>
         {over
-          ? <button className="btn primary" disabled={busy || !changed} onClick={() => apply(true)}>Apply and raise cap to {need}/h</button>
-          : <button className="btn primary" disabled={busy || !changed || !sel.length} onClick={() => apply(false)}>Apply {sel.length} markets</button>}
+          ? <button className="btn primary" disabled={busy || !changed || modelsChanged} onClick={() => apply(true)}>Apply and raise cap to {need}/h</button>
+          : <button className="btn primary" disabled={busy || !changed || !sel.length || modelsChanged} onClick={() => apply(false)}>Apply {sel.length} markets</button>}
         <button className="btn ghost" onClick={() => setState({ modal: null })}>Cancel</button>
-        <span className="muted">Applying saves to .env and restarts with auto-trade OFF. Symbols with open bot positions cannot be removed.</span>
+        <span className="muted">Model changes apply without restarting or changing Auto-trade. Adding or removing symbols still restarts with Auto-trade OFF.</span>
       </div>
     </Dialog>
   );

@@ -1,0 +1,19 @@
+# XASSET R2 — protocole préenregistré de dimensionnement
+
+**But.** Savoir si un changement de dimension suffit et vérifier une méthode alternative sous dépendance. L'évaluation R1 a échoué sur le nul persistant et sur la puissance. R2 est une étude synthétique, hors holdout de marché ; ne change ni la politique de validation opérationnelle, ni la note d'audit.
+
+## Protocole gelé avant simulation
+
+| Élément | Valeur |
+|---|---|
+| Entrée | Pertes carrées appariées d'un scénario M1 à prévisions fixes (0 et 0,001, avec cible centrée sur 0,0005 sous nul) ; 8 décisions non chevauchantes par bloc UTC de 64 minutes. On agrège les 8 décisions car elles ont le même régime. |
+| Référence | Vérification normale avec variance HAC de Bartlett à six retards sur les blocs de 64 min ; c'est un **comparateur HAC isolé**, pas l'intégralité de v5. |
+| Alternative | Moyennes de lots fixes UTC de 64 et 128 blocs (2,84 / 5,69 jours de calendrier). Variance calculée sur scores de lots centrés et normalisés au nombre de décisions, Student `df=m−1`; retenir le p le plus défavorable. Exiger au moins 16 lots non vides, Kish ≥ 80 % de leur nombre, aucun lot >2× le poids moyen. Un lot vide n'est pas imputé. La distribution t est une approximation évaluée ici, pas une garantie sous dépendance arbitraire. |
+| Critères maintenus | Alpha 5 %, test du seuil de gain de 0,1 %, effet utile réel de 5 % et effet modéré de 15 %, deux sens exploratoires exclus de la décision, stabilité positive dans chaque quart avec majorité des blocs bruts, même correction BY et Holm lorsque famille multiple. Abstentions incluses dans la puissance, et absences inattendues bloquent le cas attrition. |
+| Familles nulles | iid ; saisonnalité de moyenne (phase aléatoire) ; variance alternante ; Student t3 ; pics symétriques rares ; AR(1) sur blocs à rho=.94 et .98 (stationnaire) ; fermeture prévue en plages récurrentes ; données manquantes par séance **non prévues** ; 5 candidats nuls sous facteur latent commun. |
+| Familles positives | 5 % et 15 % sur prévisions appariées iid ; une famille à 5 candidats dont un seul a un effet de 5 %, autres nuls et dépendants via une composante commune. Mesurer explicitement le pouvoir sur le vrai candidat et la probabilité de sélectionner au moins un nul. Les niveaux 5/15 % sont des rapports de risques de perte, pas des rendements de trading. |
+| Tailles candidates | `[128, 512, 1024, 1536, 2048, 3072, 4096]` blocs ; sélectionner **sur développement uniquement** la plus petite taille candidate qui passe au point : taux de fausse sélection ≤ 5 % dans tous les profils nuls y compris famille mixte, puissance ≥80 % dans les deux cas utiles (unitaire et famille). Si aucune ne passe, mesurer la plus grande taille pour diagnostic ; aucun GO ni second choix sur cette évaluation. |
+| Graines et budget | `561_027_001` développement (192 réplications par famille / taille), `781_923_717` évaluation (1 000 par famille, pour l'unique taille issue du développement). Chaque méthode reçoit le même scénario et les mêmes données. |
+| Arrêt | Borne Clopper–Pearson supérieure unilatérale simultanée 95 % (Bonferroni sur familles de faux verdicts, incluant mixte) ≤ 7,5 %. Bornes basses unilatérales ≥80 % sur les deux scénarios utiles. Reporter le vrai nombre de décisions, notamment après fermeture. Un succès synthétique au-delà de 93 jours (cap actuel) reste irréalisable en l'état et ne lève pas le NO GO. |
+
+Le lot de 128 blocs impose une **durée théorique minimale de 2 048 × 64 minutes = 91,02 jours de calendrier** (16 lots), même avant fermetures/maintenance. Les hypothèses de moyennes stationnaires et de facteur partagé doivent être contrôlées sur des données de développement distinctes avant tout nouveau protocole de marché. Aucun nouveau holdout MT5 ne sera scellé dans R2. La seule attestation éditeur reste une attestation documentaire, non une preuve de calendrier du compte.

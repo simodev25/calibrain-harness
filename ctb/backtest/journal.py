@@ -24,7 +24,7 @@ class Budget:
 
     def __post_init__(self):
         if (type(self.max_calls) is not int or not 1 <= self.max_calls <= 30_000 or
-                type(self.max_cost_microusd) is not int or not 1 <= self.max_cost_microusd <= 100_000_000):
+                type(self.max_cost_microusd) is not int or not 0 <= self.max_cost_microusd <= 100_000_000):
             raise JobError("invalid_budget")
 
 
@@ -279,6 +279,19 @@ class BacktestJournal:
         with self.conn:
             self.conn.execute("INSERT INTO steps VALUES (?,?,?)", (run_id, ordinal, canonical(data).decode()))
             self.conn.execute("UPDATE runs SET processed=? WHERE id=?", (ordinal+1, run_id))
+
+    def complete_local_replay(self, run_id, rows, report):
+        """Publish the whole event stream and report together, or keep a stopped run empty."""
+        with self.conn:
+            saved = self.conn.execute("""UPDATE runs SET status='completed', processed=?, report=?
+                WHERE id=? AND status='running' AND processed=0""",
+                (len(rows), canonical(report).decode(), run_id))
+            if saved.rowcount:
+                self.conn.executemany("INSERT INTO steps VALUES (?,?,?)",
+                                      ((run_id, i, canonical(row).decode()) for i, row in enumerate(rows)))
+            elif not self.conn.execute("UPDATE runs SET status='stopped' WHERE id=? AND status='stopping'",
+                                       (run_id,)).rowcount:
+                raise JobError('local_replay_not_empty_or_running')
 
     def steps(self, run_id, *, cursor=-1, limit=30_000):
         rows = self.conn.execute("SELECT ordinal,data FROM steps WHERE run_id=? AND ordinal>? ORDER BY ordinal LIMIT ?",

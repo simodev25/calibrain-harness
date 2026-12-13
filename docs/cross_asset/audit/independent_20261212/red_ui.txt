@@ -1,0 +1,30 @@
+✖ failed shadow and break feeds never render an empty-result claim (399.794875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 749.028458
+
+✖ failing tests:
+
+test at web-next/tests/xasset.cjs:139:1
+✖ failed shadow and break feeds never render an empty-result claim (399.794875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Forecast history unavailable/. Input:
+  
+  '<section class="pnl xasset-panel"><h2>Shadow forecasts <span class="xasset-tag">SHADOW_FORECAST</span></h2><p class="muted">A log-return forecast is not a probability, an executable price or a trade.</p><p>No shadow forecast recorded.</p><h3>Measured shadow performance</h3><p class="muted">No evaluation results.</p></section>'
+  
+      at TestContext.<anonymous> (/Users/mbensass/projetPreso/mt5/calibrain-harness/web-next/tests/xasset.cjs:144:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<section class="pnl xasset-panel"><h2>Shadow forecasts <span class="xasset-tag">SHADOW_FORECAST</span></h2><p class="muted">A log-return forecast is not a probability, an executable price or a trade.</p><p>No shadow forecast recorded.</p><h3>Measured shadow performance</h3><p class="muted">No evaluation results.</p></section>',
+    expected: /Forecast history unavailable/,
+    operator: 'match',
+    diff: 'simple'
+  }

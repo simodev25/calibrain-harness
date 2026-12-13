@@ -1,6 +1,8 @@
 import asyncio
 import time
 
+import pytest
+
 from ctb.calibration import Calibrator
 from ctb.config import Settings, load_settings
 from ctb.db import DB
@@ -16,10 +18,11 @@ class FeedClient:
         self.now = int(time.time())//60*60
         self.calls = []
         self.stale = False
+        self.login = "Broker-Demo:42"
     async def call(self, name, args=None):
         args = args or {}
         self.calls.append((name, args))
-        if name == "account": return {"account_id": "Broker-Demo:42", "mode": "demo", "currency": "EUR"}
+        if name == "account": return {"account_id": self.login, "mode": "demo", "currency": "EUR"}
         if name == "symbol_info":
             return {"name": args["symbol"], "trade_tick_size": .00001, "volume_step": .01,
                     "volume_min": .01, "volume_max": 10, "trade_contract_size": 100000}
@@ -41,7 +44,7 @@ def test_feed_orders_bars_preserves_ticks_and_only_dispatches_new_closes(monkeyp
         monkeypatch.setattr("ctb.market.mt5.time.time", lambda: client.now+1)
         feed = Mt5Feed(store, client)
         seen = []
-        async def callback(symbol, tf): seen.append((symbol, tf))
+        async def callback(symbol, tf, end_t): seen.append((symbol, tf))
         feed.on_bar_close.append(callback)
         await feed.warmup()
         assert seen == []
@@ -82,6 +85,22 @@ def test_forecast_does_not_invent_crypto_or_volume_usd():
         assert meta["testnet_price"] is None
         assert meta["mainnet_spread_bp"] > 0
         feed.stop()
+    asyncio.run(run())
+
+
+def test_poll_refuses_a_reconnected_terminal_with_a_different_account():
+    async def run():
+        store, client = MarketStore(["EURUSD.pro"]), FeedClient()
+        feed = Mt5Feed(store, client)
+        await feed.warmup()
+        client.login = "Broker-Demo:43"
+        client.calls.clear()
+        with pytest.raises(PermissionError, match="identity"):
+            await feed.poll_once()
+        assert client.calls == [("account", {})]
+        assert not store.ws_connected
+        assert store.context["broker_account"]["account_id"] == "Broker-Demo:42"
+
     asyncio.run(run())
 
 
