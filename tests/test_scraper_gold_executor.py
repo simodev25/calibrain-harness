@@ -252,3 +252,11 @@ def test_place_refuses_a_volume_below_the_broker_minimum():
         assert not [c for c in bridge.calls if c[0] == "place_pending"]
 
     run(check())
+
+
+def test_only_validated_models_may_execute_live():
+    from ctb import symbol_models as routing
+
+    assert routing.validated("scraper-gold") is True
+    for model in ("scraper-eth", "scraper-btc", "scraper-sol", "scraper-us100", "scraper-us500"):
+        assert routing.validated(model) is False, model

@@ -400,7 +400,7 @@ def test_scraper_status_reflects_real_state_not_the_global_flag(tmp_path, monkey
         engine.s.symbols = ["GOLD.pro", "US500.pro"]
         engine.s.symbol_models = {"GOLD.pro": "scraper-gold", "US500.pro": "scraper-us500"}
         engine.mcp = None
-        assert engine.scraper_status_view()["US500.pro"]["state"] == "data_unavailable"
+        assert engine.scraper_status_view()["GOLD.pro"]["state"] == "data_unavailable"
 
         class FakeMcp:
             connected = True
@@ -409,23 +409,22 @@ def test_scraper_status_reflects_real_state_not_the_global_flag(tmp_path, monkey
         engine.s.gold_execution = False
         assert engine.scraper_status_view()["GOLD.pro"]["state"] == "starting"
 
-        engine._gold_services = {"GOLD.pro": SimpleNamespace(factor=None),
-                                 "US500.pro": SimpleNamespace(factor=None)}
+        engine._gold_services = {"GOLD.pro": SimpleNamespace(factor=None)}
         assert engine.scraper_status_view()["GOLD.pro"]["state"] == "observation"
         engine.s.gold_execution = True
-        assert engine.scraper_status_view()["US500.pro"]["state"] == "data_unavailable"
-        engine._gold_services["US500.pro"].factor = 1.0
-        assert engine.scraper_status_view()["US500.pro"]["state"] == "ready"
-        engine._gold_services["US500.pro"].last_mode = "warming"
-        warming = engine.scraper_status_view()["US500.pro"]
+        assert engine.scraper_status_view()["GOLD.pro"]["state"] == "data_unavailable"
+        engine._gold_services["GOLD.pro"].factor = 1.0
+        assert engine.scraper_status_view()["GOLD.pro"]["state"] == "ready"
+        engine._gold_services["GOLD.pro"].last_mode = "warming"
+        warming = engine.scraper_status_view()["GOLD.pro"]
         assert warming["state"] == "data_unavailable" and "close" in warming["message"]
         engine.model_recovery = True
-        assert engine.scraper_status_view()["US500.pro"]["state"] == "risk_block"
+        assert engine.scraper_status_view()["GOLD.pro"]["state"] == "risk_block"
 
     asyncio.run(serve(tmp_path, monkeypatch, check))
 
 
-def test_scraper_status_names_a_closed_market(tmp_path, monkeypatch):
+def test_an_unvalidated_model_never_reports_ready(tmp_path, monkeypatch):
     async def check(client, engine):
         engine.s.symbols = ["US500.pro"]
         engine.s.symbol_models = {"US500.pro": "scraper-us500"}
@@ -434,8 +433,25 @@ def test_scraper_status_names_a_closed_market(tmp_path, monkeypatch):
         class FakeMcp:
             connected = True
         engine.mcp = FakeMcp()
-        engine._gold_services = {"US500.pro": SimpleNamespace(factor=None, last_mode="closed")}
+        engine._gold_services = {"US500.pro": SimpleNamespace(factor=1.0, last_mode="execute")}
         status = engine.scraper_status_view()["US500.pro"]
+        assert status["state"] == "observation"
+        assert "not validated" in status["message"]
+
+    asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
+def test_scraper_status_names_a_closed_market(tmp_path, monkeypatch):
+    async def check(client, engine):
+        engine.s.symbols = ["GOLD.pro"]
+        engine.s.symbol_models = {"GOLD.pro": "scraper-gold"}
+        engine.s.gold_execution = True
+
+        class FakeMcp:
+            connected = True
+        engine.mcp = FakeMcp()
+        engine._gold_services = {"GOLD.pro": SimpleNamespace(factor=None, last_mode="closed")}
+        status = engine.scraper_status_view()["GOLD.pro"]
         assert status["state"] == "data_unavailable"
         assert "closed" in status["message"].lower()
 

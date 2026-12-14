@@ -22,6 +22,16 @@ MODEL_LABELS = {'scraper-gold': 'Scraper Gold', 'scraper-eth': 'Scraper ETH', 's
                 'scraper-sol': 'Scraper SOL', 'scraper-us100': 'Scraper US100', 'scraper-us500': 'Scraper US500'}
 
 
+#: Only a model shown to hold up on executable ticks may trade. The clones are
+#: experimental transfers; on real ETH ticks the reference clone is significantly
+#: negative (see docs), so they stay in observation until a signal is validated.
+VALIDATED_MODELS = frozenset({GOLD_MODEL})
+
+
+def validated(model: str) -> bool:
+    return model in VALIDATED_MODELS
+
+
 def allowed(symbol: str, model: str, venue: str) -> bool:
     return model in MODELS or (venue == "mt5" and LIVE_MODELS.get(model) == symbol)
 

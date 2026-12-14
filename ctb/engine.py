@@ -301,7 +301,7 @@ class Engine:
                                               min(rows) * 1000, symbol=sym, model=model,
                                               params=self._gold_params(model),
                                               halted=lambda: self.model_recovery,
-                                              execution=self.s.gold_execution,
+                                              execution=self.s.gold_execution and symbol_routing.validated(model),
                                               clock=self._scraper_clock())
                     services[sym] = service
                     self.emit("event", self.db.event("info", kind,
@@ -341,6 +341,9 @@ class Engine:
         if getattr(service, "gap_halt", False):
             return {"state": "risk_block",
                     "message": f"{label}: tick coverage lost on {symbol}; reconcile before resuming."}
+        if not symbol_routing.validated(model):
+            return {"state": "observation",
+                    "message": f"{label}: not validated on executable ticks; observation only."}
         if not self.s.gold_execution:
             return {"state": "observation", "message": f"{label}: observation only; no orders are sent."}
         if service.factor is None:
