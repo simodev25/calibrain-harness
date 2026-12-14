@@ -1,0 +1,49 @@
+from ctb.eth_pilot_planner import PilotPlanner
+from ctb.eth_pilot_signal import EntryGate, Quote
+
+
+class FakeEngine:
+    """Returns a fixed trace so the planner's own wiring is what is tested."""
+
+    def __init__(self, trace):
+        self.trace = trace
+        self.calls = []
+
+    def replay(self, rows, **kwargs):
+        self.calls.append(kwargs)
+        return self.trace, 0
+
+
+def planner(engine, factor=2.0):
+    return PilotPlanner(model="scraper-eth", symbol="ETHUSD", params={}, session_time=None,
+                        factor=factor, start_s=1000, engine=engine,
+                        sizer=lambda symbol, lot, f: round(lot * f / 10, 3))
+
+
+def test_a_placement_becomes_a_native_priced_intent_and_ticks_are_scaled_for_the_engine():
+    engine = FakeEngine([(1234, "place_stop", 7, 150000, 100, "C", "buy", 140000, 200000, 149000, 149010)])
+    got, = planner(engine).intents({}, [(5000, 100, 102)], 2000)
+    assert got.ref == "scraper-eth:1234:7"
+    assert got.armed_ms == 1_234_000
+    assert (got.side, got.level, got.risk) == (1, 750.0, 50.0)
+    assert got.volume == 20.0
+    assert engine.calls[0]["observed_ticks"] == [(5000, 200, 204)]
+
+
+def test_a_sell_placement_keeps_its_direction_and_is_armed_only_once_across_cycles():
+    engine = FakeEngine([(1234, "place_stop", 7, 150000, 100, "C", "sell", 160000, 200000, 149000, 149010)])
+    p = planner(engine)
+    assert [i.side for i in p.intents({}, [], 2000)] == [-1]
+    assert p.intents({}, [], 2001) == []
+    assert len(engine.calls) == 2
+
+
+def test_a_planned_intent_arms_the_gate_and_clears_it_on_a_confirmed_requote():
+    engine = FakeEngine([(1234, "place_stop", 7, 150000, 100, "C", "buy", 140000, 200000, 149000, 149010)])
+    gate = EntryGate(1_234_000)
+    intent, = planner(engine).intents({}, [], 2000)
+    assert gate.arm(intent)
+    assert not gate.on_quote(Quote(1_234_100, 749.0, 750.5), 1_234_100)
+    assert not gate.on_quote(Quote(1_234_700, 750.2, 750.6), 1_234_700)
+    ready, = gate.on_quote(Quote(1_235_200, 750.3, 750.6), 1_235_200)
+    assert ready.kind == "ready" and ready.intent.ref == intent.ref

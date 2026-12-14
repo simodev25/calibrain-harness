@@ -216,6 +216,8 @@ class Engine:
             McpGuard(self.mcp, on_event=reconnect_events(self._emit_event, self._ensure_executor_after_reconnect)).run(),
             name="mcp-guard"))
         self.tasks.append(asyncio.create_task(self._gold_loop(), name="scraper-gold"))
+        if self.s.eth_pilot_execution:
+            self.tasks.append(asyncio.create_task(self._eth_pilot_loop(), name="eth-pilot-v1"))
         if self.s.news_mode != 'legacy':
             news = WorldNews(self.store, self.s.db_path.with_suffix('.world-news.db'), self.s.world_news_command,
                              lambda: self.emit('news', {'source':'world_intel'}))
@@ -294,6 +296,8 @@ class Engine:
             label = symbol_routing.MODEL_LABELS.get(model, "Scraper")
             try:
                 now_ms = int(time.time() * 1000)
+                if model == "scraper-eth" and self.s.eth_pilot_execution:
+                    continue        # the V1 pilot loop owns this symbol at its own cadence
                 rows = await self._gold_rows(sym, now_ms)
                 service = services.get(sym)
                 if service is None:
@@ -323,6 +327,61 @@ class Engine:
             except Exception as exc:  # noqa: BLE001
                 self.store.record_error(kind, f"{sym}: {exc!r}")
 
+    async def _eth_pilot_cycle(self, sym: str, model: str, now_ms: int) -> dict:
+        """One ETHUSD V1 pass: fresh quote -> confirmation gate -> protected demo order.
+
+        The V1 model replaces the plain stop-order route for this symbol only.
+        It reads a fresh quote each pass and can only submit after both sides
+        have crossed the level and the spread is inside the gate's cap."""
+        from .backtest import scraper_gold as base
+        from .eth_pilot_planner import PilotPlanner
+        from .eth_pilot_service import EthPilotService
+        from .eth_pilot_signal import EntryGate
+
+        pilots = getattr(self, "_eth_pilots", None)
+        if pilots is None:
+            pilots = self._eth_pilots = {}
+        rows = await self._gold_rows(sym, now_ms)
+        pilot = pilots.get(sym)
+        if pilot is None:
+            clock = self._scraper_clock()
+            pilot = pilots[sym] = EthPilotService(
+                self.mcp, GoldJournal(self.db), self.s,
+                gate=EntryGate(now_ms),
+                planner=PilotPlanner(model=model, symbol=sym, params=self._gold_params(model),
+                                     session_time=clock.session_second,
+                                     factor=base.scale_factor(rows, sym), start_s=now_ms // 1000),
+                rows_fn=lambda: self._gold_rows_cache.get(sym, (0, {}))[1],
+                symbol=sym, model=model, execution=True)
+            self.emit("event", self.db.event("info", model.replace("-", "_"),
+                f"Scraper ETH V1 pilot started for {sym} (protected demo orders)", sym))
+        try:
+            return await pilot.cycle(now_ms)
+        except ValueError as exc:      # a decision slot whose M1 bar is not closed yet
+            self.store.record_error(model.replace("-", "_"), f"{sym}: {exc!r}")
+            return {"mode": "warming"}
+
+    async def _eth_pilot_loop(self) -> None:
+        """The V1 gate needs a sub-second cadence.
+
+        The plain Scraper pass runs every 15 s, and a confirmation older than
+        two seconds is refused, so the pilot reads a fresh quote on its own
+        faster loop instead of riding the slow one."""
+        while True:
+            try:
+                if self.mcp and self.mcp.connected:
+                    now_ms = int(time.time() * 1000)
+                    for sym in list(self.s.symbols):
+                        if self.s.model_for(sym) != "scraper-eth":
+                            continue
+                        result = await self._eth_pilot_cycle(sym, "scraper-eth", now_ms)
+                        if result.get("applied"):
+                            self.emit("event", self.db.event("info", "scraper_eth",
+                                f"Scraper ETH V1 orders on {sym}: {result['applied']}", sym))
+            except Exception as exc:  # noqa: BLE001
+                self.store.record_error("scraper_eth", repr(exc))
+            await asyncio.sleep(1)
+
     def scraper_status(self, symbol: str) -> dict:
         """The route's real state, not the global Auto-trade flag: observation, data
         unavailable, risk block or ready."""
@@ -333,6 +392,13 @@ class Engine:
             return {"state": "data_unavailable", "message": f"{label}: MT5 disconnected; no quotes and no orders."}
         if self.model_recovery:
             return {"state": "risk_block", "message": f"{label}: paused while the account recovers."}
+        if model == "scraper-eth" and self.s.eth_pilot_execution:
+            pilot = getattr(self, "_eth_pilots", {}).get(symbol)
+            if pilot is None:
+                return {"state": "starting", "message": f"{label} V1: warming up on {symbol}."}
+            if pilot.last_mode == "data_unavailable":
+                return {"state": "data_unavailable", "message": f"{label} V1: no fresh {symbol} quote."}
+            return {"state": "ready", "message": f"{label} V1: confirmation gate armed on {symbol}."}
         if service is None:
             return {"state": "starting", "message": f"{label}: warming up on {symbol}."}
         if getattr(service, "last_mode", None) == "reconciliation_required":

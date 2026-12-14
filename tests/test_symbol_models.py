@@ -456,3 +456,29 @@ def test_scraper_status_names_a_closed_market(tmp_path, monkeypatch):
         assert "closed" in status["message"].lower()
 
     asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
+def test_the_eth_pilot_replaces_the_plain_route_only_when_enabled(tmp_path, monkeypatch):
+    async def check(client, engine):
+        engine.s.symbols = ["ETHUSD"]
+        engine.s.symbol_models = {"ETHUSD": "scraper-eth"}
+        engine.s.eth_pilot_execution = False
+
+        class FakeMcp:
+            connected = True
+        engine.mcp = FakeMcp()
+        # Flag off: ETH keeps the unvalidated plain route (observation only).
+        engine._gold_services = {"ETHUSD": SimpleNamespace(factor=1.0, last_mode="execute")}
+        assert engine.scraper_status("ETHUSD")["state"] == "observation"
+
+        # Flag on: the V1 pilot owns the route, even before it has warmed up.
+        engine.s.eth_pilot_execution = True
+        engine._eth_pilots = {}
+        assert engine.scraper_status("ETHUSD")["state"] == "starting"
+        engine._eth_pilots = {"ETHUSD": SimpleNamespace(last_mode="execute")}
+        status = engine.scraper_status("ETHUSD")
+        assert status["state"] == "ready" and "V1" in status["message"]
+        engine._eth_pilots["ETHUSD"].last_mode = "data_unavailable"
+        assert engine.scraper_status("ETHUSD")["state"] == "data_unavailable"
+
+    asyncio.run(serve(tmp_path, monkeypatch, check))
