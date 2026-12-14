@@ -11,7 +11,7 @@ from .backtest import scraper_gold as base
 from .backtest.scraper_gold import engine_module
 from .eth_pilot_signal import Intent
 from .instrument import volume_for
-from .scraper_gold_driver import _PARAM_KEYS
+from .scraper_gold_driver import _PARAM_KEYS, _decision_slot_second
 
 
 class PilotPlanner:
@@ -26,6 +26,17 @@ class PilotPlanner:
         self.sizer = sizer
         self.seen: set[tuple[int, int]] = set()
 
+    def _replayable(self, rows, ticks):
+        """Drop ticks whose decision minute has no closed M1 row.
+
+        The engine refuses an observed decision slot with no matching minute, so a
+        single broker gap (a missing M1 bar) would otherwise poison every later
+        replay for as long as the tick stays buffered. The Gold route defers the
+        whole window; the pilot just excludes the unusable minute."""
+        closed = set(rows)
+        return [tick for tick in ticks
+                if (slot := _decision_slot_second(tick[0], self.session_time)) is None or slot in closed]
+
     def intents(self, rows, ticks, now_s: int) -> list[Intent]:
         """New armable intents from the engine's placements; native prices, never scaled.
 
@@ -36,6 +47,7 @@ class PilotPlanner:
         if self.engine is None:
             raise RuntimeError("scraper_clone_engine_unavailable")
         overrides = {k: self.params.get(k, default) for k, default in _PARAM_KEYS.items()}
+        ticks = self._replayable(rows, ticks)
         scaled_ticks = [(ms, round(bid * self.factor), round(ask * self.factor))
                         for ms, bid, ask in ticks]
         trace, _ = self.engine.replay(

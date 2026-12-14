@@ -359,6 +359,7 @@ class Engine:
             return await pilot.cycle(now_ms)
         except ValueError as exc:      # a decision slot whose M1 bar is not closed yet
             self.store.record_error(model.replace("-", "_"), f"{sym}: {exc!r}")
+            pilot.last_mode = "warming"
             return {"mode": "warming"}
 
     async def _eth_pilot_loop(self) -> None:
@@ -398,6 +399,8 @@ class Engine:
                 return {"state": "starting", "message": f"{label} V1: warming up on {symbol}."}
             if pilot.last_mode == "data_unavailable":
                 return {"state": "data_unavailable", "message": f"{label} V1: no fresh {symbol} quote."}
+            if pilot.last_mode == "warming":
+                return {"state": "warming", "message": f"{label} V1: waiting for the {symbol} decision bar."}
             return {"state": "ready", "message": f"{label} V1: confirmation gate armed on {symbol}."}
         if service is None:
             return {"state": "starting", "message": f"{label}: warming up on {symbol}."}

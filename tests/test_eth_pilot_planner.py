@@ -30,6 +30,19 @@ def test_a_placement_becomes_a_native_priced_intent_and_ticks_are_scaled_for_the
     assert engine.calls[0]["observed_ticks"] == [(5000, 200, 204)]
 
 
+def test_a_tick_in_a_missing_decision_minute_is_dropped_before_replay():
+    """A broker gap in a decision minute must not make the engine refuse every replay.
+
+    The engine raises when an observed decision slot has no M1 row. The Gold route
+    defers; the pilot must drop those ticks, or one bad minute poisons every cycle
+    for as long as it stays in the buffer."""
+    engine = FakeEngine([])
+    rows = {960: (960, 100, 101, 99, 100, 0, 1)}          # minute 900 (a decision slot) is absent
+    planner(engine).intents(rows, [(900_000, 100, 101), (960_000, 100, 101)], 2000)
+    assert engine.calls[0]["observed_ticks"] == [(960_000, 200, 202)]
+
+
+
 def test_a_sell_placement_keeps_its_direction_and_is_armed_only_once_across_cycles():
     engine = FakeEngine([(1234, "place_stop", 7, 150000, 100, "C", "sell", 160000, 200000, 149000, 149010)])
     p = planner(engine)
