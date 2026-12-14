@@ -220,3 +220,98 @@ def test_service_halts_on_a_tick_gap_with_live_exposure():
         assert again["mode"] == "gap" and service.gap_halt
 
     asyncio.run(check())
+
+
+def test_service_passes_utc_and_separate_broker_calendar_to_engine(monkeypatch):
+    import ctb.scraper_gold_driver as drv
+    from ctb.broker.mt5_clock import BrokerClock
+
+    async def check():
+        cap = {}
+
+        class FakeEngine:
+            @staticmethod
+            def replay(rows, **kw):
+                cap['rows_min'] = min(rows)
+                cap['start'] = kw['start']
+                cap['end'] = kw['end']
+                cap['tick0'] = kw['observed_ticks'][0][0] if kw['observed_ticks'] else None
+                cap['session'] = kw.get('session_time', lambda t: t)(kw['start'])
+                return [], 1_000_000
+
+        monkeypatch.setattr(drv, 'engine_module', lambda: FakeEngine)
+        wall = ts("2026.12.14 02:00:00")          # broker wall (Europe/Warsaw, UTC+1 in winter)
+        utc = wall - 3600
+        rows_utc = _around(utc)                    # what _gold_rows returns today (UTC)
+        stamp = (utc + 30) * 1000                  # a UTC tick at :00:30
+        batch = {"symbol": "GOLD.pro", "start_ms": utc * 1000, "end_ms": utc * 1000 + 60_000, "bracketed": True,
+                 "ticks": [{"time_msc": stamp, "raw_time_msc": stamp, "bid": 4000.0, "ask": 4010.0,
+                            "last": 0.0, "flags": 2, "volume": 0, "volume_real": 0.0}]}
+        bridge = FakeBridge()
+        bridge.tick_batches = [batch]
+        service = GoldLiveService(bridge, None, Settings(), lambda: rows_utc, utc * 1000, execution=True,
+                                  clock=BrokerClock("Europe/Warsaw", "OANDATMS-MT5"))
+        await service.cycle(utc * 1000 + 30_000)
+        assert cap['tick0'] == stamp
+        assert cap['rows_min'] == min(rows_utc)
+        assert cap['end'] == utc + 30
+        assert cap['session'] == wall
+
+    asyncio.run(check())
+
+
+def test_restart_never_reuses_a_pending_ticket_from_the_old_replay(tmp_path):
+    from ctb.db import DB
+    from ctb.scraper_gold_journal import GoldJournal
+
+    async def check():
+        t = ts("2026.10.20 10:00:00")
+        db = DB(tmp_path / "live.db")
+        try:
+            bridge = FakeBridge()
+            batch = {"symbol": "GOLD.pro", "start_ms": t * 1000, "end_ms": t * 1000 + 60_000,
+                     "bracketed": True, "ticks": [_tick(t * 1000 + 2301)]}
+            bridge.tick_batches = [batch, batch]
+            def start():
+                return GoldLiveService(bridge, GoldJournal(db), Settings(), lambda: _around(t),
+                                       t * 1000, execution=True)
+
+            first = start()
+            await first.cycle((t + 60) * 1000)
+            assert bridge.orders
+            old_orders = list(bridge.orders)
+            bridge.calls.clear()
+            restarted = start()
+            result = await restarted.cycle((t + 60) * 1000)
+            assert result["mode"] == "reconciliation_required"
+            assert bridge.orders == old_orders
+            assert not any(name in {"place_pending", "cancel_pending", "modify_position_stop", "close_position"}
+                           for name, _ in bridge.calls)
+            assert not restarted.executor.tickets
+        finally:
+            db.conn.close()
+
+    asyncio.run(check())
+
+
+def test_bridge_clock_rejection_interrupts_replay_with_exposure():
+    from ctb.broker.mt5_mcp import Mt5ToolError
+
+    class RejectSecondSample(FakeBridge):
+        async def call(self, name, args=None):
+            if name == "scraper_gold_ticks" and not self.tick_batches:
+                raise Mt5ToolError("MT5 timestamp is ambiguous")
+            return await super().call(name, args)
+
+    async def check():
+        t = ts("2026.10.20 10:00:00")
+        bridge = RejectSecondSample()
+        bridge.tick_batches = [{"symbol": "GOLD.pro", "start_ms": t * 1000, "end_ms": t * 1000 + 60_000,
+                                "bracketed": True, "ticks": [_tick(t * 1000 + 2301)]}]
+        service = GoldLiveService(bridge, None, Settings(), lambda: _around(t), t * 1000, execution=True)
+        await service.cycle((t + 60) * 1000)
+        assert bridge.orders
+        result = await service.cycle((t + 75) * 1000)
+        assert result["mode"] == "gap" and service.gap_halt
+
+    asyncio.run(check())

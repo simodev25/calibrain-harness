@@ -7,6 +7,9 @@ It never decides what to trade and never falls back to Jev.
 """
 from __future__ import annotations
 
+import hashlib
+import uuid
+
 from .broker.mt5_bridge import owned_comment
 from .instrument import below_minimum, volume_for
 from .symbol_models import GOLD_MODEL, GOLD_SYMBOL
@@ -18,11 +21,15 @@ class GoldExecutionBlocked(PermissionError):
 
 class GoldExecutor:
     def __init__(self, mcp, journal, settings, *, symbol=GOLD_SYMBOL, model=GOLD_MODEL, halted=lambda: False,
-                 factor=lambda: 1.0):
+                 factor=lambda: 1.0, replay_session=False):
         self.mcp, self.journal, self.s, self.halted = mcp, journal, settings, halted
         self.symbol, self.model = symbol, model
         self.factor = factor                       # un-scales the engine lot to this symbol's contract
         self.scope = f'{model}:{symbol}'          # route identity; keeps refs/tickets separate
+        self.replay_session = replay_session
+        self.account_id = None
+        if replay_session:
+            self.new_replay()
         self.tickets: dict[int, int] = {}      # engine ref -> broker ticket
         self.comments: dict[int, str] = journal.comments(self.scope) if journal else {}  # ref -> owned comment
         self.synced = False
@@ -39,10 +46,43 @@ class GoldExecutor:
     def request_id(self, ref: int) -> str:
         return f"{self.model}:{self.symbol}:{ref}"
 
-    async def sync(self) -> dict:
+    def new_replay(self) -> None:
+        self.scope = f"{self.model}:{self.symbol}:{uuid.uuid4().hex}"
+        self.tickets = {}
+        self.comments = {}
+        self.synced = False
+
+    async def _verified_account(self):
         account = await self.mcp.call("account")
         if account.get("mode") != "demo" or account.get("read_only"):
             raise GoldExecutionBlocked("A verified writable demo account is required")
+        identity = account.get("account_id")
+        market = getattr(self.s, "market_id", None)
+        if market and market.startswith("mt5:") and (
+            not identity or "mt5:" + hashlib.sha256(identity.encode()).hexdigest()[:20] != market
+        ):
+            raise GoldExecutionBlocked("MT5 account identity changed")
+        if self.account_id is not None and identity != self.account_id:
+            raise GoldExecutionBlocked("MT5 account identity changed")
+        self.account_id = identity
+
+    async def route_is_flat(self) -> bool:
+        """A new replay cannot adopt any pre-existing bot exposure on its symbol."""
+        await self._verified_account()
+        orders = await self.mcp.call("pending_orders", {"symbol": self.symbol})
+        positions = await self.mcp.call("positions")
+        await self._verified_account()
+        return not any(o.get("symbol") == self.symbol and str(o.get("comment", "")).startswith("cb:")
+                       for o in orders) and not any(
+            p.get("symbol") == self.symbol and p.get("owned") for p in positions)
+
+    async def sync(self) -> dict:
+        if self.replay_session:
+            if not await self.route_is_flat():
+                raise GoldExecutionBlocked("Existing broker exposure requires reconciliation")
+            self.synced = True
+            return {"orders": 0, "owned": 0}
+        await self._verified_account()
         orders = await self.mcp.call("pending_orders", {"symbol": self.symbol})
         positions = await self.mcp.call("positions")
         by_comment = {comment: ref for ref, comment in self.comments.items()}
@@ -58,6 +98,20 @@ class GoldExecutor:
 
     async def apply(self, event: dict | tuple) -> dict:
         kind, ref = event[1], event[2]
+        if self.replay_session:
+            if not self.synced:
+                raise GoldExecutionBlocked("Replay has not been reconciled")
+            await self._verified_account()
+            if kind in {"cancel", "modify", "market_close"} and ref in self.tickets:
+                comment = self.comments.get(ref)
+                items = await (self.mcp.call("pending_orders", {"symbol": self.symbol})
+                               if kind == "cancel" else self.mcp.call("positions"))
+                matches = [item["ticket"] for item in items if comment and item.get("comment") == comment
+                           and item.get("symbol") == self.symbol and (kind == "cancel" or item.get("owned"))]
+                if len(matches) != 1:
+                    return {"kind": kind, "ref": ref, "noop": True}
+                self.tickets[ref] = matches[0]
+                await self._verified_account()
         if kind == "place_stop":
             return await self._place(event)
         if kind == "cancel":
@@ -79,7 +133,7 @@ class GoldExecutor:
         if below_minimum(self.symbol, volume):
             raise GoldExecutionBlocked(
                 f"{self.symbol} volume {volume} is below the broker minimum; refusing rather than over-risk")
-        request_id = self.request_id(ref)
+        request_id = f"{self.scope}:{ref}" if self.replay_session else self.request_id(ref)
         result = await self.mcp.call("place_pending", {
             "symbol": self.symbol, "side": "long" if side == "buy" else "short",
             "volume": volume, "price": price / 100,

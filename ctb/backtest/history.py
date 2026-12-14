@@ -238,7 +238,7 @@ async def _entry_quotes(source, symbol, a, b, warnings):
 async def freeze_history(source: HistorySource, request: HistoryRequest, *,
                          warmup_days: int = 45, tail_days: int = 2,
                          min_tail_minutes: int = 0,
-                         include_ticks: bool = False) -> Dataset:
+                         include_ticks: bool = False, m1_warmup_days: int | None = None) -> Dataset:
     account = await source.account()
     symbol = request.symbol
     if sum(x.get("symbol") == symbol for x in await source.symbols()) != 1:
@@ -254,7 +254,13 @@ async def freeze_history(source: HistorySource, request: HistoryRequest, *,
     clock = BrokerClock(str(basis.get("timezone", "UTC")), str(account.get("server", "")))
     frames, warnings, clock_breaks = {}, set(), set()
     for tf in FRAMES:
-        lo = (first - min(warmup_days, MAX_M1_DAYS) * DAY if request.timeframe == "1" else first) if tf == "1" else start
+        if tf == "1":
+            # The Scraper clones need a long M1 warm-up for their pivots; other models
+            # keep the original short (or absent) M1 pre-period.
+            warm = (min(warmup_days, MAX_M1_DAYS) if request.timeframe == "1" else 0) if m1_warmup_days is None else m1_warmup_days
+            lo = first - warm * DAY
+        else:
+            lo = start
         hi = min(end, int(datetime.now(timezone.utc).timestamp() * 1000)) if tf == "1" else last
         by_time = {}
         windows = []
@@ -313,7 +319,13 @@ async def freeze_history(source: HistorySource, request: HistoryRequest, *,
     check = await source.account()
     if not account.get("account_id") or check.get("account_id") != account["account_id"]:
         raise RuntimeError("Demo account changed during history import")
-    instrument = {k: info[k] for k in ("point", "trade_tick_size", "trade_stops_level", "digits") if k in info}
+    instrument = {k: info[k] for k in (
+        "point", "trade_tick_size", "trade_stops_level", "digits", "trade_contract_size", "trade_calc_mode",
+        "currency_profit", "volume_min", "volume_max", "volume_step", "swap_mode", "swap_long", "swap_short",
+        "swap_monday", "swap_tuesday", "swap_wednesday", "swap_thursday", "swap_friday", "swap_saturday", "swap_sunday",
+    ) if k in info}
+    if account.get("currency"):
+        instrument["account_currency"] = account["currency"]
     return Dataset(request, str(account.get("server", "")), str(basis.get("timezone", "UTC")), point, frames,
                     tuple(sorted(ticks, key=lambda x: x[0])), tuple(coverage), tuple(candidates), tuple(gaps), tuple(sorted(warnings)),
                     start, end, instrument, clock_breaks=tuple(sorted(clock_breaks)),

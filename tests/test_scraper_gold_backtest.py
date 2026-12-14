@@ -314,29 +314,18 @@ def test_scraper_clone_history_digest_seals_m1_spreads(tmp_path, monkeypatch):
     assert scraper_clone.history_digest('scraper-eth', 0, 86_400_000) != first
 
 
-def test_scraper_clone_run_refuses_after_history_changed(tmp_path, monkeypatch):
+def test_scraper_clone_manifest_seals_params_and_not_the_frozen_tester_history(tmp_path):
     from ctb.backtest import scraper_clone
-    from ctb.backtest.journal import BacktestJournal, Budget, JobError
-    from ctb.backtest.service import BacktestService
-
-    async def go():
-        db = BacktestJournal(tmp_path / 'sim.db')
-        try:
-            d = dataset()
-            start = int(datetime(2026, 6, 1, tzinfo=timezone.utc).timestamp()) * 1000
-            request = replace(d.request, symbol='ETHUSD', timeframe='15', period=Period(start, start + 86_400_000))
-            mf = runtime_manifest(Settings(), request, None, model='scraper-eth', calendar_mode='disabled')
-            assert mf['history_sha256']
-            d = replace(d, request=request).sealed()
-            p = db.save_preview(d, 0, manifest=mf)
-            run = db.admit(p['id'], 'eth', Budget(1, 0))
-            monkeypatch.setattr(scraper_clone, 'history_digest', lambda *a, **k: 'changed')
-            with pytest.raises(JobError, match='scraper_history_changed'):
-                await scraper_clone.run(BacktestService(db, None, None), run)
-        finally:
-            db.close()
-
-    asyncio.run(go())
+    s = Settings(db_path=tmp_path / 'live.db')
+    d = dataset()
+    start = int(datetime(2026, 6, 1, tzinfo=timezone.utc).timestamp()) * 1000
+    request = replace(d.request, symbol='ETHUSD', timeframe='15', period=Period(start, start + 86_400_000))
+    mf = runtime_manifest(s, request, None, model='scraper-eth', calendar_mode='disabled')
+    assert mf['params_sha256'] == scraper_clone.params_digest('scraper-eth')
+    # The clone replays the freshly imported dataset M1; it no longer depends on the
+    # frozen tester .hcc, so no tester-history digest is sealed into the manifest.
+    assert 'history_sha256' not in mf
+    assert 'freshly imported' in mf['context'][0]
 
 
 def test_only_the_crypto_clones_disable_the_weekend_rule():
@@ -348,3 +337,109 @@ def test_only_the_crypto_clones_disable_the_weekend_rule():
     # Gold is the frozen reference: the shared base runner never overrides the rule.
     import inspect
     assert 'weekend_block' not in inspect.signature(scraper_gold.run_period).parameters
+
+
+def test_clone_replays_the_fresh_dataset_m1_not_the_frozen_tester_history(tmp_path, monkeypatch):
+    from ctb.backtest import scraper_clone
+    from ctb.backtest.journal import BacktestJournal, Budget
+    from ctb.backtest.service import BacktestService
+
+    captured = {}
+
+    async def go():
+        db = BacktestJournal(tmp_path / 'sim.db')
+        try:
+            d = dataset()
+            start = int(datetime(2026, 6, 1, tzinfo=timezone.utc).timestamp()) * 1000
+            request = replace(d.request, symbol='ETHUSD', timeframe='15', period=Period(start, start + 86_400_000))
+            mf = runtime_manifest(Settings(), request, None, model='scraper-eth', calendar_mode='disabled')
+            day = 86_400_000
+            minutes = tuple(Candle(at, at + 60_000, 2000, 2001, 1999, 2000.5, 5, 10)
+                            for at in range(start - 45 * day, start + day, day))
+            m15 = tuple(replace(b, end_ms=b.start_ms + 900_000) for b in minutes)
+            d = replace(d, request=request, bars={'1': minutes, '15': m15}).sealed()
+            p = db.save_preview(d, 0, manifest=mf)
+            run = db.admit(p['id'], 'eth', Budget(1, 0))
+
+            def fake_run_period(model, s, e, **kw):
+                captured['rows'] = kw.get('rows')
+                return [], 1_000_000, {}, 1.0
+
+            monkeypatch.setattr(scraper_clone, 'run_period', fake_run_period)
+            await scraper_clone.run(BacktestService(db, None, None), run)
+            assert captured['rows'], "the freshly imported dataset M1 must reach the replay"
+            assert 200000 in [r[1] for r in captured['rows'].values()]   # 2000.00 -> 200000 cents
+        finally:
+            db.close()
+
+    asyncio.run(go())
+
+
+@pytest.mark.parametrize("spreads,frames,expected", [
+    (None, (), "insufficient_scraper_m1"),
+    (None, ("1", "15"), "missing_scraper_spread"),
+    (10, ("1", "15"), "insufficient_scraper_warmup"),
+])
+def test_clone_preview_blocks_unusable_m1_before_launch(tmp_path, spreads, frames, expected):
+    from ctb.backtest import scraper_clone
+
+    async def go():
+        db = BacktestJournal(tmp_path / 'sim.db')
+        try:
+            data = dataset()
+            spec = replace(data.request, symbol="ETHUSD", timeframe="15")
+            t = spec.period.start_ms
+            bars = {tf: (Candle(t, t + int(tf) * 60_000, 100, 105, 99, 101, 5, spreads),) for tf in frames}
+            sealed = replace(data, request=spec, bars=bars).sealed()
+            manifest = runtime_manifest(Settings(), spec, None, model="scraper-eth")
+
+            async def imported(request, **options):
+                return sealed
+
+            svc = BacktestService(db, imported, scraper_clone.ScraperCloneProvider("scraper-eth"))
+            preview = await svc.preview(spec, manifest=manifest)
+            assert not preview["launchable"]
+            assert expected in preview["blockers"]
+        finally:
+            db.close()
+
+    asyncio.run(go())
+
+
+def test_clone_provider_does_not_require_tester_files(tmp_path, monkeypatch):
+    from ctb.backtest import scraper_clone
+
+    monkeypatch.setattr(scraper_gold, "HISTORY_ROOT", tmp_path)
+    assert scraper_clone.ScraperCloneProvider("scraper-eth").available
+
+
+def test_clone_rejects_missing_interior_minutes_even_when_m15_ohlc_matches():
+    from ctb.backtest import scraper_clone
+
+    data = dataset()
+    start = data.request.period.start_ms
+    day = 86_400_000
+    minutes = tuple(Candle(at, at + 60_000, 100, 105, 99, 101, 5, 10)
+                    for at in range(start - 45 * day, start + day, day))
+    quarters = tuple(replace(b, end_ms=b.start_ms + 900_000) for b in minutes)
+    quarters = (*quarters[:-1], replace(quarters[-1], tick_volume=6))
+    data = replace(data, bars={"1": minutes, "15": quarters})
+    with pytest.raises(JobError, match="scraper_m1_coverage_mismatch"):
+        scraper_clone.validate_m1(data)
+
+
+def test_clone_params_carry_per_instrument_financing():
+    from ctb.backtest import scraper_clone
+    for model in ('scraper-eth', 'scraper-btc', 'scraper-sol'):
+        assert scraper_clone.PARAMS[model]['swap_long'] == -33.93
+        assert scraper_clone.PARAMS[model]['swap_short'] == -26.07
+    for model in ('scraper-us100', 'scraper-us500'):
+        assert scraper_clone.PARAMS[model]['swap_long'] == 0.0
+
+
+def test_crypto_clones_charge_swap_every_day():
+    from ctb.backtest import scraper_clone
+    for model in ('scraper-eth', 'scraper-btc', 'scraper-sol'):
+        assert scraper_clone.PARAMS[model]['swap_weekday'] == (1, 1, 1, 1, 1, 1, 1), model
+    # Gold and the indices keep the broker's triple-Wednesday / no-weekend schedule.
+    assert scraper_clone.PARAMS['scraper-us500']['swap_weekday'] == (1, 1, 3, 1, 1, 0, 0)

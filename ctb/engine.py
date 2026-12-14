@@ -31,6 +31,7 @@ from .config import Settings, save_env
 from .db import DB
 from .evaluation.labeler import Labeler
 from .features import build_state, mirror_state
+from .http_tls import tls_context
 from .kairos import news as news_profile
 from .kairos.client import KairosError, RateBudget, SystemOneClient
 from .kairos.parse import validate
@@ -143,7 +144,7 @@ class Engine:
 
     async def start(self) -> None:
         self.s.trading_enabled = False
-        self.session = aiohttp.ClientSession()
+        self.session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=tls_context()))
         self.supervisor.client = OpenRouterSupervisorClient(self.session, lambda: self.s.model_spec.api_key)
         selected = self.s.supervisor_model_id
         if selected not in {m.id for m in self.supervisor.client.catalogue}:
@@ -242,6 +243,8 @@ class Engine:
         rows = {}
         for r in raw:
             t = int(r["time"])
+            if int(r.get("close_time", t + 60)) * 1000 > now_ms:
+                continue
             rows[t] = (t, round(r["open"] * 100), round(r["high"] * 100), round(r["low"] * 100),
                        round(r["close"] * 100), round(int(r.get("spread_points") or 0) * point * 100),
                        int(r["tick_volume"]))
@@ -298,7 +301,8 @@ class Engine:
                                               min(rows) * 1000, symbol=sym, model=model,
                                               params=self._gold_params(model),
                                               halted=lambda: self.model_recovery,
-                                              execution=self.s.gold_execution)
+                                              execution=self.s.gold_execution,
+                                              clock=self._scraper_clock())
                     services[sym] = service
                     self.emit("event", self.db.event("info", kind,
                         f"{label} loop started for {sym} "
@@ -331,6 +335,9 @@ class Engine:
             return {"state": "risk_block", "message": f"{label}: paused while the account recovers."}
         if service is None:
             return {"state": "starting", "message": f"{label}: warming up on {symbol}."}
+        if getattr(service, "last_mode", None) == "reconciliation_required":
+            return {"state": "risk_block",
+                    "message": f"{label}: existing broker exposure or account check blocks replay."}
         if getattr(service, "gap_halt", False):
             return {"state": "risk_block",
                     "message": f"{label}: tick coverage lost on {symbol}; reconcile before resuming."}
@@ -338,7 +345,7 @@ class Engine:
             return {"state": "observation", "message": f"{label}: observation only; no orders are sent."}
         if service.factor is None:
             if getattr(service, "last_mode", None) == "closed":
-                return {"state": "data_unavailable", "message": f"{label}: {symbol} market closed; no live quote."}
+                return {"state": "data_unavailable", "message": f"{label}: {symbol} no verified live quote (market closed or data unavailable)."}
             return {"state": "data_unavailable", "message": f"{label}: loading the {symbol} warm-up window."}
         if getattr(service, "last_mode", None) == "warming":
             return {"state": "data_unavailable",
@@ -348,6 +355,13 @@ class Engine:
     def scraper_status_view(self) -> dict:
         return {sym: self.scraper_status(sym) for sym in self.s.symbols
                 if self.s.model_for(sym) in symbol_routing.LIVE_MODELS}
+
+    def _scraper_clock(self):
+        """The broker wall clock the engine is calibrated in (UTC when unpinned)."""
+        if getattr(self, "_scraper_clock_cache", None) is None:
+            from .broker.mt5_clock import BrokerClock
+            self._scraper_clock_cache = BrokerClock(self.s.mt5_timezone, self.s.mt5_timezone_server)
+        return self._scraper_clock_cache
 
     def _scraper_executors(self):
         """One executor per routed symbol: reuse a live service, else build a temporary one

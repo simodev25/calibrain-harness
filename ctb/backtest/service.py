@@ -7,6 +7,7 @@ from dataclasses import asdict
 from .history import exit_history_minutes
 from .journal import BacktestJournal, Budget, JobError
 from .provider import CallOutcome, JevProvider
+from .scraper_clone import CLONES, WARMUP_DAYS, validate_m1
 
 
 class BacktestService:
@@ -33,6 +34,11 @@ class BacktestService:
             options = ({"include_ticks": manifest.get('replay_mode') != 'events' and bool(provider and provider.available),
                         "min_tail_minutes": exit_history_minutes(request.timeframe, manifest.get("profile", {}))}
                        if self.import_ticks else {})
+            if manifest.get("model") in CLONES:
+                # The Scraper clones replay the same freshly imported M1 as the rest of
+                # the backtest (45-day warm-up for their pivots), not the frozen tester
+                # history. Gold keeps its validated tester history unchanged.
+                options = {**options, "m1_warmup_days": WARMUP_DAYS}
             dataset = await self.importer(request, **options)
         if calendar_mode == "disabled":
             manifest["calendar"] = []
@@ -43,6 +49,12 @@ class BacktestService:
         if provider is not None:
             manifest["tariff"] = asdict(provider.tariff)
         blockers = []
+        m1_coverage = None
+        if manifest.get("model") in CLONES:
+            try:
+                m1_coverage, _ = validate_m1(dataset)
+            except JobError as exc:
+                blockers.append(str(exc))
         if not dataset.candidates:
             blockers.append("insufficient_history")
         if bound is None:
@@ -76,7 +88,8 @@ class BacktestService:
                  "calendar_sources": sorted(calendar_sources),
                 "coverage_from_ms": dataset.candidates[0] if dataset.candidates else None,
                 "coverage_to_ms": dataset.candidates[-1] if dataset.candidates else None,
-                "unknown_ranges": dataset.unknown_ranges, "warnings": notes, "timezone": dataset.timezone,
+                 "unknown_ranges": dataset.unknown_ranges, "warnings": notes, "timezone": dataset.timezone,
+                 "scraper_m1_coverage": m1_coverage,
                 "warmup_start_ms": dataset.warmup_start_ms, "tail_end_ms": dataset.tail_end_ms,
                  "estimate_max_microusd": min(bound * min(info["calls"], self.max_calls), self.max_cost_microusd)
                  if bound is not None else None,
@@ -99,6 +112,7 @@ class BacktestService:
             raise JobError("server_budget_limit")
         dataset, manifest, bound = self.journal.preview(preview_id)
         provider = self._require_provider(bound, manifest)
+        self._validate_clone_archive(dataset, manifest)
         if not dataset.candidates:
             raise JobError("insufficient_history")
         run = self.journal.admit(preview_id, key, budget)
@@ -166,11 +180,21 @@ class BacktestService:
 
     async def resume(self, ident):
         run = self.journal.get(ident)
-        _, manifest, bound = self.journal.preview(run["preview_id"])
+        dataset, manifest, bound = self.journal.preview(run["preview_id"])
         provider = self._require_provider(bound, manifest)
+        self._validate_clone_archive(dataset, manifest)
         run = self.journal.resume(ident)
         self._schedule(run, provider)
         return self.describe(run)
+
+    @staticmethod
+    def _validate_clone_archive(dataset, manifest):
+        if manifest.get("model") in CLONES:
+            if manifest.get("history_source") != "broker_m1":
+                raise JobError("scraper_preview_requires_refresh")
+            if dataset.sealed().digest != dataset.digest:
+                raise JobError("scraper_history_changed")
+            validate_m1(dataset)
 
     async def close(self):
         if self.task is not None and not self.task.done():

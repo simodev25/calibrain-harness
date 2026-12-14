@@ -981,7 +981,8 @@ def make_app(engine: Engine) -> web.Application:
         if s.venue == "mt5":
             import aiohttp
             import sqlite3
-            backtest_http = aiohttp.ClientSession()
+            from .http_tls import tls_context
+            backtest_http = aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=tls_context()))
             try:
                 backtests = open_backtests(s, backtest_http, live_busy=lambda: bool(engine.inflight))
             except (OSError, ValueError, RuntimeError, sqlite3.Error):

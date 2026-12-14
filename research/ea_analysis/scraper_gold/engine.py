@@ -174,7 +174,7 @@ def margin_refusal(t, engine_name, side, budget, live, pending, warned):
             budget.available_milli_cents // 1000, None)
 
 
-def _observed_schedule(quotes):
+def _observed_schedule(quotes, session_time=lambda t: t):
     """Experimental policy: first observed quote in a decision minute, never a later minute."""
     previous_ms, minute = -1, None
     for raw_ms, bid, ask in quotes:
@@ -184,7 +184,7 @@ def _observed_schedule(quotes):
             raise ValueError("Observed quotes must be executable integer-cent prices")
         t, millis = divmod(raw_ms, 1000)
         floor = t - t % 60
-        slot = floor if floor != minute and is_decision_slot(floor) else None
+        slot = floor if floor != minute and is_decision_slot(session_time(floor)) else None
         previous_ms, minute = raw_ms, floor
         yield t, bid, ask, slot, millis
 
@@ -193,7 +193,8 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
            c_spread=79, d_spread=79, b_spread=80, c_sell_age=199, a_age=49,
            a_max_pending=6, a_occupancy='side', margin_phase='entry',
            details=False, trailing=None, cancel_requests=False, refusals=False, on_close=None,
-           observed_ticks=None, offsets=None, weekend_block=True):
+           observed_ticks=None, offsets=None, weekend_block=True, swap_long=-6.93, swap_short=0.93,
+           swap_weekday=(1, 1, 3, 1, 1, 0, 0), session_time=None):
     """Run the A/B/C/D book over ``rows`` and return ``(trace, balance)``.
 
     ``rows`` maps ``t -> (t, open, high, low, close, spread, tick_volume)``.
@@ -209,6 +210,9 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
     simulated. No synthetic closed-session requests or end-of-test cancels
     are manufactured in this mode.
     """
+    if session_time is not None and cancel_requests:
+        raise ValueError("Archived closed-session fixtures require the native time axis")
+    local_time = session_time or (lambda t: t)
     if observed_ticks is not None and cancel_requests:
         raise ValueError("Synthetic closed-session requests are not valid for observed ticks")
     if holidays is None:
@@ -233,8 +237,8 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
     hour_quote = None
     recent = {}
     pre = open_hour_prefixes(k[:5] for k in rows.values() if observed_ticks is not None or k[0] >= start)
-    swaps = {1: ShortInterestSwap(Decimal('-6.93'), (1, 1, 3, 1, 1, 0, 0)),
-             -1: ShortInterestSwap(Decimal('0.93'), (1, 1, 3, 1, 1, 0, 0))}
+    swaps = {1: ShortInterestSwap(Decimal(str(swap_long)), tuple(swap_weekday)),
+             -1: ShortInterestSwap(Decimal(str(swap_short)), tuple(swap_weekday))}
     balance = 1_000_000
     pending = {}
     live = {}
@@ -319,9 +323,9 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
         ticks = tape(rows)
         if cancel_requests:
             ticks = merge(ticks, _closed_cancel_clock(rows, start, end), key=lambda tick: tick[0])
-        timeline = ((t, bid, ask, t if is_decision_slot(t) else None, 0) for t, bid, ask in ticks)
+        timeline = ((t, bid, ask, t if is_decision_slot(local_time(t)) else None, 0) for t, bid, ask in ticks)
     else:
-        timeline = _observed_schedule(observed_ticks)
+        timeline = _observed_schedule(observed_ticks, local_time)
     horizons = {'B': HORIZON_B, 'C': HORIZON_C, 'D': HORIZON_D}
     for t, bid, ask, decision_slot, quote_millis in timeline:
         if t < start or t >= end:
@@ -341,18 +345,23 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
             continue
         quote = bid, ask
         requests = 0
-        clock = t % 86400
+        local = local_time(t)
+        day, clock = divmod(local, 86400)
         if t // 3600 != hour:
             hour = t // 3600
             hour_quote = quote
             cutoff = t if observed_ticks is None else hour * 3600
             j = bisect_right(minutes, cutoff - 1) - 1
             previous_bid = rows[minutes[j]][4] if j >= 0 else bid
-        if previous is not None and t // 86400 != last_day:
-            weekday = (last_day + 3) % 7
-            for ref, p in live.items():
-                fees[ref] = fees.get(ref, 0) + swaps[p.sign].charge(p.executable(previous), sizes[ref], weekday)
-        last_day = t // 86400
+        if previous is not None and day != last_day:
+            # Keep the archived Gold convention; broker-clock replay enumerates
+            # each civil rollover even when several days have no quotes.
+            days = range(last_day, day) if session_time is not None else (last_day,)
+            for rollover in days:
+                weekday = (rollover + 3) % 7
+                for ref, p in live.items():
+                    fees[ref] = fees.get(ref, 0) + swaps[p.sign].charge(p.executable(previous), sizes[ref], weekday)
+        last_day = day
         tlast = t
         previous = quote
         # Quoted but not tradable: the 23:05-23:59 pre-session and the first
@@ -379,12 +388,13 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
         if decision_slot is None:
             trail(t, quote, filled_now)
             continue
-        clock = decision_slot % 86400
+        session_slot = local_time(decision_slot)
+        clock = session_slot % 86400
         if observed_ticks is not None and decision_slot not in pre:
             raise ValueError("Observed decision slot has no matching minute history")
-        holiday = clock >= HOLIDAY_HOUR * 3600 and t // 86400 in holidays
-        weekend = is_weekend(t) if weekend_block else False
-        sweep = session_sweep(decision_slot) or holiday
+        holiday = clock >= HOLIDAY_HOUR * 3600 and day in holidays
+        weekend = is_weekend(local) if weekend_block else False
+        sweep = session_sweep(session_slot) or holiday
         allowed = {'A': True, 'B': ask - bid <= b_spread,
                    'C': ask - bid <= c_spread, 'D': ask - bid <= d_spread}
         review = {k: allowed[k] and reviewed.get(k) != t // 3600 for k in 'CD'}
@@ -398,7 +408,7 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
             continue
         for ref in sorted(live):
             b = live[ref].entry.engine == 'B'
-            if b and (clock == 80100 or (clock == 300 and live[ref].entry.placed_at // 86400 < t // 86400)):
+            if b and (clock == 80100 or (clock == 300 and local_time(live[ref].entry.placed_at) // 86400 < day)):
                 close(t, ref, 'market_close', live[ref].executable(quote))
         # At the first tradable minute the native trails held positions before
         # the new day's placements (E182 12.09 00:05), and does it once.
@@ -416,7 +426,7 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
                         remove(t, o)
             if not allowed[engine_name]:
                 continue
-            if engine_name == 'A' and not (decision_slot % 3600 == 0 or clock == 300):
+            if engine_name == 'A' and not (session_slot % 3600 == 0 or clock == 300):
                 continue
             if engine_name == 'B' and not 4500 <= clock <= 79200:
                 continue
@@ -458,7 +468,7 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
                         values, piv, broken = b.direction[sign]
                         a = raw[0]
                         age = min(i - j for j in piv if j <= i and broken[j] > i and values[j] == sign * a)
-                        if age > 99 or spent_b.get(sign) == (t // 86400, a):
+                        if age > 99 or spent_b.get(sign) == (day, a):
                             continue
                         if sign == 1 and age < 2:
                             continue
@@ -481,7 +491,7 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
                 before = next_id
                 place(t, engine_name, side, price, sign, sl, tp)
                 if engine_name == 'B' and next_id != before:
-                    spent_b[sign] = t // 86400, raw[0]
+                    spent_b[sign] = day, raw[0]
                 if engine_name in 'CD' and next_id != before:
                     reviewed[engine_name] = t // 3600
         if clock != 300:

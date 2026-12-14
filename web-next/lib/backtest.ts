@@ -29,6 +29,7 @@ export type Preview = {
   calendar_mode?: CalendarMode;
   calendar_coverage?: {clear: number; blocked: number; unknown: number} | null;
   calendar_sources?: string[];
+  scraper_m1_coverage?: {from_ms: number; to_ms: number; minutes: number; requested_warmup_ms: number} | null;
   estimate_max_microusd: number | null; max_calls: number; max_cost_microusd: number;
 };
 export type Performance = {
@@ -46,7 +47,10 @@ export type Run = {
   manifest: { model?: string; replay_mode?: "events"; context?: string[]; control_ms?: number; calendar_mode?: CalendarMode };
   last_at_ms: number | null; processed: number; total: number;
   usage: { attempts: number; succeeded: number; errors: number; confirmed_microusd: number; uncertain_microusd: number };
-  report: { partial: boolean; model_errors?: number; skipped_context?: number; balance_cents?: number; error?: string; segments: Record<string, Segment> } | null;
+  report: { partial: boolean; model_errors?: number; skipped_context?: number; balance_cents?: number; error?: string;
+    pnl_basis?: string; segments: Record<string, Segment>;
+    instrument_cash?: {basis: string; currency?: string; gross?: number | null; net?: number | null;
+      volume_outside_limits?: number} } | null;
 };
 export type JournalRow = { ordinal: number; at_ms: number; model_status: string; action: string | null; reason?: string;
   outcomes?: Record<string, { status: string; reason?: string; net_r?: number; cost_r?: number; price?: number; pnl_cents?: number;

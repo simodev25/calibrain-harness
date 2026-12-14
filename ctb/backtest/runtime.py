@@ -18,7 +18,7 @@ from .replay_models import CHECKPOINT, LAYA, ReplayModels
 from .provider import JevProvider, Tariff
 from .replay import make_manifest, replay
 from .scraper_gold import SCRAPER_GOLD, SYMBOL, SYMBOLS, TIMEFRAME, ScraperGoldProvider, history_dir, run as scraper_gold_run
-from .scraper_clone import CLONES as CLONE_MODELS, ScraperCloneProvider, history_digest, params_digest, run as scraper_clone_run
+from .scraper_clone import CLONES as CLONE_MODELS, ScraperCloneProvider, params_digest, run as scraper_clone_run
 from .service import BacktestService
 
 
@@ -48,18 +48,14 @@ def runtime_manifest(settings, request, control, *, calendar_mode="strict", mode
         symbol = CLONE_MODELS[model]
         if request.symbol != symbol or request.timeframe != TIMEFRAME:
             raise ValueError(f"{model} supports only {symbol} on M15")
-        first = _history_first_ms(request.symbol)
-        if first is not None and request.period.start_ms - 45 * 86400 * 1000 < first:
-            earliest = datetime.fromtimestamp((first + 45 * 86400 * 1000) / 1000, timezone.utc).strftime("%Y-%m-%d")
-            raise ValueError(f"{request.symbol} history starts {datetime.fromtimestamp(first / 1000, timezone.utc):%Y-%m-%d}; "
-                             f"{model} needs 45 days of warm-up, so choose dates from {earliest}")
         return {'model': model, 'replay_mode': 'events', 'control_ms': control,
-                'params_sha256': params_digest(model),
-                'history_sha256': history_digest(model, request.period.start_ms, request.period.end_ms),
+                'params_sha256': params_digest(model), 'history_source': 'broker_m1',
+                'instrument_commission_bp': settings.mt5_commission_bp,
                 'calendar_mode': 'disabled', 'context': [
-                    f'{model} research replay \u00b7 {symbol} M15 \u00b7 historical tester M1 prices',
-                    'A Scraper Gold clone with its own tunable geometry; simulated entries, stops and exits',
-                    'Approximation: gold-calibrated distances scaled to the symbol; P&L is gold-equivalent',
+                    f'{model} research replay \u00b7 {symbol} M15 \u00b7 freshly imported broker M1',
+                    'Synthetic fills reconstructed from M1 candles, not executable historical ticks',
+                    'P&L is gold-equivalent, not a broker-account result',
+                    'Separate instrument cash estimate uses the contract and fees frozen at preview, where known',
                 ]}
     if model == SCRAPER_GOLD:
         if request.symbol not in SYMBOLS or request.timeframe != TIMEFRAME:
@@ -129,13 +125,13 @@ def open_backtests(settings, session: ClientSession, *, live_busy=lambda: False)
         return JevProvider(SystemOneClient(get(model), session, max_retries=0,
                                           provider_preferences=tariff.provider_preferences), tariff) if tariff else None
 
-    async def historical(request, *, include_ticks=False, min_tail_minutes=0):
+    async def historical(request, *, include_ticks=False, min_tail_minutes=0, m1_warmup_days=None):
         client = Mt5McpClient(settings.mt5_command, settings.mt5_args, allow_trading=False,
                               timezone_name=settings.mt5_timezone, timezone_server=settings.mt5_timezone_server)
         try:
             await client.start()
             return await freeze_history(HistorySource(client), request, include_ticks=include_ticks,
-                                        min_tail_minutes=min_tail_minutes)
+                                        min_tail_minutes=min_tail_minutes, m1_warmup_days=m1_warmup_days)
         finally:
             await client.stop()
 

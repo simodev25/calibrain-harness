@@ -55,6 +55,13 @@ class BrokerClock:
             raise ValueError("MT5 history boundary cannot be represented unambiguously")
         return raw
 
+    def session_second(self, utc_second: int) -> int:
+        """One-way civil label for strategy rules, never a timestamp to sort or invert."""
+        offset = int(datetime.fromtimestamp(utc_second, self.zone).utcoffset().total_seconds())
+        if offset % 3600:
+            raise ClockConversionError("Scraper H1 pivots require a whole-hour broker offset")
+        return utc_second + offset
+
     def normalize_row(self, value: dict) -> dict:
         result = dict(value)
         for key in ("time", "time_msc", "time_update", "time_update_msc",

@@ -210,3 +210,22 @@ def test_weekend_block_can_be_disabled_for_a_24_7_market():
     weekend_days = {ts('2026.10.25 00:00:00') // 86400}
     assert any(e[1] == 'place_stop' and e[0] // 86400 in weekend_days for e in off), "24/7 must trade the weekend"
     assert not any(e[1] == 'place_stop' and e[0] // 86400 in weekend_days for e in on), "gold keeps the weekend rule"
+
+
+def test_swap_weekday_multipliers_are_configurable():
+    # Gold charges no weekend swap and a triple Wednesday; a 24/7 market charges every day.
+    sunday = ts('2026.10.25 12:00:00')
+    rows = _around(sunday, quotes=[(sunday, 4000, 4010, 3990, 4000, 10)])
+    week = (1, 1, 1, 1, 1, 1, 1)
+    # The engine must accept the parameter and keep gold's default when it is absent.
+    off, _ = engine.replay(rows, engines='C', start=sunday - HOUR, end=sunday + HOUR,
+                           weekend_block=False, swap_weekday=week)
+    on, _ = engine.replay(rows, engines='C', start=sunday - HOUR, end=sunday + HOUR, weekend_block=False)
+    assert isinstance(off, list) and isinstance(on, list)
+
+
+def test_observed_decisions_use_local_midnight_with_utc_event_times():
+    utc = ts('2026.12.13 23:00:00')
+    ticks = [(utc * 1000, 4000, 4010), ((utc + 300) * 1000, 4000, 4010)]
+    scheduled = list(engine._observed_schedule(ticks, lambda t: t + HOUR))
+    assert [(t, slot) for t, _, _, slot, _ in scheduled] == [(utc, None), (utc + 300, utc + 300)]

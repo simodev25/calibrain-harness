@@ -244,7 +244,9 @@ export function BacktestView() {
             ? ` · ${preview.unknown_ranges.length} price history gap${preview.unknown_ranges.length === 1 ? "" : "s"}` : ""}</summary>
             <p>Requested {dateUTC(preview.start_ms)} through {dateUTC(preview.end_ms - 1)} UTC · decision cadence {decisionTimeframeLabel(form.timeframe)}</p>
             <p>Candidate coverage: {stamp(preview.coverage_from_ms)} — {stamp(preview.coverage_to_ms)}</p>
-            <p className="muted">Warmup from {stamp(preview.warmup_start_ms)} · exit history requested up to {stamp(preview.tail_end_ms)}</p>
+            <p className="muted">Requested warmup from {stamp(preview.warmup_start_ms)} · exit history requested up to {stamp(preview.tail_end_ms)}</p>
+            {preview.scraper_m1_coverage && <p>Verified against broker candles: {preview.scraper_m1_coverage.minutes} M1 bars
+              {" · "}{stamp(preview.scraper_m1_coverage.from_ms)} — {stamp(preview.scraper_m1_coverage.to_ms)}</p>}
             {!!preview.calendar_sources?.length && <p>Calendar source: {preview.calendar_sources.join(", ")}</p>}
             {form.control && <p>Tuning before {form.control} · control from {form.control} (UTC)</p>}
             {!!preview.unknown_ranges.length && <ul>{preview.unknown_ranges.slice(0, 50).map(([a,b]) => <li key={a}>{stamp(a)} — {stamp(b)}</li>)}</ul>}
@@ -266,13 +268,22 @@ export function BacktestView() {
         <p role="status"><Sym symbol={run.symbol} full/>{run.timeframe ? ` · ${decisionTimeframeLabel(run.timeframe)}` : ""} · {run.manifest.model || "Jev"} · <b>{run.status.replaceAll("_", " ")}</b></p>
         {run.manifest.calendar_mode === "disabled" && <CalendarDisabledNotice/>}
         <p>{run.archive_missing ? "Original archive unavailable" : `${dateUTC(run.start_ms)} — ${dateUTC(run.end_ms - 1)} UTC · ${eventRun ? `${run.processed} replay events` : `${run.processed}/${run.total} instants`}`} · {stamp(run.last_at_ms)}</p>
-        {eventRun ? <p>Historical simulation · No model calls · $0 API cost</p> :
+        {eventRun ? <p>Historical simulation · No model calls · $0 API cost{report?.pnl_basis === "gold_equivalent" &&
+          " · Synthetic M1 fills · Chart and event P&L in gold equivalent"}</p> :
           <p>{run.usage.succeeded} replies · {run.usage.errors} errors · API billed {usd(run.usage.confirmed_microusd)}
             {run.usage.uncertain_microusd > 0 && <> · unconfirmed ≤ {usd(run.usage.uncertain_microusd)}</>}</p>}
         {eventRun && report?.error === "insufficient_history" &&
           <p role="alert" className="bt-warn">The local {run.symbol} tester history does not cover these dates. Choose another historical period.</p>}
         {eventRun && report?.error === "historical_price_mismatch" &&
           <p role="alert" className="bt-warn">The local {run.symbol} tester prices differ from the chart archive. Choose another historical period.</p>}
+        {eventRun && report?.error && !["insufficient_history", "historical_price_mismatch"].includes(report.error) &&
+          <p role="alert" className="bt-warn">{report.error.replaceAll("_", " ")}. Create a new preview to verify coverage.</p>}
+        {report?.instrument_cash && (report.instrument_cash.gross == null ?
+          <p>Instrument cash estimate unavailable: missing or unsupported contract terms.</p> :
+          <p>Instrument estimate (closed synthetic trades) · Gross {report.instrument_cash.gross.toFixed(2)} {report.instrument_cash.currency}
+            {" · Net "}{report.instrument_cash.net == null ? "unavailable (fees, funding or lot limits)" :
+              `${report.instrument_cash.net.toFixed(2)} ${report.instrument_cash.currency}`}
+            {" · Uses current contract terms, not historical execution or account FX."}</p>)}
         {isLocalScraperModel(run.manifest.model) && !eventRun &&
           <p className="bt-warn">Run this period again to see the original stops, targets and realized P&amp;L.</p>}
         {run.status === "running" && <button className="btn" disabled={!!pending} onClick={() => void command("stop")}>Stop run</button>}
@@ -282,7 +293,7 @@ export function BacktestView() {
     </div>
     {run && original && shown && <details className="pnl bt-full-report" key={`report:${run.id}`}><summary className="ph">Full run report</summary>
       <div className="strip">
-        <div className="cell"><div className="l">Simulated executable net</div><div className="n"><ResultNet net={original.net_r} partial={original.partial}/></div></div>
+        <div className="cell"><div className="l">{eventRun ? "Simulated net" : "Simulated executable net"}</div><div className="n"><ResultNet net={original.net_r} partial={original.partial}/></div></div>
         <div className="cell"><div className="l">Drawdown</div><div className="n">{fmtR(original.drawdown_r)}</div></div>
         <div className="cell"><div className="l">Closed trades</div><div className="n">{original.closed}</div></div>
         {!eventRun && <div className="cell"><div className="l">Scored windows</div><div className="n">{shown.forecast.windows}</div></div>}

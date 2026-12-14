@@ -1,3 +1,4 @@
+certifi>=2023.7
 aiohttp>=3.10
 pytest>=8
 mcp>=1.30,<2
