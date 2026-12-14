@@ -52,3 +52,44 @@ effet de petit échantillon.)
 2. **Construire un signal ETH** (features propres : volatilité, sessions, micro-structure)
    et le valider **train/test** sur ticks.
 3. Ne rien déployer tant qu'un signal n'est pas positif sur train **et** test.
+
+---
+
+## Phase 2 — recherche de signal (215 jours, 2026-02-16 → 12-11)
+
+### Référence élargie
+1 077 trades, net **+5,06 R**, win 52,5 %, IC95 [−43,9 ; +53,2] ;
+TRAIN **+16,96 R**, TEST **−11,90 R** → **pas d'edge stable**.
+
+### Y a-t-il un signal exploitable ? (`eth_signal_probe.py`)
+
+| Mesure | Valeur | Lecture |
+|---|---:|---|
+| Autocorrélation des rendements 1/5/15/60 min | −0,0008 / −0,0033 / +0,0028 / +0,0049 | **aucune** prédictibilité directionnelle |
+| IC du déséquilibre de ticks → rendement 5 min | −0,0043 | **aucun** edge d'order-flow |
+| Autocorrélation de \|rendement\| 1/5/15/60 min | **+0,287 / +0,213 / +0,177 / +0,141** | **fort clustering de volatilité** |
+
+Conclusion : pas de signal **directionnel** simple ; la seule structure exploitable
+est la **volatilité**.
+
+### Filtre de régime de volatilité (hypothèse principielle)
+
+On ne prend un trade que si la volatilité réalisée des 60 dernières minutes est
+**≥ la médiane du train** (seuil ex-ante, aucun look-ahead).
+
+| | n | net | win | IC95 |
+|---|---:|---:|---:|---|
+| TRAIN filtré | 295 | **+38,72 R** | 58 % | (8,8 ; 68,8) |
+| TEST filtré | 174 | **+20,72 R** | 56 % | (−0,7 ; 43,5) |
+| TEST non filtré | 488 | −11,90 R | 50 % | — |
+
+Stable pour les seuils q0,50 → q0,75 (train et test positifs à chaque fois).
+
+**Verdict : piste sérieuse, non encore concluante** — l'IC du test **effleure 0**
+(−0,7). Il faut confirmer sur un échantillon plus large (ticks 2025) avant
+d'implémenter quoi que ce soit.
+
+### Suite
+1. Étendre le cache tick à 2025 (les ticks remontent à ~2025-01) pour un échantillon
+   de plusieurs centaines de jours.
+2. Revalider le filtre de volatilité ; s'il tient, l'implémenter dans le modèle.
