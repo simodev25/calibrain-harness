@@ -29,6 +29,8 @@ CLONES = {
 }
 TIMEFRAME = '15'
 WARMUP_DAYS = 45
+#: Tick mode is bounded: a day costs ~144 verified bridge windows.
+TICK_MAX_DAYS = 2
 
 
 def _default_params() -> dict:
@@ -129,7 +131,7 @@ class ScraperCloneProvider:
 
 
 def run_period(model: str, start_ms, end_ms, *, symbol=None, history=None, required_bars=None, rows=None,
-               session_time=None):
+               ticks=None, session_time=None):
     """Replay one clone; return trace, balance, realized cents by ref, scale factor.
 
     App runs pass sealed UTC rows. Direct research callers may use tester wall-time files."""
@@ -159,7 +161,10 @@ def run_period(model: str, start_ms, end_ms, *, symbol=None, history=None, requi
         raise JobError('historical_price_mismatch')
     factor = base.scale_factor(rows, symbol, before=start)
     cash = {}
+    # Imported ticks carry float prices; the engine works in scaled cents.
+    observed = ([(t, round(b * 100 * factor), round(a * 100 * factor)) for t, b, a in ticks] if ticks else None)
     trace, balance = engine.replay(base.scaled_rows(rows, factor), start=start, end=end, details=True,
+                                   observed_ticks=observed,
                                    offsets=params['offsets'], trailing=params['trailing'],
                                    c_spread=params['c_spread'], d_spread=params['d_spread'],
                                    b_spread=params['b_spread'], c_sell_age=params['c_sell_age'],
@@ -302,6 +307,7 @@ async def run(service, run):
     symbol = dataset.request.symbol
     clock = BrokerClock(dataset.timezone, dataset.broker)
     start, end = period.start_ms, period.end_ms
+    imported_ticks = tuple(dataset.ticks) if dataset.ticks else None
     required_bars = {b.start_ms // 1000: tuple(round(p * 100) for p in (b.open, b.high, b.low, b.close))
                      for b in dataset.bars.get(TIMEFRAME, ()) if period.start_ms <= b.start_ms < period.end_ms}
     try:
@@ -315,14 +321,14 @@ async def run(service, run):
                    for b in candles for t in (b.start_ms // 1000,)}
         events, balance, cash, factor = await asyncio.to_thread(run_period, model, start, end, symbol=symbol,
                                                                 required_bars=required_bars, rows=m1_rows,
-                                                                session_time=clock.session_second)
+                                                                ticks=imported_ticks, session_time=clock.session_second)
     except JobError as exc:
         status = 'stopped' if db.get(ident)['status'] == 'stopping' else 'error'
         db.finish(ident, status, {'segments': {}, 'partial': True, 'error': str(exc)})
         return
     rows = base.event_rows(events, cash, BrokerClock(), factor=factor)
     report = base._report(rows, balance, manifest.get('control_ms'), symbol=symbol, factor=factor)
-    report.update(execution_basis='synthetic_m1', pnl_basis='gold_equivalent')
+    report.update(execution_basis='ticks' if imported_ticks else 'synthetic_m1', pnl_basis='gold_equivalent')
     report['instrument_cash'] = instrument_cash(events, factor, dataset.instrument,
         commission_bp=manifest.get('instrument_commission_bp'), session_time=clock.session_second, rows=m1_rows)
     db.complete_local_replay(ident, rows, report)

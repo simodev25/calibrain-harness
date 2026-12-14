@@ -125,13 +125,14 @@ def open_backtests(settings, session: ClientSession, *, live_busy=lambda: False)
         return JevProvider(SystemOneClient(get(model), session, max_retries=0,
                                           provider_preferences=tariff.provider_preferences), tariff) if tariff else None
 
-    async def historical(request, *, include_ticks=False, min_tail_minutes=0, m1_warmup_days=None):
+    async def historical(request, *, include_ticks=False, min_tail_minutes=0, m1_warmup_days=None, full_ticks=False):
         client = Mt5McpClient(settings.mt5_command, settings.mt5_args, allow_trading=False,
                               timezone_name=settings.mt5_timezone, timezone_server=settings.mt5_timezone_server)
         try:
             await client.start()
             return await freeze_history(HistorySource(client), request, include_ticks=include_ticks,
-                                        min_tail_minutes=min_tail_minutes, m1_warmup_days=m1_warmup_days)
+                                        min_tail_minutes=min_tail_minutes, m1_warmup_days=m1_warmup_days,
+                                        full_ticks=full_ticks)
         finally:
             await client.stop()
 

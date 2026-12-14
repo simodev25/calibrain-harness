@@ -443,3 +443,46 @@ def test_crypto_clones_charge_swap_every_day():
         assert scraper_clone.PARAMS[model]['swap_weekday'] == (1, 1, 1, 1, 1, 1, 1), model
     # Gold and the indices keep the broker's triple-Wednesday / no-weekend schedule.
     assert scraper_clone.PARAMS['scraper-us500']['swap_weekday'] == (1, 1, 3, 1, 1, 0, 0)
+
+
+def test_clone_replays_imported_ticks_when_available(monkeypatch):
+    from ctb.backtest import scraper_clone
+    captured = {}
+
+    class FakeEngine:
+        @staticmethod
+        def replay(rows, **kw):
+            captured['observed'] = kw.get('observed_ticks')
+            return [], 1_000_000
+
+    monkeypatch.setattr(scraper_clone.base, 'engine_module', lambda: FakeEngine)
+    day = 86_400_000
+    start = 1_796_000_000_000
+    rows = {t // 1000: (t // 1000, 200000, 200100, 199900, 200000, 10, 5)
+            for t in range(start - 45 * day, start + day, day)}
+    ticks = ((start + 1000, 2000.0, 2001.0), (start + 2000, 2000.5, 2001.5))
+    scraper_clone.run_period('scraper-eth', start, start + day, symbol='ETHUSD', rows=rows, ticks=ticks)
+    assert captured['observed'], "imported ticks must drive the replay"
+    assert [t[0] for t in captured['observed']] == [start + 1000, start + 2000]
+    # Float prices become scaled cents, like the live driver's tick buffer.
+    factor = scraper_clone.base.scale_factor(rows, 'ETHUSD', before=start // 1000)
+    assert captured['observed'][0][1:] == (round(2000.0 * 100 * factor), round(2001.0 * 100 * factor))
+
+
+def test_clone_falls_back_to_m1_without_ticks(monkeypatch):
+    from ctb.backtest import scraper_clone
+    captured = {}
+
+    class FakeEngine:
+        @staticmethod
+        def replay(rows, **kw):
+            captured['observed'] = kw.get('observed_ticks')
+            return [], 1_000_000
+
+    monkeypatch.setattr(scraper_clone.base, 'engine_module', lambda: FakeEngine)
+    day = 86_400_000
+    start = 1_796_000_000_000
+    rows = {t // 1000: (t // 1000, 200000, 200100, 199900, 200000, 10, 5)
+            for t in range(start - 45 * day, start + day, day)}
+    scraper_clone.run_period('scraper-eth', start, start + day, symbol='ETHUSD', rows=rows)
+    assert captured['observed'] is None

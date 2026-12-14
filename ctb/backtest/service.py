@@ -7,7 +7,7 @@ from dataclasses import asdict
 from .history import exit_history_minutes
 from .journal import BacktestJournal, Budget, JobError
 from .provider import CallOutcome, JevProvider
-from .scraper_clone import CLONES, WARMUP_DAYS, validate_m1
+from .scraper_clone import CLONES, TICK_MAX_DAYS, WARMUP_DAYS, validate_m1
 
 
 class BacktestService:
@@ -37,8 +37,11 @@ class BacktestService:
             if manifest.get("model") in CLONES:
                 # The Scraper clones replay the same freshly imported M1 as the rest of
                 # the backtest (45-day warm-up for their pivots), not the frozen tester
-                # history. Gold keeps its validated tester history unchanged.
+                # history. A short period also imports full executable ticks so the
+                # replay can run on real quotes instead of the synthetic M1 tape.
                 options = {**options, "m1_warmup_days": WARMUP_DAYS}
+                if request.period.end_ms - request.period.start_ms <= TICK_MAX_DAYS * 86_400_000:
+                    options = {**options, "full_ticks": True}
             dataset = await self.importer(request, **options)
         if calendar_mode == "disabled":
             manifest["calendar"] = []

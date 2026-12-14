@@ -238,7 +238,8 @@ async def _entry_quotes(source, symbol, a, b, warnings):
 async def freeze_history(source: HistorySource, request: HistoryRequest, *,
                          warmup_days: int = 45, tail_days: int = 2,
                          min_tail_minutes: int = 0,
-                         include_ticks: bool = False, m1_warmup_days: int | None = None) -> Dataset:
+                         include_ticks: bool = False, m1_warmup_days: int | None = None,
+                         full_ticks: bool = False) -> Dataset:
     account = await source.account()
     symbol = request.symbol
     if sum(x.get("symbol") == symbol for x in await source.symbols()) != 1:
@@ -307,7 +308,25 @@ async def freeze_history(source: HistorySource, request: HistoryRequest, *,
     if cursor < last:
         gaps.append((cursor, last))
     ticks, coverage = {}, []
-    if include_ticks:
+    if full_ticks:
+        # Full executable coverage for the whole period, in bounded windows the
+        # bridge can verify. Unverified windows are recorded, never silently empty.
+        at = first
+        while at < last:
+            window_end = min(at + 10 * MINUTE, last)
+            try:
+                reply = await source.quotes(symbol, at, window_end)
+            except (RuntimeError, ValueError):
+                reply = {}
+            if reply.get("covered") is True:
+                for tick in reply.get("ticks", ()):
+                    if at <= tick[0] < window_end:
+                        ticks.setdefault(tuple(tick), None)
+            else:
+                warnings.add(f"Executable tick coverage could not be verified for {at}..{window_end}")
+            coverage.append((at, window_end))
+            at = window_end
+    elif include_ticks:
         for a, b in _tick_windows(candidates, 5 if request.timeframe == "1" else 1):
             async for start_ms, end_ms, chunk in _entry_quotes(source, symbol, a, b, warnings):
                 # Preserve native ordering inside a tick timestamp. Do not copy
