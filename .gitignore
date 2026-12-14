@@ -7,3 +7,4 @@ KILL
 .pytest_cache/
 .DS_Store
 .superpowers/
+data/tick-cache/
