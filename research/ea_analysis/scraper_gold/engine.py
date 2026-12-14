@@ -194,7 +194,7 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
            a_max_pending=6, a_occupancy='side', margin_phase='entry',
            details=False, trailing=None, cancel_requests=False, refusals=False, on_close=None,
            observed_ticks=None, offsets=None, weekend_block=True, swap_long=-6.93, swap_short=0.93,
-           swap_weekday=(1, 1, 3, 1, 1, 0, 0), session_time=None):
+           swap_weekday=(1, 1, 3, 1, 1, 0, 0), session_time=None, vol_min=None):
     """Run the A/B/C/D book over ``rows`` and return ``(trace, balance)``.
 
     ``rows`` maps ``t -> (t, open, high, low, close, spread, tick_volume)``.
@@ -213,6 +213,18 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
     if session_time is not None and cancel_requests:
         raise ValueError("Archived closed-session fixtures require the native time axis")
     local_time = session_time or (lambda t: t)
+    vol_by_time = {}
+    if vol_min:
+        # Realized 60-minute volatility of M1 closes, known at each minute.
+        from statistics import pstdev
+        times = sorted(rows)
+        closes = [rows[t][4] for t in times]
+        for i, t in enumerate(times):
+            lo = max(0, i - 60)
+            seg = closes[lo:i + 1]
+            if len(seg) > 2 and seg[0]:
+                rets = [(seg[k] - seg[k - 1]) / seg[k - 1] for k in range(1, len(seg))]
+                vol_by_time[t] = pstdev(rets)
     if observed_ticks is not None and cancel_requests:
         raise ValueError("Synthetic closed-session requests are not valid for observed ticks")
     if holidays is None:
@@ -414,6 +426,10 @@ def replay(rows, *, engines='ABCD', start=START, end=END, holidays=None, d_age=2
         # the new day's placements (E182 12.09 00:05), and does it once.
         if clock == 300:
             trail(t, quote, filled_now)
+        if vol_min and vol_by_time.get(decision_slot, 0.0) < vol_min:
+            if clock != 300:
+                trail(t, quote, filled_now)
+            continue
         for engine_name in engines:
             if engine_name in ('B', 'C'):
                 for o in sorted(pending.values(), key=lambda o: (o.side, o.ref)):

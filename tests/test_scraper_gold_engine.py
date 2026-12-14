@@ -229,3 +229,15 @@ def test_observed_decisions_use_local_midnight_with_utc_event_times():
     ticks = [(utc * 1000, 4000, 4010), ((utc + 300) * 1000, 4000, 4010)]
     scheduled = list(engine._observed_schedule(ticks, lambda t: t + HOUR))
     assert [(t, slot) for t, _, _, slot, _ in scheduled] == [(utc, None), (utc + 300, utc + 300)]
+
+
+def test_volatility_floor_blocks_entries_in_a_quiet_regime():
+    # A dead-flat tape has no volatility: a floor above it must block every entry.
+    sunday = ts('2026.10.25 12:00:00')
+    rows = _around(sunday, quotes=[(sunday, 4000, 4000, 4000, 4000, 10)])
+    blocked, _ = engine.replay(rows, engines='C', start=sunday - HOUR, end=sunday + HOUR,
+                               weekend_block=False, vol_min=0.01)
+    allowed, _ = engine.replay(rows, engines='C', start=sunday - HOUR, end=sunday + HOUR,
+                               weekend_block=False)
+    assert not any(e[1] == 'place_stop' for e in blocked)
+    assert any(e[1] == 'place_stop' for e in allowed)

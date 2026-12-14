@@ -20,7 +20,7 @@ from .symbol_models import GOLD_MODEL, GOLD_SYMBOL
 _PARAM_KEYS = {'offsets': None, 'trailing': None, 'c_spread': 79, 'd_spread': 79, 'b_spread': 80,
                'c_sell_age': 199, 'a_age': 49, 'd_age': 234, 'a_max_pending': 6,
                'a_occupancy': 'side', 'margin_phase': 'entry', 'weekend_block': True,
-               'swap_long': -6.93, 'swap_short': 0.93, 'swap_weekday': (1, 1, 3, 1, 1, 0, 0)}
+               'swap_long': -6.93, 'swap_short': 0.93, 'swap_weekday': (1, 1, 3, 1, 1, 0, 0), 'vol_min': None}
 
 
 class GoldLiveDriver:

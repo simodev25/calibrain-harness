@@ -48,6 +48,7 @@ def _default_params() -> dict:
         'c_sell_age': 199, 'a_age': 49, 'd_age': 234,
         'a_max_pending': 6, 'a_occupancy': 'side', 'margin_phase': 'entry',
         'weekend_block': True, 'swap_long': -6.93, 'swap_short': 0.93, 'swap_weekday': (1, 1, 3, 1, 1, 0, 0),
+        'vol_min': None,
     }
 
 
@@ -68,6 +69,13 @@ for _model, (_long, _short) in {'scraper-eth': (-33.93, -26.07), 'scraper-btc': 
 #: Crypto is charged financing every day (no free weekend, no triple Wednesday).
 for _crypto in ('scraper-eth', 'scraper-btc', 'scraper-sol'):
     PARAMS[_crypto]['swap_weekday'] = (1, 1, 1, 1, 1, 1, 1)
+
+#: A 60-minute realized-volatility floor was tested on 440 tick days and REJECTED:
+#: it looked strong when conditioning on the volatility at the *fill*, but a real
+#: strategy can only condition at the decision slot, and there it makes both halves
+#: worse (train +118 -> +30, test -2.5 -> -10.6). The engine keeps the capability;
+#: no clone enables it. See docs/scraper-eth-research-report.md.
+PARAMS['scraper-eth']['vol_min'] = None
 
 
 def _canonical(value):
@@ -174,6 +182,7 @@ def run_period(model: str, start_ms, end_ms, *, symbol=None, history=None, requi
                                    swap_long=params.get('swap_long', -6.93),
                                    swap_short=params.get('swap_short', 0.93),
                                    swap_weekday=params.get('swap_weekday', (1, 1, 3, 1, 1, 0, 0)),
+                                   vol_min=params.get('vol_min'),
                                    on_close=cash.__setitem__, session_time=session_time)
     return trace, balance, cash, factor
 

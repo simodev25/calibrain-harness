@@ -93,3 +93,22 @@ d'implémenter quoi que ce soit.
 1. Étendre le cache tick à 2025 (les ticks remontent à ~2025-01) pour un échantillon
    de plusieurs centaines de jours.
 2. Revalider le filtre de volatilité ; s'il tient, l'implémenter dans le modèle.
+
+## Phase 3 — le filtre de volatilité, implémenté, est **rejeté**
+
+L'étude de phase 2 filtrait les trades **d'après la volatilité au moment du *fill***.
+Un moteur réel ne peut filtrer qu'**au créneau de décision** (ex-ante). Testé dans le
+moteur sur les 440 jours :
+
+| | sans filtre | avec filtre (moteur) |
+|---|---:|---:|
+| TRAIN 2025 | +117,8 R | **+30,0 R** |
+| TEST 2026 | −2,5 R | **−10,6 R** |
+| IC95 global | [49 ; 182] | **[−25,6 ; +65,6]** |
+
+Le filtre **dégrade les deux moitiés** : la piste de phase 2 était un **artefact de
+sélection** (conditionner sur un instant postérieur à la décision). **Rejeté** ; le
+modèle reste en observation. La capacité `vol_min` reste dans le moteur, aucun clone
+ne l'active.
+
+**Conclusion générale : aucun réglage testé ne rend le signal ETH rentable.**
