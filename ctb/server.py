@@ -1001,8 +1001,12 @@ def make_app(engine: Engine) -> web.Application:
                 if feed is not None and hasattr(feed, "on_bar_close"):
                     feed.on_bar_close.append(smc.on_bar_close)
                 smc.start_ticker()
-            except (OSError, ValueError, sqlite3.Error):
+            except Exception:
                 logging.getLogger(__name__).exception("SMC service disabled")
+                smc = None
+                if smc_http is not None:
+                    await smc_http.close()
+                    smc_http = None
             try:
                 backtests = open_backtests(s, backtest_http, live_busy=lambda: bool(engine.inflight))
             except (OSError, ValueError, RuntimeError, sqlite3.Error):

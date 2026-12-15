@@ -262,3 +262,36 @@ def test_journal_lock_and_close(tmp_path):
     j.save({"symbol": "A", "updatedAt": 1})
     j.close()
     j.close()
+
+
+def test_running_plan_survives_second_post(tmp_path):
+    async def go():
+        svc, app = make(tmp_path)
+        async with TestClient(TestServer(app)) as c:
+            await c.post("/api/smc/analyze", json={"symbol": "XAUUSD", "tf": "15"})
+            rec = svc.get("XAUUSD")
+            levels = [{"kind": "entry", "price": 1.5, "label": "Entry"}]
+            plan = {"state": "tp1", "direction": "BUY", "entry": 1.5, "stopLoss": 1.5,
+                    "takeProfit1": 3.0, "takeProfit2": 4.0, "pips": 15.0,
+                    "breakeven": {"movedAt": 1}}
+            rec["levels"], rec["plan"] = levels, plan
+            r = await c.post("/api/smc/analyze", json={"symbol": "XAUUSD", "tf": "15"})
+            out = await r.json()
+            assert out["plan"] == plan and out["levels"] == levels
+            assert out["id"] != rec["id"]
+        await svc.close()
+    run(go())
+
+
+def test_closed_service_does_nothing(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path, Narrator())
+        await svc.analyze("XAUUSD", "15")
+        await settle(svc)
+        saves = []
+        await svc.close()
+        svc.journal.save = lambda r: saves.append(r)
+        svc.tick()
+        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        assert saves == [] and not svc._tasks
+    run(go())

@@ -47,6 +47,7 @@ class SmcService:
             s: ((r.get("plan") or {}).get("state", ""), clock()) for s, r in self._active.items()}
         self._tasks: set[asyncio.Task] = set()
         self._ticker: asyncio.Task | None = None
+        self._closed = False
 
     def get(self, symbol: str) -> dict | None:
         return self._active.get(symbol)
@@ -76,12 +77,26 @@ class SmcService:
     async def analyze(self, symbol: str, tf: str) -> dict:
         result = self._run(symbol, tf)
         prev = self._active.get(symbol)
-        result = merge_previous(prev, result, float(self.store[symbol].ticker.get("lastPrice") or 0))
-        now_ms = int(self.clock() * 1000)
-        result["plan"] = tracker.plan_from_result(result, now_ms)
-        return self._commit(result)
+        price = float((self.store[symbol].ticker or {}).get("lastPrice") or 0)
+        return self._commit(self._carry(prev, merge_previous(prev, result, price)))
+
+    def _carry(self, prev: dict | None, new: dict) -> dict:
+        plan = (prev or {}).get("plan")
+        if plan and plan["state"] in LIVE:
+            if plan["state"] == "pending" and new["marketStatus"]["direction"] != prev["marketStatus"]["direction"]:
+                plan = {**plan, "state": "withdrawn"}
+            else:
+                for key in ("levels", "entryZone", "direction", "confidence", "entry", "stopLoss",
+                            "takeProfit1", "takeProfit2", "riskReward", "plannedLevels", "pendingZone"):
+                    new[key] = prev[key]
+            new["plan"] = plan
+        else:
+            new["plan"] = tracker.plan_from_result(new, int(self.clock() * 1000))
+        return new
 
     def _commit(self, record: dict) -> dict:
+        if self._closed:
+            return record
         record["narration"] = "pending" if self.narrator else "fallback"
         record["updatedAt"] = int(self.clock() * 1000)
         self._active[record["symbol"]] = record
@@ -115,28 +130,19 @@ class SmcService:
 
     async def on_bar_close(self, symbol: str, tf: str, close_ms: int | None = None) -> None:
         prev = self._active.get(symbol)
-        if not prev or LABEL_TO_TF.get(prev.get("timeframe")) != tf:
+        if self._closed or not prev or LABEL_TO_TF.get(prev.get("timeframe")) != tf:
             return
         try:
             new = self._run(symbol, tf)
         except (InsufficientBars, UnknownSymbol, Unsupported):
             return
-        price = float(self.store[symbol].ticker.get("lastPrice") or 0)
-        new = merge_previous(prev, new, price)
-        plan = prev.get("plan")
-        if plan and plan["state"] in LIVE:
-            if plan["state"] == "pending" and new["marketStatus"]["direction"] != prev["marketStatus"]["direction"]:
-                plan = {**plan, "state": "withdrawn"}
-            else:
-                for key in ("levels", "entryZone", "direction", "confidence", "entry", "stopLoss",
-                            "takeProfit1", "takeProfit2", "riskReward", "plannedLevels", "pendingZone"):
-                    new[key] = prev[key]
-            new["plan"] = plan
-        else:
-            new["plan"] = tracker.plan_from_result(new, int(self.clock() * 1000))
+        price = float((self.store[symbol].ticker or {}).get("lastPrice") or 0)
+        new = self._carry(prev, merge_previous(prev, new, price))
         self._commit(new)
 
     def tick(self) -> None:
+        if self._closed:
+            return
         now = self.clock()
         for symbol, rec in list(self._active.items()):
             plan = rec.get("plan")
@@ -170,6 +176,7 @@ class SmcService:
         self._ticker = asyncio.create_task(self.run_ticker(interval_s))
 
     async def close(self) -> None:
+        self._closed = True
         tasks = list(self._tasks)
         if self._ticker:
             tasks.append(self._ticker)
