@@ -145,7 +145,7 @@ def test_plan_levels_sell():
     assert plan["tp2"] == out.draw["price"] == 69.8
     risk = 105.6 + buf - 96.7
     assert plan["riskReward"] == round((96.7 - 69.8) / risk, 1)
-    assert plan["tp1"] is None or plan["tp1"] < plan["entry"]
+    assert plan["tp2"] <= plan["tp1"] < plan["entry"]
 
 
 def test_low_rr_rejected():
@@ -204,15 +204,24 @@ def test_dealing_range_decimals_five():
     assert ote(rng, "SELL", 5) == {"low": 1.08311, "high": 1.08527}
 
 
-def test_tp1_skips_tapped_and_draw():
+def _tp1_ctx(extra):
     ctx = sell_scenario("ready")
     base = {**ctx.liquidity[0], "side": "sell", "label": "SSL", "external": False,
             "state": "untapped"}
-    draw = {**base, "price": 69.8}
-    tapped = {**base, "price": 90.0, "state": "tapped"}
-    good = {**base, "price": 60.0}
     buy = [x for x in ctx.liquidity if x["side"] == "buy"]
-    out = stage(replace(ctx, liquidity=buy + [tapped, good, draw]))
-    assert out.plan["tp1"] == 60.0 and out.plan["tp2"] == 69.8
-    only_draw = stage(replace(ctx, liquidity=buy + [draw]))
-    assert only_draw.plan["tp1"] is None
+    return replace(ctx, liquidity=buy + [{**base, "price": 69.8}] + [{**base, **e} for e in extra])
+
+
+def test_tp1_is_level_between_entry_and_tp2():
+    out = stage(_tp1_ctx([{"price": 96.6}, {"price": 60.0}]))
+    assert out.plan["tp1"] == 96.6 and out.plan["tp2"] == 69.8
+
+
+def test_tp1_skips_tapped_level():
+    out = stage(_tp1_ctx([{"price": 96.6, "state": "tapped"}]))
+    assert out.plan["tp1"] == out.plan["tp2"] == 69.8
+
+
+def test_tp1_equals_tp2_without_level_between():
+    out = stage(_tp1_ctx([{"price": 60.0}]))
+    assert out.plan["tp1"] == out.plan["tp2"] == 69.8

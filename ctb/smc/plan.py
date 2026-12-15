@@ -122,19 +122,20 @@ def _plan(ctx: StageInput, sell: bool, zone: dict, draw: dict | None,
     if rr < MIN_RR:
         return None
     side = "sell" if sell else "buy"
-    internal = [
+    between = [
         i for i in ctx.liquidity
-        if i["side"] == side and not i["external"] and i["state"] == "untapped"
-        and i is not draw and i["price"] != draw["price"]
-        and ((i["price"] < entry) if sell else (i["price"] > entry))
+        if i["side"] == side and i["state"] == "untapped"
+        and i is not draw and i["price"] != tp2
+        and ((tp2 < i["price"] < entry) if sell else (entry < i["price"] < tp2))
     ]
-    tp1 = _nearest(internal, entry)
+    near = _nearest(between, entry)
+    tp1 = near["price"] if near else tp2
     d = ctx.decimals
     return {
         "direction": "SELL" if sell else "BUY",
         "entry": round(entry, d),
         "sl": round(sl, d),
-        "tp1": round(tp1["price"], d) if tp1 else None,
+        "tp1": round(tp1, d),
         "tp2": round(tp2, d),
         "riskReward": round(rr, 1),
     }
