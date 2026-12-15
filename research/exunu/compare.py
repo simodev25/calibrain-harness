@@ -34,6 +34,14 @@ def _overlap(a: dict | None, b: dict | None) -> float:
     return max(0.0, inter) / union
 
 
+_BIAS = {"ranging": "sideways"}
+
+
+def _bias(r: dict) -> str | None:
+    b = _status(r).get("htf")
+    return _BIAS.get(b, b)
+
+
 def _status(r: dict) -> dict:
     return r.get("marketStatus") or {}
 
@@ -48,7 +56,7 @@ def compare(exunu: dict, ours: dict) -> dict:
         "range_delta_pct": _range_delta(exunu.get("dealingRange"), ours.get("dealingRange")),
         "ote_overlap": _overlap(exunu.get("ote"), ours.get("ote")),
         "stage_equal": se.get("stage") == so.get("stage"),
-        "bias_equal": se.get("htf") == so.get("htf"),
+        "bias_equal": _bias(exunu) == _bias(ours),
         "plan_equal": (exunu.get("direction") == ours.get("direction")
                        and se.get("direction") == so.get("direction")),
     }

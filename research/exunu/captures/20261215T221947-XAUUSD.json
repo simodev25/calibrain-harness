@@ -1,0 +1,620 @@
+{
+ "exunu": {
+  "id": "66efb770-f5d0-4534-afaa-7732b0f532c5",
+  "symbol": "XAU/USD",
+  "timeframe": "15m",
+  "direction": "NEUTRAL",
+  "confidence": 0,
+  "entry": 0,
+  "takeProfit1": 0,
+  "takeProfit2": 0,
+  "stopLoss": 0,
+  "riskReward": 0,
+  "htfBias": "sideways",
+  "trend": "sideways",
+  "setupName": "Buy plan: price came back to the order block and gap and left it",
+  "headline": "Buy plan: price reached the bullish order block and gap at 3,670.97 \u2013 3,681.41 at 08:45 New York and moved away.",
+  "decimals": 2,
+  "insights": [
+   "Plan: BUY \u00b7 Entry about 3,681.41 \u00b7 Stop 3,666.41 (150 pips) \u00b7 TP1 3,696.41 (1:1) \u00b7 TP2 3,711.41 (1:2).",
+   "Price is not at the zone now: entering here would be chasing the move.",
+   "With the trend: buys only while 15m candles close above the trend line (3,701.01). A close under it turns the plan to a sell from the bearish fair-value gap at 3,722.26 \u2013 3,723.98.",
+   "The trade's own levels are set at the close of the candle that confirms it, so they can differ by a little. A candle closing through the zone cancels the plan."
+  ],
+  "confluences": [],
+  "zones": [],
+  "entryZone": null,
+  "levels": [],
+  "markers": [],
+  "ote": null,
+  "recommendation": "wait_for_retracement",
+  "recommendationDetail": "Nothing opens away from the zone: the trade opens only if price comes back to it and a strong rejection (a candle whose wick goes into the zone and is pushed back up) or an engulfing candle there there. Entry about 3,681.41 \u00b7 Stop 3,666.41 (150 pips) \u00b7 TP1 3,696.41 (1:1) \u00b7 TP2 3,711.41 (1:2). With the trend: buys only while 15m candles close above the trend line (3,701.01). A close under it turns the plan to a sell from the bearish fair-value gap at 3,722.26 \u2013 3,723.98.",
+  "verdictLabel": "WAITING: CONFIRMATION",
+  "plannedLevels": {
+   "direction": "BUY",
+   "entry": 3681.41,
+   "stopLoss": 3666.41,
+   "takeProfit1": 3696.41,
+   "takeProfit2": 3711.41,
+   "shown": true
+  },
+  "basedOnClose": true,
+  "createdAt": "2026-12-15T22:01:43.741Z",
+  "liquidityTargets": [
+   {
+    "price": 3723.365,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797364800,
+    "external": false
+   },
+   {
+    "price": 3747.728,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": true,
+    "state": "untapped",
+    "time": 1797207300,
+    "external": false
+   },
+   {
+    "price": 3672.297,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797343200,
+    "external": false
+   },
+   {
+    "price": 3652.563,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797291000,
+    "external": false
+   },
+   {
+    "price": 3854.43,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796846400,
+    "external": true
+   },
+   {
+    "price": 3891.143,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1794916800,
+    "external": true
+   },
+   {
+    "price": 3570.722,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796169600,
+    "external": true
+   },
+   {
+    "price": 3426.488,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1795608000,
+    "external": true
+   },
+   {
+    "price": 4148.759,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1D",
+    "primary": false,
+    "state": "untapped",
+    "time": 1794182400,
+    "external": true
+   },
+   {
+    "price": 4697.172,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1D",
+    "primary": false,
+    "state": "untapped",
+    "time": 1787616000,
+    "external": true
+   }
+  ],
+  "dealingRange": {
+   "high": 3832.07,
+   "low": 3641.37,
+   "equilibrium": 3736.72,
+   "from": 1796909400,
+   "highFrom": 1796909400,
+   "lowFrom": 1796961600,
+   "timeframe": "15m"
+  },
+  "pendingZone": {
+   "type": "orderblock",
+   "bias": "bull",
+   "top": 3681.413,
+   "bottom": 3670.973,
+   "time": 1797298200,
+   "label": "OB",
+   "timeframe": "15m",
+   "primary": true
+  },
+  "drawnWait": "confirmation",
+  "drawnTrend": {
+   "side": "bull",
+   "ema": 3701.009442122927,
+   "turnsTo": {
+    "bias": "bear",
+    "type": "fvg",
+    "top": 3723.984,
+    "bottom": 3722.258
+   }
+  },
+  "drawnZoneLeftAt": "2026-12-15T13:45:00.000Z",
+  "marketStatus": {
+   "htf": "ranging",
+   "direction": "BUY",
+   "drawLabel": "PDH",
+   "drawPrice": 3747.728,
+   "drawSide": "buy",
+   "stage": "awaiting_shift",
+   "awaitingSweepLabel": "PDL",
+   "awaitingSweepPrice": 3652.563,
+   "waitingFor": "Liquidity taken. Waiting for price to confirm the up move.",
+   "nextSession": "New York",
+   "title": "AI is validating structure",
+   "headline": "Liquidity has been taken.",
+   "detail": "Needs a close above 3,723.37 to confirm the up move toward PDH 3,747.73.",
+   "focus": "Structure shift",
+   "statusTag": "Liquidity taken",
+   "phases": [
+    "Market Context",
+    "Liquidity Mapping",
+    "Structure Validation",
+    "Execution Planning"
+   ],
+   "structureShift": {
+    "direction": "BUY",
+    "confirmed": false,
+    "kind": null,
+    "sweepTime": 1797341400,
+    "sweepLevel": 3690.861,
+    "raidExtremeTime": 1797343200,
+    "raidExtreme": 3672.297
+   },
+   "headlineFrom": "engine"
+  }
+ },
+ "exunu_at": 1797373186567,
+ "ours": {
+  "id": "0a30c83a-fd13-4d52-930f-1cb1c8dd03ab",
+  "symbol": "GOLD.pro",
+  "timeframe": "15m",
+  "direction": "NEUTRAL",
+  "confidence": 0,
+  "entry": 0,
+  "takeProfit1": 0,
+  "takeProfit2": 0,
+  "stopLoss": 0,
+  "riskReward": 0,
+  "htfBias": "bearish",
+  "trend": "bearish",
+  "setupName": "Zone drawn, waiting for retracement",
+  "headline": "Waiting for price to reach the zone.",
+  "decimals": 2,
+  "insights": [
+   "The engine trades only a zone the chart draws: an order block or a fair-value gap, after a strong rejection or an engulfing candle there.",
+   "Nothing to do until then."
+  ],
+  "confluences": [
+   "HTF bias aligned",
+   "Liquidity swept",
+   "Structure shift confirmed",
+   "OB and FVG overlap"
+  ],
+  "zones": [
+   {
+    "type": "ob",
+    "bias": "bull",
+    "top": 3700.69,
+    "bottom": 3691.55,
+    "time": 1797352200,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "ob",
+    "bias": "bull",
+    "top": 3700.69,
+    "bottom": 3691.55,
+    "time": 1797352200,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "ob",
+    "bias": "bull",
+    "top": 3700.69,
+    "bottom": 3691.55,
+    "time": 1797352200,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "fvg",
+    "bias": "bear",
+    "top": 3714.39,
+    "bottom": 3712.28,
+    "time": 1797365700,
+    "timeframe": "15m",
+    "primary": true
+   },
+   {
+    "type": "ob",
+    "bias": "bear",
+    "top": 3723.36,
+    "bottom": 3714.39,
+    "time": 1797364800,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "ob",
+    "bias": "bull",
+    "top": 3678.01,
+    "bottom": 3668.86,
+    "time": 1797299100,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "fvg",
+    "bias": "bear",
+    "top": 3732.94,
+    "bottom": 3732.3,
+    "time": 1797210000,
+    "timeframe": "15m",
+    "primary": false
+   }
+  ],
+  "entryZone": null,
+  "levels": [],
+  "markers": [
+   {
+    "kind": "mss",
+    "time": 1797333300,
+    "price": 3696.07,
+    "bias": "bear",
+    "fromTime": 1797326100,
+    "label": "MSS"
+   },
+   {
+    "kind": "bos",
+    "time": 1797341400,
+    "price": 3692.69,
+    "bias": "bear",
+    "fromTime": 1797334200,
+    "label": "BOS"
+   },
+   {
+    "kind": "mss",
+    "time": 1797355800,
+    "price": 3704.89,
+    "bias": "bull",
+    "fromTime": 1797345900,
+    "label": "MSS"
+   },
+   {
+    "kind": "bos",
+    "time": 1797356700,
+    "price": 3712.9,
+    "bias": "bull",
+    "fromTime": 1797340500,
+    "label": "BOS"
+   },
+   {
+    "kind": "bos",
+    "time": 1797357600,
+    "price": 3722.96,
+    "bias": "bull",
+    "fromTime": 1797215400,
+    "label": "BOS"
+   },
+   {
+    "kind": "mss",
+    "time": 1797366600,
+    "price": 3711.09,
+    "bias": "bear",
+    "fromTime": 1797361200,
+    "label": "MSS"
+   }
+  ],
+  "ote": {
+   "low": 3715.41,
+   "high": 3718.99
+  },
+  "recommendation": "wait_for_retracement",
+  "recommendationDetail": "When a plan is ready it appears here, with its levels drawn on the chart.",
+  "verdictLabel": "WAIT",
+  "plannedLevels": null,
+  "basedOnClose": true,
+  "createdAt": "2026-12-15T22:19:47.000Z",
+  "liquidityTargets": [
+   {
+    "price": 4148.64,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1D",
+    "primary": false,
+    "state": "untapped",
+    "time": 1794175200,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 3570.99,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "1D",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796162400,
+    "external": true,
+    "name": "Swing L"
+   },
+   {
+    "price": 3854.38,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1D",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796767200,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 3831.78,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796900400,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 3641.62,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "1D",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796940000,
+    "external": true,
+    "name": "Swing L"
+   },
+   {
+    "price": 3641.62,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796958000,
+    "external": true,
+    "name": "Swing L"
+   },
+   {
+    "price": 3747.66,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797202800,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 3747.66,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797206400,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 3747.66,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797207300,
+    "external": false,
+    "name": "Swing H"
+   },
+   {
+    "price": 3652.44,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "1H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797289200,
+    "external": true,
+    "name": "Swing L"
+   },
+   {
+    "price": 3652.44,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797289200,
+    "external": true,
+    "name": "Swing L"
+   },
+   {
+    "price": 3672.48,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797343200,
+    "external": false,
+    "name": "NY L"
+   },
+   {
+    "price": 3672.48,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "1H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797343200,
+    "external": true,
+    "name": "Swing L"
+   },
+   {
+    "price": 3691.55,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797352200,
+    "external": false,
+    "name": "Swing L"
+   },
+   {
+    "price": 3726.69,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797357600,
+    "external": false,
+    "name": "NY H"
+   },
+   {
+    "price": 3726.69,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797357600,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 3723.36,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797364800,
+    "external": false,
+    "name": "Swing H"
+   },
+   {
+    "price": 3702.55,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "15m",
+    "primary": true,
+    "state": "untapped",
+    "time": 1797367500,
+    "external": false,
+    "name": "Swing L"
+   }
+  ],
+  "dealingRange": {
+   "high": 3723.36,
+   "low": 3702.55,
+   "equilibrium": 3712.95,
+   "from": 1797364800,
+   "highFrom": 1797364800,
+   "lowFrom": 1797367500,
+   "timeframe": "15m"
+  },
+  "pendingZone": {
+   "type": "fvg",
+   "bias": "bear",
+   "top": 3714.39,
+   "bottom": 3712.28,
+   "time": 1797365700,
+   "timeframe": "15m",
+   "primary": true
+  },
+  "drawnWait": "withheld",
+  "pip": 0.1,
+  "marketStatus": {
+   "htf": "bearish",
+   "direction": "SELL",
+   "drawLabel": "Swing L",
+   "drawPrice": 3702.55,
+   "drawSide": "sell",
+   "stage": "awaiting_retrace",
+   "awaitingSweepLabel": null,
+   "awaitingSweepPrice": null,
+   "nextSession": "Asia",
+   "phases": [
+    "Market Context",
+    "Liquidity Mapping",
+    "Structure Validation",
+    "Execution Planning"
+   ],
+   "structureShift": {
+    "direction": "SELL",
+    "confirmed": true,
+    "kind": "mss",
+    "sweepTime": 1797355800,
+    "sweepLevel": 3708.63,
+    "raidExtremeTime": 1797355800,
+    "raidExtreme": 3709.2,
+    "confirmLevel": 3702.55
+   },
+   "headlineFrom": "engine",
+   "title": "AI is preparing the plan",
+   "headline": "A zone is drawn on the chart.",
+   "statusTag": "Zone drawn",
+   "focus": "Retracement",
+   "waitingFor": "Waiting for price to retrace into the zone.",
+   "detail": "The plan activates when price touches the zone toward Swing L 3,702.55."
+  }
+ },
+ "captured_at": 1797373187222
+}

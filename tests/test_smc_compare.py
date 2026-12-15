@@ -49,3 +49,11 @@ def test_compare_missing_range_and_ote():
     assert out["range_delta_pct"] is None
     assert out["ote_overlap"] == 0.0
     assert not out["stage_equal"]
+
+
+def test_compare_bias_ranging_is_sideways():
+    r = _xau()
+    ours = copy.deepcopy(r)
+    r["marketStatus"]["htf"] = "ranging"
+    ours["marketStatus"]["htf"] = "sideways"
+    assert compare(r, ours)["bias_equal"]

@@ -28,8 +28,10 @@ CAPTURES = Path(__file__).resolve().parent / "captures"
 PAIRS = {"XAU/USD": "GOLD.pro", "EUR/USD": "EURUSD.pro"}
 TF = {"15m": "15", "1H": "60", "4H": "240"}
 PREFIX = "exunu:last-analysis:"
-TRIGGER_TEXTS = ("Lancer une nouvelle analyse", "Nouvelle analyse", "New analysis",
-                 "Run a new analysis")
+# "Nouvelle analyse" on a live card first clears it and shows the empty state, whose
+# button ("Analyser <pair> maintenant" / "Analyze <pair> now") actually runs the analysis.
+TRIGGER_RE = r"^(Analy[sz]er? .+ (maintenant|now)|Lancer une nouvelle analyse|Nouvelle analyse|New analysis|Run a new analysis)$"
+CLICKS = 3
 TRIGGER_GAP_S = 60
 WAIT_S = 180
 
@@ -155,11 +157,12 @@ def _click_new_analysis(timeout: float = 20) -> None:
             document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
             return 'menu';
           }
-          var T=%s;
-          var b=[...document.querySelectorAll('button')].find(b=>T.includes(b.innerText.trim()));
+          var re=new RegExp(%s,'i'), bs=[...document.querySelectorAll('button')];
+          var b=bs.find(b=>/^Analy/i.test(b.innerText.trim()) && re.test(b.innerText.trim()))
+             || bs.find(b=>re.test(b.innerText.trim()));
           if(!b) return 'nobtn';
           if(b.disabled) return 'disabled';
-          b.click(); return 'ok';})()""" % json.dumps(list(TRIGGER_TEXTS)))
+          b.click(); return 'ok';})()""" % json.dumps(TRIGGER_RE))
         if res == "ok":
             return
         time.sleep(1)
@@ -169,13 +172,14 @@ def _click_new_analysis(timeout: float = 20) -> None:
 def trigger(pair: str) -> dict | None:
     before = (read_analyses().get(pair) or {}).get("result", {}).get("id")
     _select_pair(pair)
-    _click_new_analysis()
-    deadline = time.time() + WAIT_S
-    while time.time() < deadline:
-        time.sleep(3)
-        entry = read_analyses().get(pair)
-        if entry and entry["result"].get("id") != before:
-            return entry
+    for _ in range(CLICKS):
+        _click_new_analysis()
+        deadline = time.time() + WAIT_S / CLICKS
+        while time.time() < deadline:
+            time.sleep(3)
+            entry = read_analyses().get(pair)
+            if entry and entry["result"].get("id") != before:
+                return entry
     return None
 
 

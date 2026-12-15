@@ -1,0 +1,562 @@
+{
+ "exunu": {
+  "id": "14e03ab9-8992-4442-b77d-37d5c3d4b863",
+  "symbol": "EUR/USD",
+  "timeframe": "15m",
+  "direction": "NEUTRAL",
+  "confidence": 0,
+  "entry": 0,
+  "takeProfit1": 0,
+  "takeProfit2": 0,
+  "stopLoss": 0,
+  "riskReward": 0,
+  "htfBias": "sideways",
+  "trend": "sideways",
+  "setupName": "Watching a bullish zone",
+  "headline": "The chart drew the bullish fair-value gap at 1.07400 \u2013 1.07433.",
+  "decimals": 5,
+  "insights": [
+   "The zone watched now: the bullish fair-value gap at 1.07400 \u2013 1.07433, drawn on the chart."
+  ],
+  "confluences": [],
+  "zones": [],
+  "entryZone": null,
+  "levels": [],
+  "markers": [],
+  "ote": null,
+  "recommendation": "wait_for_retracement",
+  "recommendationDetail": "Watching how price reacts if it comes back to it.",
+  "verdictLabel": "WATCHING THE ZONE",
+  "plannedLevels": null,
+  "basedOnClose": true,
+  "createdAt": "2026-12-15T22:17:28.710Z",
+  "liquidityTargets": [
+   {
+    "price": 1.07792,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797358500,
+    "external": false
+   },
+   {
+    "price": 1.0788,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797231600,
+    "external": false
+   },
+   {
+    "price": 1.07943,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797202800,
+    "external": false
+   },
+   {
+    "price": 1.07251,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797336000,
+    "external": false
+   },
+   {
+    "price": 1.08978,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796846400,
+    "external": true
+   },
+   {
+    "price": 1.09257,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796112000,
+    "external": true
+   },
+   {
+    "price": 1.09928,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1795622400,
+    "external": true
+   },
+   {
+    "price": 1.12732,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1D",
+    "primary": false,
+    "state": "untapped",
+    "time": 1793750400,
+    "external": true
+   },
+   {
+    "price": 1.07304,
+    "label": "NY L",
+    "side": "sell",
+    "timeframe": "15m",
+    "primary": true,
+    "state": "untapped",
+    "time": 1797341400,
+    "external": false
+   }
+  ],
+  "dealingRange": {
+   "high": 1.07792,
+   "low": 1.07251,
+   "equilibrium": 1.07522,
+   "from": 1797336000,
+   "highFrom": 1797358500,
+   "lowFrom": 1797336000,
+   "timeframe": "15m"
+  },
+  "pendingZone": {
+   "type": "fvg",
+   "bias": "bull",
+   "top": 1.07433,
+   "bottom": 1.074,
+   "time": 1797344100,
+   "label": "FVG",
+   "timeframe": "15m",
+   "primary": true
+  },
+  "marketStatus": {
+   "htf": "ranging",
+   "direction": "SELL",
+   "drawLabel": "NY L",
+   "drawPrice": 1.07304,
+   "drawSide": "sell",
+   "stage": "awaiting_retrace",
+   "awaitingSweepLabel": "NY H",
+   "awaitingSweepPrice": 1.07792,
+   "waitingFor": "Move confirmed. Waiting for a pullback into the entry zone (target NY L).",
+   "nextSession": "Asia",
+   "title": "AI is planning execution",
+   "headline": "Bearish, drawing toward NY L 1.07304.",
+   "detail": "Structure has shifted down. Waiting for a pullback into the entry zone before selling toward NY L 1.07304.",
+   "focus": "Execution zone",
+   "statusTag": "Awaiting entry",
+   "phases": [
+    "Market Context",
+    "Liquidity Mapping",
+    "Structure Validation",
+    "Execution Planning"
+   ],
+   "structureShift": {
+    "direction": "SELL",
+    "confirmed": true,
+    "kind": "mss",
+    "sweepTime": 1797345000,
+    "sweepLevel": 1.07464,
+    "raidExtremeTime": 1797358500,
+    "raidExtreme": 1.07792,
+    "liquidityTime": 1797354900,
+    "liquidityLevel": 1.07687,
+    "liquidityTakenTime": 1797356700,
+    "structureTime": 1797355800,
+    "structureLevel": 1.07642,
+    "displacementTime": 1797370200,
+    "breakTime": 1797371100,
+    "breakLevel": 1.07642
+   },
+   "headlineFrom": "engine"
+  },
+  "drawnWait": "read"
+ },
+ "exunu_at": 1797373055552,
+ "ours": {
+  "id": "414c8979-2b0f-41bf-a96e-80a27af668e0",
+  "symbol": "EURUSD.pro",
+  "timeframe": "15m",
+  "direction": "NEUTRAL",
+  "confidence": 0,
+  "entry": 0,
+  "takeProfit1": 0,
+  "takeProfit2": 0,
+  "stopLoss": 0,
+  "riskReward": 0,
+  "htfBias": "bearish",
+  "trend": "bearish",
+  "setupName": "Watching the market",
+  "headline": "No plan to share yet.",
+  "decimals": 5,
+  "insights": [
+   "The engine trades only a zone the chart draws: an order block or a fair-value gap, after a strong rejection or an engulfing candle there.",
+   "Nothing to do until then."
+  ],
+  "confluences": [
+   "HTF bias aligned"
+  ],
+  "zones": [
+   {
+    "type": "fvg",
+    "bias": "bull",
+    "top": 1.07608,
+    "bottom": 1.07573,
+    "time": 1797353100,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "fvg",
+    "bias": "bear",
+    "top": 1.07636,
+    "bottom": 1.07628,
+    "time": 1797371100,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "fvg",
+    "bias": "bear",
+    "top": 1.07711,
+    "bottom": 1.07639,
+    "time": 1797370200,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "fvg",
+    "bias": "bull",
+    "top": 1.07553,
+    "bottom": 1.07545,
+    "time": 1797352200,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "fvg",
+    "bias": "bull",
+    "top": 1.07528,
+    "bottom": 1.07519,
+    "time": 1797351300,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "ob",
+    "bias": "bear",
+    "top": 1.07733,
+    "bottom": 1.07711,
+    "time": 1797369300,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "ob",
+    "bias": "bull",
+    "top": 1.07485,
+    "bottom": 1.07446,
+    "time": 1797348600,
+    "timeframe": "15m",
+    "primary": false
+   },
+   {
+    "type": "fvg",
+    "bias": "bear",
+    "top": 1.07816,
+    "bottom": 1.07804,
+    "time": 1797232500,
+    "timeframe": "15m",
+    "primary": false
+   }
+  ],
+  "entryZone": null,
+  "levels": [],
+  "markers": [
+   {
+    "kind": "mss",
+    "time": 1797344100,
+    "price": 1.0737700000000001,
+    "bias": "bull",
+    "fromTime": 1797338700,
+    "label": "MSS"
+   },
+   {
+    "kind": "bos",
+    "time": 1797345000,
+    "price": 1.07465,
+    "bias": "bull",
+    "fromTime": 1797330600,
+    "label": "BOS"
+   },
+   {
+    "kind": "bos",
+    "time": 1797345900,
+    "price": 1.07508,
+    "bias": "bull",
+    "fromTime": 1797264900,
+    "label": "BOS"
+   },
+   {
+    "kind": "bos",
+    "time": 1797353100,
+    "price": 1.0759,
+    "bias": "bull",
+    "fromTime": 1797345900,
+    "label": "BOS"
+   },
+   {
+    "kind": "bos",
+    "time": 1797354000,
+    "price": 1.07653,
+    "bias": "bull",
+    "fromTime": 1797257700,
+    "label": "BOS"
+   },
+   {
+    "kind": "mss",
+    "time": 1797370200,
+    "price": 1.07662,
+    "bias": "bear",
+    "fromTime": 1797361200,
+    "label": "MSS"
+   }
+  ],
+  "ote": {
+   "low": 1.07705,
+   "high": 1.07719
+  },
+  "recommendation": "wait_for_retracement",
+  "recommendationDetail": "When a plan is ready it appears here, with its levels drawn on the chart.",
+  "verdictLabel": "WAIT",
+  "plannedLevels": null,
+  "basedOnClose": true,
+  "createdAt": "2026-12-15T22:18:41.000Z",
+  "liquidityTargets": [
+   {
+    "price": 1.10059,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1D",
+    "primary": false,
+    "state": "untapped",
+    "time": 1795384800,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 1.08979,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1D",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796853600,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 1.08979,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796857200,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 1.08499,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1796972400,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 1.07906,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797220800,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 1.0722,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "4H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797303600,
+    "external": true,
+    "name": "Swing L"
+   },
+   {
+    "price": 1.0722,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "1H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797314400,
+    "external": true,
+    "name": "Swing L"
+   },
+   {
+    "price": 1.07251,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797336000,
+    "external": false,
+    "name": "LO L"
+   },
+   {
+    "price": 1.07251,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "1H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797336000,
+    "external": true,
+    "name": "Swing L"
+   },
+   {
+    "price": 1.07304,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797341400,
+    "external": false,
+    "name": "NY L"
+   },
+   {
+    "price": 1.07432,
+    "label": "SSL",
+    "side": "sell",
+    "timeframe": "15m",
+    "primary": true,
+    "state": "untapped",
+    "time": 1797347700,
+    "external": false,
+    "name": "Swing L"
+   },
+   {
+    "price": 1.07791,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "1H",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797357600,
+    "external": true,
+    "name": "Swing H"
+   },
+   {
+    "price": 1.07791,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797358500,
+    "external": false,
+    "name": "NY H"
+   },
+   {
+    "price": 1.07746,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797363900,
+    "external": false,
+    "name": "Swing H"
+   },
+   {
+    "price": 1.07733,
+    "label": "BSL",
+    "side": "buy",
+    "timeframe": "15m",
+    "primary": false,
+    "state": "untapped",
+    "time": 1797369300,
+    "external": false,
+    "name": "Swing H"
+   }
+  ],
+  "dealingRange": {
+   "high": 1.07733,
+   "low": 1.07662,
+   "equilibrium": 1.07698,
+   "from": 1797361200,
+   "highFrom": 1797369300,
+   "lowFrom": 1797361200,
+   "timeframe": "15m"
+  },
+  "pendingZone": null,
+  "drawnWait": "withheld",
+  "pip": 0.0001,
+  "marketStatus": {
+   "htf": "bearish",
+   "direction": "SELL",
+   "drawLabel": "Swing L",
+   "drawPrice": 1.07432,
+   "drawSide": "sell",
+   "stage": "awaiting_sweep",
+   "awaitingSweepLabel": "Swing H",
+   "awaitingSweepPrice": 1.07733,
+   "nextSession": "Asia",
+   "phases": [
+    "Market Context",
+    "Liquidity Mapping",
+    "Structure Validation",
+    "Execution Planning"
+   ],
+   "structureShift": {
+    "direction": "SELL",
+    "confirmed": false,
+    "kind": null,
+    "sweepTime": null,
+    "sweepLevel": null,
+    "raidExtremeTime": null,
+    "raidExtreme": null,
+    "confirmLevel": null
+   },
+   "headlineFrom": "engine",
+   "title": "AI is watching liquidity",
+   "headline": "Price has not taken liquidity yet.",
+   "statusTag": "Awaiting sweep",
+   "focus": "Liquidity",
+   "waitingFor": "Waiting for price to take liquidity above the range.",
+   "detail": "Needs a sweep of Swing H 1.07733 before the down move can be confirmed."
+  }
+ },
+ "captured_at": 1797373121065
+}
