@@ -7,6 +7,9 @@ import { setState, useModelLabel, useStore, venueOf } from "@/lib/store";
 import { isScraperModel, overrideFor, scraperModelLabel } from "@/lib/symbol-models";
 import { age, cssVar, dt, fx, hhmm, hhmmss, isNum, px, quoteStatus, sg, short, TFL, ud, usd } from "@/lib/format";
 import { IndicatorsMenu, PerfChart, PerfLegend, PriceChart } from "./Charts";
+import { TradeTrack } from "./smc/TradeTrack";
+import { TF_LABEL } from "@/lib/smc";
+import { useSmc } from "@/lib/smc-store";
 import { BrokerBookPanel } from "./BrokerBook";
 import { ask, setPosCap, useNow } from "./TopBar";
 import { CoinLogo, ExpandBtn, ModelLogo, Ph, PhIcon, Sym, setExpanded } from "./ui";
@@ -27,6 +30,7 @@ export function MonitorView({ hidden }: { hidden: boolean }) {
         <section className="pnl a-chart">
           <ChartHeader />
           <PriceChart />
+          <SmcTrack />
         </section>
         <section className="pnl a-kai">
           <Ph code="KRS" right={localScraper ? null : <><button className="mini" onClick={() => ask(false)} data-tip="Analysis only, no order. May include mirror analysis and sampled probes; subject to freshness and model budget.">Analyze now</button><button className="mini" onClick={() => ask(true)} aria-label="Analyze with consistency probes" data-tip="Analysis only, no order. Includes extra repeat/mirror calls within the model budget."><Radar size={13} strokeWidth={1.7} /></button></>}><ModelBadge /> signal</Ph>
@@ -161,12 +165,42 @@ function ChartHeader() {
         {Object.entries(TFL).map(([k, l]) => <button key={k} type="button" className={k === tf ? "on" : ""} aria-pressed={k === tf} onClick={() => selectTf(k)}>{l.toLowerCase()}</button>)}
       </span>
       <IndicatorsMenu />
+      <SmcButton symbol={symbol} tf={tf} />
       <span className="ph-r">
         {tn && <span data-tip="Order venue last price vs mainnet last. Entries and brackets use the venue book.">{venueName} {px(tn)} <span className={div !== null && Math.abs(div) > maxDiv ? "dn" : ""}>{sg(div, 1)} bp</span></span>}
         <ExpandBtn />
       </span>
     </div>
   );
+}
+
+function SmcButton({ symbol, tf }: { symbol: string | null; tf: string }) {
+  const { record, busy, error, run, clear } = useSmc(symbol);
+  const ok = tf in TF_LABEL;
+  const tip = !ok ? "Available on 15m, 1H and 4H" : error ?? "Smart-money analysis of this chart. Analysis only, no order.";
+  return (
+    <span className="smc-head">
+      <button type="button" className={`mini${error ? " err" : ""}`} disabled={!symbol || !ok || busy} data-tip={tip} onClick={() => run(tf)}>
+        {busy ? <><span className="smc-spin" aria-hidden="true" />Analyzing…</> : "New analysis"}
+      </button>
+      {record && record.tf !== tf && <span className="muted smc-hint">Analysis on {TF_LABEL[record.tf] ?? record.tf}</span>}
+      {record && <button type="button" className="mini" aria-label="Clear analysis" data-tip="Clear the analysis" onClick={() => clear()}>×</button>}
+    </span>
+  );
+}
+
+/** Live tracking card of the analysis plan, under the chart. */
+function SmcTrack() {
+  const symbol = useStore((s) => s.symbol);
+  const { record } = useSmc(symbol);
+  const plan = record?.plan;
+  const tick = useStore((s) => (symbol ? s.ticks[symbol] : undefined));
+  if (!record || !plan || plan.state === "cancelled" || plan.state === "withdrawn") return null;
+  const side = plan.direction === "BUY" ? tick?.bid : tick?.ask;
+  const raw = side ?? tick?.last;
+  const n = raw != null ? Number(raw) : NaN;
+  const price = Number.isFinite(n) ? n : null;
+  return <TradeTrack plan={plan} price={price} pip={Number(record.result.pip) || 0} decimals={record.result.decimals ?? 2} />;
 }
 
 /* ---------------------------------------------------------------- model signal */

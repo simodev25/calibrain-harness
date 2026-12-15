@@ -1,0 +1,115 @@
+// SMC analysis record of the selected symbol, shared by the chart, its header and the tracking card.
+import { useEffect, useSyncExternalStore } from "react";
+import { API_BASE } from "./api";
+import { analyzeSmc, clearSmc, type SmcRecord } from "./smc";
+
+export const POLL_MS = 10_000;
+
+/** When to poll next: every 10 s while a record exists or a run is in flight, otherwise never. */
+export function nextPoll(record: SmcRecord | null | undefined, now: number, busy = false): number | null {
+  return record || busy ? now + POLL_MS : null;
+}
+
+const created = (r: SmcRecord) => Date.parse(r.result?.createdAt ?? "") || 0;
+
+/** Keep the displayed record unless `next` is for the same symbol and not an older analysis. */
+export function mergeRecord(prev: SmcRecord | null, next: SmcRecord | null): SmcRecord | null {
+  if (!next) return null;
+  if (!prev) return next;
+  if (next.symbol !== prev.symbol) return prev;
+  if (next.result?.id !== prev.result?.id && created(next) < created(prev)) return prev;
+  return next;
+}
+
+// `fresh`: id of the result produced by the last `run`, revealed with the animation.
+type Snap = { symbol: string | null; record: SmcRecord | null; busy: boolean; error: string | null; fresh: string | null };
+let snap: Snap = { symbol: null, record: null, busy: false, error: null, fresh: null };
+const subs = new Set<() => void>();
+const set = (p: Partial<Snap>) => { snap = { ...snap, ...p }; subs.forEach((f) => f()); };
+const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+
+let timer: ReturnType<typeof setTimeout> | null = null;
+let watchers = 0;
+let gen = 0;
+
+/** null on 404 (no analysis for the symbol). */
+async function load(symbol: string): Promise<SmcRecord | null> {
+  const r = await fetch(`${API_BASE}/api/smc/${encodeURIComponent(symbol)}`, { cache: "no-store" });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(r.statusText);
+  return r.json();
+}
+
+function schedule() {
+  if (timer) clearTimeout(timer);
+  timer = null;
+  const at = watchers > 0 && snap.symbol ? nextPoll(snap.record, Date.now(), snap.busy) : null;
+  if (at != null) timer = setTimeout(poll, at - Date.now());
+}
+
+async function poll() {
+  const symbol = snap.symbol, g = gen;
+  if (!symbol) return;
+  try {
+    const next = await load(symbol);
+    if (g !== gen || symbol !== snap.symbol) return;
+    set({ record: snap.busy && !next ? snap.record : mergeRecord(snap.record, next) });
+  } catch {
+    // transient: keep the displayed record and retry on the next tick
+  }
+  if (g === gen) schedule();
+}
+
+function watch(symbol: string) {
+  watchers++;
+  if (symbol !== snap.symbol) {
+    gen++;
+    set({ symbol, record: null, busy: false, error: null, fresh: null });
+    poll();
+  } else if (!timer) poll();
+  return () => {
+    watchers--;
+    if (watchers === 0 && timer) { clearTimeout(timer); timer = null; }
+  };
+}
+
+async function run(tf: string) {
+  const symbol = snap.symbol, g = gen;
+  if (!symbol || snap.busy) return;
+  set({ busy: true, error: null });
+  schedule();
+  try {
+    const rec = await analyzeSmc(symbol, tf);
+    if (g !== gen) return;
+    set({ busy: false, record: rec, fresh: rec.result?.id ?? null });
+  } catch (e) {
+    if (g !== gen) return;
+    set({ busy: false, error: e instanceof Error ? e.message : String(e) });
+  }
+  schedule();
+}
+
+async function clear() {
+  const symbol = snap.symbol;
+  if (!symbol) return;
+  gen++;
+  set({ record: null, error: null, busy: false });
+  schedule();
+  try { await clearSmc(symbol); } catch (e) { set({ error: e instanceof Error ? e.message : String(e) }); }
+}
+
+const server: Snap = { symbol: null, record: null, busy: false, error: null, fresh: null };
+
+export function useSmc(symbol: string | null) {
+  const s = useSyncExternalStore(subscribe, () => snap, () => server);
+  useEffect(() => (symbol ? watch(symbol) : undefined), [symbol]);
+  const mine = s.symbol === symbol;
+  return {
+    record: mine ? s.record : null,
+    busy: mine && s.busy,
+    error: mine ? s.error : null,
+    fresh: mine ? s.fresh : null,
+    run,
+    clear,
+  };
+}

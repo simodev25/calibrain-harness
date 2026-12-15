@@ -7,6 +7,10 @@ import {
 } from "lightweight-charts";
 import { ChartSpline } from "lucide-react";
 import { setBarSink, useStore, type Bar } from "@/lib/store";
+import { TF_LABEL, type ChartTf, type SmcResult } from "@/lib/smc";
+import { useSmc } from "@/lib/smc-store";
+import { attachSmc, type SmcOverlay, type SmcStage } from "./smc/overlay";
+import { AgentCursor, type CursorStage } from "./smc/AgentCursor";
 import { cssVar, decimalsOf, fx, SERIES_C, sg, short, ud, usd } from "@/lib/format";
 import {
   bollinger, ema, INDICATORS, macd, rsi, setIndicator, sma, useIndicators, vwap, type Candle, type IndicatorId, type Pt,
@@ -48,6 +52,11 @@ export function PriceChart() {
   const mkt = useStore((s) => s.mkt);
   const decisions = useStore((s) => s.decisions);
   const ind = useIndicators();
+  const symbol = useStore((s) => s.symbol);
+  const { record, fresh } = useSmc(symbol);
+  const smc = useRef<SmcOverlay | null>(null);
+  const shown = useRef<string | null>(null);
+  const [cursor, setCursor] = useState<CursorStage | null>(null);
 
   useEffect(() => {
     const ch = createChart(host.current!, baseOpts() as any);
@@ -163,6 +172,38 @@ export function PriceChart() {
     });
   }, [mkt]);
 
+  // SMC analysis overlay, only on the timeframe it was computed for
+  const smcTf = record && mkt?.bars?.length && record.symbol === mkt.symbol && record.tf === mkt.tf ? TF_LABEL[mkt.tf] : undefined;
+  const smcDec = record?.result.decimals ?? pd;
+  const smcKey = smcTf ? `${mkt!.symbol}:${mkt!.tf}:${smcDec}` : "";
+  useEffect(() => {
+    const ch = chart.current, cs = candles.current;
+    if (!ch || !cs || !smcTf) return;
+    const ov = attachSmc(ch, cs, { decimals: smcDec, chartTf: smcTf as ChartTf });
+    smc.current = ov;
+    shown.current = null;
+    return () => {
+      ov.detach();
+      smc.current = null;
+      shown.current = null;
+      setCursor(null);
+    };
+  }, [smcKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const result = smcTf ? record!.result : null;
+  useEffect(() => {
+    const ov = smc.current, ch = chart.current, cs = candles.current;
+    if (!ov || !ch || !cs || !result || result.id === shown.current) return;
+    const animate = result.id === fresh;
+    ov.onStage = animate ? (s: SmcStage) => {
+      const y = cs.priceToCoordinate(stagePrice(result, s, bars.current[bars.current.length - 1]?.close));
+      const w = ch.timeScale().width();
+      setCursor({ x: w * 0.72, y: y ?? 40, doing: s.label, flip: w * 0.72 > w - 180, at: Date.now() });
+    } : undefined;
+    ov.show(result, animate);
+    shown.current = result.id;
+  }, [smcKey, result, fresh]);
+
   // model decisions, pinned to the price they were made at (a decision just after a bar close describes that bar)
   useEffect(() => {
     const m = marks.current;
@@ -192,6 +233,7 @@ export function PriceChart() {
   return (
     <div className="pb chart-wrap">
       <div ref={host} className="chart-host" />
+      <AgentCursor stage={cursor} />
       {ohlc && (
         <div className="ohlc">
           <div>
@@ -207,6 +249,15 @@ export function PriceChart() {
       )}
     </div>
   );
+}
+
+/** Price the agent cursor glides to while a layer is being drawn. */
+function stagePrice(r: SmcResult, s: SmcStage, last: number): number {
+  const z = r.entryZone ?? r.pendingZone ?? r.zones?.[0];
+  const p = s.layer === "levels" ? r.entry || r.plannedLevels?.entry
+    : s.layer === "range" ? r.dealingRange?.equilibrium
+    : s.layer === "zones" && z ? (z.top + z.bottom) / 2 : undefined;
+  return p && Number.isFinite(p) ? p : last;
 }
 
 /** "Indicators" button in the chart header: a menu of switches. The choice is remembered in this browser. */
