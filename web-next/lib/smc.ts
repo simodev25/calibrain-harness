@@ -146,4 +146,4 @@ export function ratchet(direction: string, prev: number, price: number): number 
 
 export const analyzeSmc = (symbol: string, tf: string) => post<SmcRecord>("/api/smc/analyze", { symbol, tf });
 export const fetchSmc = (symbol: string) => api<SmcRecord>(`/api/smc/${encodeURIComponent(symbol)}`);
-export const clearSmc = (symbol: string) => api(`/api/smc/${encodeURIComponent(symbol)}`, { method: "DELETE" });
+export const clearSmc = (symbol: string) => api(`/api/smc/${encodeURIComponent(symbol)}`, { method: "DELETE", headers: { "Content-Type": "application/json" } });

@@ -5,9 +5,14 @@ from typing import Callable
 from aiohttp import web
 
 from ctb.smc.engine import InsufficientBars
-from ctb.smc.service import SmcService, Unsupported, UnknownSymbol
+from ctb.smc.service import LABEL_TO_TF, SmcService, Unsupported, UnknownSymbol
 
 NOT_READY = {"error": "SMC service not ready"}
+
+
+def public(record: dict) -> dict:
+    """Record as the front consumes it: `{symbol, tf, result, narration, plan, updatedAt}` plus the flat engine fields."""
+    return {**record, "tf": LABEL_TO_TF.get(record.get("timeframe"), ""), "result": dict(record)}
 
 
 def register_smc_routes(app: web.Application, service: Callable[[], SmcService | None]) -> None:
@@ -24,7 +29,7 @@ def register_smc_routes(app: web.Application, service: Callable[[], SmcService |
         if not isinstance(symbol, str) or not symbol or not isinstance(tf, str) or not tf:
             return web.json_response({"error": "symbol and tf are required"}, status=400)
         try:
-            return web.json_response(await svc.analyze(symbol, tf))
+            return web.json_response(public(await svc.analyze(symbol, tf)))
         except UnknownSymbol:
             return web.json_response({"error": "Unknown symbol"}, status=404)
         except Unsupported:
@@ -40,7 +45,7 @@ def register_smc_routes(app: web.Application, service: Callable[[], SmcService |
         record = svc.get(request.match_info["symbol"])
         if record is None:
             return web.json_response({"error": "No analysis"}, status=404)
-        return web.json_response(record)
+        return web.json_response(public(record))
 
     async def delete(request: web.Request) -> web.Response:
         svc = service()
