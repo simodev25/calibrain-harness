@@ -176,3 +176,43 @@ def test_zone_from_shift_leg_is_eligible():
     assert out.stage == "awaiting_retrace" and out.zone is ob
     older = {**ob, "time": T0 + 18 * STEP}
     assert stage(replace(ctx, zones=[older])).stage == "awaiting_zone"
+
+
+def test_old_sweep_is_ignored():
+    ctx = sell_scenario("awaiting_shift")
+    assert stage(ctx).stage == "awaiting_shift"
+    pad = [Candle(T0 + (100 + i) * STEP, 100.0, 100.2, 99.8, 100.0) for i in range(20)]
+    old = replace(ctx, chart=ctx.chart + pad)
+    out = stage(old)
+    assert out.stage == "awaiting_sweep" and out.shift["confirmed"] is False
+
+
+def test_sweep_of_level_already_closed_through_is_filtered():
+    ctx = sell_scenario("awaiting_shift")
+    assert stage(ctx).stage == "awaiting_shift"
+    chart = list(ctx.chart)
+    # swing high 105.2 (idx 5) is closed through at idx 17, before the sweep candle
+    chart[17] = Candle(chart[17].time, 103.0, 105.5, 102.9, 105.4)
+    out = stage(replace(ctx, chart=chart))
+    assert out.stage == "awaiting_sweep"
+
+
+def test_dealing_range_decimals_five():
+    sw = [Swing("high", 1.0879, 10, 3), Swing("low", 1.07537, 20, 9)]
+    rng = dealing_range(sw, "15m", 5)
+    assert rng["equilibrium"] == 1.08163
+    assert ote(rng, "SELL", 5) == {"low": 1.08311, "high": 1.08527}
+
+
+def test_tp1_skips_tapped_and_draw():
+    ctx = sell_scenario("ready")
+    base = {**ctx.liquidity[0], "side": "sell", "label": "SSL", "external": False,
+            "state": "untapped"}
+    draw = {**base, "price": 69.8}
+    tapped = {**base, "price": 90.0, "state": "tapped"}
+    good = {**base, "price": 60.0}
+    buy = [x for x in ctx.liquidity if x["side"] == "buy"]
+    out = stage(replace(ctx, liquidity=buy + [tapped, good, draw]))
+    assert out.plan["tp1"] == 60.0 and out.plan["tp2"] == 69.8
+    only_draw = stage(replace(ctx, liquidity=buy + [draw]))
+    assert only_draw.plan["tp1"] is None

@@ -6,6 +6,7 @@ from ctb.smc.liquidity import Swing, swings
 from ctb.smc.zones import _atr
 
 MIN_RR = 2.0
+SWEEP_LOOKBACK = 20
 
 
 @dataclass
@@ -35,7 +36,7 @@ class StageOutput:
     confluences: list[str] = field(default_factory=list)
 
 
-def dealing_range(sw: list[Swing], tf_label: str) -> dict | None:
+def dealing_range(sw: list[Swing], tf_label: str, decimals: int = 2) -> dict | None:
     highs = [s for s in sw if s.kind == "high"]
     lows = [s for s in sw if s.kind == "low"]
     if not highs or not lows:
@@ -45,7 +46,7 @@ def dealing_range(sw: list[Swing], tf_label: str) -> dict | None:
     return {
         "high": hi.price,
         "low": lo.price,
-        "equilibrium": round((hi.price + lo.price) / 2, 2),
+        "equilibrium": round((hi.price + lo.price) / 2, decimals),
         "from": min(hi.time, lo.time),
         "highFrom": hi.time,
         "lowFrom": lo.time,
@@ -123,7 +124,8 @@ def _plan(ctx: StageInput, sell: bool, zone: dict, draw: dict | None,
     side = "sell" if sell else "buy"
     internal = [
         i for i in ctx.liquidity
-        if i["side"] == side and not i["external"]
+        if i["side"] == side and not i["external"] and i["state"] == "untapped"
+        and i is not draw and i["price"] != draw["price"]
         and ((i["price"] < entry) if sell else (i["price"] > entry))
     ]
     tp1 = _nearest(internal, entry)
@@ -162,8 +164,10 @@ def stage(ctx: StageInput) -> StageOutput:
                       confluences=["HTF bias aligned"])
 
     sw = swings(ctx.chart, ctx.swing_k)
+    recent = {c.time for c in ctx.chart[-SWEEP_LOOKBACK:]}
     valid = [s for s in ctx.sweeps
-             if s["side"] == opp_side and _valid_sweep(s, sw, ctx.chart, sell)]
+             if s["side"] == opp_side and s["time"] in recent
+             and _valid_sweep(s, sw, ctx.chart, sell)]
     if not valid:
         opp = [i for i in ctx.liquidity
                if i["side"] == opp_side and i["state"] == "untapped"
