@@ -50,3 +50,9 @@ def test_ob_is_last_opposite_candle_before_break():
 def test_mitigated_ob_dropped():
     c = _ob_candles() + [C(5, 10.9, 11, 9.0, 9.1)]
     assert [x for x in zones(c, BRK, "1H") if x["type"] == "ob"] == []
+
+
+def test_ob_deduplicated_when_breaks_share_pivot():
+    brk = BRK + [{"kind": "bos", "time": 4, "price": 10.2, "bias": "bull", "fromTime": 1, "label": "BOS"}]
+    z = [x for x in zones(_ob_candles(), brk, "1H") if x["type"] == "ob"]
+    assert len(z) == 1

@@ -69,7 +69,13 @@ def zones(c: list[Candle], brk: list[dict], tf_label: str, price: float | None =
         return []
     ref = c[-1].close if price is None else price
     cands = _fvgs(c, tf_label, _atr(c)) + _obs(c, brk, tf_label)
-    live = [z for z, i in cands if _alive(z, i, c)]
+    seen: set[tuple] = set()
+    live = []
+    for z, i in cands:
+        key = (z["type"], z["bias"], z["time"], z["top"], z["bottom"])
+        if key not in seen and _alive(z, i, c):
+            seen.add(key)
+            live.append(z)
 
     def dist(z: dict) -> float:
         return 0.0 if z["bottom"] <= ref <= z["top"] else min(abs(ref - z["top"]), abs(ref - z["bottom"]))
