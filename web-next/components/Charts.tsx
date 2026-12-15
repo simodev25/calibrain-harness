@@ -56,6 +56,7 @@ export function PriceChart() {
   const { record, fresh } = useSmc(symbol);
   const smc = useRef<SmcOverlay | null>(null);
   const shown = useRef<string | null>(null);
+  const animated = useRef(new Set<string>());
   const [cursor, setCursor] = useState<CursorStage | null>(null);
 
   useEffect(() => {
@@ -71,6 +72,8 @@ export function PriceChart() {
     candles.current = cs;
     return () => {
       setBarSink(null);
+      smc.current?.detach();
+      smc.current = null;
       ch.remove();
       chart.current = candles.current = marks.current = null;
       lines.current = [];
@@ -183,6 +186,7 @@ export function PriceChart() {
     smc.current = ov;
     shown.current = null;
     return () => {
+      if (smc.current !== ov) return;
       ov.detach();
       smc.current = null;
       shown.current = null;
@@ -194,7 +198,8 @@ export function PriceChart() {
   useEffect(() => {
     const ov = smc.current, ch = chart.current, cs = candles.current;
     if (!ov || !ch || !cs || !result || result.id === shown.current) return;
-    const animate = result.id === fresh;
+    const animate = result.id === fresh && !animated.current.has(result.id);
+    if (animate) animated.current.add(result.id);
     ov.onStage = animate ? (s: SmcStage) => {
       const y = cs.priceToCoordinate(stagePrice(result, s, bars.current[bars.current.length - 1]?.close));
       const w = ch.timeScale().width();

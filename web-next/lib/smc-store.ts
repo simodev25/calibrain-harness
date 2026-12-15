@@ -31,6 +31,12 @@ const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f
 let timer: ReturnType<typeof setTimeout> | null = null;
 let watchers = 0;
 let gen = 0;
+let inflight: string | null = null;
+
+/** Whether a poll response fetched under `g` for `symbol` may still be applied. */
+export function accepts(g: number, symbol: string, current: { gen: number; symbol: string | null }): boolean {
+  return g === current.gen && symbol === current.symbol;
+}
 
 /** null on 404 (no analysis for the symbol). */
 async function load(symbol: string): Promise<SmcRecord | null> {
@@ -49,13 +55,15 @@ function schedule() {
 
 async function poll() {
   const symbol = snap.symbol, g = gen;
-  if (!symbol) return;
+  if (!symbol || inflight === symbol) return;
+  inflight = symbol;
   try {
     const next = await load(symbol);
-    if (g !== gen || symbol !== snap.symbol) return;
-    set({ record: snap.busy && !next ? snap.record : mergeRecord(snap.record, next) });
+    if (accepts(g, symbol, { gen, symbol: snap.symbol })) set({ record: snap.busy && !next ? snap.record : mergeRecord(snap.record, next) });
   } catch {
     // transient: keep the displayed record and retry on the next tick
+  } finally {
+    if (inflight === symbol) inflight = null;
   }
   if (g === gen) schedule();
 }
@@ -74,8 +82,9 @@ function watch(symbol: string) {
 }
 
 async function run(tf: string) {
-  const symbol = snap.symbol, g = gen;
+  const symbol = snap.symbol;
   if (!symbol || snap.busy) return;
+  const g = ++gen; // a poll already in flight must not overwrite the new run
   set({ busy: true, error: null });
   schedule();
   try {

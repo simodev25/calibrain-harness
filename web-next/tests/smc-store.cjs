@@ -47,3 +47,10 @@ test("mergeRecord ignores a record of another symbol and clears on null", () => 
   assert.equal(mergeRecord(a, { ...rec("c", "2026-12-15T11:00:00Z"), symbol: "EURUSD" }), a);
   assert.equal(mergeRecord(a, null), null);
 });
+
+test("accepts drops a poll response fetched before a run, a clear or a symbol switch", () => {
+  const { accepts } = require("../lib/smc-store.ts");
+  assert.equal(accepts(3, "XAUUSD", { gen: 3, symbol: "XAUUSD" }), true);
+  assert.equal(accepts(3, "XAUUSD", { gen: 4, symbol: "XAUUSD" }), false); // run or clear bumped the generation
+  assert.equal(accepts(3, "XAUUSD", { gen: 3, symbol: "EURUSD" }), false);
+});
