@@ -297,3 +297,77 @@ def test_closed_service_does_nothing(tmp_path):
         await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
         assert saves == [] and not svc._tasks
     run(go())
+
+
+def _live(rec, state="running"):
+    rec["plan"] = {"state": state, "direction": "BUY", "entry": 1.5, "stopLoss": 1.0,
+                   "takeProfit1": 3.0, "takeProfit2": 4.0, "pips": 0.0}
+
+
+def test_carried_live_plan_keeps_header_texts(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path)
+        rec = await svc.analyze("XAUUSD", "15")
+        rec["levels"] = [{"kind": "entry", "price": 1.5, "label": "Entry"}]
+        rec["headline"], rec["verdictLabel"] = "BUY live", "BUY"
+        rec["marketStatus"].update(stage="active", direction="BUY")
+        _live(rec)
+        real = svc._run
+
+        def neutral(*a):
+            r = real(*a)
+            r["headline"], r["verdictLabel"] = "WAIT", "WAIT"
+            r["marketStatus"].update(stage="waiting", direction=None)
+            return r
+        svc._run = neutral
+        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        after = svc.get("XAUUSD")
+        assert after["headline"] == "BUY live" and after["verdictLabel"] == "BUY"
+        assert after["marketStatus"]["stage"] == "active"
+        assert after["levels"] == rec["levels"] and after["plan"]["state"] == "running"
+        await svc.close()
+    run(go())
+
+
+def test_pending_kept_when_new_direction_none_withdrawn_when_opposite(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path)
+        rec = await svc.analyze("XAUUSD", "15")
+        rec["marketStatus"]["direction"] = "BUY"
+        _live(rec, "pending")
+        real = svc._run
+
+        def with_dir(d):
+            def f(*a):
+                r = real(*a)
+                r["marketStatus"]["direction"] = d
+                return r
+            return f
+        svc._run = with_dir(None)
+        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        assert svc.get("XAUUSD")["plan"]["state"] == "pending"
+        svc._run = with_dir("SELL")
+        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        assert svc.get("XAUUSD")["plan"]["state"] == "withdrawn"
+        await svc.close()
+    run(go())
+
+
+def test_bar_close_engine_error_is_logged_not_raised(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path)
+        await svc.analyze("XAUUSD", "15")
+
+        def boom(*a):
+            raise RuntimeError("x")
+        svc._run = boom
+        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        await svc.close()
+    run(go())
+
+
+def test_merge_zones_at_most_one_primary():
+    from ctb.smc.merge import _merge_zones
+    z = lambda t, p: {"type": "ob", "bias": "bull", "top": t, "bottom": t - 1, "primary": p}
+    out = _merge_zones([z(10, True)], [z(50, True)], 20.0)
+    assert len(out) == 2 and sum(1 for x in out if x["primary"]) == 1

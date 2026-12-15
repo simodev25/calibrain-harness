@@ -41,7 +41,7 @@ def _merge_zones(prev: list[dict], nxt: list[dict], price: float) -> list[dict]:
         if gone or dup or kept >= KEEP:
             continue
         kept += 1
-        out.append(z)
+        out.append({**z, "primary": False})
     return out
 
 

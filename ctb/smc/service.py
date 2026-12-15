@@ -83,9 +83,19 @@ class SmcService:
     def _carry(self, prev: dict | None, new: dict) -> dict:
         plan = (prev or {}).get("plan")
         if plan and plan["state"] in LIVE:
-            if plan["state"] == "pending" and new["marketStatus"]["direction"] != prev["marketStatus"]["direction"]:
+            new_dir = new["marketStatus"]["direction"]
+            if plan["state"] == "pending" and {new_dir, prev["marketStatus"]["direction"]} == {"BUY", "SELL"}:
                 plan = {**plan, "state": "withdrawn"}
             else:
+                new["_carried"] = True
+                for key in ("setupName", "headline", "insights", "verdictLabel", "recommendation",
+                            "recommendationDetail", "headlineFrom", "narration"):
+                    if key in prev:
+                        new[key] = prev[key]
+                for key in ("stage", "direction", "title", "headline", "detail", "waitingFor",
+                            "focus", "statusTag"):
+                    if key in prev["marketStatus"]:
+                        new["marketStatus"][key] = prev["marketStatus"][key]
                 for key in ("levels", "entryZone", "direction", "confidence", "entry", "stopLoss",
                             "takeProfit1", "takeProfit2", "riskReward", "plannedLevels", "pendingZone"):
                     new[key] = prev[key]
@@ -97,11 +107,13 @@ class SmcService:
     def _commit(self, record: dict) -> dict:
         if self._closed:
             return record
-        record["narration"] = "pending" if self.narrator else "fallback"
+        carried = record.pop("_carried", False)
+        if not carried:
+            record["narration"] = "pending" if self.narrator else "fallback"
         record["updatedAt"] = int(self.clock() * 1000)
         self._active[record["symbol"]] = record
         self._save(record)
-        if self.narrator:
+        if self.narrator and not carried:
             task = asyncio.create_task(self._narrate(record["symbol"], record["id"], copy.deepcopy(record)))
             self._tasks.add(task)
             task.add_done_callback(self._tasks.discard)
@@ -135,6 +147,9 @@ class SmcService:
         try:
             new = self._run(symbol, tf)
         except (InsufficientBars, UnknownSymbol, Unsupported):
+            return
+        except Exception:
+            log.exception("SMC bar-close analysis failed")
             return
         price = float((self.store[symbol].ticker or {}).get("lastPrice") or 0)
         new = self._carry(prev, merge_previous(prev, new, price))
