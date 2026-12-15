@@ -8,7 +8,7 @@ import { isScraperModel, overrideFor, scraperModelLabel } from "@/lib/symbol-mod
 import { age, cssVar, dt, fx, hhmm, hhmmss, isNum, px, quoteStatus, sg, short, TFL, ud, usd } from "@/lib/format";
 import { IndicatorsMenu, PerfChart, PerfLegend, PriceChart } from "./Charts";
 import { TradeTrack } from "./smc/TradeTrack";
-import { TF_LABEL } from "@/lib/smc";
+import { TF_LABEL, summaryOf, trackQuote } from "@/lib/smc";
 import { useSmc } from "@/lib/smc-store";
 import { BrokerBookPanel } from "./BrokerBook";
 import { ask, setPosCap, useNow } from "./TopBar";
@@ -30,6 +30,7 @@ export function MonitorView({ hidden }: { hidden: boolean }) {
         <section className="pnl a-chart">
           <ChartHeader />
           <PriceChart />
+          <SmcSummaryCard />
           <SmcTrack />
         </section>
         <section className="pnl a-kai">
@@ -189,17 +190,33 @@ function SmcButton({ symbol, tf }: { symbol: string | null; tf: string }) {
   );
 }
 
+/** Readable analysis texts under the chart, collapsed by default; only for the analysed timeframe. */
+function SmcSummaryCard() {
+  const symbol = useStore((s) => s.symbol);
+  const tf = useStore((s) => s.tf);
+  const { record } = useSmc(symbol);
+  if (!record || record.tf !== tf || !record.result) return null;
+  const s = summaryOf(record.result);
+  return (
+    <details className="smc-summary">
+      <summary><b>{s.bias}</b>{s.title && <> · {s.title}</>}{record.narration === "pending" && <span className="muted"> · writing…</span>}</summary>
+      {s.headline && <p>{s.headline}</p>}
+      {s.detail && <p>{s.detail}</p>}
+      {s.waitingFor && <p className="muted">{s.waitingFor}</p>}
+      {s.insights.length > 0 && <ul>{s.insights.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+    </details>
+  );
+}
+
 /** Live tracking card of the analysis plan, under the chart. */
 function SmcTrack() {
   const symbol = useStore((s) => s.symbol);
+  const tf = useStore((s) => s.tf);
   const { record } = useSmc(symbol);
   const plan = record?.plan;
   const tick = useStore((s) => (symbol ? s.ticks[symbol] : undefined));
-  if (!record || !plan || plan.state === "cancelled" || plan.state === "withdrawn") return null;
-  const side = plan.direction === "BUY" ? tick?.bid : tick?.ask;
-  const raw = side ?? tick?.last;
-  const n = raw != null ? Number(raw) : NaN;
-  const price = Number.isFinite(n) ? n : null;
+  if (!record || record.tf !== tf || !plan || plan.state === "cancelled" || plan.state === "withdrawn") return null;
+  const price = trackQuote(plan.direction, plan.state, tick);
   return <TradeTrack plan={plan} price={price} pip={Number(record.result.pip) || 0} decimals={record.result.decimals ?? 2} />;
 }
 

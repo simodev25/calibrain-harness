@@ -150,3 +150,31 @@ export function ratchet(direction: string, prev: number, price: number): number 
 export const analyzeSmc = (symbol: string, tf: string) => post<SmcRecord>("/api/smc/analyze", { symbol, tf });
 export const fetchSmc = (symbol: string) => api<SmcRecord>(`/api/smc/${encodeURIComponent(symbol)}`);
 export const clearSmc = (symbol: string) => api(`/api/smc/${encodeURIComponent(symbol)}`, { method: "DELETE", headers: { "Content-Type": "application/json" } });
+
+export type SmcSummary = { bias: string; title: string; headline: string; detail: string; waitingFor: string; insights: string[] };
+
+/** Readable texts of a result; one bias label: the trade direction once ready, else the setup bias. */
+export function summaryOf(e: SmcResult): SmcSummary {
+  const ready = e.direction === "BUY" || e.direction === "SELL";
+  const d = ready ? e.direction : e.setupBias;
+  const word = d === "BUY" ? "Buy" : d === "SELL" ? "Sell" : null;
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  return {
+    bias: word ? (ready ? word : `${word} bias`) : "No bias",
+    title: str(e.setupName), headline: str(e.headline), detail: str(e.recommendationDetail),
+    waitingFor: str(e.marketStatus?.waitingFor),
+    insights: Array.isArray(e.insights) ? e.insights.filter((x: unknown): x is string => typeof x === "string" && x.trim() !== "") : [],
+  };
+}
+
+type Quote = { bid?: number | string | null; ask?: number | string | null; last?: number | string | null };
+
+/** Quote to track a plan with: entry side (ask BUY / bid SELL) while pending, exit side after activation. */
+export function trackQuote(direction: string, state: string, tick: Quote | undefined): number | null {
+  const entrySide = state === "pending";
+  const buy = direction === "BUY";
+  const side = buy === entrySide ? tick?.ask : tick?.bid;
+  const raw = side ?? tick?.last;
+  const n = raw != null ? Number(raw) : NaN;
+  return Number.isFinite(n) ? n : null;
+}

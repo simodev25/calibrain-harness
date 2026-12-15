@@ -71,3 +71,18 @@ test("toLayers neutral result uses setupBias for the range bias", () => {
   assert.equal(toLayers({ ...xau, direction: "NEUTRAL", setupBias: "BUY" }, "15m").range.bias, "bull");
   assert.equal(toLayers({ ...xau, direction: "BUY", setupBias: "SELL" }, "15m").range.bias, "bull");
 });
+
+test("summaryOf shows one bias label and the readable texts", () => {
+  const { summaryOf, trackQuote } = require("../lib/smc.ts");
+  const s = summaryOf({ ...xau, direction: "NEUTRAL", setupBias: "SELL", setupName: "Bearish FVG Retracement",
+    headline: "H", recommendationDetail: "Wait", insights: ["a"], marketStatus: { waitingFor: "W" } });
+  assert.deepEqual([s.bias, s.title, s.headline, s.detail, s.waitingFor, s.insights], ["Sell bias", "Bearish FVG Retracement", "H", "Wait", "W", ["a"]]);
+  assert.equal(summaryOf({ ...xau, direction: "BUY", setupBias: "SELL" }).bias, "Buy");
+  assert.equal(summaryOf({ ...xau, direction: "NEUTRAL", setupBias: null }).bias, "No bias");
+  assert.equal(trackQuote("BUY", "pending", { bid: 1, ask: 2 }), 2);
+  assert.equal(trackQuote("SELL", "pending", { bid: 1, ask: 2 }), 1);
+  assert.equal(trackQuote("BUY", "running", { bid: 1, ask: 2 }), 1);
+  assert.equal(trackQuote("SELL", "tp1", { bid: 1, ask: 2 }), 2);
+  assert.equal(trackQuote("SELL", "running", { last: 3 }), 3);
+  assert.equal(trackQuote("SELL", "running", undefined), null);
+});
