@@ -110,13 +110,19 @@ def make_app(engine: Engine) -> web.Application:
     from .backtest.runtime import open_backtests, runtime_manifest
     from .cross_asset.runtime import Runtime as CrossAssetRuntime, register_routes as register_xasset_routes
 
+    from .smc.routes import register_smc_routes
+
     backtests = None
+    smc = None
+    smc_http = None
     xasset = None
     xasset_startup_failed = False
     register_xasset_routes(app, lambda: xasset, lambda: xasset_startup_failed)
     register_backtest_routes(app, lambda: backtests, catalogue=lambda: s.symbols if s.venue == "mt5" else [],
                              replay_models=ReplayModels(s.db_path.resolve().parent / "replay-models"),
                              manifest=lambda request, control, **opts: runtime_manifest(s, request, control, **opts))
+
+    register_smc_routes(app, lambda: smc)
 
     def mt5_status() -> dict:
         mcp, ex = engine.mcp, engine.executor
@@ -975,7 +981,7 @@ def make_app(engine: Engine) -> web.Application:
 
     async def on_startup(_: web.Application) -> None:
         global _loop
-        nonlocal backtests, xasset, xasset_startup_failed
+        nonlocal backtests, smc, smc_http, xasset, xasset_startup_failed
         _loop = asyncio.get_running_loop()
         await engine.start()
         if s.venue == "mt5":
@@ -983,6 +989,20 @@ def make_app(engine: Engine) -> web.Application:
             import sqlite3
             from .http_tls import tls_context
             backtest_http = aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=tls_context()))
+            try:
+                import os
+                from .smc.journal import SmcJournal
+                from .smc.narrate import SmcNarrator
+                from .smc.service import SmcService
+                smc_http = aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=tls_context()))
+                smc = SmcService(engine.store, SmcJournal(s.db_path.resolve().parent / "smc.db"),
+                                 SmcNarrator(smc_http, lambda: os.environ.get("OPENROUTER_API_KEY", "").strip()))
+                feed = getattr(engine, "feed", None)
+                if feed is not None and hasattr(feed, "on_bar_close"):
+                    feed.on_bar_close.append(smc.on_bar_close)
+                smc.start_ticker()
+            except (OSError, ValueError, sqlite3.Error):
+                logging.getLogger(__name__).exception("SMC service disabled")
             try:
                 backtests = open_backtests(s, backtest_http, live_busy=lambda: bool(engine.inflight))
             except (OSError, ValueError, RuntimeError, sqlite3.Error):
@@ -1005,6 +1025,13 @@ def make_app(engine: Engine) -> web.Application:
                 await xasset.close()
         finally:
             try:
+                try:
+                    if smc is not None:
+                        await smc.close()
+                    if smc_http is not None:
+                        await smc_http.close()
+                except Exception:
+                    logging.getLogger(__name__).exception("SMC shutdown failed")
                 try:
                     if backtests:
                         try:

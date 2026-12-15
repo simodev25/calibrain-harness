@@ -41,7 +41,7 @@ def step(plan: dict, bid: float, ask: float, quote_ms: int, now_ms: int,
         return exit_px >= tp if buy else exit_px <= tp
 
     def pips(price):
-        return round(sign * (price - entry) / pip, 1)
+        return round(sign * (price - entry) / pip, 1) + 0.0
 
     new = dict(plan)
     state = plan["state"]

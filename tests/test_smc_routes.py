@@ -1,0 +1,264 @@
+import asyncio
+import math
+
+from aiohttp import web
+from aiohttp.test_utils import TestClient, TestServer
+
+from ctb.market.store import Bar, SymbolState
+from ctb.smc.journal import SmcJournal
+from ctb.smc.narrate import NarrationUnavailable
+from ctb.smc.routes import register_smc_routes
+from ctb.smc.service import SmcService
+from ctb.smc.tracker import step
+
+T0 = 1_800_000_000
+
+
+def _bars(n, step_s, seed=100.0):
+    out = []
+    for i in range(n):
+        base = seed + 8 * math.sin(i / 7) + 3 * math.sin(i / 2.3) + i * 0.01
+        o, c = base, base + math.sin(i * 1.7)
+        out.append(Bar((T0 + i * step_s) * 1000, o, max(o, c) + 0.4, min(o, c) - 0.4, c, 1.0, None))
+    return out
+
+
+class Store:
+    """Raises on any attribute other than the market-state API."""
+
+    def __init__(self, n15=260, n240=700):
+        st = SymbolState("XAUUSD")
+        st.bars["15"], st.bars["240"] = _bars(n15, 900), _bars(n240, 14400)
+        px = st.bars["15"][-1].c
+        st.ticker = {"lastPrice": px, "bid1Price": px, "ask1Price": px + 0.02}
+        st.instrument = {"digits": 2, "point": 0.01}
+        st.last_update = T0 + 260 * 900
+        self.state = {"XAUUSD": st}
+
+    def __getitem__(self, symbol):
+        return self.state[symbol]
+
+    def __getattr__(self, name):
+        raise AssertionError(f"unexpected store attribute {name}")
+
+
+class Narrator:
+    def __init__(self, gate=None, fail=False):
+        self.gate, self.fail, self.calls = gate, fail, 0
+
+    async def narrate(self, result):
+        self.calls += 1
+        if self.gate:
+            await self.gate.wait()
+        if self.fail:
+            raise NarrationUnavailable("x")
+        return {"setupName": "S", "headline": f"H-{result['id']}", "insights": ["i"],
+                "recommendationDetail": "d",
+                "marketStatus": {"title": "t", "headline": "h", "detail": "d", "waitingFor": "w"}}
+
+
+def make(tmp_path, narrator=None, store=None, now=T0 + 260 * 900):
+    svc = SmcService(store or Store(), SmcJournal(tmp_path / "smc.db"), narrator, clock=lambda: now)
+    app = web.Application()
+    register_smc_routes(app, lambda: svc)
+    return svc, app
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+async def settle(svc):
+    await asyncio.gather(*list(svc._tasks), return_exceptions=True)
+
+
+def test_analyze_returns_record_then_narration_applies(tmp_path):
+    async def go():
+        svc, app = make(tmp_path, Narrator())
+        async with TestClient(TestServer(app)) as c:
+            r = await c.post("/api/smc/analyze", json={"symbol": "XAUUSD", "tf": "15"})
+            assert r.status == 200
+            rec = await r.json()
+            assert rec["narration"] == "pending" and rec["symbol"] == "XAUUSD"
+            await settle(svc)
+            got = await (await c.get("/api/smc/XAUUSD")).json()
+            assert got["narration"] == "done" and got["headlineFrom"] == "model"
+            assert got["headline"] == f"H-{rec['id']}"
+        await svc.close()
+    run(go())
+
+
+def test_narration_failure_marks_fallback(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path, Narrator(fail=True))
+        await svc.analyze("XAUUSD", "15")
+        await settle(svc)
+        assert svc.get("XAUUSD")["narration"] == "fallback"
+        await svc.close()
+    run(go())
+
+
+def test_unsupported_tf_409(tmp_path):
+    async def go():
+        _, app = make(tmp_path)
+        async with TestClient(TestServer(app)) as c:
+            r = await c.post("/api/smc/analyze", json={"symbol": "XAUUSD", "tf": "5"})
+            assert r.status == 409
+            assert (await r.json())["error"] == "Available on 15m, 1H and 4H"
+    run(go())
+
+
+def test_insufficient_bars_409_message(tmp_path):
+    async def go():
+        _, app = make(tmp_path, store=Store(n15=10))
+        async with TestClient(TestServer(app)) as c:
+            r = await c.post("/api/smc/analyze", json={"symbol": "XAUUSD", "tf": "15"})
+            assert r.status == 409
+            assert (await r.json())["error"] == "Not enough bars yet (need 200 on chart, 100 on HTF)"
+            assert (await c.get("/api/smc/XAUUSD")).status == 404
+    run(go())
+
+
+def test_unknown_symbol_404_bad_body_400_no_service_503(tmp_path):
+    async def go():
+        _, app = make(tmp_path)
+        async with TestClient(TestServer(app)) as c:
+            assert (await c.post("/api/smc/analyze", json={"symbol": "NOPE", "tf": "15"})).status == 404
+            assert (await c.post("/api/smc/analyze", data="{bad")).status == 400
+            assert (await c.post("/api/smc/analyze", json={"symbol": "XAUUSD"})).status == 400
+            assert (await c.get("/api/smc/NOPE")).status == 404
+        bare = web.Application()
+        register_smc_routes(bare, lambda: None)
+        async with TestClient(TestServer(bare)) as c:
+            assert (await c.post("/api/smc/analyze", json={"symbol": "X", "tf": "15"})).status == 503
+            assert (await c.get("/api/smc/X")).status == 503
+    run(go())
+
+
+def test_stale_narration_ignored_after_rerun(tmp_path):
+    async def go():
+        gate = asyncio.Event()
+        svc, _ = make(tmp_path, Narrator(gate))
+        first = await svc.analyze("XAUUSD", "15")
+        second = await svc.analyze("XAUUSD", "15")
+        assert first["id"] != second["id"]
+        gate.set()
+        await settle(svc)
+        rec = svc.get("XAUUSD")
+        assert rec["id"] == second["id"] and rec["headline"] == f"H-{second['id']}"
+        await svc.close()
+    run(go())
+
+
+def test_stale_narration_ignored_after_clear(tmp_path):
+    async def go():
+        gate = asyncio.Event()
+        svc, _ = make(tmp_path, Narrator(gate))
+        await svc.analyze("XAUUSD", "15")
+        svc.clear("XAUUSD")
+        gate.set()
+        await settle(svc)
+        assert svc.get("XAUUSD") is None
+        await svc.close()
+    run(go())
+
+
+def test_bar_close_keeps_running_plan_levels(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path)
+        rec = await svc.analyze("XAUUSD", "15")
+        levels = [{"kind": "entry", "price": 1.5, "label": "Entry"}]
+        rec["levels"] = levels
+        rec["entryZone"] = {"top": 2, "bottom": 1}
+        rec["plan"] = {"state": "running", "direction": "BUY", "entry": 1.5, "stopLoss": 1.0,
+                       "takeProfit1": 3.0, "takeProfit2": 4.0, "pips": 0.0}
+        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        after = svc.get("XAUUSD")
+        assert after["levels"] == levels and after["plan"]["state"] == "running"
+        assert after["entryZone"] == {"top": 2, "bottom": 1}
+        await svc.on_bar_close("XAUUSD", "60", T0 * 1000)  # other tf: ignored
+        await svc.on_bar_close("OTHER", "15", T0 * 1000)
+        await svc.close()
+    run(go())
+
+
+def test_bar_close_withdraws_pending_when_direction_flips(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path)
+        rec = await svc.analyze("XAUUSD", "15")
+        flipped = "SELL" if rec["marketStatus"]["direction"] == "BUY" else "BUY"
+        rec["marketStatus"]["direction"] = flipped
+        rec["plan"] = {"state": "pending", "direction": flipped, "entry": 1.5, "stopLoss": 1.0,
+                       "takeProfit1": 3.0, "takeProfit2": 4.0, "pips": 0.0}
+        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        assert svc.get("XAUUSD")["plan"]["state"] == "withdrawn"
+        await svc.close()
+    run(go())
+
+
+def test_delete_clears(tmp_path):
+    async def go():
+        svc, app = make(tmp_path)
+        async with TestClient(TestServer(app)) as c:
+            await c.post("/api/smc/analyze", json={"symbol": "XAUUSD", "tf": "15"})
+            r = await c.delete("/api/smc/XAUUSD")
+            assert await r.json() == {"cleared": True}
+            assert (await c.get("/api/smc/XAUUSD")).status == 404
+        assert svc.journal.active("XAUUSD") is None
+    run(go())
+
+
+def test_tick_persists_on_state_change_or_30s_only(tmp_path):
+    async def go():
+        now = [T0 + 260 * 900]
+        store = Store()
+        svc = SmcService(store, SmcJournal(tmp_path / "smc.db"), None, clock=lambda: now[0])
+        rec = await svc.analyze("XAUUSD", "15")
+        rec["plan"] = {"state": "running", "direction": "BUY", "entry": 100.0, "stopLoss": 50.0,
+                       "takeProfit1": 200.0, "takeProfit2": 300.0, "pips": 0.0, "entryReached": True}
+        svc._save(rec)
+        st = store["XAUUSD"]
+        saves = []
+        orig = svc.journal.save
+        svc.journal.save = lambda r: (saves.append(r["plan"]["state"]), orig(r))
+        st.ticker.update(bid1Price=101.0, ask1Price=101.1)
+        st.last_update = now[0]
+        svc.tick()
+        assert saves == [] and svc.get("XAUUSD")["plan"]["pips"] != 0.0
+        now[0] += 31
+        st.ticker.update(bid1Price=102.0, ask1Price=102.1)
+        st.last_update = now[0]
+        svc.tick()
+        assert saves == ["running"]
+        st.ticker.update(bid1Price=250.0, ask1Price=250.1)
+        st.last_update = now[0]
+        svc.tick()
+        assert saves == ["running", "tp1"]
+        await svc.close()
+    run(go())
+
+
+def test_no_executor_calls(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path, Narrator())
+        await svc.analyze("XAUUSD", "15")
+        await settle(svc)
+        svc.tick()
+        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        svc.clear("XAUUSD")
+        await svc.close()
+    run(go())
+
+
+def test_tracker_pips_never_negative_zero():
+    plan = {"state": "running", "direction": "SELL", "entry": 100.0, "stopLoss": 110.0,
+            "takeProfit1": 90.0, "takeProfit2": 80.0, "pips": 0.0, "entryReached": True}
+    out = step(plan, 100.0, 100.0, 1000, 1000, 0.1, 0)
+    assert math.copysign(1, out["pips"]) == 1.0
+
+
+def test_journal_lock_and_close(tmp_path):
+    j = SmcJournal(tmp_path / "j.db")
+    j.save({"symbol": "A", "updatedAt": 1})
+    j.close()
+    j.close()

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 import time
 from pathlib import Path
 
@@ -10,6 +11,7 @@ class SmcJournal:
     def __init__(self, path: Path):
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.execute(
             "CREATE TABLE IF NOT EXISTS smc_active("
@@ -22,7 +24,7 @@ class SmcJournal:
     def save(self, record: dict) -> None:
         text = json.dumps(record, separators=(",", ":"))
         at = int(record.get("updatedAt") or time.time() * 1000)
-        with self.conn:
+        with self._lock, self.conn:
             self.conn.execute(
                 "INSERT INTO smc_active(symbol, record_json, updated_ms) VALUES(?,?,?) "
                 "ON CONFLICT(symbol) DO UPDATE SET record_json=excluded.record_json, "
@@ -41,5 +43,9 @@ class SmcJournal:
         return [json.loads(r[0]) for r in rows]
 
     def clear(self, symbol: str) -> None:
-        with self.conn:
+        with self._lock, self.conn:
             self.conn.execute("DELETE FROM smc_active WHERE symbol=?", (symbol,))
+
+    def close(self) -> None:
+        with self._lock:
+            self.conn.close()

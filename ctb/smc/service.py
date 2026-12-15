@@ -1,0 +1,181 @@
+from __future__ import annotations
+
+import asyncio
+import copy
+import logging
+import time
+import uuid
+from typing import Callable
+
+from ctb.smc import tracker
+from ctb.smc.engine import InsufficientBars, analyze as run_engine
+from ctb.smc.inputs import SUPPORTED_TF, pip_size
+from ctb.smc.journal import SmcJournal
+from ctb.smc.merge import merge_previous
+from ctb.smc.narrate import NarrationUnavailable, SmcNarrator, TEXT_KEYS
+
+log = logging.getLogger(__name__)
+PERSIST_EVERY_S = 30
+LIVE = {"pending", "running", "tp1"}
+LABEL_TO_TF = {v: k for k, v in SUPPORTED_TF.items()}
+
+
+class UnknownSymbol(Exception):
+    pass
+
+
+class Unsupported(Exception):
+    pass
+
+
+def _digits_point(st) -> tuple[int, float]:
+    info = st.instrument or {}
+    digits, point = info.get("digits"), info.get("point")
+    if digits is None:
+        text = repr(float((st.ticker or {}).get("lastPrice") or 0))
+        digits = len(text.split(".")[1].rstrip("0")) if "." in text else 0
+    digits = int(digits)
+    return digits, float(point) if point else 10.0 ** -digits
+
+
+class SmcService:
+    def __init__(self, store, journal: SmcJournal, narrator: SmcNarrator | None,
+                 clock: Callable[[], float] = time.time):
+        self.store, self.journal, self.narrator, self.clock = store, journal, narrator, clock
+        self._active: dict[str, dict] = {r["symbol"]: r for r in journal.all_active()}
+        self._persisted: dict[str, tuple[str, float]] = {
+            s: ((r.get("plan") or {}).get("state", ""), clock()) for s, r in self._active.items()}
+        self._tasks: set[asyncio.Task] = set()
+        self._ticker: asyncio.Task | None = None
+
+    def get(self, symbol: str) -> dict | None:
+        return self._active.get(symbol)
+
+    def clear(self, symbol: str) -> None:
+        self._active.pop(symbol, None)
+        self._persisted.pop(symbol, None)
+        self.journal.clear(symbol)
+
+    def _save(self, record: dict) -> None:
+        self.journal.save(record)
+        self._persisted[record["symbol"]] = ((record.get("plan") or {}).get("state", ""), self.clock())
+
+    def _run(self, symbol: str, tf: str) -> dict:
+        if symbol not in self.store.state:
+            raise UnknownSymbol(symbol)
+        if tf not in SUPPORTED_TF:
+            raise Unsupported(tf)
+        st = self.store[symbol]
+        digits, point = _digits_point(st)
+        bars = {k: list(st.bars[k]) for k in ("15", "60", "240") if st.bars.get(k)}
+        closed = [b for b in bars.get(tf, []) if b.closed]
+        price = (st.ticker or {}).get("lastPrice") or (closed[-1].c if closed else 0.0)
+        return run_engine(symbol, tf, bars, float(price), digits, point,
+                          int(self.clock()), str(uuid.uuid4()))
+
+    async def analyze(self, symbol: str, tf: str) -> dict:
+        result = self._run(symbol, tf)
+        prev = self._active.get(symbol)
+        result = merge_previous(prev, result, float(self.store[symbol].ticker.get("lastPrice") or 0))
+        now_ms = int(self.clock() * 1000)
+        result["plan"] = tracker.plan_from_result(result, now_ms)
+        return self._commit(result)
+
+    def _commit(self, record: dict) -> dict:
+        record["narration"] = "pending" if self.narrator else "fallback"
+        record["updatedAt"] = int(self.clock() * 1000)
+        self._active[record["symbol"]] = record
+        self._save(record)
+        if self.narrator:
+            task = asyncio.create_task(self._narrate(record["symbol"], record["id"], copy.deepcopy(record)))
+            self._tasks.add(task)
+            task.add_done_callback(self._tasks.discard)
+        return record
+
+    async def _narrate(self, symbol: str, rid: str, snapshot: dict) -> None:
+        try:
+            texts, state = await self.narrator.narrate(snapshot), "done"
+        except NarrationUnavailable:
+            texts, state = None, "fallback"
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            log.exception("SMC narration failed")
+            texts, state = None, "fallback"
+        rec = self._active.get(symbol)
+        if rec is None or rec["id"] != rid:
+            return
+        if texts:
+            for key in TEXT_KEYS:
+                rec[key] = texts[key]
+            rec["marketStatus"].update(texts["marketStatus"])
+            rec["headlineFrom"] = "model"
+        rec["narration"] = state
+        self._save(rec)
+
+    async def on_bar_close(self, symbol: str, tf: str, close_ms: int | None = None) -> None:
+        prev = self._active.get(symbol)
+        if not prev or LABEL_TO_TF.get(prev.get("timeframe")) != tf:
+            return
+        try:
+            new = self._run(symbol, tf)
+        except (InsufficientBars, UnknownSymbol, Unsupported):
+            return
+        price = float(self.store[symbol].ticker.get("lastPrice") or 0)
+        new = merge_previous(prev, new, price)
+        plan = prev.get("plan")
+        if plan and plan["state"] in LIVE:
+            if plan["state"] == "pending" and new["marketStatus"]["direction"] != prev["marketStatus"]["direction"]:
+                plan = {**plan, "state": "withdrawn"}
+            else:
+                for key in ("levels", "entryZone", "direction", "confidence", "entry", "stopLoss",
+                            "takeProfit1", "takeProfit2", "riskReward", "plannedLevels", "pendingZone"):
+                    new[key] = prev[key]
+            new["plan"] = plan
+        else:
+            new["plan"] = tracker.plan_from_result(new, int(self.clock() * 1000))
+        self._commit(new)
+
+    def tick(self) -> None:
+        now = self.clock()
+        for symbol, rec in list(self._active.items()):
+            plan = rec.get("plan")
+            if not plan or plan["state"] in tracker.TERMINAL or symbol not in self.store.state:
+                continue
+            st = self.store[symbol]
+            t = st.ticker or {}
+            if not t.get("bid1Price") or not t.get("ask1Price"):
+                continue
+            bars = st.bars.get(LABEL_TO_TF.get(rec["timeframe"], ""), [])
+            new = tracker.step(plan, float(t["bid1Price"]), float(t["ask1Price"]),
+                               int(st.last_update * 1000), int(now * 1000),
+                               float(rec["pip"]), bars[-1].t // 1000 if bars else 0)
+            if new == plan:
+                continue
+            rec["plan"] = new
+            rec["updatedAt"] = int(now * 1000)
+            last_state, last_at = self._persisted.get(symbol, ("", 0.0))
+            if new["state"] != last_state or now - last_at >= PERSIST_EVERY_S:
+                self._save(rec)
+
+    async def run_ticker(self, interval_s: float = 1.0) -> None:
+        while True:
+            try:
+                self.tick()
+            except Exception:
+                log.exception("SMC tick failed")
+            await asyncio.sleep(interval_s)
+
+    def start_ticker(self, interval_s: float = 1.0) -> None:
+        self._ticker = asyncio.create_task(self.run_ticker(interval_s))
+
+    async def close(self) -> None:
+        tasks = list(self._tasks)
+        if self._ticker:
+            tasks.append(self._ticker)
+        for t in tasks:
+            t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        self._tasks.clear()
+        self._ticker = None
+        self.journal.close()
