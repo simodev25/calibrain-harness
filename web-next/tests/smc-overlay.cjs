@@ -154,6 +154,20 @@ test("test_tradebox_autoscale_covers_levels", () => {
   ov.detach();
 });
 
+test("an updated stop or a cancellation replaces the original risk box even with the same result id", () => {
+  const { attachSmc } = require("../components/smc/overlay.ts");
+  const f = fakes();
+  const ov = attachSmc(f.chart, f.series, { decimals: 2, chartTf: "15m", scheduler: f.scheduler });
+  const r = result();
+  ov.show(r, false);
+  assert.ok(f.attached.some(p => p.layer === "tradeBox"));
+  ov.show(r, false, { state: "tp1", entry: 100.8, stopLoss: 100.8, breakeven: {previousStopLoss: 102.2} });
+  assert.equal(f.attached.at(-1).layer, "levels");
+  ov.show(r, false, { state: "cancelled" });
+  assert.deepEqual(f.attached.map(p => p.layer), ["liquidity", "markers", "zones", "range"]);
+  ov.detach();
+});
+
 test("tradeShape geometry matches EXUNU", () => {
   const { tradeShape, BOX_BARS } = require("../components/smc/tradeBox.ts");
   assert.equal(BOX_BARS, 26);
@@ -163,4 +177,24 @@ test("tradeShape geometry matches EXUNU", () => {
   assert.equal(s.sell, true);
   assert.equal(s.path.length, 8);
   assert.deepEqual(s.path.at(-1), { time: s.right - 0.04 * (s.right - s.left), price: 96 });
+});
+
+test("planned levels start ahead of price and coincident targets are drawn once", () => {
+  const { attachSmc } = require("../components/smc/overlay.ts");
+  const f = fakes();
+  const ov = attachSmc(f.chart, f.series, { decimals: 2, chartTf: "15m", scheduler: f.scheduler });
+  ov.show(result({ direction: "NEUTRAL", plannedLevels: { entry: 100.8, stopLoss: 102.2, takeProfit1: 96, takeProfit2: 96 } }), false);
+  assert.equal(f.attached.at(-1).spec.pending, true);
+  ov.show(result({levels: result().levels.map(l => l.kind === "tp1" ? {...l, price: 96} : l)}), false);
+  const { tp1, tp2 } = f.attached.at(-1).spec;
+  assert.equal(tp1, 96);
+  assert.equal(tp2, undefined);
+  ov.detach();
+});
+
+test("unlabelled engine zones expose type and both boundaries", () => {
+  const { zoneSpec } = require("../components/smc/zones.ts");
+  const z = { top: 1.07864, bottom: 1.0782, bias: "bear", time: T0 };
+  assert.match(zoneSpec({...z,type:"fvg"}, true, 5).label, /FVG.*1\.07820.*1\.07864/);
+  assert.match(zoneSpec({...z,type:"ob",primary:true}, false, 5).label, /ENTRY.*OB.*1\.07820.*1\.07864/);
 });

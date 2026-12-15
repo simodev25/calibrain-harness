@@ -1,7 +1,7 @@
 "use client";
 // Live trade tracking card, port of EXUNU signal-card.js `ee`/`et` (l.4496-4935).
 import { useEffect, useRef, useState } from "react";
-import { FLAT, pipResult, progress, ratchet, sameLevel, tradeStage, type PlanState } from "@/lib/smc";
+import { FLAT, pipResult, progress, sameLevel, type PlanState } from "@/lib/smc";
 
 const GREEN = "#03f59f", RED = "#fb2a3a", GOLD = "#fdd543", AMBER = "#f59e0b", ENTRY = "#cfcfd2";
 const TONE = { up: GREEN, down: RED, flat: GOLD };
@@ -69,21 +69,18 @@ function rows(p: PlanState, merged: boolean, be: boolean): Row[] {
 
 export function TradeTrack({ plan, price, pip, decimals }: { plan: PlanState; price: number | null; pip: number; decimals: number }) {
   const now = useClock(30000);
-  const live = price != null && Number.isFinite(price) ? price : NaN;
-  // best price reached since the plan was issued (EXUNU `qe` ratchet), adjusted during render
-  const [track, setTrack] = useState({ key: plan.issuedAt, best: live });
-  const best = track.key === plan.issuedAt ? ratchet(plan.direction, track.best, live) : live;
-  if (track.key !== plan.issuedAt || !Object.is(best, track.best)) setTrack({ key: plan.issuedAt, best });
-  const r = pipResult(plan, live, pip);
-  const pips = r?.pips ?? 0;
-  const shown = useCounter(pips);
+  const closed = plan.state === "tp2" || plan.state === "stopped";
+  const pending = plan.state === "pending";
+  const live = (closed ? plan.hitPrice : price) ?? NaN;
+  const delta = pipResult(plan, live, pip)?.pips ?? 0;
+  const pips = closed ? plan.pips : pending ? Math.abs(delta) : delta;
+  const counter = useCounter(pips);
+  const shown = closed ? pips : counter;
   const toneColor = TONE[shown > FLAT ? "up" : shown < -FLAT ? "down" : "flat"];
   const be = Math.abs(plan.stopLoss - plan.entry) <= 1e-9 * Math.max(1, Math.abs(plan.entry));
   const merged = sameLevel(plan.takeProfit1, plan.takeProfit2, decimals);
-  const pending = plan.state === "pending" && !plan.entryReached;
-  const server = plan.state === "tp1" || plan.state === "tp2" || plan.state === "stopped" ? plan.state : null;
-  const reached = tradeStage(plan, Number.isFinite(best) ? best : live) ?? "running";
-  const R = server ?? (tradeStage(plan, live) === "stopped" ? "stopped" : reached);
+  // Only the server observes entry, target and stop transitions. Ticks move the rail.
+  const R = plan.state === "cancelled" || plan.state === "withdrawn" ? "pending" : plan.state;
   const st = pending ? STAGES.pending : R === "stopped" && be
     ? { head: "Breakeven", badge: "Stopped at entry", note: "Trade closed" }
     : merged && (R === "tp1" || R === "tp2") ? { head: "Target Complete", badge: "Target reached", note: "Trade complete" } : STAGES[R];
@@ -103,11 +100,12 @@ export function TradeTrack({ plan, price, pip, decimals }: { plan: PlanState; pr
     if (t < 1) break;
   }
   const B = be ? 0 : 1;
-  const W = useCounter(V, 900, B);
+  const progressCounter = useCounter(V, 900, B);
+  const W = closed ? V : progressCounter;
   const J = (e: number) => ((e + 0.5) / q.length) * 100;
   const goal = R === "running" ? B + 1 : R === "tp1" && !merged ? B + 2 : null;
   const since = elapsed(now - plan.issuedAt * (plan.issuedAt < 1e12 ? 1000 : 1));
-  const filled = (k: string) => k === "be" || (k === "tp1" && reached !== "running") || (k === "tp2" && reached === "tp2") || (k === "sl" && R === "stopped");
+  const filled = (k: string) => k === "be" || (k === "tp1" && (hitTp || plan.partialThenStopped)) || (k === "tp2" && R === "tp2") || (k === "sl" && R === "stopped");
 
   if (!Number.isFinite(live))
     return <div className="smc-track" role="status" aria-busy="true" aria-label="Tracking starts with the first live price">
@@ -121,10 +119,11 @@ export function TradeTrack({ plan, price, pip, decimals }: { plan: PlanState; pr
         <span className="smc-track-title">
           <span className="smc-dot">{R === "running" && !pending && <i className="smc-ping" style={{ background: H }} />}<i style={{ background: H }} /></span>
           <span style={{ color: R === "tp2" || R === "stopped" ? H : undefined }}>{st.head}</span>
-          {since && <span className="smc-track-open">· Open {since}</span>}
+          {since && !pending && !closed && <span className="smc-track-open">· Open {since}</span>}
         </span>
-        <span className="smc-track-pips" aria-label={`Open result ${signed(pips)} pips`} style={{ color: toneColor, background: alpha(toneColor, 0.12) }}>
-          {signed(shown)}<small>pips</small>
+        <span className="smc-track-pips" aria-label={pending ? `${pips.toFixed(1)} pips to entry` : `${closed ? "Closed" : "Open"} result ${signed(pips)} pips`}
+          style={{ color: pending ? GOLD : toneColor, background: alpha(pending ? GOLD : toneColor, 0.12) }}>
+          {pending ? Math.abs(shown).toFixed(1) : signed(shown)}<small>{pending ? "pips to entry" : "pips"}</small>
         </span>
       </div>
       {st.badge && (

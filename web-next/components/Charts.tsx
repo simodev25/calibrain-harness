@@ -195,9 +195,12 @@ export function PriceChart() {
   }, [smcKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const result = smcTf ? record!.result : null;
+  const plan = record?.plan;
   useEffect(() => {
     const ov = smc.current, ch = chart.current, cs = candles.current;
-    if (!ov || !ch || !cs || !result || result.id === shown.current) return;
+    if (!ov || !ch || !cs || !result) return;
+    const revision = `${result.id}:${plan?.state}:${plan?.stopLoss}`;
+    if (revision === shown.current) return;
     const animate = result.id === fresh && !animated.current.has(result.id);
     if (animate) animated.current.add(result.id);
     ov.onStage = animate ? (s: SmcStage) => {
@@ -205,9 +208,9 @@ export function PriceChart() {
       const w = ch.timeScale().width();
       setCursor({ x: w * 0.72, y: y ?? 40, doing: s.label, flip: w * 0.72 > w - 180, at: Date.now() });
     } : undefined;
-    ov.show(result, animate);
-    shown.current = result.id;
-  }, [smcKey, result, fresh]);
+    ov.show(result, animate, plan);
+    shown.current = revision;
+  }, [smcKey, result, fresh, plan]);
 
   // model decisions, pinned to the price they were made at (a decision just after a bar close describes that bar)
   useEffect(() => {

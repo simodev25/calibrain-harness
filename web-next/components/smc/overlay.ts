@@ -1,5 +1,5 @@
 import type { IChartApi, ISeriesApi, ISeriesPrimitive, Time } from "lightweight-charts";
-import { REVEAL, sameLevel, toLayers, type ChartTf, type Layers, type Level, type SmcResult } from "../../lib/smc";
+import { REVEAL, sameLevel, toLayers, type ChartTf, type Layers, type Level, type PlanState, type SmcResult } from "../../lib/smc";
 import { LevelsPrimitive, type LevelPill } from "./levels";
 import { LiquidityPrimitive, type LiquiditySpec } from "./liquidity";
 import { MarkersPrimitive, isSpan, markerSpec } from "./markers";
@@ -11,7 +11,7 @@ import { ZonesPrimitive, zoneSpec } from "./zones";
 
 export type SmcStage = { layer: keyof typeof REVEAL; label: string };
 export type SmcOverlay = {
-  show(result: SmcResult, animate: boolean): void;
+  show(result: SmcResult, animate: boolean, plan?: PlanState | null): void;
   detach(): void;
   onStage?: (s: SmcStage) => void;
 };
@@ -132,9 +132,15 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
     else step();
   }
 
-  function steps(result: SmcResult, L: Layers): Step[] {
+  function steps(result: SmcResult, L: Layers, plan?: PlanState | null): Step[] {
     const decimals = result.decimals ?? opts.decimals;
-    const pills = levelPills(L.levels, decimals, L.plannedOnly, !!result.entryReached);
+    if (plan?.state === "cancelled" || plan?.state === "withdrawn") {
+      L.levels = [];
+    } else if (plan) {
+      L.levels = L.levels.map(l => l.kind === "sl"
+        ? { ...l, kind: plan.breakeven ? "be" : "sl", price: plan.stopLoss } : l);
+    }
+    const pills = levelPills(L.levels, decimals, L.plannedOnly, plan?.entryReached ?? !!result.entryReached);
     const out: Step[] = [];
     const liq: LiquiditySpec[] = opts.chartTf === "15m"
       ? L.liquidity.filter((l) => !!l.time).map((l) => ({
@@ -176,7 +182,7 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
       } });
     if (L.zones.length)
       out.push({ layer: "zones", label: "Drawing entry zone", run: (animate) => {
-        const w = wrapped(new ZonesPrimitive(L.zones.map((z) => zoneSpec(z, !z.primary))), "zones");
+        const w = wrapped(new ZonesPrimitive(L.zones.map((z) => zoneSpec(z, !z.primary, decimals))), "zones");
         if (animate)
           for (const z of L.zones)
             revealer.reveal(w, "ltr", DURATION.zones, () => {
@@ -201,16 +207,18 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
         return DURATION.range;
       } });
     const price = (k: string) => L.levels.find((l) => l.kind === k)?.price;
-    if (price("entry") != null && price("sl") != null) {
+    if (price("entry") != null && price("sl") != null && plan?.state !== "tp2" && plan?.state !== "stopped") {
       const created = typeof result.createdAt === "string" ? Date.parse(result.createdAt) / 1000 : Number(result.createdAt);
       const bars = barsOf(s);
+      const tp1 = price("tp1"), tp2 = price("tp2");
       const spec: TradeSpec = {
-        entry: price("entry")!, stop: price("sl")!, tp1: price("tp1"), tp2: price("tp2"),
-        startTime: Number.isFinite(created) ? created : bars.length ? Number(bars[bars.length - 1].time) : undefined,
-        pending: false, shape: undefined, decimals,
+        entry: price("entry")!, stop: price("sl")!, tp1,
+        tp2: tp1 != null && tp2 != null && sameLevel(tp1, tp2, decimals) ? undefined : tp2,
+        startTime: plan?.issuedAt ? plan.issuedAt / 1000 : Number.isFinite(created) ? created : bars.length ? Number(bars[bars.length - 1].time) : undefined,
+        pending: L.plannedOnly || plan?.state === "pending", decimals,
       };
       out.push({ layer: "levels", label: "Drawing the path", run: (animate) => {
-        const key = `${spec.entry}:${spec.stop}:${spec.tp1}:${spec.tp2}:0`;
+        const key = `${spec.entry}:${spec.stop}:${spec.tp1}:${spec.tp2}:${spec.pending}`;
         if (tradeKey !== key) { tradeKey = key; scrollIntoView(animate); }
         const box = new TradeBoxPrimitive(animate ? { ...spec, draw: { stage: -1, at: 0, dur: 0 } } : spec, clock);
         attach(box);
@@ -247,9 +255,9 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
   }
 
   const overlay: SmcOverlay = {
-    show(result, animate) {
+    show(result, animate, plan) {
       clear();
-      const list = steps(result, toLayers(result, opts.chartTf));
+      const list = steps(result, toLayers(result, opts.chartTf), plan);
       if (!animate) {
         for (const st of list) st.run(false);
         return;
