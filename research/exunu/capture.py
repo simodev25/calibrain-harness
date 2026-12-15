@@ -149,14 +149,12 @@ def _select_pair(pair: str) -> None:
 
 
 def _click_new_analysis(timeout: float = 20) -> None:
-    # The button is re-rendered after a pair switch, and a still-open menu swallows clicks.
+    # The button is re-rendered after a pair switch, and a still-open menu swallows clicks,
+    # so just wait for it to close (no synthetic keys).
     deadline, res = time.time() + timeout, ""
     while time.time() < deadline:
         res = js("""(function(){
-          if(document.querySelector('[role=menuitem]')) {
-            document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-            return 'menu';
-          }
+          if(document.querySelector('[role=menuitem]')) return 'menu';
           var re=new RegExp(%s,'i'), bs=[...document.querySelectorAll('button')];
           var b=bs.find(b=>/^Analy/i.test(b.innerText.trim()) && re.test(b.innerText.trim()))
              || bs.find(b=>re.test(b.innerText.trim()));

@@ -19,6 +19,7 @@
   `{exunu, exunu_at, ours, captured_at}` (`error` if our side failed).
 - `--trigger` selects the pair in the EXUNU menu and clicks its analysis button, up to 3
   clicks, waiting for a new `result.id`, ≥ 60 s between pairs.
+- `replay.py` re-runs our engine at each capture's EXUNU `createdAt` (read-only GETs) and prints the "after" column below.
 - `compare.py` prints, per capture: liquidity matched (same side, same timeframe label,
   |Δprice| ≤ 0.04 %; recall over EXUNU's targets), dealing-range Δ % (max of high/low),
   OTE IoU, stage / HTF bias (`ranging` ≡ `sideways`) / direction equality, and the share
@@ -37,7 +38,7 @@ Pair map: `XAU/USD→GOLD.pro`, `EUR/USD→EURUSD.pro`; `15m→15`, `1H→60`, `
   Our side is therefore computed at capture time but should be replayed at
   `exunu.createdAt` when tuning (done for the table below).
 - The pair menu is a Radix menu: it needs pointer events, `click()` alone does nothing.
-- After ~45 minutes of 15-minute triggers the EXUNU page got stuck on its loading
+- `capture.py` no longer sends any synthetic key (an Escape keydown it used to send may have opened the account menu). After ~45 minutes of 15-minute triggers the EXUNU page got stuck on its loading
   skeleton (`aria-busy=true`, even after reload). Capture was stopped there; reopen the
   tab manually before the next session.
 
