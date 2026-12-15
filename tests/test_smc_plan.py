@@ -30,11 +30,12 @@ _RAW = [
     (103, 103.2, None, 102.8), (103.2, 103.5, None, 103.2),
     (103.5, 101.5, None, 101.0),                  # 16: swing low 101.0
     (101.5, 103.0), (103.0, 104.0),
-    (104.0, 104.3, 105.6, 103.9),                 # 19: sweep of 105.2, extreme 105.6
-    (104.3, 103.0), (103.0, 102.0),
-    (102.0, 100.5, 102.1, 100.3),                 # 22: closes under 101.0 -> BOS bear
+    (104.3, 104.0, 105.6, 103.9),                 # 19: bearish sweep of 105.2, extreme 105.6 (no OB)
+    (104.0, 103.5, 104.2, 103.4),
+    (103.5, 102.8, 104.0, 100.6),                 # overlapping wicks: no FVG
+    (102.8, 100.5, 103.5, 100.3),                 # 22: closes under 101.0 -> BOS bear
     (100.5, 100.0, 100.6, 99.8),
-    (100.0, 97.0, 100.0, 96.8),                   # 24: middle of bear FVG
+    (100.0, 97.0, 100.4, 96.8),                   # 24: middle of bear FVG
     (97.0, 96.5, 96.7, 96.4),                     # 25: completes FVG [96.7, 99.8]
     (96.5, 95.5, 96.6, 95.4),                     # 26: stays below the zone
     (95.5, 96.5, 96.9, 95.4),                     # 27: touches the zone
@@ -165,3 +166,13 @@ def test_sideways_is_no_direction():
     assert out.direction is None and out.draw is None and out.plan is None
     assert out.shift["confirmed"] is False
     assert out.confluences == []
+
+
+def test_zone_from_shift_leg_is_eligible():
+    ctx = sell_scenario("awaiting_zone")
+    ob = {"type": "ob", "bias": "bear", "top": 105.6, "bottom": 103.9,
+          "time": T0 + 19 * STEP, "timeframe": "15m", "primary": False}
+    out = stage(replace(ctx, zones=[ob]))
+    assert out.stage == "awaiting_retrace" and out.zone is ob
+    older = {**ob, "time": T0 + 18 * STEP}
+    assert stage(replace(ctx, zones=[older])).stage == "awaiting_zone"

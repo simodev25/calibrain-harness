@@ -189,7 +189,7 @@ def stage(ctx: StageInput) -> StageOutput:
     out.shift = _shift(direction, sweep, brk, confirm)
     out.confluences.append("Structure shift confirmed")
 
-    cands = [z for z in ctx.zones if z["bias"] == want and z["time"] > brk["time"]]
+    cands = [z for z in ctx.zones if z["bias"] == want and z["time"] >= sweep["extreme_time"]]
     if not cands:
         out.stage = "awaiting_zone"
         return out
