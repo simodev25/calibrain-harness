@@ -12,7 +12,7 @@ from ctb.smc.engine import InsufficientBars, analyze as run_engine
 from ctb.smc.inputs import SUPPORTED_TF, pip_size
 from ctb.smc.journal import SmcJournal
 from ctb.smc.merge import merge_previous
-from ctb.smc.narrate import NarrationUnavailable, SmcNarrator, TEXT_KEYS
+from ctb.smc.narrate import NarrationUnavailable, STATUS_KEYS, SmcNarrator, TEXT_KEYS
 
 log = logging.getLogger(__name__)
 PERSIST_EVERY_S = 30
@@ -115,7 +115,8 @@ class SmcService:
         record["updatedAt"] = int(self.clock() * 1000)
         self._active[record["symbol"]] = record
         self._save(record)
-        if self.narrator and not carried:
+        if self.narrator and (not carried or record.get("narration") == "pending"):
+            record["narration"] = "pending"
             task = asyncio.create_task(self._narrate(record["symbol"], record["id"], copy.deepcopy(record)))
             self._tasks.add(task)
             task.add_done_callback(self._tasks.discard)
@@ -134,12 +135,26 @@ class SmcService:
         rec = self._active.get(symbol)
         if rec is None or rec["id"] != rid:
             return
-        if texts:
-            for key in TEXT_KEYS:
-                rec[key] = texts[key]
-            rec["marketStatus"].update(texts["marketStatus"])
+        used = 0
+        for key in TEXT_KEYS:
+            value = (texts or {}).get(key)
+            if key == "insights":
+                value = [x for x in value if isinstance(x, str) and x.strip()] if isinstance(value, list) else None
+            elif not isinstance(value, str) or not value.strip():
+                value = None
+            if value:
+                rec[key] = value
+                used += 1
+        status = (texts or {}).get("marketStatus") or {}
+        for key in STATUS_KEYS:
+            value = status.get(key)
+            if isinstance(value, str) and value.strip():
+                rec["marketStatus"][key] = value
+                used += 1
+        if used:
             rec["headlineFrom"] = rec["marketStatus"]["headlineFrom"] = "model"
-        rec["narration"] = state
+        total = len(TEXT_KEYS) + len(STATUS_KEYS)
+        rec["narration"] = "done" if used == total else "partial" if used else "fallback"
         self._save(rec)
 
     async def on_bar_close(self, symbol: str, tf: str, close_ms: int | None = None) -> None:

@@ -43,8 +43,8 @@ class Store:
 
 
 class Narrator:
-    def __init__(self, gate=None, fail=False):
-        self.gate, self.fail, self.calls = gate, fail, 0
+    def __init__(self, gate=None, fail=False, texts=None):
+        self.gate, self.fail, self.calls, self.texts = gate, fail, 0, texts
 
     async def narrate(self, result):
         self.calls += 1
@@ -52,6 +52,8 @@ class Narrator:
             await self.gate.wait()
         if self.fail:
             raise NarrationUnavailable("x")
+        if self.texts is not None:
+            return self.texts
         return {"setupName": "S", "headline": f"H-{result['id']}", "insights": ["i"],
                 "recommendationDetail": "d",
                 "marketStatus": {"title": "t", "headline": "h", "detail": "d", "waitingFor": "w"}}
@@ -372,3 +374,51 @@ def test_merge_zones_at_most_one_primary():
     z = lambda t, p: {"type": "ob", "bias": "bull", "top": t, "bottom": t - 1, "primary": p}
     out = _merge_zones([z(10, True)], [z(50, True)], 20.0)
     assert len(out) == 2 and sum(1 for x in out if x["primary"]) == 1
+
+
+def test_partial_narration_keeps_templates_for_missing_fields(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path, Narrator(texts={"setupName": "Bearish FVG Retracement",
+                                                "headline": "", "insights": ["  "],
+                                                "marketStatus": {"title": "Sellers in control", "detail": " "}}))
+        rec = await svc.analyze("XAUUSD", "15")
+        template = {k: rec[k] for k in ("headline", "insights", "recommendationDetail")}
+        detail = rec["marketStatus"]["detail"]
+        await settle(svc)
+        got = svc.get("XAUUSD")
+        assert got["narration"] == "partial" and got["setupName"] == "Bearish FVG Retracement"
+        assert {k: got[k] for k in template} == template and got["marketStatus"]["detail"] == detail
+        assert got["marketStatus"]["title"] == "Sellers in control"
+        assert got["headlineFrom"] == got["marketStatus"]["headlineFrom"] == "model"
+        await svc.close()
+    run(go())
+
+
+def test_all_empty_narration_is_fallback(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path, Narrator(texts={"headline": "", "marketStatus": {}}))
+        rec = await svc.analyze("XAUUSD", "15")
+        await settle(svc)
+        got = svc.get("XAUUSD")
+        assert got["narration"] == "fallback" and got["headline"] == rec["headline"]
+        assert got["headlineFrom"] == "engine"
+        await svc.close()
+    run(go())
+
+
+def test_carried_pending_narration_is_renarrated(tmp_path):
+    async def go():
+        gate = asyncio.Event()
+        svc, _ = make(tmp_path, Narrator(gate))
+        rec = await svc.analyze("XAUUSD", "15")
+        rec["plan"] = {"state": "running", "direction": "BUY", "entry": 1.5, "stopLoss": 1.0,
+                       "takeProfit1": 3.0, "takeProfit2": 4.0, "pips": 0.0}
+        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        new = svc.get("XAUUSD")
+        assert new["id"] != rec["id"]
+        gate.set()
+        await settle(svc)
+        got = svc.get("XAUUSD")
+        assert got["narration"] == "done" and got["headline"] == f"H-{new['id']}"
+        await svc.close()
+    run(go())

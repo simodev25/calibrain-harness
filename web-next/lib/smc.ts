@@ -49,7 +49,7 @@ export type SmcRecord = {
   symbol: string;
   tf: string;
   result: SmcResult;
-  narration: "pending" | "done" | "fallback";
+  narration: "pending" | "done" | "partial" | "fallback";
   plan: PlanState | null;
   updatedAt: number;
 };
