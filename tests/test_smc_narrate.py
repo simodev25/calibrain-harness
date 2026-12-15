@@ -159,9 +159,14 @@ def test_request_body_uses_deepseek_flash_no_reasoning():
 
 
 def test_cited_prices_percent_and_small_numbers_exempt():
-    t = {"headline": "RR 2 with 85% confidence, 3 targets, price 3,692.62 and 3692"}
+    t = {"headline": "RR 2 with 85% confidence, 3 targets, price 3,692.62"}
     assert cited_prices_ok(t, RESULT)
     assert not cited_prices_ok({"headline": "1.07820"}, RESULT)
+
+
+@pytest.mark.parametrize("text", ["Watch 3692", "Stop 3693", "Target 79", "Entry 1", "At 78.9", "Stop at 70"])
+def test_reject_rounded_and_unrelated_levels(text):
+    assert not cited_prices_ok(text, RESULT)
 
 
 def test_price_guard_uses_instrument_precision():

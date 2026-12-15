@@ -28,6 +28,10 @@ class Unsupported(Exception):
     pass
 
 
+class ActivePlanConflict(Exception):
+    pass
+
+
 def _digits_point(st) -> tuple[int, float]:
     info = st.instrument or {}
     digits, point = info.get("digits"), info.get("point")
@@ -75,8 +79,11 @@ class SmcService:
                           int(self.clock()), str(uuid.uuid4()))
 
     async def analyze(self, symbol: str, tf: str) -> dict:
-        result = self._run(symbol, tf)
         prev = self._active.get(symbol)
+        if (prev and tf in SUPPORTED_TF and SUPPORTED_TF[tf] != prev["timeframe"]
+                and (prev.get("plan") or {}).get("state") in LIVE):
+            raise ActivePlanConflict(f"Active plan on {prev['timeframe']}. Clear it before switching analysis timeframe.")
+        result = self._run(symbol, tf)
         price = float((self.store[symbol].ticker or {}).get("lastPrice") or 0)
         return self._commit(self._carry(prev, merge_previous(prev, result, price, self._chart(symbol, tf))))
 
@@ -127,14 +134,14 @@ class SmcService:
 
     async def _narrate(self, symbol: str, rid: str, snapshot: dict) -> None:
         try:
-            texts, state = await self.narrator.narrate(snapshot), "done"
+            texts = await self.narrator.narrate(snapshot)
         except NarrationUnavailable:
-            texts, state = None, "fallback"
+            texts = None
         except asyncio.CancelledError:
             raise
         except Exception:
             log.exception("SMC narration failed")
-            texts, state = None, "fallback"
+            texts = None
         rec = self._active.get(symbol)
         if rec is None or rec["id"] != rid:
             return

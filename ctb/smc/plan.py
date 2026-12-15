@@ -197,7 +197,7 @@ def stage(ctx: StageInput) -> StageOutput:
         out.stage = "awaiting_shift"
         out.shift = _shift(direction, sweep, None, confirm)
         return out
-    out.shift = _shift(direction, sweep, brk, confirm)
+    out.shift = _shift(direction, sweep, brk, brk["price"])
     out.confluences.append("Structure shift confirmed")
 
     cands = [z for z in ctx.zones if z["bias"] == want and z["time"] >= sweep["extreme_time"]]
@@ -228,6 +228,10 @@ def stage(ctx: StageInput) -> StageOutput:
             break
 
     last = ctx.chart[-1]
-    if out.plan is not None and last.low <= zone["top"] and last.high >= zone["bottom"]:
+    # FVG time is the middle candle; the third one defines its near edge.
+    # A retest must come after both the formation and the confirming break.
+    formed = zone["time"] < (ctx.chart[-2].time if zone["type"] == "fvg" else last.time)
+    if (out.plan is not None and formed and last.time > brk["time"]
+            and last.low <= zone["top"] and last.high >= zone["bottom"]):
         out.stage = "ready"
     return out

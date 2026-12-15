@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import math
 import re
 from typing import Callable
 
@@ -19,8 +18,8 @@ PRICE_KEYS = frozenset((
     "equilibrium", "drawPrice", "awaitingSweepPrice", "sweepLevel", "raidExtreme", "confirmLevel"))
 TEXT_KEYS = ("setupName", "headline", "insights", "recommendationDetail")
 STATUS_KEYS = ("title", "headline", "detail", "waitingFor")
-NUMBER = re.compile(r"(?<![A-Za-z\d.,])\d[\d,]*(?:\.\d+)?(%?)(?![A-Za-z\d])")
-SNAKE = re.compile(r"\b[a-z]+_[a-z_]+\b")
+NUMBER = re.compile(r"(?<![A-Za-z\d.])\d+(?:,\d{3})*(?:\.\d+)?(%?)(?![A-Za-z\d])")
+SNAKE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b", re.I)
 BANNED = re.compile(r"json|engine", re.I)
 INSTRUCTIONS = (
     "You are an experienced smart-money trader writing a short chart note for another trader. "
@@ -60,6 +59,8 @@ _TREND = {"bullish": "Bullish", "bearish": "Bearish", "sideways": "Sideways", "b
 for _k in ("htf", "htfBias", "trend", "bias"):
     LABELS[_k] = _TREND
 DROP_KEYS = frozenset(("id", "headlineFrom", "narration", "plan", "updatedAt", "drawnWait", "createdAt"))
+
+
 class NarrationUnavailable(Exception):
     def __init__(self, reason: str):
         super().__init__(reason)
@@ -92,29 +93,25 @@ def _strings(node):
 def cited_prices_ok(texts, result: dict) -> bool:
     allowed: list[float] = []
     _collect(result, allowed)
-    for k in ("riskReward", "confidence"):
-        v = result.get(k)
-        if isinstance(v, (int, float)) and not isinstance(v, bool):
-            allowed.append(float(v))
     tol = 10.0 ** -int(result.get("decimals", 2)) / 2 + 1e-9
     for text in _strings(texts):
         for m in NUMBER.finditer(text):
             if m.group(1):
                 continue
             token = m.group(0).replace(",", "")
-            if "." not in token and len(token) <= 2:
+            if re.search(r"\b(?:RR|R:R|TP|target)\s*$", text[:m.start()], re.I) and token in ("1", "2"):
+                continue
+            if token.isdigit() and re.match(r"\s+(?:targets|candles|bars|zones|levels|sessions)\b", text[m.end():], re.I):
                 continue
             value = float(token)
-            if any(abs(value - a) <= tol for a in allowed):
-                continue
-            if "." not in token and any(value in (math.floor(a), round(a)) for a in allowed if a >= 1000):
+            if any(a > 0 and abs(value - a) <= tol for a in allowed):
                 continue
             return False
     return True
 
 
 def _clean(text, result: dict) -> str | None:
-    if not isinstance(text, str) or len(text.strip()) < 3:
+    if not isinstance(text, str) or not 3 <= len(text.strip()) <= 400:
         return None
     if SNAKE.search(text) or BANNED.search(text) or not cited_prices_ok(text, result):
         return None

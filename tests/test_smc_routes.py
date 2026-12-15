@@ -335,6 +335,20 @@ def test_carried_live_plan_keeps_header_texts(tmp_path):
     run(go())
 
 
+def test_active_plan_cannot_be_relabelled_on_another_timeframe(tmp_path):
+    async def go():
+        svc, app = make(tmp_path)
+        svc.store["XAUUSD"].bars["60"] = _bars(260, 3600)
+        rec = await svc.analyze("XAUUSD", "15")
+        _live(rec)
+        async with TestClient(TestServer(app)) as client:
+            response = await client.post("/api/smc/analyze", json={"symbol": "XAUUSD", "tf": "60"})
+            assert response.status == 409 and "15m" in (await response.json())["error"]
+            assert svc.get("XAUUSD")["id"] == rec["id"]
+        await svc.close()
+    run(go())
+
+
 def test_pending_kept_when_new_direction_none_withdrawn_when_opposite(tmp_path):
     async def go():
         svc, _ = make(tmp_path)

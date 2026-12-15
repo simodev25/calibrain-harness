@@ -8,6 +8,7 @@ read-only allowlist and GETs them on a loopback server. Exits 1 on any failure.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 import urllib.error
@@ -41,23 +42,41 @@ def plan(paths: list[str]) -> tuple[list[str], list[str]]:
     return get, [p for p in paths if p not in READ_ONLY]
 
 
-def _get(url: str, timeout: float) -> int:
+def _get(url: str, timeout: float) -> tuple[int, bytes]:
     req = urllib.request.Request(url, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            r.read(1 << 20)
-            return r.status
+            return r.status, r.read(1 << 20)
     except urllib.error.HTTPError as e:
-        return e.code
+        with e:
+            return e.code, e.read(4096)
+
+
+def _smc_ok(status: int, data: bytes, symbol: str) -> bool:
+    try:
+        body = json.loads(data)
+    except ValueError:
+        return False
+    if status == 404:
+        return body == {"error": "No analysis"}
+    if status != 200 or not isinstance(body, dict):
+        return False
+    result = body.get("result")
+    return (body.get("symbol") == symbol and body.get("tf") in ("15", "60", "240")
+            and body.get("narration") in ("pending", "done", "partial", "fallback")
+            and "plan" in body and "updatedAt" in body and isinstance(result, dict)
+            and result.get("symbol") == symbol and bool(result.get("id"))
+            and isinstance(result.get("zones"), list) and isinstance(result.get("marketStatus"), dict))
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://127.0.0.1:8800")
-    ap.add_argument("--symbol", default="GOLD")
+    ap.add_argument("--symbol", default="GOLD.pro")
     ap.add_argument("--timeout", type=float, default=10)
     a = ap.parse_args(argv)
-    if urlsplit(a.base).hostname not in LOOPBACK:
+    base = urlsplit(a.base)
+    if base.hostname not in LOOPBACK or base.scheme not in ("http", "https") or base.path not in ("", "/") or base.query or base.fragment:
         print(f"refusing non-loopback base {a.base}", file=sys.stderr)
         return 2
     files = sorted(CHUNKS.glob("*.js"))
@@ -66,18 +85,19 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     paths = extract_paths([f.read_text(errors="replace") for f in files])
     get, skipped = plan(paths)
-    targets = [(p, (200,)) for p in get]
-    if "/api/smc/{}" in paths:
-        targets.append((SMC_RECORD.format(symbol=quote(a.symbol)), (200, 404)))
+    smc = SMC_RECORD.format(symbol=quote(a.symbol, safe=""))
+    targets = [*get, smc]
     failed = 0
-    for path, ok in targets:
+    for path in targets:
         try:
-            status = _get(a.base.rstrip("/") + path, a.timeout)
+            status, data = _get(a.base.rstrip("/") + path, a.timeout)
         except OSError as e:
             status, failed = f"error {e}", failed + 1
         else:
-            if not (200 <= status < 300 or status in ok):
+            valid = _smc_ok(status, data, a.symbol) if path == smc else 200 <= status < 300
+            if not valid:
                 failed += 1
+                status = f"{status} invalid response"
         print(f"{status}  GET {path}")
     print(f"{len(targets)} checked, {failed} failed, {len(skipped)} skipped: {', '.join(skipped)}")
     return 1 if failed else 0

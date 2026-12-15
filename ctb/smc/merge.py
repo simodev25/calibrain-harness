@@ -29,12 +29,15 @@ def _merge_liquidity(prev: list[dict], nxt: list[dict], price: float) -> list[di
     return out
 
 
-def _fvg_invalid(z: dict, price: float, chart: list[Candle] | None) -> bool:
+def _invalidated(z: dict, price: float, chart: list[Candle] | None) -> bool:
+    bull = z["bias"] == "bull"
+    if z["type"] == "ob" and chart:
+        return any((c.close < z["bottom"] if bull else c.close > z["top"])
+                   for c in chart if c.time > z["time"])
     if z["type"] != "fvg":
         return False
     mid = (z["top"] + z["bottom"]) / 2
-    bull = z["bias"] == "bull"
-    if (price <= mid) if bull else (price >= mid):
+    if (bull and price <= mid) or (not bull and price >= mid):
         return True
     if not chart:
         return False
@@ -53,7 +56,7 @@ def _merge_zones(prev: list[dict], nxt: list[dict], price: float,
     kept = 0
     for z in prev:
         gone = (price < z["bottom"] if z["bias"] == "bull" else price > z["top"]) \
-            or _fvg_invalid(z, price, chart)
+            or _invalidated(z, price, chart)
         dup = any(
             z["type"] == o["type"]
             and abs(z["top"] - o["top"]) <= tol
@@ -69,7 +72,7 @@ def _merge_zones(prev: list[dict], nxt: list[dict], price: float,
 
 def merge_previous(prev: dict | None, new: dict, price: float,
                    chart: list[Candle] | None = None) -> dict:
-    if not prev:
+    if not prev or prev.get("timeframe") != new.get("timeframe"):
         return new
     return {
         **new,

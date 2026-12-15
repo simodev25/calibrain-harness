@@ -5,7 +5,7 @@ from typing import Callable
 from aiohttp import web
 
 from ctb.smc.engine import InsufficientBars
-from ctb.smc.service import LABEL_TO_TF, SmcService, Unsupported, UnknownSymbol
+from ctb.smc.service import ActivePlanConflict, LABEL_TO_TF, SmcService, Unsupported, UnknownSymbol
 
 NOT_READY = {"error": "SMC service not ready"}
 
@@ -35,6 +35,8 @@ def register_smc_routes(app: web.Application, service: Callable[[], SmcService |
             return web.json_response(public(await svc.analyze(symbol, tf)))
         except UnknownSymbol:
             return web.json_response({"error": "Unknown symbol"}, status=404)
+        except ActivePlanConflict as exc:
+            return web.json_response({"error": str(exc)}, status=409)
         except Unsupported:
             return web.json_response({"error": "Available on 15m, 1H and 4H"}, status=409)
         except InsufficientBars:

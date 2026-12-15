@@ -237,6 +237,19 @@ def _ctx(raw, n):
                       zones(c, brk, "15m", price), dealing_range(sw, "15m"), price, PIP, 2, K)
 
 
+def test_fvg_defining_candle_does_not_count_as_a_retest():
+    formed = stage(_ctx(_RAW, 26))
+    assert formed.zone["type"] == "fvg" and formed.plan is not None
+    assert formed.stage == "awaiting_retrace"
+    assert stage(_ctx(_RAW, 28)).stage == "ready"
+
+
+def test_confirmed_level_is_the_broken_price_not_a_later_swing():
+    ctx = _ctx(_RAW, 28)
+    extra = [Candle(ctx.chart[-1].time + i * STEP, 96.6, 96.9, 96.5, 96.7) for i in (1, 2, 3)]
+    assert stage(replace(ctx, chart=ctx.chart + extra)).shift["confirmLevel"] == 101.0
+
+
 def test_raid_extreme_is_highest_high_between_sweep_and_break():
     raw = list(_RAW)
     raw[20] = (104.0, 103.5, 106.0, 103.4)        # higher wick after the sweep, still closes below 105.2

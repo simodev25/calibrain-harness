@@ -16,3 +16,24 @@ def test_plan_gets_only_allowlisted_read_paths():
 
 def test_refuses_non_loopback_base():
     assert main(["--base", "http://example.com"]) == 2
+
+
+def test_smoke_checks_the_smc_contract_even_if_bundle_does_not_contain_template(tmp_path, monkeypatch):
+    import io
+    import json
+    from scripts import smc_smoke
+    from urllib.error import HTTPError
+    (tmp_path / "main.js").write_text('const path="/api/smc/" + sym')
+    monkeypatch.setattr(smc_smoke, "CHUNKS", tmp_path)
+
+    def respond(req, timeout):
+        assert req.full_url.endswith("/api/smc/GOLD.pro") and req.get_method() == "GET"
+        stream = io.BytesIO(json.dumps(body).encode())
+        stream.status = status
+        if status == 404:
+            raise HTTPError(req.full_url, status, "Not Found", {}, stream)
+        return stream
+
+    monkeypatch.setattr(smc_smoke.urllib.request, "urlopen", respond)
+    for status, body, expected in [(200, {"ok": True}, 1), (404, {}, 1), (404, {"error": "No analysis"}, 0)]:
+        assert main(["--symbol", "GOLD.pro"]) == expected

@@ -226,3 +226,10 @@ def test_merge_never_resurrects_oversized_or_mitigated_fvg():
     assert merge_previous(prev, new, 112.0, chart)["zones"] == [old_ok]
     touched = [*chart, Candle(1000 + 30 * 900, 103, 103.5, 102.0, 103)]
     assert merge_previous({**prev, "zones": [old_ok]}, new, 112.0, touched)["zones"] == []
+
+
+def test_rebound_does_not_restore_an_invalidated_order_block():
+    from ctb.smc.inputs import Candle
+    chart = [Candle(900, 102, 103, 98, 99), Candle(1800, 99, 106, 98, 105)]
+    prev = {"zones": [{"type": "ob", "bias": "bull", "time": 0, "bottom": 100, "top": 103}]}
+    assert merge_previous(prev, {"zones": []}, 105, chart)["zones"] == []
