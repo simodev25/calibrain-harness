@@ -126,7 +126,7 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
     revealer = new Revealer(clock);
   }
 
-  function scrollIntoView(animated: boolean) {
+  function scrollIntoView(animated: boolean, onMove: () => void) {
     const n = barsOf(s).length, range = chart.timeScale().getVisibleLogicalRange?.();
     if (!range || !n) return;
     const shift = n - 1 + BOX_BARS + 2 - range.to;
@@ -136,6 +136,7 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
       const k = animated ? Math.min(1, (clock.now() - t0) / 560) : 1;
       const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       chart.timeScale().setVisibleLogicalRange({ from: range.from + shift * e, to: range.to + shift * e });
+      if (animated) onMove();
       if (k < 1) frame(step);
     };
     if (animated) frame(step);
@@ -231,16 +232,17 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
       const spec: TradeSpec = {
         entry: price("entry")!, stop: price("sl")!, tp1,
         tp2: tp1 != null && tp2 != null && sameLevel(tp1, tp2, decimals) ? undefined : tp2,
-        startTime: plan?.issuedAt ? plan.issuedAt / 1000 : Number.isFinite(created) ? created : bars.length ? Number(bars[bars.length - 1].time) : undefined,
+        startTime: plan?.issuedAt ? plan.issuedAt / (plan.issuedAt < 1e12 ? 1 : 1000) : Number.isFinite(created) ? created : bars.length ? Number(bars[bars.length - 1].time) : undefined,
         pending: L.plannedOnly || plan?.state === "pending", decimals,
       };
       out.push({ layer: "levels", label: "Drawing the path", run: (animate) => {
         const key = `${spec.entry}:${spec.stop}:${spec.tp1}:${spec.tp2}:${spec.pending}`;
-        if (tradeKey !== key) { tradeKey = key; scrollIntoView(animate); }
+        const shape = shapeFor(spec, bars);
+        const pointAtEntry = () => { if (shape) pointAt("Placing entry", shape.left, shape.entry); };
+        if (tradeKey !== key) { tradeKey = key; scrollIntoView(animate, pointAtEntry); }
         const box = new TradeBoxPrimitive(animate ? { ...spec, draw: { stage: -1, at: 0, dur: 0 } } : spec, clock);
         attach(box);
         if (!animate) return 0;
-        const shape = shapeFor(spec, bars);
         const legs = shape ? legDurations(shape) : [];
         const plan: DrawStage[] = [
           ...TRADE_STAGES.map((dur, stage) => ({ stage, at: 0, dur })),
@@ -252,7 +254,7 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
           const go = () => {
             box.update({ ...spec, draw: { ...d, at: clock.now() } });
             if (!shape) return;
-            if (d.stage === 0) pointAt("Placing entry", shape.left, shape.entry);
+            if (d.stage === 0) pointAtEntry();
             else if (d.stage === 1) pointAt("Placing SL", shape.mid, shape.stop);
             else if (d.stage === 2) pointAt(spec.tp2 == null ? "Placing TP" : "Placing TP2", shape.mid, shape.far);
             else {

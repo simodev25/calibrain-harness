@@ -107,6 +107,7 @@ export function TradeTrack({ plan, price, pip, decimals }: { plan: PlanState; pr
   const since = elapsed(now - plan.issuedAt * (plan.issuedAt < 1e12 ? 1000 : 1));
   const filled = (k: string) => k === "be" || (k === "tp1" && (hitTp || plan.partialThenStopped)) || (k === "tp2" && R === "tp2") || (k === "sl" && R === "stopped");
 
+  if (plan.state === "withdrawn" || plan.state === "cancelled") return null;
   if (!Number.isFinite(live))
     return <div className="smc-track" role="status" aria-busy="true" aria-label="Tracking starts with the first live price">
       <div className="smc-track-head"><span className="smc-track-title"><span className="smc-bone">Tracking</span></span></div>

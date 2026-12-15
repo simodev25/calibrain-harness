@@ -23,7 +23,7 @@ export function zoneSpec(z: Zone, faded: boolean, decimals = 2): ZoneSpec {
   const c = zoneRgb(z);
   const edge = z.bias === "bull" ? "top" : "bottom";
   const kind = z.type === "fvg" ? "FVG" : z.type === "ob" ? "OB" : "Zone";
-  const label = z.label || `${kind} ${z.bottom.toFixed(decimals)}–${z.top.toFixed(decimals)}`;
+  const label = `${z.label || kind} ${z.bottom.toFixed(decimals)}–${z.top.toFixed(decimals)}`;
   return faded
     ? { top: z.top, bottom: z.bottom, time: z.time ?? 0, fill: `rgba(${c},0)`, border: `rgba(${c},0.42)`,
         label, labelColor: `rgba(${c},0.5)`, edge }

@@ -212,4 +212,23 @@ test("unlabelled engine zones expose type and both boundaries", () => {
   const z = { top: 1.07864, bottom: 1.0782, bias: "bear", time: T0 };
   assert.match(zoneSpec({...z,type:"fvg"}, true, 5).label, /FVG.*1\.07820.*1\.07864/);
   assert.match(zoneSpec({...z,type:"ob",primary:true}, false, 5).label, /ENTRY.*OB.*1\.07820.*1\.07864/);
+  assert.match(zoneSpec({...z,type:"ob",label:"London OB"}, true, 5).label, /London OB.*1\.07820.*1\.07864/);
+});
+
+test("entry cursor follows a scrolling chart and a seconds timestamp remains in chart time", () => {
+  const { attachSmc } = require("../components/smc/overlay.ts");
+  const f = fakes(), ts = f.chart.timeScale(), points = [];
+  let start = 0;
+  ts.getVisibleLogicalRange = () => ({ from: 0, to: 59 });
+  ts.setVisibleLogicalRange = range => { start = range.from; };
+  ts.logicalToCoordinate = n => (n - start) * 10;
+  const ov = attachSmc(f.chart, f.series, { decimals: 2, chartTf: "15m", scheduler: f.scheduler });
+  ov.onCursor = p => points.push(p);
+  ov.show(result({ liquidityTargets: [], markers: [], zones: [], dealingRange: null }), true,
+    {state:"running",issuedAt:T0 + 50 * 900,stopLoss:102.2});
+  f.advance(600);
+  assert.equal(f.attached.at(-1).spec.startTime, T0 + 50 * 900);
+  assert.ok(start > 0);
+  assert.equal(points.at(-1).x, (50 - start) * 10);
+  ov.detach();
 });

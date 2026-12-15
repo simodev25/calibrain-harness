@@ -38,3 +38,7 @@ test("pending plans show distance to entry instead of floating profit", () => {
   assert.match(html, /10\.0 pips to entry/);
   assert.doesNotMatch(html, /Open result|· Open/);
 });
+
+test("withdrawn and cancelled plans never present an active result", () => {
+  for (const state of ["withdrawn", "cancelled"]) assert.equal(card({ ...stopped, state }, 110), "");
+});

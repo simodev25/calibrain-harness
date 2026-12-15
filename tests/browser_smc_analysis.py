@@ -27,7 +27,8 @@ from test_supervisor_routes import app_fixture
 SYMBOL = "TEST"
 TEXTS = {"setupName": "Stub setup", "headline": "Stub headline", "insights": ["one", "two"],
          "recommendationDetail": "Stub detail",
-         "marketStatus": {"title": "t", "headline": "h", "detail": "d", "waitingFor": "w"}}
+         "marketStatus": {"title": "Watching the zone", "headline": "Retest",
+                          "detail": "The key confirmation level is 101.00.", "waitingFor": "A reaction"}}
 
 
 class StubNarrator:
@@ -57,14 +58,17 @@ async def main():
             st.bars["240"] = [Bar(b.t, b.o, b.h, b.l, b.c, b.v, None, True) for b in _bars(700, 14400)]
             st.ticker = {**st.ticker, "lastPrice": 96.5, "bid1Price": 96.4, "ask1Price": 96.6}
             try:
-                with patch.object(smc_engine, "stage", lambda ctx: real_stage(sell_scenario("ready"))), \
+                with patch("ctb.cross_asset.runtime.Runtime.open", return_value=None), \
+                        patch.object(smc_engine, "stage", lambda ctx: real_stage(sell_scenario("ready"))), \
                         patch("ctb.smc.narrate.SmcNarrator", StubNarrator):
                     async with TestServer(make_app(engine)) as server:
                         origin = str(server.make_url("/")).rstrip("/")
                         context = await browser.new_context(viewport={"width": 1600, "height": 1000})
 
                         async def route_http(route):
-                            if route.request.url.startswith(origin + "/"):
+                            if route.request.url.startswith(origin + "/api/order-book/"):
+                                await route.fulfill(status=404, json={"error":"No depth in fixture"})
+                            elif route.request.url.startswith(origin + "/"):
                                 await route.continue_()
                             else:
                                 remote.append(route.request.url)
@@ -100,8 +104,16 @@ async def main():
                                 await asyncio.sleep(0.25)
                             assert record["narration"] == "done", record["narration"]
                             assert record["plan"]["direction"] == "SELL"
+                            summary = page.locator(".a-chart .smc-summary")
+                            await summary.locator("summary").click()
+                            await expect(summary).to_contain_text(TEXTS["setupName"], timeout=14_000)
+                            await expect(summary).to_contain_text(TEXTS["marketStatus"]["detail"])
+                            await expect(summary).to_contain_text(TEXTS["insights"][0])
+                            await expect(chart).to_be_visible()
 
                             await group.get_by_role("button", name="5m", exact=True).click()
+                            await expect(card).to_have_count(0)
+                            await expect(summary).to_have_count(0)
                             await expect(button).to_be_disabled()
                             assert "Available on 15m, 1H and 4H" in (await button.get_attribute("data-tip"))
 

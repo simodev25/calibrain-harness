@@ -201,6 +201,8 @@ function SmcSummaryCard() {
     <details className="smc-summary">
       <summary><b>{s.bias}</b>{s.title && <> · {s.title}</>}{record.narration === "pending" && <span className="muted"> · writing…</span>}</summary>
       {s.headline && <p>{s.headline}</p>}
+      {record.result.marketStatus?.detail && record.result.marketStatus.detail !== s.waitingFor &&
+        <p>{record.result.marketStatus.detail}</p>}
       {s.detail && <p>{s.detail}</p>}
       {s.waitingFor && <p className="muted">{s.waitingFor}</p>}
       {s.insights.length > 0 && <ul>{s.insights.map((x, i) => <li key={i}>{x}</li>)}</ul>}
