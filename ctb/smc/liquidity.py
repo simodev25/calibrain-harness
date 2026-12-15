@@ -3,7 +3,7 @@ from typing import Literal
 
 from ctb.smc.inputs import SUPPORTED_TF, Candle, last_sessions
 
-SWING_K = {"15": 3, "60": 3, "240": 2, "1D": 2}
+SWING_K = {"15": 3, "60": 3, "240": 3, "1D": 2}
 _ORDER = ["15", "60", "240", "1D"]
 _LABEL = {**SUPPORTED_TF, "1D": "1D"}
 _SESSION_TOL = 0.0004
