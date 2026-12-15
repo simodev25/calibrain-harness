@@ -1,0 +1,149 @@
+import { api, post } from "./api";
+
+export type Dir = "BUY" | "SELL" | "NEUTRAL";
+export type ChartTf = "15m" | "1H" | "4H";
+
+export type Zone = { top: number; bottom: number; timeframe?: string; [k: string]: any };
+export type LiquidityTarget = { time?: number; timeframe?: string; name?: string; [k: string]: any };
+export type Marker = { time: number; [k: string]: any };
+export type Level = { kind: string; price: number; label?: string; [k: string]: any };
+export type DealingRange = {
+  high: number; low: number; equilibrium: number;
+  from?: number; highFrom?: number; lowFrom?: number; timeframe?: string;
+};
+
+export type SmcResult = {
+  direction: Dir;
+  entry?: number; stopLoss?: number; takeProfit1?: number; takeProfit2?: number;
+  decimals?: number;
+  zones?: Zone[];
+  entryZone?: Zone | null;
+  pendingZone?: Zone | null;
+  levels?: Level[];
+  markers?: Marker[];
+  ote?: any;
+  liquidityTargets?: LiquidityTarget[];
+  dealingRange?: DealingRange | null;
+  plannedLevels?: { entry: number; stopLoss: number; takeProfit1: number; takeProfit2?: number | null } | null;
+  [k: string]: any;
+};
+
+export type PlanState = {
+  state: "pending" | "running" | "tp1" | "tp2" | "stopped" | "cancelled" | "withdrawn";
+  direction: "BUY" | "SELL";
+  entry: number;
+  stopLoss: number;
+  takeProfit1: number;
+  takeProfit2: number;
+  entryReached: boolean;
+  issuedAt: number;
+  outcome: string | null;
+  hitPrice: number | null;
+  partialThenStopped: boolean;
+  breakeven: any;
+  pips: number;
+};
+
+export type SmcRecord = {
+  symbol: string;
+  tf: string;
+  result: SmcResult;
+  narration: "pending" | "done" | "fallback";
+  plan: PlanState | null;
+  updatedAt: number;
+};
+
+export type Layers = {
+  liquidity: LiquidityTarget[];
+  markers: Marker[];
+  zones: Zone[];
+  range: (Omit<DealingRange, "timeframe"> & { ote: any; bias: "bear" | "bull" | null }) | null;
+  levels: Level[];
+  plannedOnly: boolean;
+};
+
+export const REVEAL = { liquidity: 0, markers: 1, zones: 2, range: 3, levels: 4 };
+export const LEVEL_ORDER: Record<string, number> = { entry: 0, sl: 1, be: 1, tp1: 2, tp2: 3 };
+export const TF_LABEL: Record<string, string> = { "15": "15m", "60": "1H", "240": "4H" };
+export const FLAT = 0.05;
+
+const TF_MINUTES: Record<string, number> = { "15m": 15, "1H": 60, "4H": 240, "1D": 1440 };
+const minutes = (tf: string) => TF_MINUTES[tf] ?? 0;
+const tfAtLeast = (tf: string, chartTf: string) => minutes(tf) >= minutes(chartTf);
+
+export function toLayers(e: SmcResult, chartTf: ChartTf): Layers {
+  const keep = (x: { timeframe?: string }) => tfAtLeast(x.timeframe ?? "15m", chartTf);
+  const directional = e.direction === "BUY" || e.direction === "SELL";
+  const liquidity = (e.liquidityTargets ?? []).filter(keep).slice().sort((a, b) => (a.time ?? 0) - (b.time ?? 0));
+  const markers = (e.markers ?? []).slice().sort((a, b) => a.time - b.time);
+  const d = directional ? e.entryZone : e.pendingZone;
+  const base = (e.zones ?? []).filter(keep);
+  const zones = d && keep(d) && !(e.zones ?? []).some((z) => z.top === d.top && z.bottom === d.bottom) ? [...base, d] : base;
+  const dr = e.dealingRange;
+  const range = dr && keep(dr)
+    ? {
+        high: dr.high, low: dr.low, equilibrium: dr.equilibrium,
+        from: dr.from, highFrom: dr.highFrom, lowFrom: dr.lowFrom,
+        ote: e.ote,
+        bias: (e.direction === "SELL" ? "bear" : e.direction === "BUY" ? "bull" : null) as "bear" | "bull" | null,
+      }
+    : null;
+  const g = !directional && e.plannedLevels ? e.plannedLevels : null;
+  const planned: Level[] = g
+    ? [
+        { kind: "entry", price: g.entry, label: "Plan entry" },
+        { kind: "sl", price: g.stopLoss, label: "Plan SL" },
+        { kind: "tp1", price: g.takeProfit1, label: "Plan TP1" },
+        ...(g.takeProfit2 != null && g.takeProfit2 !== g.takeProfit1
+          ? [{ kind: "tp2", price: g.takeProfit2, label: "Plan TP2" }]
+          : []),
+      ]
+    : [];
+  const order = (k: string) => LEVEL_ORDER[k] ?? 9;
+  return {
+    liquidity, markers, zones, range,
+    levels: (directional ? e.levels ?? [] : planned).slice().sort((a, b) => order(a.kind) - order(b.kind)),
+    plannedOnly: !directional && planned.length > 0,
+  };
+}
+
+type PlanLike = { direction: string; entry?: number; stopLoss?: number; takeProfit1?: number; takeProfit2?: number };
+
+export function pipResult(plan: PlanLike, price: number, pip: number) {
+  const { direction, entry, stopLoss } = plan;
+  if ((direction !== "BUY" && direction !== "SELL") || !Number.isFinite(price) || !Number.isFinite(entry as number) || !(pip > 0)) return null;
+  const pips = ((price - entry!) / pip) * (direction === "BUY" ? 1 : -1);
+  const risk = Math.abs(entry! - stopLoss!) / pip;
+  return { pips, r: risk > 0 ? pips / risk : 0, tone: pips > FLAT ? "up" : pips < -FLAT ? "down" : "flat" };
+}
+
+export function progress(a: number, b: number, price: number): number | null {
+  const n = b - a;
+  if (!Number.isFinite(price) || !Number.isFinite(n) || n === 0) return null;
+  const r = (price - a) / n;
+  return r < 0 ? 0 : r > 1 ? 1 : r;
+}
+
+export function sameLevel(a: number, b: number, decimals: number): boolean {
+  return !(Number.isFinite(a) && Number.isFinite(b)) || Math.abs(a - b) < Math.pow(10, -decimals) / 2;
+}
+
+export function tradeStage(plan: PlanLike, price: number): "stopped" | "tp2" | "tp1" | "running" | null {
+  const { direction, stopLoss, takeProfit1, takeProfit2 } = plan;
+  if ((direction !== "BUY" && direction !== "SELL") || !Number.isFinite(price)) return null;
+  const s = direction === "BUY" ? 1 : -1;
+  const hit = (lvl: number) => (price - lvl) * s >= 0;
+  return (price - stopLoss!) * s <= 0 ? "stopped" : hit(takeProfit2!) ? "tp2" : hit(takeProfit1!) ? "tp1" : "running";
+}
+
+export function ratchet(direction: string, prev: number, price: number): number {
+  return Number.isFinite(prev)
+    ? Number.isFinite(price)
+      ? direction === "SELL" ? Math.min(prev, price) : Math.max(prev, price)
+      : prev
+    : price;
+}
+
+export const analyzeSmc = (symbol: string, tf: string) => post<SmcRecord>("/api/smc/analyze", { symbol, tf });
+export const fetchSmc = (symbol: string) => api<SmcRecord>(`/api/smc/${encodeURIComponent(symbol)}`);
+export const clearSmc = (symbol: string) => api(`/api/smc/${encodeURIComponent(symbol)}`, { method: "DELETE" });
