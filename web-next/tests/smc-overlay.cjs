@@ -113,6 +113,21 @@ test("reveal waits for the previous layer duration", () => {
   ov.detach();
 });
 
+test("the cursor visits the actual structure marker, entry edge, stop and target on the price scale", () => {
+  const { attachSmc } = require("../components/smc/overlay.ts");
+  const f = fakes();
+  const ov = attachSmc(f.chart, f.series, { decimals: 2, chartTf: "15m", scheduler: f.scheduler });
+  const points = [];
+  ov.onCursor = p => points.push([p.x, p.y, p.label]);
+  ov.show(result(), true);
+  f.advance(20000);
+  assert.ok(points.some(([x,y]) => x === 200 && y === 299.5), "20th bar, broken price 100.5");
+  assert.ok(points.some(([x,y]) => x === 300 && y === 299.5), "30th bar, bearish zone bottom");
+  assert.ok(points.some(([,y,label]) => y === 297.8 && label === "Placing SL"));
+  assert.ok(points.some(([,y,label]) => y === 304 && label === "Placing TP2"));
+  ov.detach();
+});
+
 test("show without animation draws everything at once", () => {
   const { attachSmc } = require("../components/smc/overlay.ts");
   const f = fakes();

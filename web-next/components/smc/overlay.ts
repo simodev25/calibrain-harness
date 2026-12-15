@@ -14,6 +14,7 @@ export type SmcOverlay = {
   show(result: SmcResult, animate: boolean, plan?: PlanState | null): void;
   detach(): void;
   onStage?: (s: SmcStage) => void;
+  onCursor?: (point: {x: number; y: number; label: string}) => void;
 };
 export type SmcOverlayOptions = { decimals: number; chartTf: ChartTf; scheduler?: Scheduler; compact?: boolean };
 
@@ -105,6 +106,15 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
   };
   const wrapped = (inner: ISeriesPrimitive<Time>, layer: string) => { const w = revealer.wrap(inner, layer); attach(w); return w; };
 
+  // Resolve anchors at the moment of drawing, after any scroll/price-scale changes.
+  function pointAt(label: string, time: number | undefined, price: number) {
+    if (!overlay.onCursor) return;
+    const v = view(), x = time == null ? null : v.X(time), y = v.Y(price);
+    if (y == null || !v.W || !v.H) return;
+    overlay.onCursor({ label, x: Math.max(10, Math.min(v.W - 10, x ?? v.W - 12)),
+      y: Math.max(62, Math.min(v.H - 10, y)) });
+  }
+
   function clear() {
     for (const p of attached) series.detachPrimitive(p);
     attached = [];
@@ -152,6 +162,8 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
     if (liq.length)
       out.push({ layer: "liquidity", label: "Mapping liquidity", run: (animate) => {
         const w = wrapped(new LiquidityPrimitive(liq, pills.map((p) => p.price)), "liquidity");
+        const anchor = L.liquidity.find(l => l.primary && l.time) ?? liq[liq.length - 1];
+        if (animate) pointAt("Mapping liquidity", anchor.time, anchor.price);
         if (animate)
           for (const l of liq)
             revealer.reveal(w, "ltr", DURATION.liquidity, () => {
@@ -163,6 +175,8 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
     if (L.markers.length)
       out.push({ layer: "markers", label: "Marking structure", run: (animate) => {
         const w = wrapped(new MarkersPrimitive(L.markers.map(markerSpec)), "markers");
+        const latest = L.markers[L.markers.length - 1];
+        if (animate) pointAt("Marking structure", latest.time, latest.price);
         let dur = 0;
         for (const m of L.markers) {
           const span = isSpan(m), d = span ? DURATION.markerSpan : DURATION.markerDot;
@@ -183,6 +197,8 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
     if (L.zones.length)
       out.push({ layer: "zones", label: "Drawing entry zone", run: (animate) => {
         const w = wrapped(new ZonesPrimitive(L.zones.map((z) => zoneSpec(z, !z.primary, decimals))), "zones");
+        const z = L.zones.find(z => z.primary) ?? L.zones[0];
+        if (animate) pointAt("Drawing entry zone", z.time, z.bias === "bull" ? z.top : z.bottom);
         if (animate)
           for (const z of L.zones)
             revealer.reveal(w, "ltr", DURATION.zones, () => {
@@ -197,6 +213,7 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
     if (r)
       out.push({ layer: "range", label: "Drawing range", run: (animate) => {
         const w = wrapped(new RangePrimitive({ ...r }), "range");
+        if (animate) pointAt("Drawing range", r.from, r.equilibrium);
         if (animate)
           revealer.reveal(w, "ttb", DURATION.range, () => {
             const v = view(), hy = v.Y(r.high), ly = v.Y(r.low);
@@ -232,7 +249,17 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
         let at = 0;
         for (const d of plan) {
           const startAt = at;
-          const go = () => box.update({ ...spec, draw: { ...d, at: clock.now() } });
+          const go = () => {
+            box.update({ ...spec, draw: { ...d, at: clock.now() } });
+            if (!shape) return;
+            if (d.stage === 0) pointAt("Placing entry", shape.left, shape.entry);
+            else if (d.stage === 1) pointAt("Placing SL", shape.mid, shape.stop);
+            else if (d.stage === 2) pointAt(spec.tp2 == null ? "Placing TP" : "Placing TP2", shape.mid, shape.far);
+            else {
+              const end = shape.path[(d.leg ?? 0) + 1];
+              if (end) pointAt("Drawing the path", end.time, end.price);
+            }
+          };
           if (startAt === 0) go();
           else later(go, startAt);
           at += d.dur;
@@ -243,6 +270,7 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
     } else if (pills.length)
       out.push({ layer: "levels", label: `Placing ${pills[0].name}`, run: (animate) => {
         const w: RevealPrimitive = wrapped(new LevelsPrimitive(pills, opts.compact), "levels");
+        if (animate) pointAt(`Placing ${pills[0].name}`, undefined, pills[0].price);
         if (animate)
           for (const p of pills)
             revealer.reveal(w, "rtl", DURATION.levels, () => {

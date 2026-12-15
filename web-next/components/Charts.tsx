@@ -7,9 +7,9 @@ import {
 } from "lightweight-charts";
 import { ChartSpline } from "lucide-react";
 import { setBarSink, useStore, type Bar } from "@/lib/store";
-import { TF_LABEL, type ChartTf, type SmcResult } from "@/lib/smc";
+import { TF_LABEL, type ChartTf } from "@/lib/smc";
 import { useSmc } from "@/lib/smc-store";
-import { attachSmc, type SmcOverlay, type SmcStage } from "./smc/overlay";
+import { attachSmc, type SmcOverlay } from "./smc/overlay";
 import { AgentCursor, type CursorStage } from "./smc/AgentCursor";
 import { cssVar, decimalsOf, fx, SERIES_C, sg, short, ud, usd } from "@/lib/format";
 import {
@@ -203,10 +203,8 @@ export function PriceChart() {
     if (revision === shown.current) return;
     const animate = result.id === fresh && !animated.current.has(result.id);
     if (animate) animated.current.add(result.id);
-    ov.onStage = animate ? (s: SmcStage) => {
-      const y = cs.priceToCoordinate(stagePrice(result, s, bars.current[bars.current.length - 1]?.close));
-      const w = ch.timeScale().width();
-      setCursor({ x: w * 0.72, y: y ?? 40, doing: s.label, flip: w * 0.72 > w - 180, at: Date.now() });
+    ov.onCursor = animate ? ({ x, y, label }) => {
+      setCursor({ x, y, doing: label, flip: x > ch.timeScale().width() - 180, at: Date.now() });
     } : undefined;
     ov.show(result, animate, plan);
     shown.current = revision;
@@ -257,15 +255,6 @@ export function PriceChart() {
       )}
     </div>
   );
-}
-
-/** Price the agent cursor glides to while a layer is being drawn. */
-function stagePrice(r: SmcResult, s: SmcStage, last: number): number {
-  const z = r.entryZone ?? r.pendingZone ?? r.zones?.[0];
-  const p = s.layer === "levels" ? r.entry || r.plannedLevels?.entry
-    : s.layer === "range" ? r.dealingRange?.equilibrium
-    : s.layer === "zones" && z ? (z.top + z.bottom) / 2 : undefined;
-  return p && Number.isFinite(p) ? p : last;
 }
 
 /** "Indicators" button in the chart header: a menu of switches. The choice is remembered in this browser. */
