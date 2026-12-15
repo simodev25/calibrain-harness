@@ -201,3 +201,28 @@ def test_setup_bias_and_headline_source_consistent(monkeypatch):
     monkeypatch.setattr(engine, "stage", lambda ctx: real(sell_scenario("awaiting_retrace")))
     res = _run()
     assert res["direction"] == "NEUTRAL" and res["setupBias"] == "SELL"
+
+
+def _fvg(top, bottom, bias="bull", time=0):
+    return {"type": "fvg", "bias": bias, "top": top, "bottom": bottom, "time": time,
+            "timeframe": "15m", "primary": False}
+
+
+def test_merge_drops_previous_fvg_past_midpoint_without_candles():
+    new = {"zones": [], "liquidityTargets": []}
+    prev = {"zones": [_fvg(110.0, 100.0), _fvg(130.0, 120.0, "bear")], "liquidityTargets": []}
+    assert merge_previous(prev, new, 104.0)["zones"] == [_fvg(130.0, 120.0, "bear")]
+    assert merge_previous(prev, new, 126.0)["zones"] == [_fvg(110.0, 100.0)]
+
+
+def test_merge_never_resurrects_oversized_or_mitigated_fvg():
+    from ctb.smc.inputs import Candle
+    chart = [Candle(1000 + i * 900, 110, 111, 109, 110) for i in range(30)]  # ATR 2
+    new = {"zones": [], "liquidityTargets": []}
+    huge = _fvg(108.0, 70.0, time=500)                        # older than the chart, 38 tall > 5*ATR
+    old_ok = _fvg(103.0, 101.5, time=500)
+    inside = _fvg(108.5, 107.0, time=1000 + 5 * 900)          # in window, engine dropped it
+    prev = {"zones": [huge, old_ok, inside], "liquidityTargets": []}
+    assert merge_previous(prev, new, 112.0, chart)["zones"] == [old_ok]
+    touched = [*chart, Candle(1000 + 30 * 900, 103, 103.5, 102.0, 103)]
+    assert merge_previous({**prev, "zones": [old_ok]}, new, 112.0, touched)["zones"] == []

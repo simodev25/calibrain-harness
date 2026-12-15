@@ -9,7 +9,7 @@ from typing import Callable
 
 from ctb.smc import tracker
 from ctb.smc.engine import InsufficientBars, analyze as run_engine
-from ctb.smc.inputs import SUPPORTED_TF, pip_size
+from ctb.smc.inputs import SUPPORTED_TF, candles_from_bars, pip_size
 from ctb.smc.journal import SmcJournal
 from ctb.smc.merge import merge_previous
 from ctb.smc.narrate import NarrationUnavailable, STATUS_KEYS, SmcNarrator, TEXT_KEYS
@@ -78,7 +78,10 @@ class SmcService:
         result = self._run(symbol, tf)
         prev = self._active.get(symbol)
         price = float((self.store[symbol].ticker or {}).get("lastPrice") or 0)
-        return self._commit(self._carry(prev, merge_previous(prev, result, price)))
+        return self._commit(self._carry(prev, merge_previous(prev, result, price, self._chart(symbol, tf))))
+
+    def _chart(self, symbol: str, tf: str):
+        return candles_from_bars(list(self.store[symbol].bars.get(tf) or []))
 
     def _carry(self, prev: dict | None, new: dict) -> dict:
         plan = (prev or {}).get("plan")
@@ -169,7 +172,7 @@ class SmcService:
             log.exception("SMC bar-close analysis failed")
             return
         price = float((self.store[symbol].ticker or {}).get("lastPrice") or 0)
-        new = self._carry(prev, merge_previous(prev, new, price))
+        new = self._carry(prev, merge_previous(prev, new, price, self._chart(symbol, tf)))
         self._commit(new)
 
     def tick(self) -> None:

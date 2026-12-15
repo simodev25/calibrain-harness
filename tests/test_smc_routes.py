@@ -422,3 +422,19 @@ def test_carried_pending_narration_is_renarrated(tmp_path):
         assert got["narration"] == "done" and got["headline"] == f"H-{new['id']}"
         await svc.close()
     run(go())
+
+
+def test_rerun_never_resurrects_invalid_fvg_from_previous_record(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path)
+        rec = await svc.analyze("XAUUSD", "15")
+
+        bars = [b for b in svc.store["XAUUSD"].bars["15"] if b.closed]
+        price = bars[-1].c
+        ghost = {"type": "fvg", "bias": "bull", "top": price - 0.5, "bottom": price - 60.0,
+                 "time": bars[-50].t // 1000, "timeframe": "15m", "primary": False}
+        rec["zones"] = [ghost]
+        again = await svc.analyze("XAUUSD", "15")
+        assert ghost not in again["zones"]
+        await svc.close()
+    run(go())

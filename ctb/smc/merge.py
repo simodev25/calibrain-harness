@@ -1,5 +1,8 @@
 import sys
 
+from ctb.smc.inputs import Candle
+from ctb.smc.zones import MAX_HEIGHT_ATR, _atr
+
 KEEP = 4
 
 
@@ -26,12 +29,31 @@ def _merge_liquidity(prev: list[dict], nxt: list[dict], price: float) -> list[di
     return out
 
 
-def _merge_zones(prev: list[dict], nxt: list[dict], price: float) -> list[dict]:
+def _fvg_invalid(z: dict, price: float, chart: list[Candle] | None) -> bool:
+    if z["type"] != "fvg":
+        return False
+    mid = (z["top"] + z["bottom"]) / 2
+    bull = z["bias"] == "bull"
+    if (price <= mid) if bull else (price >= mid):
+        return True
+    if not chart:
+        return False
+    if z["time"] >= chart[0].time:
+        return True  # inside the window the engine just re-evaluated and did not keep it
+    atr = _atr(chart)
+    if atr is not None and z["top"] - z["bottom"] > MAX_HEIGHT_ATR * atr:
+        return True
+    return any((c.low <= mid) if bull else (c.high >= mid) for c in chart if c.time > z["time"])
+
+
+def _merge_zones(prev: list[dict], nxt: list[dict], price: float,
+                 chart: list[Candle] | None = None) -> list[dict]:
     tol = _tol(price)
     out = list(nxt)
     kept = 0
     for z in prev:
-        gone = price < z["bottom"] if z["bias"] == "bull" else price > z["top"]
+        gone = (price < z["bottom"] if z["bias"] == "bull" else price > z["top"]) \
+            or _fvg_invalid(z, price, chart)
         dup = any(
             z["type"] == o["type"]
             and abs(z["top"] - o["top"]) <= tol
@@ -45,7 +67,8 @@ def _merge_zones(prev: list[dict], nxt: list[dict], price: float) -> list[dict]:
     return out
 
 
-def merge_previous(prev: dict | None, new: dict, price: float) -> dict:
+def merge_previous(prev: dict | None, new: dict, price: float,
+                   chart: list[Candle] | None = None) -> dict:
     if not prev:
         return new
     return {
@@ -53,5 +76,5 @@ def merge_previous(prev: dict | None, new: dict, price: float) -> dict:
         "liquidityTargets": _merge_liquidity(
             prev.get("liquidityTargets") or [], new.get("liquidityTargets") or [], price
         ),
-        "zones": _merge_zones(prev.get("zones") or [], new.get("zones") or [], price),
+        "zones": _merge_zones(prev.get("zones") or [], new.get("zones") or [], price, chart),
     }
