@@ -1,0 +1,222 @@
+import math
+from dataclasses import dataclass, field
+
+from ctb.smc.inputs import Candle
+from ctb.smc.liquidity import Swing, swings
+from ctb.smc.zones import _atr
+
+MIN_RR = 2.0
+
+
+@dataclass
+class StageInput:
+    htf_bias: str
+    chart: list[Candle]
+    liquidity: list[dict]
+    sweeps: list[dict]
+    breaks: list[dict]
+    zones: list[dict]
+    rng: dict | None
+    price: float
+    pip: float
+    decimals: int
+    swing_k: int = 3
+
+
+@dataclass
+class StageOutput:
+    stage: str
+    direction: str | None = None
+    draw: dict | None = None
+    awaiting_sweep: dict | None = None
+    shift: dict = field(default_factory=dict)
+    zone: dict | None = None
+    plan: dict | None = None
+    confluences: list[str] = field(default_factory=list)
+
+
+def dealing_range(sw: list[Swing], tf_label: str) -> dict | None:
+    highs = [s for s in sw if s.kind == "high"]
+    lows = [s for s in sw if s.kind == "low"]
+    if not highs or not lows:
+        return None
+    hi = max(highs, key=lambda s: s.index)
+    lo = max(lows, key=lambda s: s.index)
+    return {
+        "high": hi.price,
+        "low": lo.price,
+        "equilibrium": round((hi.price + lo.price) / 2, 2),
+        "from": min(hi.time, lo.time),
+        "highFrom": hi.time,
+        "lowFrom": lo.time,
+        "timeframe": tf_label,
+    }
+
+
+def ote(rng: dict, direction: str, decimals: int = 2) -> dict:
+    hi, lo = rng["high"], rng["low"]
+    r = hi - lo
+    if direction == "SELL":
+        a, b = lo + 0.618 * r, lo + 0.79 * r
+    else:
+        a, b = hi - 0.79 * r, hi - 0.618 * r
+    q = 10**decimals
+    # outward rounding reproduces the EXUNU sample (3792.03, 1.08527)
+    return {
+        "low": math.floor(round(a * q, 6)) / q,
+        "high": math.ceil(round(b * q, 6)) / q,
+    }
+
+
+def _shift(direction, sweep=None, brk=None, confirm=None) -> dict:
+    return {
+        "direction": direction,
+        "confirmed": brk is not None,
+        "kind": brk["kind"] if brk else None,
+        "sweepTime": sweep["time"] if sweep else None,
+        "sweepLevel": sweep["level"] if sweep else None,
+        "raidExtremeTime": sweep["extreme_time"] if sweep else None,
+        "raidExtreme": sweep["extreme"] if sweep else None,
+        "confirmLevel": confirm,
+    }
+
+
+def _valid_sweep(s: dict, sw: list[Swing], chart: list[Candle], is_high: bool) -> bool:
+    index = {c.time: i for i, c in enumerate(chart)}
+    j = index.get(s["time"])
+    if j is None:
+        return False
+    for lv in sw:
+        if lv.kind != ("high" if is_high else "low") or lv.price != s["level"]:
+            continue
+        for c in chart[lv.index + 1 : j]:
+            if (c.close > lv.price) if is_high else (c.close < lv.price):
+                break
+        else:
+            return True
+    return not any(
+        lv.kind == ("high" if is_high else "low") and lv.price == s["level"] for lv in sw
+    )
+
+
+def _nearest(items: list[dict], price: float, key=None) -> dict | None:
+    if not items:
+        return None
+    return min(items, key=lambda i: (abs(i["price"] - price), i["time"]))
+
+
+def _plan(ctx: StageInput, sell: bool, zone: dict, draw: dict | None,
+          sweep: dict) -> dict | None:
+    if draw is None:
+        return None
+    entry = zone["bottom"] if sell else zone["top"]
+    atr = _atr(ctx.chart)
+    buf = max(2 * ctx.pip, 0.1 * atr if atr is not None else 0.0)
+    sl = sweep["extreme"] + buf if sell else sweep["extreme"] - buf
+    tp2 = draw["price"]
+    risk = (sl - entry) if sell else (entry - sl)
+    if risk <= 0 or ((tp2 >= entry) if sell else (tp2 <= entry)):
+        return None
+    rr = abs(tp2 - entry) / risk
+    if rr < MIN_RR:
+        return None
+    side = "sell" if sell else "buy"
+    internal = [
+        i for i in ctx.liquidity
+        if i["side"] == side and not i["external"]
+        and ((i["price"] < entry) if sell else (i["price"] > entry))
+    ]
+    tp1 = _nearest(internal, entry)
+    d = ctx.decimals
+    return {
+        "direction": "SELL" if sell else "BUY",
+        "entry": round(entry, d),
+        "sl": round(sl, d),
+        "tp1": round(tp1["price"], d) if tp1 else None,
+        "tp2": round(tp2, d),
+        "riskReward": round(rr, 1),
+    }
+
+
+def _overlap(a_lo: float, a_hi: float, b_lo: float, b_hi: float) -> bool:
+    return a_lo <= b_hi and b_lo <= a_hi
+
+
+def stage(ctx: StageInput) -> StageOutput:
+    if ctx.htf_bias not in ("bullish", "bearish"):
+        return StageOutput("no_direction", shift=_shift(None))
+    sell = ctx.htf_bias == "bearish"
+    direction = "SELL" if sell else "BUY"
+    price = ctx.price
+    draw_side, opp_side = ("sell", "buy") if sell else ("buy", "sell")
+
+    def beyond(i: dict, down: bool) -> bool:
+        return i["price"] < price if down else i["price"] > price
+
+    draws = [i for i in ctx.liquidity
+             if i["side"] == draw_side and i["state"] == "untapped" and beyond(i, sell)]
+    draw = _nearest(draws, price)
+    if draw is not None:
+        draw["primary"] = True
+    out = StageOutput("awaiting_sweep", direction, draw, shift=_shift(direction),
+                      confluences=["HTF bias aligned"])
+
+    sw = swings(ctx.chart, ctx.swing_k)
+    valid = [s for s in ctx.sweeps
+             if s["side"] == opp_side and _valid_sweep(s, sw, ctx.chart, sell)]
+    if not valid:
+        opp = [i for i in ctx.liquidity
+               if i["side"] == opp_side and i["state"] == "untapped"
+               and beyond(i, not sell)]
+        out.awaiting_sweep = _nearest(opp, price)
+        return out
+
+    sweep = max(valid, key=lambda s: s["time"])
+    out.confluences.append("Liquidity swept")
+    kind = "low" if sell else "high"
+    after = [s for s in sw if s.kind == kind and s.time >= sweep["extreme_time"]]
+    before = [s for s in sw if s.kind == kind and s.time < sweep["extreme_time"]]
+    pick = after or before
+    confirm = max(pick, key=lambda s: s.index).price if pick else None
+
+    want = "bear" if sell else "bull"
+    hits = [b for b in ctx.breaks if b["bias"] == want and b["time"] > sweep["time"]]
+    if not hits:
+        out.stage = "awaiting_shift"
+        out.shift = _shift(direction, sweep, None, confirm)
+        return out
+    brk = min(hits, key=lambda b: b["time"])
+    out.shift = _shift(direction, sweep, brk, confirm)
+    out.confluences.append("Structure shift confirmed")
+
+    cands = [z for z in ctx.zones if z["bias"] == want and z["time"] > brk["time"]]
+    if not cands:
+        out.stage = "awaiting_zone"
+        return out
+
+    def dist(z: dict) -> float:
+        if z["bottom"] <= price <= z["top"]:
+            return 0.0
+        return min(abs(price - z["top"]), abs(price - z["bottom"]))
+
+    zone = min(cands, key=lambda z: (dist(z), z["time"]))
+    out.zone = zone
+    out.stage = "awaiting_retrace"
+    out.plan = _plan(ctx, sell, zone, draw, sweep)
+
+    if ctx.rng is not None:
+        o = ote(ctx.rng, direction, ctx.decimals)
+        if _overlap(zone["bottom"], zone["top"], o["low"], o["high"]):
+            out.confluences.append("Zone inside OTE")
+    kinds = {"ob", "fvg"}
+    mine = {zone["type"]}
+    for z in ctx.zones:
+        if z is not zone and z["bias"] == want and z["type"] in kinds - mine \
+                and _overlap(zone["bottom"], zone["top"], z["bottom"], z["top"]):
+            out.confluences.append("OB and FVG overlap")
+            break
+
+    last = ctx.chart[-1]
+    if out.plan is not None and last.low <= zone["top"] and last.high >= zone["bottom"]:
+        out.stage = "ready"
+    return out
