@@ -42,9 +42,9 @@ _RAW = [
 ]
 
 
-def _candles() -> list[Candle]:
+def _candles(raw=None) -> list[Candle]:
     out = []
-    for i, r in enumerate(_RAW):
+    for i, r in enumerate(_RAW if raw is None else raw):
         o, c = r[0], r[1]
         h = r[2] if len(r) > 2 and r[2] is not None else max(o, c) + 0.2
         lo = r[3] if len(r) > 3 and r[3] is not None else min(o, c) - 0.2
@@ -225,3 +225,30 @@ def test_tp1_skips_tapped_level():
 def test_tp1_equals_tp2_without_level_between():
     out = stage(_tp1_ctx([{"price": 60.0}]))
     assert out.plan["tp1"] == out.plan["tp2"] == 69.8
+
+
+def _ctx(raw, n):
+    c = _candles(raw)[:n]
+    price = c[-1].close
+    sw = swings(c, K)
+    brk = breaks(c, K)
+    return StageInput("bearish", c, liquidity({"15": c}, "15", price, c[-1].time),
+                      sweeps(c, [s for s in sw if s.kind == "high"]), brk,
+                      zones(c, brk, "15m", price), dealing_range(sw, "15m"), price, PIP, 2, K)
+
+
+def test_raid_extreme_is_highest_high_between_sweep_and_break():
+    raw = list(_RAW)
+    raw[20] = (104.0, 103.5, 106.0, 103.4)        # higher wick after the sweep, still closes below 105.2
+    out = stage(_ctx(raw, SELL_STEPS["awaiting_zone"]))
+    assert out.shift["confirmed"] and out.shift["sweepLevel"] == 105.2
+    assert out.shift["sweepTime"] == T0 + 19 * STEP
+    assert (out.shift["raidExtreme"], out.shift["raidExtremeTime"]) == (106.0, T0 + 20 * STEP)
+
+
+def test_sell_sweep_on_bullish_break_candle_is_ignored():
+    ctx = sell_scenario("awaiting_zone")
+    fake = {"kind": "mss", "time": T0 + 19 * STEP, "price": 104.0, "bias": "bull",
+            "fromTime": T0 + 18 * STEP, "label": "MSS"}
+    out = stage(replace(ctx, breaks=sorted(ctx.breaks + [fake], key=lambda b: b["time"])))
+    assert out.stage == "awaiting_sweep"

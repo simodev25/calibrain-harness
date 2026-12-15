@@ -166,8 +166,10 @@ def stage(ctx: StageInput) -> StageOutput:
 
     sw = swings(ctx.chart, ctx.swing_k)
     recent = {c.time for c in ctx.chart[-SWEEP_LOOKBACK:]}
+    want = "bear" if sell else "bull"
+    against = {b["time"] for b in ctx.breaks if b["bias"] != want}
     valid = [s for s in ctx.sweeps
-             if s["side"] == opp_side and s["time"] in recent
+             if s["side"] == opp_side and s["time"] in recent and s["time"] not in against
              and _valid_sweep(s, sw, ctx.chart, sell)]
     if not valid:
         opp = [i for i in ctx.liquidity
@@ -176,21 +178,25 @@ def stage(ctx: StageInput) -> StageOutput:
         out.awaiting_sweep = _nearest(opp, price)
         return out
 
-    sweep = max(valid, key=lambda s: s["time"])
+    sweep = dict(max(valid, key=lambda s: s["time"]))
     out.confluences.append("Liquidity swept")
+    hits = [b for b in ctx.breaks if b["bias"] == want and b["time"] > sweep["time"]]
+    brk = min(hits, key=lambda b: b["time"]) if hits else None
+    # the raid extreme is the most extreme price from the sweep up to the confirming break
+    end = brk["time"] if brk else ctx.chart[-1].time
+    leg = [c for c in ctx.chart if sweep["time"] <= c.time <= end]
+    top = max(leg, key=lambda c: c.high) if sell else min(leg, key=lambda c: c.low)
+    sweep["extreme"], sweep["extreme_time"] = (top.high if sell else top.low), top.time
     kind = "low" if sell else "high"
     after = [s for s in sw if s.kind == kind and s.time >= sweep["extreme_time"]]
     before = [s for s in sw if s.kind == kind and s.time < sweep["extreme_time"]]
     pick = after or before
     confirm = max(pick, key=lambda s: s.index).price if pick else None
 
-    want = "bear" if sell else "bull"
-    hits = [b for b in ctx.breaks if b["bias"] == want and b["time"] > sweep["time"]]
-    if not hits:
+    if brk is None:
         out.stage = "awaiting_shift"
         out.shift = _shift(direction, sweep, None, confirm)
         return out
-    brk = min(hits, key=lambda b: b["time"])
     out.shift = _shift(direction, sweep, brk, confirm)
     out.confluences.append("Structure shift confirmed")
 
