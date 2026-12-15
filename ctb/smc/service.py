@@ -92,8 +92,10 @@ class SmcService:
                             "recommendationDetail", "headlineFrom", "narration"):
                     if key in prev:
                         new[key] = prev[key]
+                if "setupBias" in prev:
+                    new["setupBias"] = prev["setupBias"]
                 for key in ("stage", "direction", "title", "headline", "detail", "waitingFor",
-                            "focus", "statusTag"):
+                            "focus", "statusTag", "headlineFrom"):
                     if key in prev["marketStatus"]:
                         new["marketStatus"][key] = prev["marketStatus"][key]
                 for key in ("levels", "entryZone", "direction", "confidence", "entry", "stopLoss",
@@ -136,7 +138,7 @@ class SmcService:
             for key in TEXT_KEYS:
                 rec[key] = texts[key]
             rec["marketStatus"].update(texts["marketStatus"])
-            rec["headlineFrom"] = "model"
+            rec["headlineFrom"] = rec["marketStatus"]["headlineFrom"] = "model"
         rec["narration"] = state
         self._save(rec)
 

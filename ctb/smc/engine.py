@@ -73,6 +73,8 @@ def analyze(symbol: str, tf: str, bars: dict[str, list[Bar]], price: float,
     result = {
         "id": id, "symbol": symbol, "timeframe": label,
         "direction": direction,
+        "setupBias": out.direction,
+        "headlineFrom": "engine",
         "confidence": min(95, 50 + 10 * len(out.confluences)) if ready else 0,
         "entry": plan["entry"] if ready else 0,
         "takeProfit1": plan["tp1"] if ready else 0,

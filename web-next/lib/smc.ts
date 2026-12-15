@@ -14,6 +14,7 @@ export type DealingRange = {
 
 export type SmcResult = {
   direction: Dir;
+  setupBias?: "BUY" | "SELL" | null;
   entry?: number; stopLoss?: number; takeProfit1?: number; takeProfit2?: number;
   decimals?: number;
   zones?: Zone[];
@@ -71,6 +72,8 @@ const TF_MINUTES: Record<string, number> = { "15m": 15, "1H": 60, "4H": 240, "1D
 const minutes = (tf: string) => TF_MINUTES[tf] ?? 0;
 const tfAtLeast = (tf: string, chartTf: string) => minutes(tf) >= minutes(chartTf);
 
+const biasOf = (d?: string | null): "bear" | "bull" | null => (d === "SELL" ? "bear" : d === "BUY" ? "bull" : null);
+
 export function toLayers(e: SmcResult, chartTf: ChartTf): Layers {
   const keep = (x: { timeframe?: string }) => tfAtLeast(x.timeframe ?? "15m", chartTf);
   const directional = e.direction === "BUY" || e.direction === "SELL";
@@ -85,7 +88,7 @@ export function toLayers(e: SmcResult, chartTf: ChartTf): Layers {
         high: dr.high, low: dr.low, equilibrium: dr.equilibrium,
         from: dr.from, highFrom: dr.highFrom, lowFrom: dr.lowFrom,
         ote: e.ote,
-        bias: (e.direction === "SELL" ? "bear" : e.direction === "BUY" ? "bull" : null) as "bear" | "bull" | null,
+        bias: biasOf(directional ? e.direction : e.setupBias),
       }
     : null;
   const g = !directional && e.plannedLevels ? e.plannedLevels : null;

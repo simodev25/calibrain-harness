@@ -83,6 +83,7 @@ def test_analyze_returns_record_then_narration_applies(tmp_path):
             await settle(svc)
             got = await (await c.get("/api/smc/XAUUSD")).json()
             assert got["narration"] == "done" and got["headlineFrom"] == "model"
+            assert got["marketStatus"]["headlineFrom"] == "model"
             assert got["headline"] == f"H-{rec['id']}"
             assert got["tf"] == "15" and got["result"]["id"] == rec["id"] and got["result"]["headline"] == got["headline"]
             assert rec["tf"] == "15" and rec["result"]["symbol"] == "XAUUSD"

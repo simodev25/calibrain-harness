@@ -188,3 +188,16 @@ def test_ready_setup_name_names_pattern_and_bias(monkeypatch):
     real = engine.stage
     monkeypatch.setattr(engine, "stage", lambda ctx: real(sell_scenario("ready")))
     assert _run()["setupName"] == "Bearish FVG Retracement"
+
+
+def test_setup_bias_and_headline_source_consistent(monkeypatch):
+    from ctb.smc import engine
+    from tests.test_smc_plan import sell_scenario
+
+    res = _run()
+    assert res["setupBias"] == res["marketStatus"]["direction"]
+    assert res["headlineFrom"] == res["marketStatus"]["headlineFrom"] == "engine"
+    real = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda ctx: real(sell_scenario("awaiting_retrace")))
+    res = _run()
+    assert res["direction"] == "NEUTRAL" and res["setupBias"] == "SELL"

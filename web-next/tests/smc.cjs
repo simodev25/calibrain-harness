@@ -64,3 +64,10 @@ test("tradeStage BUY", () => {
   assert.equal(tradeStage(p, 110), "tp1");
   assert.equal(tradeStage(p, 125), "tp2");
 });
+
+test("toLayers neutral result uses setupBias for the range bias", () => {
+  const { toLayers } = require("../lib/smc.ts");
+  assert.equal(toLayers({ ...xau, direction: "NEUTRAL", setupBias: "SELL" }, "15m").range.bias, "bear");
+  assert.equal(toLayers({ ...xau, direction: "NEUTRAL", setupBias: "BUY" }, "15m").range.bias, "bull");
+  assert.equal(toLayers({ ...xau, direction: "BUY", setupBias: "SELL" }, "15m").range.bias, "bull");
+});
