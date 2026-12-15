@@ -13,6 +13,17 @@ _NO_PLAN = {
 }
 
 
+_ZONE_NAME = {"fvg": "FVG", "ob": "Order Block"}
+
+
+def setup_name(direction: str | None, zone: dict | None) -> str:
+    bias = {"SELL": "Bearish", "BUY": "Bullish"}.get(direction or "")
+    if not bias:
+        return _NO_PLAN["setupName"]
+    kind = _ZONE_NAME.get((zone or {}).get("type"), "Zone")
+    return f"{bias} {kind} Retracement"
+
+
 def texts(result: dict) -> dict:
     ms = result["marketStatus"]
     d = result.get("decimals", 2)
@@ -24,8 +35,8 @@ def texts(result: dict) -> dict:
     shift = ms.get("structureShift") or {}
     out = dict(_NO_PLAN)
     out["insights"] = [
-        "The engine trades only a zone the chart draws: an order block or a "
-        "fair-value gap, after a strong rejection or an engulfing candle there.",
+        "A trade is planned only from a zone drawn on the chart: an order block or a "
+        "fair-value gap, after liquidity is taken and structure shifts.",
         "Nothing to do until then.",
     ]
 
@@ -76,8 +87,9 @@ def texts(result: dict) -> dict:
             "waitingFor": "Waiting for price to retrace into the zone.",
             "detail": f"The plan activates when price touches the zone{target}.",
         }
-        out["setupName"] = "Zone drawn, waiting for retracement"
+        out["setupName"] = setup_name(ms.get("direction"), result.get("pendingZone"))
         out["headline"] = "Waiting for price to reach the zone."
+        out["recommendationDetail"] = "Wait for price to retrace into the zone before acting."
     elif stage == "ready":
         m = {
             "title": "AI plan is ready",
@@ -88,13 +100,13 @@ def texts(result: dict) -> dict:
             "detail": f"Price reached the zone; the plan targets the {move} move{target}.",
         }
         out.update(
-            setupName=f"{ms.get('direction')} from the drawn zone",
+            setupName=setup_name(ms.get("direction"), result.get("entryZone")),
             headline="A plan is ready.",
             verdictLabel=ms.get("direction") or "WAIT",
             recommendation="enter_on_zone",
             recommendationDetail="Entry, stop and targets are drawn on the chart.",
         )
-        out["insights"] = list(result.get("confluences") or [])
+        out["insights"] = list(result.get("confluences") or []) or ["Price is inside the zone."]
     else:
         rng = result.get("dealingRange")
         if rng:

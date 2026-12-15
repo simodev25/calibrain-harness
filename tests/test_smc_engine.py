@@ -134,3 +134,57 @@ def test_ready_builds_levels_and_confidence(monkeypatch):
     assert res["entryZone"]["primary"] is True and res["plannedLevels"] is None
     assert res["confidence"] == min(95, 50 + 10 * len(res["confluences"]))
     assert res["verdictLabel"] == "SELL"
+
+
+_SNAKE = __import__("re").compile(r"\b[a-z]+_[a-z_]+\b")
+_TEXT_MS = ("title", "headline", "statusTag", "focus", "waitingFor", "detail")
+
+
+def _prose(res):
+    out = [res["setupName"], res["headline"], res["recommendationDetail"], *res["insights"]]
+    return out + [res["marketStatus"][k] for k in _TEXT_MS]
+
+
+def _assert_human(res):
+    for text in _prose(res):
+        assert text and text[0].isupper(), text
+        assert not _SNAKE.search(text), text
+        assert "json" not in text.lower() and "engine" not in text.lower(), text
+
+
+@pytest.mark.parametrize("step", ["awaiting_sweep", "awaiting_shift", "awaiting_zone",
+                                  "awaiting_retrace", "ready"])
+def test_templates_are_human_for_every_sell_stage(monkeypatch, step):
+    from ctb.smc import engine
+    from tests.test_smc_plan import sell_scenario
+
+    real = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda ctx: real(sell_scenario(step)))
+    res = _run()
+    assert res["marketStatus"]["stage"] == step
+    _assert_human(res)
+
+
+@pytest.mark.parametrize("step", ["no_direction", "awaiting_sweep", "awaiting_shift",
+                                  "awaiting_zone", "awaiting_retrace", "ready"])
+@pytest.mark.parametrize("direction", ["BUY", "SELL", None])
+def test_templates_are_human_mirror(step, direction):
+    res = {"direction": direction if step == "ready" else "NEUTRAL", "decimals": 2,
+           "confluences": ["HTF bias aligned"], "dealingRange": {"high": 3723.36, "low": 3691.55},
+           "pendingZone": {"type": "fvg", "bias": "bear", "top": 3710.0, "bottom": 3705.0},
+           "entryZone": {"type": "ob", "bias": "bull", "top": 3700.0, "bottom": 3695.0},
+           "marketStatus": {"stage": step, "direction": direction, "drawLabel": "Swing L",
+                            "drawPrice": 3691.55, "awaitingSweepLabel": "Asia H",
+                            "awaitingSweepPrice": 3720.1, "structureShift": {"confirmLevel": 3700.2}}}
+    out = texts(res)
+    out["marketStatus"] = {**res["marketStatus"], **out["marketStatus"]}
+    _assert_human(out)
+
+
+def test_ready_setup_name_names_pattern_and_bias(monkeypatch):
+    from ctb.smc import engine
+    from tests.test_smc_plan import sell_scenario
+
+    real = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda ctx: real(sell_scenario("ready")))
+    assert _run()["setupName"] == "Bearish FVG Retracement"
