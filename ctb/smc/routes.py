@@ -11,8 +11,11 @@ NOT_READY = {"error": "SMC service not ready"}
 
 
 def public(record: dict) -> dict:
-    """Record as the front consumes it: `{symbol, tf, result, narration, plan, updatedAt}` plus the flat engine fields."""
-    return {**record, "tf": LABEL_TO_TF.get(record.get("timeframe"), ""), "result": dict(record)}
+    """Record as the front consumes it: `{symbol, tf, result, narration, plan, updatedAt}`."""
+    meta = ("narration", "plan", "updatedAt")
+    return {"symbol": record.get("symbol"), "tf": LABEL_TO_TF.get(record.get("timeframe"), ""),
+            "result": {k: v for k, v in record.items() if k not in meta},
+            **{k: record.get(k) for k in meta}}
 
 
 def register_smc_routes(app: web.Application, service: Callable[[], SmcService | None]) -> None:

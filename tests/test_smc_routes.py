@@ -84,10 +84,13 @@ def test_analyze_returns_record_then_narration_applies(tmp_path):
             assert rec["narration"] == "pending" and rec["symbol"] == "XAUUSD"
             await settle(svc)
             got = await (await c.get("/api/smc/XAUUSD")).json()
-            assert got["narration"] == "done" and got["headlineFrom"] == "model"
-            assert got["marketStatus"]["headlineFrom"] == "model"
-            assert got["headline"] == f"H-{rec['id']}"
-            assert got["tf"] == "15" and got["result"]["id"] == rec["id"] and got["result"]["headline"] == got["headline"]
+            assert set(got) == {"symbol", "tf", "result", "narration", "plan", "updatedAt"}
+            res = got["result"]
+            assert got["narration"] == "done" and res["headlineFrom"] == "model"
+            assert res["marketStatus"]["headlineFrom"] == "model"
+            assert res["headline"] == f"H-{rec['result']['id']}"
+            assert not {"plan", "narration", "updatedAt"} & set(res)
+            assert got["tf"] == "15" and res["id"] == rec["result"]["id"]
             assert rec["tf"] == "15" and rec["result"]["symbol"] == "XAUUSD"
         await svc.close()
     run(go())
@@ -282,8 +285,8 @@ def test_running_plan_survives_second_post(tmp_path):
             rec["levels"], rec["plan"] = levels, plan
             r = await c.post("/api/smc/analyze", json={"symbol": "XAUUSD", "tf": "15"})
             out = await r.json()
-            assert out["plan"] == plan and out["levels"] == levels
-            assert out["id"] != rec["id"]
+            assert out["plan"] == plan and out["result"]["levels"] == levels
+            assert out["result"]["id"] != rec["id"]
         await svc.close()
     run(go())
 
