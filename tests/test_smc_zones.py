@@ -56,3 +56,20 @@ def test_ob_deduplicated_when_breaks_share_pivot():
     brk = BRK + [{"kind": "bos", "time": 4, "price": 10.2, "bias": "bull", "fromTime": 1, "label": "BOS"}]
     z = [x for x in zones(_ob_candles(), brk, "1H") if x["type"] == "ob"]
     assert len(z) == 1
+
+
+def test_oversized_fvg_ignored():
+    c = flat(16) + [C(16, 10, 10.5, 9.5, 10), C(17, 10, 20, 10, 20), C(18, 20, 21, 19.5, 20.5)]
+    assert [x for x in zones(c, [], "15m") if x["type"] == "fvg"] == []
+
+
+def test_fvg_mitigated_at_consequent_encroachment_bull():
+    base = flat(3) + [C(3, 10, 10.2, 9.8, 10), C(4, 10, 12, 10, 12), C(5, 12, 13, 11.5, 12.5)]
+    assert len([x for x in zones(base + [C(6, 12.5, 12.6, 11.0, 12.4)], [], "15m") if x["type"] == "fvg"]) == 1
+    assert [x for x in zones(base + [C(6, 12.5, 12.6, 10.8, 12.4)], [], "15m") if x["type"] == "fvg"] == []
+
+
+def test_fvg_mitigated_at_consequent_encroachment_bear():
+    base = flat(3) + [C(3, 10, 10.2, 9.8, 10), C(4, 10, 10, 8, 8), C(5, 8, 8.5, 7, 7.5)]
+    assert len([x for x in zones(base + [C(6, 7.5, 9.0, 7.4, 7.6)], [], "15m") if x["type"] == "fvg"]) == 1
+    assert [x for x in zones(base + [C(6, 7.5, 9.2, 7.4, 7.6)], [], "15m") if x["type"] == "fvg"] == []

@@ -2,6 +2,7 @@ from ctb.smc.inputs import Candle
 
 ATR_PERIOD = 14
 MIN_HEIGHT_ATR = 0.1
+MAX_HEIGHT_ATR = 5.0
 MAX_PER_BIAS = 4
 
 
@@ -29,7 +30,7 @@ def _fvgs(c: list[Candle], tf: str, atr: float | None) -> list[tuple[dict, int]]
             top, bottom, bias = c[i - 2].low, c[i].high, "bear"
         else:
             continue
-        if atr is not None and top - bottom < MIN_HEIGHT_ATR * atr:
+        if atr is not None and not MIN_HEIGHT_ATR * atr <= top - bottom <= MAX_HEIGHT_ATR * atr:
             continue
         out.append((_zone("fvg", bias, top, bottom, c[i - 1].time, tf), i))
     return out
@@ -55,13 +56,14 @@ def _obs(c: list[Candle], brk: list[dict], tf: str) -> list[tuple[dict, int]]:
 
 def _alive(z: dict, i: int, c: list[Candle]) -> bool:
     later = c[i + 1:]
+    mid = (z["top"] + z["bottom"]) / 2
     if z["bias"] == "bull":
         if any(x.close < z["bottom"] for x in later):
             return False
-        return not (z["type"] == "fvg" and any(x.low <= z["bottom"] for x in later))
+        return not (z["type"] == "fvg" and any(x.low <= mid for x in later))
     if any(x.close > z["top"] for x in later):
         return False
-    return not (z["type"] == "fvg" and any(x.high >= z["top"] for x in later))
+    return not (z["type"] == "fvg" and any(x.high >= mid for x in later))
 
 
 def zones(c: list[Candle], brk: list[dict], tf_label: str, price: float | None = None) -> list[dict]:
