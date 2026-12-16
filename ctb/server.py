@@ -114,6 +114,8 @@ def make_app(engine: Engine) -> web.Application:
 
     backtests = None
     smc = None
+    exunu = None
+    exunu_task = None
     smc_http = None
     xasset = None
     xasset_startup_failed = False
@@ -521,10 +523,13 @@ def make_app(engine: Engine) -> web.Application:
             if s.kill_file.exists():
                 return j({"error": "kill file is present"}, 409)
         s.trading_enabled = enabled
+        exunu_unresolved = []
         if not enabled:
+            if exunu is not None:
+                exunu_unresolved = await exunu.cancel_pending("Auto-trade OFF")
             await engine.gold_cancel_pending()  # turning Auto-trade off stops new Gold exposure
         engine.emit("event", engine.db.event("warn", "trading_toggled", f"{s.venue} trading {'ENABLED' if enabled else 'disabled'} from dashboard"))
-        return j({"trading_enabled": s.trading_enabled})
+        return j({"trading_enabled": s.trading_enabled, **({"exunu_unresolved": exunu_unresolved} if exunu_unresolved else {})})
 
     @routes.post("/api/close")
     async def close(req: web.Request) -> web.Response:
@@ -541,9 +546,11 @@ def make_app(engine: Engine) -> web.Application:
         engine.emit("stop_all", {"pending": True})
         try:
             result = await engine.executor.kill("dashboard kill switch") if engine.executor else {"ok": False, "unresolved": ["MT5 unavailable"]}
+            exunu_unresolved = await exunu.cancel_pending("KILL", force=True) if exunu is not None else []
             gold = await engine.gold_kill()
             s.trading_enabled = False
-            return j({"killed": True, "result": result, "scraper_gold": gold})
+            return j({"killed": True, "result": result, "scraper_gold": gold,
+                      **({"exunu_unresolved": exunu_unresolved} if exunu_unresolved else {})})
         finally:
             stops_in_progress -= 1
             engine.emit("stop_all", {"pending": bool(stops_in_progress)})
@@ -982,7 +989,7 @@ def make_app(engine: Engine) -> web.Application:
 
     async def on_startup(_: web.Application) -> None:
         global _loop
-        nonlocal backtests, smc, smc_http, xasset, xasset_startup_failed
+        nonlocal backtests, smc, smc_http, exunu, exunu_task, xasset, xasset_startup_failed
         _loop = asyncio.get_running_loop()
         await engine.start()
         if s.venue == "mt5":
@@ -1012,6 +1019,35 @@ def make_app(engine: Engine) -> web.Application:
                 if smc_http is not None:
                     await smc_http.close()
                     smc_http = None
+            if smc is not None and engine.executor and engine.mcp and {
+                    "place_exunu_pending", "exunu_order_state"} <= engine.mcp.tools:
+                from .smc.execution import ExunuExecutor
+
+                def exunu_market():
+                    account = engine.executor.account
+                    if (s.trading_enabled and engine.mcp.connected and account.get("mode") == "demo"
+                            and s.market_id.startswith("mt5:")):
+                        return s.market_id
+                    return None
+
+                def exunu_event(symbol, status, reason, ticket):
+                    detail = f"EXUNU SMC {status}" + (f" #{ticket}" if ticket else "")
+                    if reason:
+                        detail += f": {reason}"
+                    level = "warn" if status in {"uncertain", "blocked", "not_submitted"} else "info"
+                    engine.emit("event", engine.db.event(level, "exunu_order", detail[:500], symbol))
+
+                try:
+                    exunu = ExunuExecutor(
+                        engine.executor, smc.journal, s, current=smc.current_intent,
+                        halted=lambda: engine.model_recovery or engine.symbol_routes_frozen, notify=exunu_event)
+                    await exunu.reconcile()
+                    smc.trade_market, smc.on_trade_intent = exunu_market, exunu.submit
+                    engine.mcp.entry_blocker = exunu.legacy_blocker
+                    exunu_task = asyncio.create_task(exunu.run(), name="exunu-reconcile")
+                except Exception:
+                    logging.getLogger(__name__).exception("EXUNU order path disabled")
+                    exunu = None
             try:
                 backtests = open_backtests(s, backtest_http, live_busy=lambda: bool(engine.inflight))
             except (OSError, ValueError, RuntimeError, sqlite3.Error):
@@ -1035,6 +1071,10 @@ def make_app(engine: Engine) -> web.Application:
         finally:
             try:
                 try:
+                    if exunu_task is not None:
+                        exunu_task.cancel()
+                        await asyncio.gather(exunu_task, return_exceptions=True)
+                        engine.mcp.entry_blocker = None
                     if smc is not None:
                         await smc.close()
                     if smc_http is not None:

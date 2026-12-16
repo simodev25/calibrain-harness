@@ -32,6 +32,92 @@ def verify_market(bridge, market_id: str):
     return a
 
 
+def order_state(bridge, intent: ExunuIntent, action: str) -> dict:
+    """Reconcile, remove only the named pending order, or flatten it on KILL."""
+    sdk = bridge.sdk
+    own = {"request_comment": intent.comment}
+    buy = intent.direction == "BUY"
+    if action not in ("read", "cancel", "kill") or intent.direction not in ("BUY", "SELL"):
+        raise ValueError("Invalid EXUNU management action")
+
+    def matching():
+        verify_market(bridge, intent.market_id)
+        orders = sdk.orders_get(symbol=intent.symbol)
+        if orders is None:
+            raise RuntimeError("Cannot verify EXUNU open orders")
+        exposed = [
+            p for p in bridge.positions() if p["owned"] and p["symbol"] == intent.symbol
+            and p["comment"] == intent.comment and p["type"] == (0 if buy else 1)]
+        pending = [
+            o for o in orders if o.magic == bridge.magic and o.symbol == intent.symbol and o.comment == intent.comment
+            and o.type == (sdk.ORDER_TYPE_BUY_LIMIT if buy else sdk.ORDER_TYPE_SELL_LIMIT)]
+        if len(pending) > 1 or len(exposed) > 1:
+            raise ValueError("Multiple native objects claim the EXUNU request")
+        return pending, exposed
+
+    try:
+        orders, positions = matching()
+        if orders and action != "read":
+            ticket = orders[0].ticket
+
+            def recheck_order():
+                found, _ = matching()
+                if len(found) != 1 or found[0].ticket != ticket:
+                    raise ValueError("EXUNU pending order changed before cancellation")
+
+            bridge._checked_send({"action": sdk.TRADE_ACTION_REMOVE, "order": ticket}, before_send=recheck_order)
+            orders, positions = matching()
+        if orders:
+            return {**own, "status": "submitted", "ticket": orders[0].ticket}
+        if positions and action == "kill":
+            p = positions[0]
+            ticket = p["ticket"]
+            info, quote = bridge.symbol_info(intent.symbol), bridge.quote(intent.symbol)
+            if quote["stale"] or info["trade_mode"] not in (1, 2, 3, 4):
+                raise ValueError("EXUNU KILL cannot verify an executable closure")
+
+            def recheck_position():
+                _, found = matching()
+                fields = ("ticket", "identifier", "volume")
+                if len(found) != 1 or any(found[0].get(k) != p.get(k) for k in fields):
+                    raise ValueError("EXUNU position changed before KILL close")
+
+            bridge._checked_send({
+                "action": sdk.TRADE_ACTION_DEAL, "position": ticket, "symbol": intent.symbol,
+                "volume": p["volume"], "type": sdk.ORDER_TYPE_SELL if buy else sdk.ORDER_TYPE_BUY,
+                "price": quote["bid"] if buy else quote["ask"], "deviation": 10, "magic": bridge.magic,
+                "comment": intent.comment, "type_time": sdk.ORDER_TIME_GTC,
+                "type_filling": sdk.ORDER_FILLING_FOK if info["filling_mode"] & 1 else sdk.ORDER_FILLING_IOC,
+            }, before_send=recheck_position)
+            _, positions = matching()
+            if not positions:
+                return {**own, "status": "closed", "ticket": ticket}
+        if positions:
+            return {**own, "status": "filled", "ticket": positions[0]["ticket"]}
+        history = sdk.history_orders_get(
+            datetime.fromtimestamp(bridge.clock.from_utc(intent.close_ms / 1000 - 900), timezone.utc),
+            datetime.fromtimestamp(bridge.clock.from_utc(time.time() + 5), timezone.utc))
+        verify_market(bridge, intent.market_id)
+        rows = [o for o in history or () if o.magic == bridge.magic and o.comment == intent.comment
+                and o.symbol == intent.symbol]
+        if len(rows) == 1:
+            o = rows[0]
+            status_by_state = {2: "cancelled", 5: "cancelled", 6: "expired"}  # MT5 ORDER_STATE_*
+            if o.state in status_by_state:
+                return {**own, "status": status_by_state[o.state], "ticket": o.ticket}
+            if o.state == 4 and getattr(o, "position_id", 0):
+                deals = sdk.history_deals_get(position=o.position_id)
+                if deals is not None:
+                    volume_in = sum(d.volume for d in deals if d.entry == 0)
+                    volume_out = sum(d.volume for d in deals if d.entry in (1, 3))
+                    if volume_in > 0 and math.isclose(volume_in, volume_out, abs_tol=1e-8):
+                        verify_market(bridge, intent.market_id)
+                        return {**own, "status": "closed", "ticket": o.ticket}
+        return {**own, "status": "uncertain", "reason": "No conclusive native EXUNU order evidence"}
+    except Exception as exc:
+        return {**own, "status": "uncertain", "reason": str(exc)}
+
+
 def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
     from .mt5_bridge import positive, stepped
 
@@ -74,8 +160,7 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
                 raise ValueError("Cannot price native stop risk")
             return -loss
 
-        def snapshot(volume: float) -> None:
-            current = verify_market(bridge, intent.market_id)
+        def verify_quote() -> None:
             now = time.time()
             if type(intent.close_ms) is not int or not 0 <= now - intent.close_ms / 1000 <= 30:
                 raise ValueError("M15 confirmation expired")
@@ -87,6 +172,17 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
                     or distance <= 0 or distance < minimum_distance
                     or (not sl < bid < tp if buy else not tp < ask < sl)):
                 raise ValueError("EXUNU quote, spread or entry no longer executable")
+
+        def pos_key(position):
+            return tuple(position[k] for k in ("ticket", "symbol", "volume", "sl", "tp", "type", "comment"))
+
+        def order_key(order):
+            return tuple(getattr(order, k) for k in
+                         ("ticket", "symbol", "volume_current", "sl", "tp", "type", "comment", "price_open"))
+
+        def snapshot(volume: float) -> None:
+            current = verify_market(bridge, intent.market_id)
+            verify_quote()
             if current.currency != account.currency:
                 raise ValueError("MT5 account currency changed")
             equity = positive(current.equity, "equity")
@@ -127,6 +223,12 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
             margin += positive(sdk.order_calc_margin(typ, intent.symbol, volume, entry), "order margin")
             if margin > current.margin_free * .9 or current.margin + margin > equity * margin_cap / 100:
                 raise ValueError("Calibrain margin cap")
+            # A pending order can fill between the two snapshot reads. Reject
+            # changed tickets, sizes and native protection before using this risk.
+            if (sorted(map(order_key, sdk.orders_get())) != sorted(map(order_key, orders))
+                    or sorted(map(pos_key, bridge.positions())) != sorted(map(pos_key, positions))):
+                raise ValueError("MT5 exposure changed during the EXUNU risk check")
+            verify_quote()
             verify_market(bridge, intent.market_id)
 
         past = sdk.history_orders_get(

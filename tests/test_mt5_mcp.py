@@ -17,6 +17,9 @@ def account() -> dict:
 def fail() -> dict:
     raise ValueError("demo refusal")
 @m.tool()
+def place_pending() -> dict:
+    raise ValueError("unexpected broker write")
+@m.tool()
 async def slow() -> dict:
     await asyncio.sleep(10)
     return {"ok":True}
@@ -67,3 +70,22 @@ def test_child_environment_has_no_model_or_broker_credentials(monkeypatch):
     env = subprocess_env(False)
     assert "OPENROUTER_API_KEY" not in env and "BYBIT_DEMO_API_SECRET" not in env
     assert env["MT5_ALLOW_TRADING"] == "0"
+
+
+def test_queued_rpc_can_be_denied_before_the_stdio_request_is_sent(tmp_path):
+    path = tmp_path / "fixture.py"
+    path.write_text(SERVER)
+
+    async def run():
+        client = Mt5McpClient(sys.executable, [str(path)])
+        try:
+            await client.start()
+            reply = await client.call("fail", before_send=lambda: "Auto-trade is off")
+            assert reply == {"status": "not_submitted", "reason": "Auto-trade is off"}
+            client.entry_blocker = lambda: "Unresolved EXUNU exposure"
+            reply = await client.call("place_pending")
+            assert reply == {"status": "not_submitted", "reason": "Unresolved EXUNU exposure"}
+            assert client.connected
+        finally:
+            await client.stop()
+    asyncio.run(run())

@@ -49,7 +49,9 @@ class Venue:
     async def sync(self):
         self.sync_hook()
 
-    async def call(self, tool, args):
+    async def call(self, tool, args, *, before_send=None):
+        if before_send and (reason := before_send()):
+            return {"status": "not_submitted", "reason": reason}
         self.calls.append((tool, args))
         if self.response is not None:
             return self.response
@@ -96,4 +98,34 @@ def test_exunu_passes_live_calibrain_settings_and_does_not_repeat_uncertain_send
         assert tool == "place_exunu_pending" and args["entry"] == 1.10
         assert args["limits"] == {"risk_pct": .5, "portfolio_pct": 1.25, "margin_pct": 20., "spread_bp": 10.,
                                   "daily_loss_pct": 3., "max_positions": 3, "max_same_side": 2, "allow_short": True}
+    asyncio.run(run())
+
+
+def test_exunu_reconciles_fill_without_closing_it_on_auto_trade_off(tmp_path):
+    from ctb.smc.execution import ExunuExecutor, ExunuIntent
+
+    async def run():
+        broker = Venue(tmp_path)
+        i = ExunuIntent("mt5:demo", "EURUSD", 1800000000000, "BUY", 1.10, 1.09, 1.12)
+        path = tmp_path / "smc.db"
+        journal = SmcJournal(path)
+        assert journal.reserve_exunu(i)
+        journal.close()  # crash/stop before acknowledgement
+        journal = SmcJournal(path)
+        try:
+            executor = ExunuExecutor(broker, journal, broker.settings, current=lambda _: True,
+                                     clock=lambda: 1800000001)
+            broker.response = {"status": "filled", "ticket": 88, "request_comment": i.comment}
+            broker.settings.trading_enabled = False
+            assert await executor.cancel_pending("Auto-trade OFF") == []
+            result, = journal.exunu_unresolved(i.market_id)
+            assert result["status"] == "filled" and result["ticket"] == 88
+            (tool, args), = broker.calls
+            assert tool == "exunu_order_state" and args["action"] == "cancel"
+            broker.response = {"status": "closed", "request_comment": i.comment}
+            assert await executor.cancel_pending("KILL", force=True) == []
+            assert broker.calls[-1][1]["action"] == "kill"
+            assert journal.exunu_unresolved(i.market_id) == []
+        finally:
+            journal.close()
     asyncio.run(run())

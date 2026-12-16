@@ -42,6 +42,8 @@ def main():
             server.add_tool(bridge.cancel_pending, name="cancel_pending")
             server.add_tool(bridge.modify_position_stop, name="modify_position_stop")
             server.add_tool(bridge.place_exunu_pending, name="place_exunu_pending")
+            server.add_tool(bridge.exunu_order_state, name="exunu_order_state")
+            server.add_tool(bridge.place_exunu_pending, name="place_exunu_pending")
         server.run(transport="stdio")
     finally:
         try:

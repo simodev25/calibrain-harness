@@ -41,6 +41,7 @@ class Mt5McpClient:
         self._task: asyncio.Task | None = None
         self._queue: asyncio.Queue = asyncio.Queue()
         self.tools: set[str] = set()
+        self.entry_blocker = None
 
     async def start(self) -> None:
         if self._task:
@@ -68,12 +69,24 @@ class Mt5McpClient:
                         item = await self._queue.get()
                         if item is None:
                             break
-                        name, args, current = item
+                        name, args, current, before_send = item
                         if current.cancelled():
                             continue
                         try:
                             if name not in self.tools:
                                 raise Mt5ToolError(f"MT5 MCP capability unavailable: {name}")
+                            guard = before_send
+                            if guard is None and name in {"place_protected_order", "place_pending", "place_eth_v1_order"}:
+                                guard = self.entry_blocker
+                            if guard is not None:
+                                try:
+                                    reason = guard()
+                                except Exception as exc:
+                                    reason = f"Last MT5 submission check failed: {exc}"
+                                if reason:
+                                    current.set_result({"status": "not_submitted", "reason": reason})
+                                    current = None
+                                    continue
                             result = await session.call_tool(name, args)
                             if result.isError:
                                 raise Mt5ToolError(" ".join(getattr(x, "text", "") for x in result.content))
@@ -106,11 +119,11 @@ class Mt5McpClient:
                 if item and not item[2].done():
                     item[2].set_exception(RuntimeError("MT5 MCP disconnected"))
 
-    async def call(self, name: str, args: dict | None = None, *, timeout: float = 35):
+    async def call(self, name: str, args: dict | None = None, *, timeout: float = 35, before_send=None):
         if not self.connected:
             raise RuntimeError(self.error or "MT5 MCP is not connected")
         future = asyncio.get_running_loop().create_future()
-        await self._queue.put((name, args or {}, future))
+        await self._queue.put((name, args or {}, future, before_send))
         self._inflight += 1
         try:
             value = await asyncio.wait_for(future, timeout)

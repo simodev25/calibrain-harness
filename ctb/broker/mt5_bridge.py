@@ -651,6 +651,22 @@ class Mt5Bridge:
         return place_pending(self, ExunuIntent(market_id, symbol, close_ms, direction, entry, stop_loss, take_profit),
                              limits)
 
+    @locked
+    def exunu_order_state(self, market_id: str, symbol: str, close_ms: int, direction: str, action: str) -> dict:
+        from .exunu_mt5 import order_state
+        from ctb.smc.execution import ExunuIntent
+
+        return order_state(self, ExunuIntent(market_id, symbol, close_ms, direction, 0., 0., 0.), action)
+
+    @locked
+    def place_exunu_pending(self, market_id: str, symbol: str, close_ms: int, direction: str,
+                            entry: float, stop_loss: float, take_profit: float, limits: dict) -> dict:
+        from .exunu_mt5 import place_pending
+        from ctb.smc.execution import ExunuIntent
+
+        return place_pending(self, ExunuIntent(market_id, symbol, close_ms, direction, entry, stop_loss, take_profit),
+                             limits)
+
             return {**self.close_position(ticket), "submission": "submitted"}
         except WriteUncertain as exc:
             return {"submission": "uncertain", "error": str(exc)}

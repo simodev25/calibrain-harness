@@ -38,10 +38,13 @@ class StubNarrator:
         return dict(TEXTS)
 
 
-async def main():
+async def main(armed=False):
     from ctb.smc import engine as smc_engine
+    from ctb.smc.execution import ExunuIntent
     real_stage = smc_engine.stage
     remote, errors, writes = [], [], []
+    submissions = []
+    sent = asyncio.Event()
 
     def stage(ctx):
         signal = real_stage(sell_scenario("awaiting_retrace" if ctx.price == 120 else "ready"))
@@ -55,11 +58,18 @@ async def main():
         with TemporaryDirectory(prefix="smc-analysis-") as directory:
             engine, _ = app_fixture(Path(directory))
             engine.s.venue = "mt5"
+            engine.s.trading_enabled, engine.s.mt5_allow_trading, engine.s.allow_short = armed, True, True
             engine.kairos = SimpleNamespace(provider="openrouter", spec=engine.s.model_spec, model=engine.s.model_id, configured=True)
             engine.executor.account_view = lambda: None
             engine.executor.execution_blocker = lambda: None
             engine.executor.daily_pnl = lambda: 0
-            engine.mcp.error, engine.mcp.tools = None, set()
+            engine.mcp.error, engine.mcp.tools = None, {"place_exunu_pending", "exunu_order_state"}
+            engine.executor.client = engine.mcp
+            engine.executor._entry_lock = asyncio.Lock()
+            engine.executor._entry_guard_reason = lambda _symbol: None
+            async def sync():
+                pass
+            engine.executor.sync = sync
             engine.s.symbols = [SYMBOL, BUY_SYMBOL, PROJECTED]
             engine.store.symbols = engine.s.symbols
             bars15, bars240 = _bars(260, 900), _bars(700, 14400)
@@ -72,7 +82,21 @@ async def main():
                 st.ticker = {"lastPrice": price, "bid1Price": price - 0.1, "ask1Price": price + 0.1,
                              "quote_stale": False}
 
-            async def broker_fixture(method, params=None):
+            async def broker_fixture(method, params=None, *, before_send=None):
+                if before_send and (reason := before_send()):
+                    return {"status": "not_submitted", "reason": reason}
+                if method in {"place_exunu_pending", "exunu_order_state"}:
+                    intent = ExunuIntent(**{k: params[k] for k in ("market_id", "symbol", "close_ms", "direction")},
+                                         entry=params.get("entry", 0), stop_loss=params.get("stop_loss", 0),
+                                         take_profit=params.get("take_profit", 0))
+                    if method == "exunu_order_state":
+                        return {"status": "submitted" if params["action"] == "read" else "cancelled",
+                                "request_comment": intent.comment, "ticket": 71}
+                    if intent.symbol != SYMBOL:  # BUY entry in this fixture is already crossed.
+                        return {"status": "not_submitted", "reason": "entry crossed"}
+                    submissions.append(intent)
+                    sent.set()
+                    return {"status": "submitted", "request_comment": intent.comment, "ticket": 71}
                 if method == "account":
                     return engine.executor.account
                 assert method in {"quote", "candles"}, (method, params)
@@ -129,6 +153,11 @@ async def main():
                         await expect(page.locator(".wl-smc")).to_have_count(0)
                         await engine.feed.poll_once()
                         await asyncio.gather(*engine.feed._callbacks)
+                        if armed:
+                            await asyncio.wait_for(sent.wait(), 3)
+                            assert [(i.symbol, i.direction) for i in submissions] == [(SYMBOL, "SELL")]
+                        else:
+                            assert submissions == []
                         async with ClientSession() as http:
                             async with http.get(f"{origin}/api/smc/{PROJECTED}") as r:
                                 projection = await r.json()
@@ -220,8 +249,9 @@ async def main():
     assert not (remote or errors), {"remote": remote, "errors": errors}
     assert [(method, url.removeprefix(origin)) for method, url in writes] == [
         ("DELETE", f"/api/smc/{SYMBOL}"), ("POST", "/api/smc/analyze"), ("DELETE", f"/api/smc/{SYMBOL}")]
-    print("PASS browser_smc_analysis")
+    assert len(submissions) == int(armed)
+    print(f"PASS browser_smc_analysis Auto-trade={'ON' if armed else 'OFF'}")
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(main(armed="--armed" in sys.argv))

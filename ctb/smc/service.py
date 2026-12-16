@@ -98,6 +98,13 @@ class SmcService:
     def alert(self, symbol: str) -> dict | None:
         return _plan_alert(self._active.get(symbol) or {})
 
+    def current_intent(self, intent: ExunuIntent) -> bool:
+        record = self._active.get(intent.symbol) or {}
+        plan = record.get("plan") or {}
+        return (not self._closed and record.get("_autoCloseMs") == intent.close_ms and plan.get("state") == "pending"
+                and (plan.get("direction"), plan.get("entry"), plan.get("stopLoss"), plan.get("takeProfit1"))
+                == (intent.direction, intent.entry, intent.stop_loss, intent.take_profit))
+
     def clear(self, symbol: str) -> None:
         self._active.pop(symbol, None)
         self._persisted.pop(symbol, None)

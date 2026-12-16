@@ -263,6 +263,37 @@ def test_exunu_revalidates_limit_side_after_order_check():
     assert not sdk.sent
 
 
+def test_exunu_does_not_send_if_price_crosses_during_final_risk_reads():
+    sdk = ExunuSDK()
+    margin = sdk.order_calc_margin
+
+    def crossed(*args):
+        if sdk.checked:
+            sdk.tick.bid, sdk.tick.ask = 1.0993, 1.0994
+        return margin(*args)
+
+    sdk.order_calc_margin = crossed
+    assert send_exunu(Mt5Bridge(sdk, allow_trading=True))["status"] == "not_submitted"
+    assert not sdk.sent
+
+
+def test_exunu_refuses_when_an_existing_order_fills_during_risk_snapshot():
+    sdk = ExunuSDK()
+    get_orders = sdk.orders_get
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+
+    def fill(**filters):
+        if sdk.checked and not sdk.pos:
+            sdk.pos.append(NS(ticket=99, identifier=99, symbol="GBPUSD.pro", magic=bridge.magic,
+                              comment="cb:another", volume=10., type=0, sl=1.09, tp=1.12,
+                              price_open=1.1))
+        return get_orders(**filters)
+
+    sdk.orders_get = fill
+    assert send_exunu(bridge)["status"] == "not_submitted"
+    assert not sdk.sent
+
+
 def test_exunu_calls_no_second_send_after_ambiguous_request():
     sdk = ExunuSDK()
     send_native = sdk.order_send
@@ -283,6 +314,36 @@ def test_second_intent_sees_reserved_pending_risk():
     with pytest.raises(ValueError, match="EXUNU"):
         send(bridge)
     assert len(sdk.sent) == 1
+
+
+def test_exunu_off_removes_only_the_exact_pending_request():
+    import hashlib
+    sdk = ExunuSDK()
+    sdk.TRADE_ACTION_REMOVE = 8
+    sdk.ORDER_STATE_CANCELED = 2
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+    closed = int(time.time()) * 1000
+    placed = send_exunu(bridge, close_ms=closed)
+    foreign = NS(**{**vars(sdk.orders[0]), "ticket": 88, "comment": "cb:scraper"})
+    sdk.orders.append(foreign)
+    saved = sdk.order_send
+    history = []
+
+    def remove(req):
+        if req["action"] != sdk.TRADE_ACTION_REMOVE:
+            return saved(req)
+        sdk.sent.append(req.copy())
+        o, = sdk.orders_get(ticket=req["order"])
+        sdk.orders.remove(o)
+        history.append(NS(**vars(o), state=sdk.ORDER_STATE_CANCELED))
+        return NS(retcode=sdk.TRADE_RETCODE_DONE, order=o.ticket)
+
+    sdk.order_send = remove
+    sdk.history_orders_get = lambda *_a, **_kw: history
+    market_id = "mt5:" + hashlib.sha256(b"Broker-Demo:42").hexdigest()[:20]
+    reply = bridge.exunu_order_state(market_id, "EURUSD.pro", closed, "BUY", "cancel")
+    assert reply == {"status": "cancelled", "ticket": placed["ticket"], "request_comment": placed["request_comment"]}
+    assert sdk.orders == [foreign] and sdk.sent[-1] == {"action": 8, "order": 101}
 
 
 @pytest.mark.parametrize("mode,position_type", [(3, 0), (1, 0), (2, 1)])
