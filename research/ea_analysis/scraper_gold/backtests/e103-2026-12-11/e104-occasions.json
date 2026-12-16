@@ -1,0 +1,137 @@
+{
+  "2025/independence_observed": {
+    "candidate": "independence_observed",
+    "time": "2025.07.04 18:00:00",
+    "quoted": true,
+    "pending": 6,
+    "positions": 0,
+    "event_counts": {},
+    "holiday_marker": false
+  },
+  "2025/independence_eve": {
+    "candidate": "independence_eve",
+    "time": "2025.07.03 18:00:00",
+    "quoted": true,
+    "pending": 6,
+    "positions": 0,
+    "event_counts": {},
+    "holiday_marker": false
+  },
+  "2025/post_thanksgiving": {
+    "candidate": "post_thanksgiving",
+    "time": "2025.11.28 18:00:00",
+    "quoted": true,
+    "pending": 5,
+    "positions": 0,
+    "event_counts": {},
+    "holiday_marker": false
+  },
+  "2025/thanksgiving": {
+    "candidate": "thanksgiving",
+    "time": "2025.11.27 18:00:00",
+    "quoted": true,
+    "pending": 5,
+    "positions": 0,
+    "event_counts": {},
+    "holiday_marker": false
+  },
+  "2025/good_friday": {
+    "candidate": "good_friday",
+    "time": "2025.04.18 18:00:00",
+    "quoted": false,
+    "pending": 7,
+    "positions": 0,
+    "event_counts": {},
+    "holiday_marker": false
+  },
+  "2025/labor_day": {
+    "candidate": "labor_day",
+    "time": "2025.09.01 18:00:00",
+    "quoted": true,
+    "pending": 5,
+    "positions": 0,
+    "event_counts": {
+      "cancel": 1,
+      "place_stop": 1
+    },
+    "holiday_marker": false
+  },
+  "2025/good_friday_eve": {
+    "candidate": "good_friday_eve",
+    "time": "2025.04.17 18:00:00",
+    "quoted": true,
+    "pending": 7,
+    "positions": 0,
+    "event_counts": {},
+    "holiday_marker": false
+  },
+  "2026/independence_observed": {
+    "candidate": "independence_observed",
+    "time": "2026.07.03 18:00:00",
+    "quoted": true,
+    "pending": 5,
+    "positions": 0,
+    "event_counts": {
+      "cancel": 5
+    },
+    "holiday_marker": true
+  },
+  "2026/independence_eve": {
+    "candidate": "independence_eve",
+    "time": "2026.07.02 18:00:00",
+    "quoted": true,
+    "pending": 5,
+    "positions": 0,
+    "event_counts": {},
+    "holiday_marker": false
+  },
+  "2026/post_thanksgiving": {
+    "candidate": "post_thanksgiving",
+    "time": "2026.11.27 18:00:00",
+    "quoted": true,
+    "pending": 5,
+    "positions": 0,
+    "event_counts": {
+      "cancel": 5
+    },
+    "holiday_marker": true
+  },
+  "2026/thanksgiving": {
+    "candidate": "thanksgiving",
+    "time": "2026.11.26 18:00:00",
+    "quoted": true,
+    "pending": 5,
+    "positions": 0,
+    "event_counts": {},
+    "holiday_marker": false
+  },
+  "2026/good_friday": {
+    "candidate": "good_friday",
+    "time": "2026.04.03 18:00:00",
+    "quoted": false,
+    "pending": 0,
+    "positions": 0,
+    "event_counts": {},
+    "holiday_marker": false
+  },
+  "2026/labor_day": {
+    "candidate": "labor_day",
+    "time": "2026.09.07 18:00:00",
+    "quoted": true,
+    "pending": 4,
+    "positions": 0,
+    "event_counts": {},
+    "holiday_marker": false
+  },
+  "2026/good_friday_eve": {
+    "candidate": "good_friday_eve",
+    "time": "2026.04.02 18:00:00",
+    "quoted": true,
+    "pending": 4,
+    "positions": 0,
+    "event_counts": {
+      "cancel": 4
+    },
+    "holiday_marker": true
+  }
+}

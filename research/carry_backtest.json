@@ -1,0 +1,98 @@
+{
+  "carry": {
+    "USDJPY.pro": 1.66,
+    "USDCHF.pro": 2.88,
+    "USDCAD.pro": 0.19,
+    "EURJPY.pro": 0.01,
+    "EURCHF.pro": 1.26,
+    "GBPJPY.pro": 1.51,
+    "GBPCHF.pro": 2.73,
+    "GBPCAD.pro": 0.04,
+    "AUDJPY.pro": 2.32,
+    "AUDNZD.pro": 0.62,
+    "AUDCAD.pro": 0.86,
+    "AUDCHF.pro": 3.54,
+    "CADJPY.pro": 0.32,
+    "CADCHF.pro": 1.55
+  },
+  "runs": [
+    {
+      "rebalance_days": 1,
+      "legs": 14,
+      "days": 292,
+      "total_return_pct": 3.49,
+      "fx_pct": 2.13,
+      "carry_pct": 1.49,
+      "cost_pct": 0.13,
+      "ann_vol_pct": 3.27,
+      "sharpe": 0.91,
+      "max_dd_pct": -1.88,
+      "basket": "toutes les paires \u00e0 portage positif"
+    },
+    {
+      "rebalance_days": 21,
+      "legs": 14,
+      "days": 292,
+      "total_return_pct": 3.49,
+      "fx_pct": 2.13,
+      "carry_pct": 1.49,
+      "cost_pct": 0.13,
+      "ann_vol_pct": 3.27,
+      "sharpe": 0.91,
+      "max_dd_pct": -1.88,
+      "basket": "toutes les paires \u00e0 portage positif"
+    },
+    {
+      "rebalance_days": 63,
+      "legs": 14,
+      "days": 292,
+      "total_return_pct": 3.49,
+      "fx_pct": 2.13,
+      "carry_pct": 1.49,
+      "cost_pct": 0.13,
+      "ann_vol_pct": 3.27,
+      "sharpe": 0.91,
+      "max_dd_pct": -1.88,
+      "basket": "toutes les paires \u00e0 portage positif"
+    },
+    {
+      "rebalance_days": 1,
+      "legs": 6,
+      "days": 292,
+      "total_return_pct": 6.16,
+      "fx_pct": 3.54,
+      "carry_pct": 2.61,
+      "cost_pct": 0.05,
+      "ann_vol_pct": 4.58,
+      "sharpe": 1.11,
+      "max_dd_pct": -2.13,
+      "basket": "panier propre 3 contre 2"
+    },
+    {
+      "rebalance_days": 21,
+      "legs": 6,
+      "days": 292,
+      "total_return_pct": 6.16,
+      "fx_pct": 3.54,
+      "carry_pct": 2.61,
+      "cost_pct": 0.05,
+      "ann_vol_pct": 4.58,
+      "sharpe": 1.11,
+      "max_dd_pct": -2.13,
+      "basket": "panier propre 3 contre 2"
+    },
+    {
+      "rebalance_days": 63,
+      "legs": 6,
+      "days": 292,
+      "total_return_pct": 6.16,
+      "fx_pct": 3.54,
+      "carry_pct": 2.61,
+      "cost_pct": 0.05,
+      "ann_vol_pct": 4.58,
+      "sharpe": 1.11,
+      "max_dd_pct": -2.13,
+      "basket": "panier propre 3 contre 2"
+    }
+  ]
+}

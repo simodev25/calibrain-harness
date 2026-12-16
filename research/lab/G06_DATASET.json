@@ -1,0 +1,6 @@
+{
+  "sha256": "dfd4107686795b6d8bd2851c8131cf31499cf8994b38f3d9f5ced2da7d826302",
+  "generation": "G06",
+  "scope": "OANDATMS-MT5 demo; daily D1 bars 2005-01-01..2026-12-05; never 2026-12-06+",
+  "note": "Populated by the single registered read-only capture before scoring."
+}

@@ -1,0 +1,961 @@
+{
+  "missing_synthetic_ticks": [],
+  "periods": {
+    "control": {
+      "48_memory": {
+        "extra": [
+          [
+            "2026.09.16 21:08:00",
+            -1,
+            427127,
+            "2026.09.14 12:00:00"
+          ],
+          [
+            "2026.10.02 14:31:00",
+            1,
+            420238,
+            "2026.09.30 12:00:00"
+          ]
+        ],
+        "lifecycle": {
+          "basic": {
+            "counts": {},
+            "disagreements": []
+          },
+          "exploratory_lock": {
+            "counts": {},
+            "disagreements": []
+          }
+        },
+        "local": {
+          "f1": 0.0,
+          "false_proposals": 8,
+          "matched": 0,
+          "missed_native": 0,
+          "native": 0,
+          "precision": 0.0,
+          "predicted": 8,
+          "recall": null
+        },
+        "missing": [
+          [
+            "2026.09.23 15:43:00",
+            -1,
+            430912
+          ],
+          [
+            "2026.10.07 14:27:00",
+            -1,
+            412123
+          ],
+          [
+            "2026.10.09 06:21:00",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:22:00",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:24:00",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:25:20",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:29:20",
+            1,
+            416740
+          ]
+        ],
+        "same_time_side_union": {
+          "f1": 0.5714285714285714,
+          "false_proposals": 2,
+          "matched": 6,
+          "missed_native": 7,
+          "native": 13,
+          "precision": 0.75,
+          "predicted": 8,
+          "recall": 0.46153846153846156
+        },
+        "union": {
+          "f1": 0.5714285714285714,
+          "false_proposals": 2,
+          "matched": 6,
+          "missed_native": 7,
+          "native": 13,
+          "precision": 0.75,
+          "predicted": 8,
+          "recall": 0.46153846153846156
+        }
+      },
+      "96_memory": {
+        "extra": [
+          [
+            "2026.09.14 11:27:00",
+            -1,
+            430024,
+            "2026.09.02 04:00:00"
+          ],
+          [
+            "2026.09.16 21:08:00",
+            -1,
+            427127,
+            "2026.09.14 12:00:00"
+          ],
+          [
+            "2026.10.02 14:31:00",
+            1,
+            420238,
+            "2026.09.30 12:00:00"
+          ],
+          [
+            "2026.10.22 13:22:00",
+            -1,
+            408404,
+            "2026.10.07 12:00:00"
+          ]
+        ],
+        "lifecycle": {
+          "basic": {
+            "counts": {},
+            "disagreements": []
+          },
+          "exploratory_lock": {
+            "counts": {},
+            "disagreements": []
+          }
+        },
+        "local": {
+          "f1": 0.0,
+          "false_proposals": 10,
+          "matched": 0,
+          "missed_native": 0,
+          "native": 0,
+          "precision": 0.0,
+          "predicted": 10,
+          "recall": null
+        },
+        "missing": [
+          [
+            "2026.09.23 15:43:00",
+            -1,
+            430912
+          ],
+          [
+            "2026.10.07 14:27:00",
+            -1,
+            412123
+          ],
+          [
+            "2026.10.09 06:21:00",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:22:00",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:24:00",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:25:20",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:29:20",
+            1,
+            416740
+          ]
+        ],
+        "same_time_side_union": {
+          "f1": 0.5217391304347826,
+          "false_proposals": 4,
+          "matched": 6,
+          "missed_native": 7,
+          "native": 13,
+          "precision": 0.6,
+          "predicted": 10,
+          "recall": 0.46153846153846156
+        },
+        "union": {
+          "f1": 0.5217391304347826,
+          "false_proposals": 4,
+          "matched": 6,
+          "missed_native": 7,
+          "native": 13,
+          "precision": 0.6,
+          "predicted": 10,
+          "recall": 0.46153846153846156
+        }
+      },
+      "96_no_memory": {
+        "extra": [
+          [
+            "2026.09.08 20:52:00",
+            -1,
+            438323,
+            "2026.09.04 12:00:00"
+          ],
+          [
+            "2026.09.10 14:48:00",
+            -1,
+            435900,
+            "2026.09.09 00:00:00"
+          ],
+          [
+            "2026.09.14 11:27:00",
+            -1,
+            430024,
+            "2026.09.02 04:00:00"
+          ],
+          [
+            "2026.09.14 11:41:00",
+            -1,
+            430024,
+            "2026.09.02 04:00:00"
+          ],
+          [
+            "2026.09.14 11:45:00",
+            -1,
+            430024,
+            "2026.09.02 04:00:00"
+          ],
+          [
+            "2026.09.16 21:08:00",
+            -1,
+            427127,
+            "2026.09.14 12:00:00"
+          ],
+          [
+            "2026.09.16 21:10:00",
+            -1,
+            427127,
+            "2026.09.14 12:00:00"
+          ],
+          [
+            "2026.09.16 21:16:00",
+            -1,
+            427127,
+            "2026.09.14 12:00:00"
+          ],
+          [
+            "2026.09.16 21:26:00",
+            -1,
+            427127,
+            "2026.09.14 12:00:00"
+          ],
+          [
+            "2026.09.28 02:34:00",
+            -1,
+            425290,
+            "2026.09.16 20:00:00"
+          ],
+          [
+            "2026.09.28 02:36:00",
+            -1,
+            425290,
+            "2026.09.16 20:00:00"
+          ],
+          [
+            "2026.09.28 02:47:00",
+            -1,
+            425290,
+            "2026.09.16 20:00:00"
+          ],
+          [
+            "2026.10.02 14:31:00",
+            1,
+            420238,
+            "2026.09.30 12:00:00"
+          ],
+          [
+            "2026.10.02 14:32:00",
+            1,
+            420238,
+            "2026.09.30 12:00:00"
+          ],
+          [
+            "2026.10.02 14:33:00",
+            1,
+            420238,
+            "2026.09.30 12:00:00"
+          ],
+          [
+            "2026.10.02 14:35:00",
+            1,
+            420238,
+            "2026.09.30 12:00:00"
+          ],
+          [
+            "2026.10.02 14:38:00",
+            1,
+            420238,
+            "2026.09.30 12:00:00"
+          ],
+          [
+            "2026.10.02 14:59:00",
+            1,
+            420238,
+            "2026.09.30 12:00:00"
+          ],
+          [
+            "2026.10.02 15:01:00",
+            1,
+            420238,
+            "2026.09.30 12:00:00"
+          ],
+          [
+            "2026.10.09 07:01:00",
+            1,
+            416740,
+            "2026.10.06 20:00:00"
+          ],
+          [
+            "2026.10.22 13:22:00",
+            -1,
+            408404,
+            "2026.10.07 12:00:00"
+          ],
+          [
+            "2026.10.22 13:49:00",
+            -1,
+            408404,
+            "2026.10.07 12:00:00"
+          ],
+          [
+            "2026.10.22 15:36:00",
+            -1,
+            408404,
+            "2026.10.07 12:00:00"
+          ]
+        ],
+        "lifecycle": {
+          "basic": {
+            "counts": {},
+            "disagreements": []
+          },
+          "exploratory_lock": {
+            "counts": {},
+            "disagreements": []
+          }
+        },
+        "local": {
+          "f1": 0.0,
+          "false_proposals": 29,
+          "matched": 0,
+          "missed_native": 0,
+          "native": 0,
+          "precision": 0.0,
+          "predicted": 29,
+          "recall": null
+        },
+        "missing": [
+          [
+            "2026.09.23 15:43:00",
+            -1,
+            430912
+          ],
+          [
+            "2026.10.07 14:27:00",
+            -1,
+            412123
+          ],
+          [
+            "2026.10.09 06:21:00",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:22:00",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:24:00",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:25:20",
+            1,
+            416740
+          ],
+          [
+            "2026.10.09 06:29:20",
+            1,
+            416740
+          ]
+        ],
+        "same_time_side_union": {
+          "f1": 0.2857142857142857,
+          "false_proposals": 23,
+          "matched": 6,
+          "missed_native": 7,
+          "native": 13,
+          "precision": 0.20689655172413793,
+          "predicted": 29,
+          "recall": 0.46153846153846156
+        },
+        "union": {
+          "f1": 0.2857142857142857,
+          "false_proposals": 23,
+          "matched": 6,
+          "missed_native": 7,
+          "native": 13,
+          "precision": 0.20689655172413793,
+          "predicted": 29,
+          "recall": 0.46153846153846156
+        }
+      }
+    },
+    "dec": {
+      "48_memory": {
+        "extra": [],
+        "lifecycle": {
+          "basic": {
+            "counts": {
+              "edits_matched": 1,
+              "edits_native": 1,
+              "edits_proposed": 1,
+              "exit_exact": 1,
+              "fill_exact": 1,
+              "scored_local_trades": 1
+            },
+            "disagreements": []
+          },
+          "exploratory_lock": {
+            "counts": {
+              "edits_matched": 1,
+              "edits_native": 1,
+              "edits_proposed": 1,
+              "exit_exact": 1,
+              "fill_exact": 1,
+              "scored_local_trades": 1
+            },
+            "disagreements": []
+          }
+        },
+        "local": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 1,
+          "missed_native": 0,
+          "native": 1,
+          "precision": 1.0,
+          "predicted": 1,
+          "recall": 1.0
+        },
+        "missing": [],
+        "same_time_side_union": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 1,
+          "missed_native": 0,
+          "native": 1,
+          "precision": 1.0,
+          "predicted": 1,
+          "recall": 1.0
+        },
+        "union": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 1,
+          "missed_native": 0,
+          "native": 1,
+          "precision": 1.0,
+          "predicted": 1,
+          "recall": 1.0
+        }
+      },
+      "96_memory": {
+        "extra": [],
+        "lifecycle": {
+          "basic": {
+            "counts": {
+              "edits_matched": 1,
+              "edits_native": 1,
+              "edits_proposed": 1,
+              "exit_exact": 1,
+              "fill_exact": 1,
+              "scored_local_trades": 1
+            },
+            "disagreements": []
+          },
+          "exploratory_lock": {
+            "counts": {
+              "edits_matched": 1,
+              "edits_native": 1,
+              "edits_proposed": 1,
+              "exit_exact": 1,
+              "fill_exact": 1,
+              "scored_local_trades": 1
+            },
+            "disagreements": []
+          }
+        },
+        "local": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 1,
+          "missed_native": 0,
+          "native": 1,
+          "precision": 1.0,
+          "predicted": 1,
+          "recall": 1.0
+        },
+        "missing": [],
+        "same_time_side_union": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 1,
+          "missed_native": 0,
+          "native": 1,
+          "precision": 1.0,
+          "predicted": 1,
+          "recall": 1.0
+        },
+        "union": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 1,
+          "missed_native": 0,
+          "native": 1,
+          "precision": 1.0,
+          "predicted": 1,
+          "recall": 1.0
+        }
+      },
+      "96_no_memory": {
+        "extra": [],
+        "lifecycle": {
+          "basic": {
+            "counts": {
+              "edits_matched": 1,
+              "edits_native": 1,
+              "edits_proposed": 1,
+              "exit_exact": 1,
+              "fill_exact": 1,
+              "scored_local_trades": 1
+            },
+            "disagreements": []
+          },
+          "exploratory_lock": {
+            "counts": {
+              "edits_matched": 1,
+              "edits_native": 1,
+              "edits_proposed": 1,
+              "exit_exact": 1,
+              "fill_exact": 1,
+              "scored_local_trades": 1
+            },
+            "disagreements": []
+          }
+        },
+        "local": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 1,
+          "missed_native": 0,
+          "native": 1,
+          "precision": 1.0,
+          "predicted": 1,
+          "recall": 1.0
+        },
+        "missing": [],
+        "same_time_side_union": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 1,
+          "missed_native": 0,
+          "native": 1,
+          "precision": 1.0,
+          "predicted": 1,
+          "recall": 1.0
+        },
+        "union": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 1,
+          "missed_native": 0,
+          "native": 1,
+          "precision": 1.0,
+          "predicted": 1,
+          "recall": 1.0
+        }
+      }
+    },
+    "nov": {
+      "48_memory": {
+        "extra": [],
+        "lifecycle": {
+          "basic": {
+            "counts": {
+              "edits_matched": 4,
+              "edits_native": 5,
+              "edits_proposed": 4,
+              "exit_exact": 7,
+              "fill_exact": 7,
+              "scored_local_trades": 7
+            },
+            "disagreements": [
+              {
+                "edits": [
+                  [
+                    1794331320,
+                    404498
+                  ]
+                ],
+                "exit_native": [
+                  1794332600,
+                  401862,
+                  "market"
+                ],
+                "exit_pred": [
+                  1794332600,
+                  401862,
+                  "market"
+                ],
+                "id": 178,
+                "native_edits": [
+                  [
+                    1794331320,
+                    404498
+                  ],
+                  [
+                    1794331740,
+                    402858
+                  ]
+                ]
+              }
+            ]
+          },
+          "exploratory_lock": {
+            "counts": {
+              "edits_matched": 5,
+              "edits_native": 5,
+              "edits_proposed": 5,
+              "exit_exact": 7,
+              "fill_exact": 7,
+              "scored_local_trades": 7
+            },
+            "disagreements": []
+          }
+        },
+        "local": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 7,
+          "missed_native": 0,
+          "native": 7,
+          "precision": 1.0,
+          "predicted": 7,
+          "recall": 1.0
+        },
+        "missing": [],
+        "same_time_side_union": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 7,
+          "missed_native": 0,
+          "native": 7,
+          "precision": 1.0,
+          "predicted": 7,
+          "recall": 1.0
+        },
+        "union": {
+          "f1": 1.0,
+          "false_proposals": 0,
+          "matched": 7,
+          "missed_native": 0,
+          "native": 7,
+          "precision": 1.0,
+          "predicted": 7,
+          "recall": 1.0
+        }
+      },
+      "96_memory": {
+        "extra": [
+          [
+            "2026.11.12 15:57:00",
+            -1,
+            388768,
+            "2026.10.30 20:00:00"
+          ]
+        ],
+        "lifecycle": {
+          "basic": {
+            "counts": {
+              "edits_matched": 4,
+              "edits_native": 5,
+              "edits_proposed": 4,
+              "exit_exact": 7,
+              "fill_exact": 7,
+              "scored_local_trades": 7
+            },
+            "disagreements": [
+              {
+                "edits": [
+                  [
+                    1794331320,
+                    404498
+                  ]
+                ],
+                "exit_native": [
+                  1794332600,
+                  401862,
+                  "market"
+                ],
+                "exit_pred": [
+                  1794332600,
+                  401862,
+                  "market"
+                ],
+                "id": 178,
+                "native_edits": [
+                  [
+                    1794331320,
+                    404498
+                  ],
+                  [
+                    1794331740,
+                    402858
+                  ]
+                ]
+              }
+            ]
+          },
+          "exploratory_lock": {
+            "counts": {
+              "edits_matched": 5,
+              "edits_native": 5,
+              "edits_proposed": 5,
+              "exit_exact": 7,
+              "fill_exact": 7,
+              "scored_local_trades": 7
+            },
+            "disagreements": []
+          }
+        },
+        "local": {
+          "f1": 0.9333333333333333,
+          "false_proposals": 1,
+          "matched": 7,
+          "missed_native": 0,
+          "native": 7,
+          "precision": 0.875,
+          "predicted": 8,
+          "recall": 1.0
+        },
+        "missing": [],
+        "same_time_side_union": {
+          "f1": 0.9333333333333333,
+          "false_proposals": 1,
+          "matched": 7,
+          "missed_native": 0,
+          "native": 7,
+          "precision": 0.875,
+          "predicted": 8,
+          "recall": 1.0
+        },
+        "union": {
+          "f1": 0.9333333333333333,
+          "false_proposals": 1,
+          "matched": 7,
+          "missed_native": 0,
+          "native": 7,
+          "precision": 0.875,
+          "predicted": 8,
+          "recall": 1.0
+        }
+      },
+      "96_no_memory": {
+        "extra": [
+          [
+            "2026.11.12 15:57:00",
+            -1,
+            388768,
+            "2026.10.30 20:00:00"
+          ],
+          [
+            "2026.11.16 06:49:00",
+            -1,
+            386993,
+            "2026.11.12 16:00:00"
+          ],
+          [
+            "2026.11.18 01:26:00",
+            -1,
+            384984,
+            "2026.11.16 04:00:00"
+          ],
+          [
+            "2026.11.25 14:19:00",
+            -1,
+            352013,
+            "2026.11.20 16:00:00"
+          ],
+          [
+            "2026.11.25 14:31:00",
+            -1,
+            352013,
+            "2026.11.20 16:00:00"
+          ],
+          [
+            "2026.11.25 14:33:00",
+            -1,
+            352013,
+            "2026.11.20 16:00:00"
+          ],
+          [
+            "2026.11.30 00:58:00",
+            1,
+            367312,
+            "2026.11.23 12:00:00"
+          ],
+          [
+            "2026.11.30 01:03:00",
+            1,
+            367312,
+            "2026.11.23 12:00:00"
+          ],
+          [
+            "2026.11.30 01:09:00",
+            1,
+            367312,
+            "2026.11.23 12:00:00"
+          ],
+          [
+            "2026.11.30 01:59:00",
+            1,
+            367312,
+            "2026.11.23 12:00:00"
+          ],
+          [
+            "2026.11.30 02:02:00",
+            1,
+            367312,
+            "2026.11.23 12:00:00"
+          ],
+          [
+            "2026.11.30 02:18:00",
+            1,
+            367312,
+            "2026.11.23 12:00:00"
+          ],
+          [
+            "2026.11.30 02:21:00",
+            1,
+            367312,
+            "2026.11.23 12:00:00"
+          ]
+        ],
+        "lifecycle": {
+          "basic": {
+            "counts": {
+              "edits_matched": 4,
+              "edits_native": 5,
+              "edits_proposed": 4,
+              "exit_exact": 7,
+              "fill_exact": 7,
+              "scored_local_trades": 7
+            },
+            "disagreements": [
+              {
+                "edits": [
+                  [
+                    1794331320,
+                    404498
+                  ]
+                ],
+                "exit_native": [
+                  1794332600,
+                  401862,
+                  "market"
+                ],
+                "exit_pred": [
+                  1794332600,
+                  401862,
+                  "market"
+                ],
+                "id": 178,
+                "native_edits": [
+                  [
+                    1794331320,
+                    404498
+                  ],
+                  [
+                    1794331740,
+                    402858
+                  ]
+                ]
+              }
+            ]
+          },
+          "exploratory_lock": {
+            "counts": {
+              "edits_matched": 5,
+              "edits_native": 5,
+              "edits_proposed": 5,
+              "exit_exact": 7,
+              "fill_exact": 7,
+              "scored_local_trades": 7
+            },
+            "disagreements": []
+          }
+        },
+        "local": {
+          "f1": 0.5185185185185185,
+          "false_proposals": 13,
+          "matched": 7,
+          "missed_native": 0,
+          "native": 7,
+          "precision": 0.35,
+          "predicted": 20,
+          "recall": 1.0
+        },
+        "missing": [],
+        "same_time_side_union": {
+          "f1": 0.5185185185185185,
+          "false_proposals": 13,
+          "matched": 7,
+          "missed_native": 0,
+          "native": 7,
+          "precision": 0.35,
+          "predicted": 20,
+          "recall": 1.0
+        },
+        "union": {
+          "f1": 0.5185185185185185,
+          "false_proposals": 13,
+          "matched": 7,
+          "missed_native": 0,
+          "native": 7,
+          "precision": 0.35,
+          "predicted": 20,
+          "recall": 1.0
+        }
+      }
+    }
+  },
+  "quote_check": {
+    "matching_quote": 30,
+    "printed_market_requests": 30
+  },
+  "sources": {
+    "code": "e07651489974597057ad68ee9666b4f68f406f4d4b0b5dfdbed8be46aba08ed2",
+    "history": "06c3a52f384ca0725e3add0aa7a7379d74b3a4fbfb91f36d823d95f027309eba",
+    "protocol": "bca584d00574b42e6153a03b1ea5d20cf0e0f4c1643cf8cda6e460f8878a3408"
+  }
+}

@@ -15,6 +15,7 @@ from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 from functools import wraps
 from typing import Any
 
+from ..eth_pilot_signal import BACKUP_TP_R, ENTRY_END_MS, POSITION_HOLD_MS, EntryGate
 from .mt5_clock import BrokerClock, ClockConversionError
 
 MAGIC = 261124071
@@ -430,17 +431,23 @@ class Mt5Bridge:
             raise WriteUncertain(f"Native MT5 submission uncertain: {exc}") from exc
         if result is None:
             raise WriteUncertain("Ambiguous MT5 order result; reconcile before any retry")
-        if result.retcode not in (self.sdk.TRADE_RETCODE_DONE, self.sdk.TRADE_RETCODE_DONE_PARTIAL):
-            raise WriteUncertain(f"MT5 order refused/uncertain: {result.retcode} {result.comment}")
+        code = getattr(result, "retcode", None)
+        if code not in (self.sdk.TRADE_RETCODE_DONE, self.sdk.TRADE_RETCODE_DONE_PARTIAL):
+            raise WriteUncertain(f"MT5 order refused/uncertain: {code} {getattr(result, 'comment', '')}")
         return result
 
-    def _check_portfolio(self, expected_lots, risk_currency, budget, cap_pct):
+    def _check_portfolio(self, expected_lots, risk_currency, budget, cap_pct, expected_eth_owners=None):
         try:
             positions = self.positions(include_stop_risk=True)
             account = self._account(write=True)
             if (account.currency != risk_currency or any(not p['owned'] or not p.get('tp') for p in positions)
                     or {str(p['ticket']): p['volume'] for p in positions} != expected_lots):
                 raise ValueError("Portfolio changed before submission; open risk unknown")
+            for ticket, owner in (expected_eth_owners or {}).items():
+                matching = [p for p in positions if str(p["ticket"]) == ticket and p["symbol"] == "ETHUSD"
+                            and p.get("comment") == owner["comment"] and p.get("identifier") == owner["identifier"]]
+                if len(matching) != 1:
+                    raise ValueError("ETH V1 ownership changed before submission")
             total = sum(p['stop_risk_amount'] for p in positions) + positive(budget, 'new risk budget')
             if total > positive(account.equity, 'equity') * positive(cap_pct, 'open risk cap') / 100:
                 raise ValueError("Portfolio risk cap exceeded at broker")
@@ -452,18 +459,30 @@ class Mt5Bridge:
     def place_protected_order(self, symbol: str, side: str, volume: float, stop_loss: float,
                               take_profit: float, request_id: str, max_risk_amount: float | None = None,
                               max_open_risk_pct: float | None = None, expected_lots: dict[str, float] | None = None,
-                              risk_currency: str | None = None, executor_manages_emergency_close: bool = False) -> dict:
+                              risk_currency: str | None = None, executor_manages_emergency_close: bool = False,
+                              expected_eth_owners: dict[str, dict] | None = None) -> dict:
         """Submit with native SL/TP. Standalone callers get an immediate native emergency
         close submission if the broker strips a leg. Only a journaled executor should
         opt in to managing that close: it receives the actual fill, claims the ticket
         in SQLite and recovers a lost reply from positions before reading deal history.
         """
+        return self._place_protected_order(
+            symbol, side, volume, stop_loss, take_profit, request_id, max_risk_amount,
+            max_open_risk_pct, expected_lots, risk_currency, executor_manages_emergency_close,
+            expected_eth_owners=expected_eth_owners)
+
+    def _place_protected_order(self, symbol, side, volume, stop_loss, take_profit, request_id,
+                               max_risk_amount=None, max_open_risk_pct=None, expected_lots=None,
+                               risk_currency=None, executor_manages_emergency_close=False, *, native_guard=None,
+                               expected_eth_owners=None):
         self._account(write=True)
         if not isinstance(request_id, str) or not request_id or len(request_id) > 100:
             raise ValueError("A bounded request_id is required")
         comment = owned_comment(request_id)
         matches = [p for p in self.positions() if p["owned"] and p["comment"] == comment]
         if matches:
+            if native_guard is not None:
+                raise ValueError("ETH V1 request already exists; reconcile instead")
             return {"status": "filled", "ticket": matches[0]["ticket"], "position": matches[0], "duplicate": True}
         now = time.time()
         past = self.sdk.history_orders_get(
@@ -505,19 +524,120 @@ class Mt5Bridge:
                    "comment": comment, "type_time": self.sdk.ORDER_TIME_GTC, "type_filling": filling}
         def check_portfolio():
             if max_open_risk_pct is not None:
-                self._check_portfolio(expected_lots, risk_currency, max_risk_amount, max_open_risk_pct)
+                self._check_portfolio(expected_lots, risk_currency, max_risk_amount, max_open_risk_pct,
+                                      expected_eth_owners)
+            if native_guard is not None:
+                native_guard(request, info)
         try:
             result = self._checked_send(request, before_send=check_portfolio)
         except PortfolioRefused as exc:
             return {"status": "not_submitted", "reason": str(exc)}
-        found = [p for p in self.positions() if p["owned"] and p["comment"] == comment]
-        if (executor_manages_emergency_close is not True and found
-                and (not found[0].get("sl") or not found[0].get("tp"))):
-            self.close_position(found[0]["ticket"])
-            raise RuntimeError("Broker did not retain protection; emergency close submitted, reconciliation required")
-        return {"status": "filled" if found else "submitted", "ticket": found[0]["ticket"] if found else None,
-                "position": found[0] if found else None, "order": result.order, "deal": result.deal,
-                "volume": result.volume, "price": result.price, "request_comment": comment}
+        try:
+            found = [p for p in self.positions() if p["owned"] and p["comment"] == comment
+                     and (native_guard is None or p["symbol"] == symbol)]
+            if (executor_manages_emergency_close is not True and native_guard is None and found
+                    and (not found[0].get("sl") or not found[0].get("tp"))):
+                # Standalone callers get an immediate close. An ETH V1 owner does not:
+                # its journal must record the fill and own exactly one close, so a lost
+                # reply here can never trigger a second one.
+                self.close_position(found[0]["ticket"])
+                raise RuntimeError("Broker did not retain protection; emergency close submitted, reconciliation required")
+            return {"status": "filled" if found else "submitted", "ticket": found[0]["ticket"] if found else None,
+                    "position": found[0] if found else None, "order": result.order, "deal": result.deal,
+                    "volume": result.volume, "price": result.price, "request_comment": comment}
+        except Exception as exc:
+            if native_guard is not None:
+                raise WriteUncertain(f"ETH V1 sent; post-send verification failed: {exc}") from exc
+            raise
+
+    def _eth_v1_account(self, market_id: str, request_id: str):
+        a = self._account(write=True)
+        digest = hashlib.sha256(f"{a.server}:{a.login}".encode()).hexdigest()[:20]
+        if a.server != "OANDATMS-MT5" or market_id != f"mt5:{digest}":
+            raise PermissionError("ETH V1 demo identity does not match")
+        if not isinstance(request_id, str) or not request_id.startswith("scraper-eth:"):
+            raise ValueError("ETH V1 request reference required")
+        return a
+
+    @locked
+    def place_eth_v1_order(self, symbol: str, side: str, volume: float, request_id: str,
+                           market_id: str, confirmed_ms: int, ready_quote_ms: int, level: float,
+                           risk: float, risk_pct: float, portfolio_pct: float, margin_pct: float) -> dict:
+        """ETH V1 entry with a final native proof after order_check, not a resubmission."""
+        try:
+            self._eth_v1_account(market_id, request_id)
+            if symbol != "ETHUSD" or side not in ("long", "short"):
+                raise ValueError("ETHUSD V1 exact route required")
+            sign = 1 if side == "long" else -1
+            if (type(confirmed_ms) is not int or type(ready_quote_ms) is not int
+                    or not EntryGate.LATENCY_MS <= ready_quote_ms - confirmed_ms <= EntryGate.SIGNAL_STALE_MS):
+                raise ValueError("Invalid ETH V1 confirmation times")
+            level, risk = positive(level, "ETH level"), positive(risk, "ETH stop distance")
+            risk_pct = positive(risk_pct, "per-trade risk")
+            portfolio_pct = positive(portfolio_pct, "open risk cap")
+            margin_pct = positive(margin_pct, "margin cap")
+            if risk_pct > 5 or portfolio_pct > 20 or margin_pct > 100:
+                raise ValueError("ETH V1 risk bounds exceed settings limits")
+            if int(time.time() * 1000) >= ENTRY_END_MS:
+                raise ValueError("ETH V1 pilot entry window ended")
+
+            risk_result = {}
+
+            def last_check(req, info):
+                # All reads below precede the final timestamp/price validation.
+                positions = self.positions(include_stop_risk=True)
+                if self.pending_orders(symbol) or any(p["symbol"] == symbol for p in positions):
+                    raise ValueError("Existing ETHUSD order or position; pilot leaves it untouched")
+                if any(not p["owned"] or not p.get("tp") for p in positions):
+                    raise ValueError("Open portfolio stop risk is not fully protected/known")
+                a = self._eth_v1_account(market_id, request_id)
+                worst = req["price"] + sign * req["deviation"] * info["point"]
+                loss = self.sdk.order_calc_profit(req["type"], symbol, req["volume"], worst, req["sl"])
+                if isinstance(loss, bool) or not isinstance(loss, (int, float)) or not math.isfinite(loss) or loss >= 0:
+                    raise ValueError("Broker cannot value the ETH stop in account currency")
+                margin = self.sdk.order_calc_margin(req["type"], symbol, req["volume"], worst)
+                if (not isinstance(margin, (int, float)) or not math.isfinite(margin)
+                        or margin <= 0):
+                    raise ValueError("Broker cannot value ETH margin")
+                quote = self.quote(symbol)
+                final = self._eth_v1_account(market_id, request_id)
+                if final.currency != a.currency or any(p["stop_risk_currency"] != final.currency for p in positions):
+                    raise ValueError("Broker risk currency changed")
+                equity = positive(final.equity, "equity")
+                free, used = final.margin_free, final.margin
+                if any(isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) or x < 0
+                       for x in (free, used)):
+                    raise ValueError("Broker margin figures are unknown")
+                if -loss > equity * risk_pct / 100:
+                    raise ValueError("ETH stop exceeds per-trade risk budget")
+                if sum(p["stop_risk_amount"] for p in positions) - loss > equity * portfolio_pct / 100:
+                    raise ValueError("ETH stop exceeds portfolio risk budget")
+                if margin > free * .9 or used + margin > equity * margin_pct / 100:
+                    raise ValueError("ETH margin exceeds configured budget")
+                bid, ask = quote["bid"], quote["ask"]
+                if (sign * ((bid if sign == 1 else ask) - level) <= 0
+                        or ask - bid > EntryGate.SPREAD_R * risk + 1e-10):
+                    raise ValueError("ETH confirmation or spread no longer qualifies")
+                if (ask if sign == 1 else bid) != req["price"]:
+                    raise ValueError("ETH order_check price changed")
+                now = int(time.time() * 1000)
+                if (now >= ENTRY_END_MS or not 0 <= now - confirmed_ms <= EntryGate.SIGNAL_STALE_MS
+                        or not 0 <= now - ready_quote_ms <= EntryGate.QUOTE_STALE_MS
+                        or not ready_quote_ms <= quote["time_ms"] <= now
+                        or now - quote["time_ms"] > EntryGate.QUOTE_STALE_MS):
+                    raise ValueError("ETH signal, ready quote or final bid/ask expired")
+                risk_result.update(risk_amount=-loss, currency=final.currency, sent_ms=now,
+                                   spread=ask - bid, entry_ref_price=req["price"])
+
+            result = self._place_protected_order(
+                symbol, side, volume, level - sign * risk, level + sign * BACKUP_TP_R * risk,
+                request_id, native_guard=last_check)
+            return {**result, **risk_result}
+        except WriteUncertain as exc:
+            return {"status": "uncertain", "reason": str(exc)}
+        except Exception as exc:
+            # The post-send path is wrapped as WriteUncertain above.
+            return {"status": "not_submitted", "reason": str(exc)}
 
     def _owned_comment(self, request_id: str) -> str:
         return owned_comment(request_id)
@@ -632,11 +752,16 @@ class Mt5Bridge:
 
     @locked
     def close_position(self, ticket: int) -> dict:
+        return self._close_position(ticket)
+
+    def _close_position(self, ticket: int, *, guarded=None) -> dict:
         self._account(write=True)
         positions = [p for p in self.positions() if p["ticket"] == ticket]
         if not positions or not positions[0]["owned"]:
             raise PermissionError("Position is not owned by this bot")
         p = positions[0]
+        if guarded is not None:
+            guarded(p)
         side = "short" if p["type"] == self.sdk.ORDER_TYPE_BUY else "long"
         # Ticket-specific reductions are allowed on close-only / long-only / short-only symbols.
         # Entry direction restrictions must never prevent reducing existing exposure.
@@ -651,8 +776,39 @@ class Mt5Bridge:
                    "price": price, "deviation": 10, "magic": self.magic, "comment": p["comment"],
                    "type_time": self.sdk.ORDER_TIME_GTC,
                    "type_filling": self.sdk.ORDER_FILLING_FOK if info["filling_mode"] & 1 else self.sdk.ORDER_FILLING_IOC}
-        result = self._checked_send(request)
-        return {"order": result.order, "deal": result.deal, "status": "submitted"}
+        def recheck():
+            matches = [x for x in self.positions() if x["ticket"] == ticket]
+            if len(matches) != 1 or matches[0]["volume"] != p["volume"] or matches[0]["type"] != p["type"]:
+                raise ValueError("ETH position changed before close")
+            guarded(matches[0])
+
+        result = self._checked_send(request, before_send=recheck if guarded is not None else None)
+        return {"order": getattr(result, "order", None), "deal": getattr(result, "deal", None), "status": "submitted"}
+
+    @locked
+    def close_eth_v1_position(self, ticket: int, market_id: str, request_id: str,
+                              position_id: int | None = None, position_type: int | None = None,
+                              volume: float | None = None, force: bool = False) -> dict:
+        def guarded(position):
+            self._eth_v1_account(market_id, request_id)
+            if (position["symbol"] != "ETHUSD" or not position["owned"]
+                    or position["comment"] != owned_comment(request_id)):
+                raise PermissionError("Position is not the exact ETH V1 request")
+            if ((position_id is not None and position.get("identifier") != position_id)
+                    or (position_type is not None and position["type"] != position_type)
+                    or (volume is not None and position["volume"] != volume)):
+                raise PermissionError("ETH V1 native identity changed; reconcile before closing")
+            if not force and position.get("sl") and position.get("tp"):
+                opened = position.get("time_msc") or int(positive(position.get("time"), "fill time") * 1000)
+                if int(time.time() * 1000) - opened < POSITION_HOLD_MS:
+                    raise ValueError("ETH V1 position is not due")
+
+        try:
+            return {**self._close_position(ticket, guarded=guarded), "submission": "submitted"}
+        except WriteUncertain as exc:
+            return {"submission": "uncertain", "error": str(exc)}
+        except Exception as exc:
+            return {"submission": "not_submitted", "error": str(exc)}
 
     @locked
     def close_position_result(self, ticket: int) -> dict:

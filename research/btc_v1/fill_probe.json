@@ -1,0 +1,68 @@
+{
+  "records": [
+    {
+      "arm": "market",
+      "trial": 0,
+      "side": "long",
+      "quote_ms": 1797352355174,
+      "quote_bid": 44726.0,
+      "quote_ask": 44816.0,
+      "reference_price": 44816.0,
+      "status": "filled",
+      "ticket": 159145646,
+      "fill_price": 44824.0,
+      "fill_time_ms": 1797352356173,
+      "closed": true
+    },
+    {
+      "arm": "market",
+      "trial": 1,
+      "side": "short",
+      "quote_ms": 1797352356167,
+      "quote_bid": 44734.0,
+      "quote_ask": 44824.0,
+      "reference_price": 44734.0,
+      "status": "filled",
+      "ticket": 159145648,
+      "fill_price": 44734.0,
+      "fill_time_ms": 1797352357017,
+      "closed": true
+    },
+    {
+      "arm": "stop",
+      "trial": 0,
+      "side": "long",
+      "level": 44823.2,
+      "quote_ms": 1797352357172,
+      "quote_bid": 44733.0,
+      "quote_ask": 44823.0,
+      "order": 159145650,
+      "distance": 0.2,
+      "filled": true,
+      "fill_price": 44825.0,
+      "fill_time_ms": 1797352358120,
+      "ticket": 159145650,
+      "closed": true
+    },
+    {
+      "arm": "stop",
+      "trial": 1,
+      "side": "short",
+      "level": 44732.8,
+      "quote_ms": 1797352358183,
+      "quote_bid": 44733.0,
+      "quote_ask": 44823.0,
+      "order": 159145652,
+      "distance": 0.2,
+      "filled": true,
+      "fill_price": 44729.0,
+      "fill_time_ms": 1797352359120,
+      "ticket": 159145652,
+      "closed": true
+    }
+  ],
+  "cleanup": {
+    "closed": [],
+    "cancelled": []
+  }
+}

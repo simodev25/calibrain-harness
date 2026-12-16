@@ -1,0 +1,198 @@
+[
+  {
+    "symbol": "EURUSD.pro",
+    "swap_mode": 5,
+    "swap_long": -2.86,
+    "swap_short": 0.49,
+    "spread_bp": 0.7433217189322184
+  },
+  {
+    "symbol": "GBPUSD.pro",
+    "swap_mode": 5,
+    "swap_long": -1.32,
+    "swap_short": -0.99,
+    "spread_bp": 1.3236164315301278
+  },
+  {
+    "symbol": "USDJPY.pro",
+    "swap_mode": 5,
+    "swap_long": 1.66,
+    "swap_short": -3.94,
+    "spread_bp": 0.7418902126133982
+  },
+  {
+    "symbol": "AUDUSD.pro",
+    "swap_mode": 5,
+    "swap_long": -0.48,
+    "swap_short": -1.8,
+    "spread_bp": 1.7100129028237518
+  },
+  {
+    "symbol": "USDCHF.pro",
+    "swap_mode": 5,
+    "swap_long": 2.88,
+    "swap_short": -5.14,
+    "spread_bp": 1.9594734779502003
+  },
+  {
+    "symbol": "USDCAD.pro",
+    "swap_mode": 5,
+    "swap_long": 0.19,
+    "swap_short": -2.48,
+    "spread_bp": 1.1095546525009221
+  },
+  {
+    "symbol": "EURJPY.pro",
+    "swap_mode": 5,
+    "swap_long": 0.01,
+    "swap_short": -2.34,
+    "spread_bp": 0.8616331970046631
+  },
+  {
+    "symbol": "EURGBP.pro",
+    "swap_mode": 5,
+    "swap_long": -2.69,
+    "swap_short": 0.33,
+    "spread_bp": 1.1934740837101407
+  },
+  {
+    "symbol": "EURCHF.pro",
+    "swap_mode": 5,
+    "swap_long": 1.26,
+    "swap_short": -3.57,
+    "spread_bp": 2.034740517037337
+  },
+  {
+    "symbol": "EURAUD.pro",
+    "swap_mode": 5,
+    "swap_long": -3.54,
+    "swap_short": 1.17,
+    "spread_bp": 1.3151051785248522
+  },
+  {
+    "symbol": "EURCAD.pro",
+    "swap_mode": 5,
+    "swap_long": -1.48,
+    "swap_short": -0.87,
+    "spread_bp": 1.739780401051552
+  },
+  {
+    "symbol": "GBPJPY.pro",
+    "swap_mode": 5,
+    "swap_long": 1.51,
+    "swap_short": -3.79,
+    "spread_bp": 1.492206829492625
+  },
+  {
+    "symbol": "GBPCHF.pro",
+    "swap_mode": 5,
+    "swap_long": 2.73,
+    "swap_short": -4.99,
+    "spread_bp": 2.3332406019754197
+  },
+  {
+    "symbol": "GBPAUD.pro",
+    "swap_mode": 5,
+    "swap_long": -2.0,
+    "swap_short": -0.32,
+    "spread_bp": 1.8533731391119808
+  },
+  {
+    "symbol": "GBPCAD.pro",
+    "swap_mode": 5,
+    "swap_long": 0.04,
+    "swap_short": -2.33,
+    "spread_bp": 1.94384449244135
+  },
+  {
+    "symbol": "AUDJPY.pro",
+    "swap_mode": 5,
+    "swap_long": 2.32,
+    "swap_short": -4.57,
+    "spread_bp": 1.2493272853084139
+  },
+  {
+    "symbol": "AUDNZD.pro",
+    "swap_mode": 5,
+    "swap_long": 0.62,
+    "swap_short": -2.89,
+    "spread_bp": 1.4171390463488118
+  },
+  {
+    "symbol": "AUDCAD.pro",
+    "swap_mode": 5,
+    "swap_long": 0.86,
+    "swap_short": -3.13,
+    "spread_bp": 2.3717375133410017
+  },
+  {
+    "symbol": "AUDCHF.pro",
+    "swap_mode": 5,
+    "swap_long": 3.54,
+    "swap_short": -5.77,
+    "spread_bp": 2.1499982083349876
+  },
+  {
+    "symbol": "NZDJPY.pro",
+    "swap_mode": 5,
+    "swap_long": 0.56,
+    "swap_short": -2.87,
+    "spread_bp": 2.421251671816722
+  },
+  {
+    "symbol": "CADJPY.pro",
+    "swap_mode": 5,
+    "swap_long": 0.32,
+    "swap_short": -2.63,
+    "spread_bp": 2.318137643880228
+  },
+  {
+    "symbol": "CHFJPY.pro",
+    "swap_mode": 5,
+    "swap_long": -2.48,
+    "swap_short": 0.06,
+    "spread_bp": 2.414176041716291
+  },
+  {
+    "symbol": "CADCHF.pro",
+    "swap_mode": 5,
+    "swap_long": 1.55,
+    "swap_short": -3.86,
+    "spread_bp": 3.8231382978715502
+  },
+  {
+    "symbol": "NZDUSD.pro",
+    "swap_mode": 5,
+    "swap_long": -2.29,
+    "swap_short": -0.05,
+    "spread_bp": 2.9841281683036716
+  },
+  {
+    "symbol": "GBPNZD.pro",
+    "swap_mode": 5,
+    "swap_long": -0.21,
+    "swap_short": -2.09,
+    "spread_bp": 3.1317855353266593
+  },
+  {
+    "symbol": "EURNZD.pro",
+    "swap_mode": 5,
+    "swap_long": -1.73,
+    "swap_short": -0.62,
+    "spread_bp": 2.7407499688553654
+  },
+  {
+    "symbol": "NZDCHF.pro",
+    "swap_mode": null,
+    "swap_long": null,
+    "swap_short": null,
+    "spread_bp": null
+  },
+  {
+    "symbol": "NZDCAD.pro",
+    "swap_mode": null,
+    "swap_long": null,
+    "swap_short": null,
+    "spread_bp": null
+  }
+]

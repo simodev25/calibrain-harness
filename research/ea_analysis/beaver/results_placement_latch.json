@@ -1,0 +1,268 @@
+{
+  "code_sha256": "1ef0f342658aa05784d439fe27cb796071215173949a626959a2819c1b67f54c",
+  "periods": {
+    "dec": {
+      "examples": [],
+      "remaining": {},
+      "repeats": {},
+      "scores": {}
+    },
+    "nov": {
+      "examples": [
+        [
+          "2026.11.03 14:40:40",
+          [
+            1,
+            220,
+            2100
+          ],
+          396845,
+          "silent"
+        ],
+        [
+          "2026.11.03 14:42:40",
+          [
+            1,
+            220,
+            2100
+          ],
+          396845,
+          "silent"
+        ],
+        [
+          "2026.11.03 14:45:00",
+          [
+            1,
+            220,
+            2100
+          ],
+          396845,
+          "unpriced_skip"
+        ],
+        [
+          "2026.11.09 21:07:40",
+          [
+            1,
+            220,
+            2100
+          ],
+          414502,
+          "silent"
+        ],
+        [
+          "2026.11.09 21:08:40",
+          [
+            1,
+            220,
+            2100
+          ],
+          414502,
+          "silent"
+        ],
+        [
+          "2026.11.09 21:09:40",
+          [
+            1,
+            220,
+            2100
+          ],
+          414502,
+          "silent"
+        ],
+        [
+          "2026.11.09 21:10:59",
+          [
+            1,
+            220,
+            2100
+          ],
+          414502,
+          "silent"
+        ],
+        [
+          "2026.11.09 21:12:20",
+          [
+            1,
+            220,
+            2100
+          ],
+          414502,
+          "silent"
+        ],
+        [
+          "2026.11.09 21:13:40",
+          [
+            1,
+            220,
+            2100
+          ],
+          414502,
+          "silent"
+        ],
+        [
+          "2026.11.09 21:15:00",
+          [
+            1,
+            220,
+            2100
+          ],
+          414502,
+          "unpriced_skip"
+        ],
+        [
+          "2026.11.10 15:55:20",
+          [
+            -1,
+            200,
+            1400
+          ],
+          403218,
+          "unpriced_skip"
+        ],
+        [
+          "2026.11.10 15:55:20",
+          [
+            -1,
+            210,
+            1300
+          ],
+          403226,
+          "unpriced_skip"
+        ],
+        [
+          "2026.11.10 15:57:40",
+          [
+            -1,
+            210,
+            1300
+          ],
+          403226,
+          "unpriced_skip"
+        ],
+        [
+          "2026.11.10 15:58:40",
+          [
+            -1,
+            210,
+            1300
+          ],
+          403226,
+          "other_same_side"
+        ],
+        [
+          "2026.11.10 16:00:00",
+          [
+            -1,
+            180,
+            1600
+          ],
+          403266,
+          "unpriced_skip"
+        ],
+        [
+          "2026.11.10 16:00:20",
+          [
+            -1,
+            200,
+            1400
+          ],
+          403218,
+          "unpriced_skip"
+        ]
+      ],
+      "remaining": {
+        "other_same_side": 1,
+        "silent": 8,
+        "unpriced_skip": 8
+      },
+      "repeats": {
+        "repeat": 28,
+        "same_M5": 0,
+        "under_300s": 8
+      },
+      "scores": {
+        "bar5": {
+          "f1": 0.6382978723404256,
+          "false_proposals": 17,
+          "matched": 15,
+          "missed_native": 0,
+          "native": 15,
+          "precision": 0.46875,
+          "predicted": 32,
+          "recall": 1.0
+        },
+        "bar5_with_book": {
+          "f1": 0.6382978723404256,
+          "false_proposals": 17,
+          "matched": 15,
+          "missed_native": 0,
+          "native": 15,
+          "precision": 0.46875,
+          "predicted": 32,
+          "recall": 1.0
+        },
+        "elapsed": {
+          "f1": 0.3888888888888889,
+          "false_proposals": 14,
+          "matched": 7,
+          "missed_native": 8,
+          "native": 15,
+          "precision": 0.3333333333333333,
+          "predicted": 21,
+          "recall": 0.4666666666666667
+        },
+        "elapsed_with_book": {
+          "f1": 0.3888888888888889,
+          "false_proposals": 14,
+          "matched": 7,
+          "missed_native": 8,
+          "native": 15,
+          "precision": 0.3333333333333333,
+          "predicted": 21,
+          "recall": 0.4666666666666667
+        },
+        "legbar": {
+          "f1": 0.8235294117647058,
+          "false_proposals": 5,
+          "matched": 14,
+          "missed_native": 1,
+          "native": 15,
+          "precision": 0.7368421052631579,
+          "predicted": 19,
+          "recall": 0.9333333333333333
+        },
+        "legbar_with_book": {
+          "f1": 0.8235294117647058,
+          "false_proposals": 5,
+          "matched": 14,
+          "missed_native": 1,
+          "native": 15,
+          "precision": 0.7368421052631579,
+          "predicted": 19,
+          "recall": 0.9333333333333333
+        },
+        "none": {
+          "f1": 0.45454545454545453,
+          "false_proposals": 36,
+          "matched": 15,
+          "missed_native": 0,
+          "native": 15,
+          "precision": 0.29411764705882354,
+          "predicted": 51,
+          "recall": 1.0
+        },
+        "none_with_book": {
+          "f1": 0.45454545454545453,
+          "false_proposals": 36,
+          "matched": 15,
+          "missed_native": 0,
+          "native": 15,
+          "precision": 0.29411764705882354,
+          "predicted": 51,
+          "recall": 1.0
+        }
+      }
+    }
+  },
+  "protocol_sha256": "2d3e0ee23ff02f00a8211e2e2bff928d452d36ae057c9688cf9e0ab36a99008c"
+}

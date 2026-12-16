@@ -1,0 +1,1966 @@
+{
+  "decisions_all": 21643,
+  "decisions_fx_evaluated": 18270,
+  "decisions_fx_with_live_spread": 10247,
+  "dropped_no_live_spread": 8023,
+  "fx_policies": [
+    {
+      "policy": "bracket (SL 1R / TP 1.5R)",
+      "n": 10247,
+      "mean_r_model_cost": -0.124,
+      "ci95_model": [
+        -0.1776,
+        -0.068
+      ],
+      "mean_r_live_cost": -0.0325,
+      "ci95_live": [
+        -0.0867,
+        0.0236
+      ],
+      "win_pct_live": 47.8
+    },
+    {
+      "policy": "gross, no cost",
+      "n": 10247,
+      "mean_r_model_cost": 0.0683,
+      "ci95_model": [
+        0.0149,
+        0.1231
+      ],
+      "mean_r_live_cost": null,
+      "ci95_live": null,
+      "win_pct_live": null
+    },
+    {
+      "policy": "time exit 1 min",
+      "n": 10247,
+      "mean_r_model_cost": -0.24,
+      "ci95_model": [
+        -0.2514,
+        -0.2282
+      ],
+      "mean_r_live_cost": -0.097,
+      "ci95_live": [
+        -0.104,
+        -0.09
+      ],
+      "win_pct_live": 18.4
+    },
+    {
+      "policy": "time exit 5 min",
+      "n": 10247,
+      "mean_r_model_cost": -0.2376,
+      "ci95_model": [
+        -0.2494,
+        -0.2254
+      ],
+      "mean_r_live_cost": -0.0946,
+      "ci95_live": [
+        -0.1025,
+        -0.0868
+      ],
+      "win_pct_live": 28.8
+    },
+    {
+      "policy": "time exit 15 min",
+      "n": 10247,
+      "mean_r_model_cost": -0.231,
+      "ci95_model": [
+        -0.2462,
+        -0.2156
+      ],
+      "mean_r_live_cost": -0.088,
+      "ci95_live": [
+        -0.1005,
+        -0.0756
+      ],
+      "win_pct_live": 36.4
+    },
+    {
+      "policy": "horizon exit 240 min",
+      "n": 10247,
+      "mean_r_model_cost": -0.0727,
+      "ci95_model": [
+        -0.1531,
+        0.0084
+      ],
+      "mean_r_live_cost": 0.0703,
+      "ci95_live": [
+        -0.0096,
+        0.1513
+      ],
+      "win_pct_live": 51.1
+    }
+  ],
+  "by_symbol": {
+    "EURUSD.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 700,
+        "mean_r_model_cost": 0.0863,
+        "ci95_model": [
+          -0.0889,
+          0.3336
+        ],
+        "mean_r_live_cost": 0.1886,
+        "ci95_live": [
+          0.0184,
+          0.4241
+        ],
+        "win_pct_live": 56.3
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 700,
+        "mean_r_model_cost": 0.2408,
+        "ci95_model": [
+          0.0714,
+          0.4729
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 700,
+        "mean_r_model_cost": -0.1942,
+        "ci95_model": [
+          -0.2084,
+          -0.1722
+        ],
+        "mean_r_live_cost": -0.0425,
+        "ci95_live": [
+          -0.0505,
+          -0.0327
+        ],
+        "win_pct_live": 30.7
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 700,
+        "mean_r_model_cost": -0.1909,
+        "ci95_model": [
+          -0.2079,
+          -0.1693
+        ],
+        "mean_r_live_cost": -0.0392,
+        "ci95_live": [
+          -0.0542,
+          -0.0266
+        ],
+        "win_pct_live": 38.6
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 700,
+        "mean_r_model_cost": -0.1682,
+        "ci95_model": [
+          -0.2016,
+          -0.1357
+        ],
+        "mean_r_live_cost": -0.0165,
+        "ci95_live": [
+          -0.0539,
+          0.0148
+        ],
+        "win_pct_live": 43.6
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 700,
+        "mean_r_model_cost": 0.1653,
+        "ci95_model": [
+          -0.1558,
+          0.5318
+        ],
+        "mean_r_live_cost": 0.317,
+        "ci95_live": [
+          -0.0055,
+          0.6818
+        ],
+        "win_pct_live": 59.0
+      }
+    ],
+    "USDCAD.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 614,
+        "mean_r_model_cost": -0.235,
+        "ci95_model": [
+          -0.4273,
+          0.0252
+        ],
+        "mean_r_live_cost": -0.1321,
+        "ci95_live": [
+          -0.3203,
+          0.1307
+        ],
+        "win_pct_live": 41.5
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 614,
+        "mean_r_model_cost": -0.0465,
+        "ci95_model": [
+          -0.2291,
+          0.2075
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 614,
+        "mean_r_model_cost": -0.2427,
+        "ci95_model": [
+          -0.258,
+          -0.2189
+        ],
+        "mean_r_live_cost": -0.0787,
+        "ci95_live": [
+          -0.085,
+          -0.0701
+        ],
+        "win_pct_live": 19.2
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 614,
+        "mean_r_model_cost": -0.2457,
+        "ci95_model": [
+          -0.2749,
+          -0.2133
+        ],
+        "mean_r_live_cost": -0.0816,
+        "ci95_live": [
+          -0.1031,
+          -0.0627
+        ],
+        "win_pct_live": 30.0
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 614,
+        "mean_r_model_cost": -0.2357,
+        "ci95_model": [
+          -0.2917,
+          -0.1857
+        ],
+        "mean_r_live_cost": -0.0717,
+        "ci95_live": [
+          -0.121,
+          -0.032
+        ],
+        "win_pct_live": 35.0
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 614,
+        "mean_r_model_cost": 0.0771,
+        "ci95_model": [
+          -0.3427,
+          0.4743
+        ],
+        "mean_r_live_cost": 0.2411,
+        "ci95_live": [
+          -0.1731,
+          0.6323
+        ],
+        "win_pct_live": 49.5
+      }
+    ],
+    "EURCAD.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 585,
+        "mean_r_model_cost": -0.0063,
+        "ci95_model": [
+          -0.2997,
+          0.2289
+        ],
+        "mean_r_live_cost": 0.083,
+        "ci95_live": [
+          -0.2213,
+          0.3302
+        ],
+        "win_pct_live": 52.5
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 585,
+        "mean_r_model_cost": 0.2197,
+        "ci95_model": [
+          -0.0884,
+          0.4709
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 585,
+        "mean_r_model_cost": -0.3026,
+        "ci95_model": [
+          -0.3202,
+          -0.2771
+        ],
+        "mean_r_live_cost": -0.1286,
+        "ci95_live": [
+          -0.1383,
+          -0.1159
+        ],
+        "win_pct_live": 12.0
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 585,
+        "mean_r_model_cost": -0.2985,
+        "ci95_model": [
+          -0.3152,
+          -0.2779
+        ],
+        "mean_r_live_cost": -0.1245,
+        "ci95_live": [
+          -0.1391,
+          -0.1121
+        ],
+        "win_pct_live": 23.2
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 585,
+        "mean_r_model_cost": -0.2729,
+        "ci95_model": [
+          -0.2995,
+          -0.2453
+        ],
+        "mean_r_live_cost": -0.0989,
+        "ci95_live": [
+          -0.1283,
+          -0.0698
+        ],
+        "win_pct_live": 33.0
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 585,
+        "mean_r_model_cost": 0.2837,
+        "ci95_model": [
+          -0.0996,
+          0.6128
+        ],
+        "mean_r_live_cost": 0.4577,
+        "ci95_live": [
+          0.0678,
+          0.7864
+        ],
+        "win_pct_live": 60.7
+      }
+    ],
+    "CADCHF.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 580,
+        "mean_r_model_cost": -0.325,
+        "ci95_model": [
+          -0.5064,
+          -0.0084
+        ],
+        "mean_r_live_cost": -0.2498,
+        "ci95_live": [
+          -0.4322,
+          0.0724
+        ],
+        "win_pct_live": 39.3
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 580,
+        "mean_r_model_cost": -0.0791,
+        "ci95_model": [
+          -0.2577,
+          0.2361
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 580,
+        "mean_r_model_cost": -0.2852,
+        "ci95_model": [
+          -0.3003,
+          -0.2607
+        ],
+        "mean_r_live_cost": -0.1651,
+        "ci95_live": [
+          -0.1774,
+          -0.1482
+        ],
+        "win_pct_live": 5.5
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 580,
+        "mean_r_model_cost": -0.2853,
+        "ci95_model": [
+          -0.3112,
+          -0.2516
+        ],
+        "mean_r_live_cost": -0.1652,
+        "ci95_live": [
+          -0.1893,
+          -0.1388
+        ],
+        "win_pct_live": 15.0
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 580,
+        "mean_r_model_cost": -0.2867,
+        "ci95_model": [
+          -0.331,
+          -0.2356
+        ],
+        "mean_r_live_cost": -0.1666,
+        "ci95_live": [
+          -0.2101,
+          -0.1208
+        ],
+        "win_pct_live": 24.5
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 580,
+        "mean_r_model_cost": -0.3398,
+        "ci95_model": [
+          -0.6174,
+          0.0985
+        ],
+        "mean_r_live_cost": -0.2197,
+        "ci95_live": [
+          -0.497,
+          0.2121
+        ],
+        "win_pct_live": 43.6
+      }
+    ],
+    "EURCHF.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 572,
+        "mean_r_model_cost": -0.1593,
+        "ci95_model": [
+          -0.3208,
+          0.026
+        ],
+        "mean_r_live_cost": -0.0579,
+        "ci95_live": [
+          -0.2232,
+          0.1292
+        ],
+        "win_pct_live": 52.1
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 572,
+        "mean_r_model_cost": 0.0942,
+        "ci95_model": [
+          -0.079,
+          0.2778
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 572,
+        "mean_r_model_cost": -0.3046,
+        "ci95_model": [
+          -0.3312,
+          -0.2712
+        ],
+        "mean_r_live_cost": -0.1399,
+        "ci95_live": [
+          -0.1552,
+          -0.1219
+        ],
+        "win_pct_live": 12.2
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 572,
+        "mean_r_model_cost": -0.3004,
+        "ci95_model": [
+          -0.3299,
+          -0.256
+        ],
+        "mean_r_live_cost": -0.1357,
+        "ci95_live": [
+          -0.1543,
+          -0.1072
+        ],
+        "win_pct_live": 21.0
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 572,
+        "mean_r_model_cost": -0.3074,
+        "ci95_model": [
+          -0.3389,
+          -0.2648
+        ],
+        "mean_r_live_cost": -0.1426,
+        "ci95_live": [
+          -0.1695,
+          -0.1135
+        ],
+        "win_pct_live": 31.3
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 572,
+        "mean_r_model_cost": -0.1439,
+        "ci95_model": [
+          -0.3108,
+          0.0823
+        ],
+        "mean_r_live_cost": 0.0208,
+        "ci95_live": [
+          -0.1456,
+          0.2385
+        ],
+        "win_pct_live": 55.4
+      }
+    ],
+    "GBPCAD.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 549,
+        "mean_r_model_cost": -0.2445,
+        "ci95_model": [
+          -0.4979,
+          0.0515
+        ],
+        "mean_r_live_cost": -0.1447,
+        "ci95_live": [
+          -0.3977,
+          0.1481
+        ],
+        "win_pct_live": 40.6
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 549,
+        "mean_r_model_cost": -0.0259,
+        "ci95_model": [
+          -0.2778,
+          0.2608
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 549,
+        "mean_r_model_cost": -0.3129,
+        "ci95_model": [
+          -0.3363,
+          -0.2715
+        ],
+        "mean_r_live_cost": -0.1229,
+        "ci95_live": [
+          -0.1366,
+          -0.1027
+        ],
+        "win_pct_live": 16.4
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 549,
+        "mean_r_model_cost": -0.307,
+        "ci95_model": [
+          -0.338,
+          -0.2571
+        ],
+        "mean_r_live_cost": -0.117,
+        "ci95_live": [
+          -0.1359,
+          -0.0886
+        ],
+        "win_pct_live": 24.4
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 549,
+        "mean_r_model_cost": -0.318,
+        "ci95_model": [
+          -0.3874,
+          -0.2286
+        ],
+        "mean_r_live_cost": -0.128,
+        "ci95_live": [
+          -0.1879,
+          -0.0571
+        ],
+        "win_pct_live": 33.9
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 549,
+        "mean_r_model_cost": -0.2588,
+        "ci95_model": [
+          -0.71,
+          0.2973
+        ],
+        "mean_r_live_cost": -0.0688,
+        "ci95_live": [
+          -0.5132,
+          0.478
+        ],
+        "win_pct_live": 46.1
+      }
+    ],
+    "EURGBP.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 539,
+        "mean_r_model_cost": -0.1673,
+        "ci95_model": [
+          -0.4759,
+          0.1447
+        ],
+        "mean_r_live_cost": -0.0487,
+        "ci95_live": [
+          -0.3671,
+          0.2742
+        ],
+        "win_pct_live": 48.8
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 539,
+        "mean_r_model_cost": 0.0512,
+        "ci95_model": [
+          -0.2688,
+          0.3748
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 539,
+        "mean_r_model_cost": -0.2842,
+        "ci95_model": [
+          -0.2926,
+          -0.2718
+        ],
+        "mean_r_live_cost": -0.0947,
+        "ci95_live": [
+          -0.101,
+          -0.0875
+        ],
+        "win_pct_live": 15.0
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 539,
+        "mean_r_model_cost": -0.2822,
+        "ci95_model": [
+          -0.2964,
+          -0.267
+        ],
+        "mean_r_live_cost": -0.0927,
+        "ci95_live": [
+          -0.108,
+          -0.0798
+        ],
+        "win_pct_live": 24.5
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 539,
+        "mean_r_model_cost": -0.2866,
+        "ci95_model": [
+          -0.3136,
+          -0.2611
+        ],
+        "mean_r_live_cost": -0.0971,
+        "ci95_live": [
+          -0.1261,
+          -0.0717
+        ],
+        "win_pct_live": 32.7
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 539,
+        "mean_r_model_cost": -0.1673,
+        "ci95_model": [
+          -0.4571,
+          0.1401
+        ],
+        "mean_r_live_cost": 0.0223,
+        "ci95_live": [
+          -0.2692,
+          0.3294
+        ],
+        "win_pct_live": 49.9
+      }
+    ],
+    "AUDCAD.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 538,
+        "mean_r_model_cost": -0.0814,
+        "ci95_model": [
+          -0.1961,
+          0.083
+        ],
+        "mean_r_live_cost": 0.0226,
+        "ci95_live": [
+          -0.0901,
+          0.1811
+        ],
+        "win_pct_live": 48.3
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 538,
+        "mean_r_model_cost": 0.1578,
+        "ci95_model": [
+          0.0544,
+          0.3001
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 538,
+        "mean_r_model_cost": -0.2984,
+        "ci95_model": [
+          -0.3248,
+          -0.251
+        ],
+        "mean_r_live_cost": -0.1403,
+        "ci95_live": [
+          -0.1579,
+          -0.1132
+        ],
+        "win_pct_live": 11.3
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 538,
+        "mean_r_model_cost": -0.2985,
+        "ci95_model": [
+          -0.3315,
+          -0.248
+        ],
+        "mean_r_live_cost": -0.1404,
+        "ci95_live": [
+          -0.1681,
+          -0.1089
+        ],
+        "win_pct_live": 21.4
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 538,
+        "mean_r_model_cost": -0.2989,
+        "ci95_model": [
+          -0.3562,
+          -0.2185
+        ],
+        "mean_r_live_cost": -0.1408,
+        "ci95_live": [
+          -0.1936,
+          -0.0804
+        ],
+        "win_pct_live": 33.3
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 538,
+        "mean_r_model_cost": -0.2277,
+        "ci95_model": [
+          -0.565,
+          0.1062
+        ],
+        "mean_r_live_cost": -0.0696,
+        "ci95_live": [
+          -0.4056,
+          0.2536
+        ],
+        "win_pct_live": 51.7
+      }
+    ],
+    "EURJPY.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 535,
+        "mean_r_model_cost": -0.1288,
+        "ci95_model": [
+          -0.3187,
+          0.1155
+        ],
+        "mean_r_live_cost": -0.026,
+        "ci95_live": [
+          -0.2062,
+          0.2109
+        ],
+        "win_pct_live": 47.1
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 535,
+        "mean_r_model_cost": 0.045,
+        "ci95_model": [
+          -0.137,
+          0.2787
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 535,
+        "mean_r_model_cost": -0.236,
+        "ci95_model": [
+          -0.252,
+          -0.2089
+        ],
+        "mean_r_live_cost": -0.0618,
+        "ci95_live": [
+          -0.0675,
+          -0.0521
+        ],
+        "win_pct_live": 26.9
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 535,
+        "mean_r_model_cost": -0.2449,
+        "ci95_model": [
+          -0.2569,
+          -0.224
+        ],
+        "mean_r_live_cost": -0.0708,
+        "ci95_live": [
+          -0.079,
+          -0.0627
+        ],
+        "win_pct_live": 33.6
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 535,
+        "mean_r_model_cost": -0.2326,
+        "ci95_model": [
+          -0.2585,
+          -0.2051
+        ],
+        "mean_r_live_cost": -0.0584,
+        "ci95_live": [
+          -0.0905,
+          -0.0314
+        ],
+        "win_pct_live": 42.8
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 535,
+        "mean_r_model_cost": -0.2426,
+        "ci95_model": [
+          -0.4491,
+          0.0847
+        ],
+        "mean_r_live_cost": -0.0684,
+        "ci95_live": [
+          -0.2729,
+          0.2467
+        ],
+        "win_pct_live": 47.5
+      }
+    ],
+    "AUDUSD.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 523,
+        "mean_r_model_cost": -0.0624,
+        "ci95_model": [
+          -0.2149,
+          0.1557
+        ],
+        "mean_r_live_cost": 0.0133,
+        "ci95_live": [
+          -0.1493,
+          0.2349
+        ],
+        "win_pct_live": 51.2
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 523,
+        "mean_r_model_cost": 0.1076,
+        "ci95_model": [
+          -0.0527,
+          0.3201
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 523,
+        "mean_r_model_cost": -0.2149,
+        "ci95_model": [
+          -0.2356,
+          -0.1871
+        ],
+        "mean_r_live_cost": -0.1008,
+        "ci95_live": [
+          -0.1152,
+          -0.0841
+        ],
+        "win_pct_live": 10.7
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 523,
+        "mean_r_model_cost": -0.206,
+        "ci95_model": [
+          -0.231,
+          -0.1804
+        ],
+        "mean_r_live_cost": -0.0919,
+        "ci95_live": [
+          -0.1134,
+          -0.0754
+        ],
+        "win_pct_live": 26.8
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 523,
+        "mean_r_model_cost": -0.1858,
+        "ci95_model": [
+          -0.2299,
+          -0.1458
+        ],
+        "mean_r_live_cost": -0.0717,
+        "ci95_live": [
+          -0.1139,
+          -0.0376
+        ],
+        "win_pct_live": 36.7
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 523,
+        "mean_r_model_cost": 0.1483,
+        "ci95_model": [
+          -0.1326,
+          0.4638
+        ],
+        "mean_r_live_cost": 0.2624,
+        "ci95_live": [
+          -0.018,
+          0.5777
+        ],
+        "win_pct_live": 55.8
+      }
+    ],
+    "EURAUD.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 514,
+        "mean_r_model_cost": 0.002,
+        "ci95_model": [
+          -0.2517,
+          0.2653
+        ],
+        "mean_r_live_cost": 0.0937,
+        "ci95_live": [
+          -0.1731,
+          0.3663
+        ],
+        "win_pct_live": 54.7
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 514,
+        "mean_r_model_cost": 0.1774,
+        "ci95_model": [
+          -0.0899,
+          0.4469
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 514,
+        "mean_r_model_cost": -0.2332,
+        "ci95_model": [
+          -0.2497,
+          -0.208
+        ],
+        "mean_r_live_cost": -0.0869,
+        "ci95_live": [
+          -0.0932,
+          -0.0781
+        ],
+        "win_pct_live": 19.8
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 514,
+        "mean_r_model_cost": -0.2285,
+        "ci95_model": [
+          -0.2573,
+          -0.1965
+        ],
+        "mean_r_live_cost": -0.0823,
+        "ci95_live": [
+          -0.1055,
+          -0.0604
+        ],
+        "win_pct_live": 34.4
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 514,
+        "mean_r_model_cost": -0.2162,
+        "ci95_model": [
+          -0.2674,
+          -0.1633
+        ],
+        "mean_r_live_cost": -0.07,
+        "ci95_live": [
+          -0.1165,
+          -0.0233
+        ],
+        "win_pct_live": 42.4
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 514,
+        "mean_r_model_cost": 0.0001,
+        "ci95_model": [
+          -0.2593,
+          0.266
+        ],
+        "mean_r_live_cost": 0.1463,
+        "ci95_live": [
+          -0.1096,
+          0.4066
+        ],
+        "win_pct_live": 57.8
+      }
+    ],
+    "GBPUSD.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 513,
+        "mean_r_model_cost": -0.0096,
+        "ci95_model": [
+          -0.177,
+          0.1888
+        ],
+        "mean_r_live_cost": 0.0853,
+        "ci95_live": [
+          -0.0679,
+          0.2795
+        ],
+        "win_pct_live": 52.2
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 513,
+        "mean_r_model_cost": 0.1828,
+        "ci95_model": [
+          0.0357,
+          0.3696
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 513,
+        "mean_r_model_cost": -0.2495,
+        "ci95_model": [
+          -0.2704,
+          -0.2191
+        ],
+        "mean_r_live_cost": -0.0921,
+        "ci95_live": [
+          -0.1016,
+          -0.0776
+        ],
+        "win_pct_live": 17.9
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 513,
+        "mean_r_model_cost": -0.2432,
+        "ci95_model": [
+          -0.2688,
+          -0.2144
+        ],
+        "mean_r_live_cost": -0.0857,
+        "ci95_live": [
+          -0.1008,
+          -0.0719
+        ],
+        "win_pct_live": 32.0
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 513,
+        "mean_r_model_cost": -0.2219,
+        "ci95_model": [
+          -0.2723,
+          -0.1802
+        ],
+        "mean_r_live_cost": -0.0644,
+        "ci95_live": [
+          -0.1085,
+          -0.0286
+        ],
+        "win_pct_live": 42.7
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 513,
+        "mean_r_model_cost": -0.0636,
+        "ci95_model": [
+          -0.2408,
+          0.1555
+        ],
+        "mean_r_live_cost": 0.0938,
+        "ci95_live": [
+          -0.0756,
+          0.3029
+        ],
+        "win_pct_live": 53.6
+      }
+    ],
+    "USDJPY.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 512,
+        "mean_r_model_cost": -0.1808,
+        "ci95_model": [
+          -0.3344,
+          -0.0162
+        ],
+        "mean_r_live_cost": -0.0561,
+        "ci95_live": [
+          -0.2145,
+          0.1057
+        ],
+        "win_pct_live": 46.9
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 512,
+        "mean_r_model_cost": 0.0257,
+        "ci95_model": [
+          -0.1333,
+          0.1866
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 512,
+        "mean_r_model_cost": -0.25,
+        "ci95_model": [
+          -0.2641,
+          -0.2339
+        ],
+        "mean_r_live_cost": -0.0799,
+        "ci95_live": [
+          -0.0874,
+          -0.0726
+        ],
+        "win_pct_live": 15.0
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 512,
+        "mean_r_model_cost": -0.2377,
+        "ci95_model": [
+          -0.2548,
+          -0.2225
+        ],
+        "mean_r_live_cost": -0.0676,
+        "ci95_live": [
+          -0.0795,
+          -0.0559
+        ],
+        "win_pct_live": 32.6
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 512,
+        "mean_r_model_cost": -0.2214,
+        "ci95_model": [
+          -0.2535,
+          -0.1975
+        ],
+        "mean_r_live_cost": -0.0513,
+        "ci95_live": [
+          -0.0809,
+          -0.0231
+        ],
+        "win_pct_live": 38.5
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 512,
+        "mean_r_model_cost": -0.0526,
+        "ci95_model": [
+          -0.3356,
+          0.2319
+        ],
+        "mean_r_live_cost": 0.1175,
+        "ci95_live": [
+          -0.1662,
+          0.4075
+        ],
+        "win_pct_live": 52.1
+      }
+    ],
+    "AUDCHF.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 507,
+        "mean_r_model_cost": -0.2427,
+        "ci95_model": [
+          -0.4705,
+          0.0364
+        ],
+        "mean_r_live_cost": -0.1705,
+        "ci95_live": [
+          -0.4049,
+          0.1114
+        ],
+        "win_pct_live": 41.4
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 507,
+        "mean_r_model_cost": -0.0837,
+        "ci95_model": [
+          -0.3147,
+          0.1938
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 507,
+        "mean_r_model_cost": -0.2004,
+        "ci95_model": [
+          -0.221,
+          -0.1765
+        ],
+        "mean_r_live_cost": -0.0973,
+        "ci95_live": [
+          -0.1125,
+          -0.0829
+        ],
+        "win_pct_live": 15.6
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 507,
+        "mean_r_model_cost": -0.2054,
+        "ci95_model": [
+          -0.2358,
+          -0.1697
+        ],
+        "mean_r_live_cost": -0.1022,
+        "ci95_live": [
+          -0.1262,
+          -0.0776
+        ],
+        "win_pct_live": 27.2
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 507,
+        "mean_r_model_cost": -0.2083,
+        "ci95_model": [
+          -0.2509,
+          -0.156
+        ],
+        "mean_r_live_cost": -0.1052,
+        "ci95_live": [
+          -0.1397,
+          -0.0648
+        ],
+        "win_pct_live": 34.5
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 507,
+        "mean_r_model_cost": -0.2758,
+        "ci95_model": [
+          -0.5436,
+          0.0182
+        ],
+        "mean_r_live_cost": -0.1727,
+        "ci95_live": [
+          -0.4302,
+          0.1124
+        ],
+        "win_pct_live": 42.0
+      }
+    ],
+    "USDCHF.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 505,
+        "mean_r_model_cost": -0.0794,
+        "ci95_model": [
+          -0.2404,
+          0.2039
+        ],
+        "mean_r_live_cost": 0.0004,
+        "ci95_live": [
+          -0.1569,
+          0.2794
+        ],
+        "win_pct_live": 51.9
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 505,
+        "mean_r_model_cost": 0.0997,
+        "ci95_model": [
+          -0.0521,
+          0.3725
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 505,
+        "mean_r_model_cost": -0.2055,
+        "ci95_model": [
+          -0.2304,
+          -0.1781
+        ],
+        "mean_r_live_cost": -0.084,
+        "ci95_live": [
+          -0.1024,
+          -0.0681
+        ],
+        "win_pct_live": 20.8
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 505,
+        "mean_r_model_cost": -0.2066,
+        "ci95_model": [
+          -0.2416,
+          -0.1689
+        ],
+        "mean_r_live_cost": -0.0852,
+        "ci95_live": [
+          -0.1142,
+          -0.0565
+        ],
+        "win_pct_live": 33.1
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 505,
+        "mean_r_model_cost": -0.1931,
+        "ci95_model": [
+          -0.2641,
+          -0.1254
+        ],
+        "mean_r_live_cost": -0.0717,
+        "ci95_live": [
+          -0.1378,
+          -0.0077
+        ],
+        "win_pct_live": 38.8
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 505,
+        "mean_r_model_cost": 0.0878,
+        "ci95_model": [
+          -0.1406,
+          0.3656
+        ],
+        "mean_r_live_cost": 0.2092,
+        "ci95_live": [
+          -0.0179,
+          0.4823
+        ],
+        "win_pct_live": 57.0
+      }
+    ],
+    "CHFJPY.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 504,
+        "mean_r_model_cost": -0.1474,
+        "ci95_model": [
+          -0.3282,
+          0.1288
+        ],
+        "mean_r_live_cost": -0.0431,
+        "ci95_live": [
+          -0.2126,
+          0.2225
+        ],
+        "win_pct_live": 47.0
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 504,
+        "mean_r_model_cost": 0.1011,
+        "ci95_model": [
+          -0.0614,
+          0.355
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 504,
+        "mean_r_model_cost": -0.294,
+        "ci95_model": [
+          -0.3405,
+          -0.2444
+        ],
+        "mean_r_live_cost": -0.139,
+        "ci95_live": [
+          -0.1703,
+          -0.1081
+        ],
+        "win_pct_live": 13.3
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 504,
+        "mean_r_model_cost": -0.2847,
+        "ci95_model": [
+          -0.3307,
+          -0.236
+        ],
+        "mean_r_live_cost": -0.1297,
+        "ci95_live": [
+          -0.1605,
+          -0.0988
+        ],
+        "win_pct_live": 24.8
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 504,
+        "mean_r_model_cost": -0.2688,
+        "ci95_model": [
+          -0.3414,
+          -0.1961
+        ],
+        "mean_r_live_cost": -0.1138,
+        "ci95_live": [
+          -0.1727,
+          -0.0541
+        ],
+        "win_pct_live": 35.3
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 504,
+        "mean_r_model_cost": -0.1187,
+        "ci95_model": [
+          -0.3118,
+          0.1647
+        ],
+        "mean_r_live_cost": 0.0363,
+        "ci95_live": [
+          -0.1468,
+          0.3066
+        ],
+        "win_pct_live": 50.0
+      }
+    ],
+    "GBPCHF.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 494,
+        "mean_r_model_cost": -0.2363,
+        "ci95_model": [
+          -0.4085,
+          -0.0197
+        ],
+        "mean_r_live_cost": -0.1266,
+        "ci95_live": [
+          -0.3048,
+          0.0959
+        ],
+        "win_pct_live": 46.4
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 494,
+        "mean_r_model_cost": 0.0078,
+        "ci95_model": [
+          -0.1817,
+          0.2323
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 494,
+        "mean_r_model_cost": -0.2869,
+        "ci95_model": [
+          -0.3233,
+          -0.2536
+        ],
+        "mean_r_live_cost": -0.124,
+        "ci95_live": [
+          -0.1456,
+          -0.1045
+        ],
+        "win_pct_live": 16.6
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 494,
+        "mean_r_model_cost": -0.2808,
+        "ci95_model": [
+          -0.3116,
+          -0.2475
+        ],
+        "mean_r_live_cost": -0.1178,
+        "ci95_live": [
+          -0.1353,
+          -0.0976
+        ],
+        "win_pct_live": 26.7
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 494,
+        "mean_r_model_cost": -0.2713,
+        "ci95_model": [
+          -0.3068,
+          -0.2359
+        ],
+        "mean_r_live_cost": -0.1084,
+        "ci95_live": [
+          -0.1378,
+          -0.0792
+        ],
+        "win_pct_live": 36.4
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 494,
+        "mean_r_model_cost": -0.2684,
+        "ci95_model": [
+          -0.4013,
+          -0.0716
+        ],
+        "mean_r_live_cost": -0.1055,
+        "ci95_live": [
+          -0.2419,
+          0.085
+        ],
+        "win_pct_live": 46.4
+      }
+    ],
+    "OILWTI.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 353,
+        "mean_r_model_cost": -0.1563,
+        "ci95_model": [
+          -0.5214,
+          0.1572
+        ],
+        "mean_r_live_cost": -0.1343,
+        "ci95_live": [
+          -0.4941,
+          0.1727
+        ],
+        "win_pct_live": 38.5
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 353,
+        "mean_r_model_cost": -0.0733,
+        "ci95_model": [
+          -0.4357,
+          0.2346
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 353,
+        "mean_r_model_cost": -0.0897,
+        "ci95_model": [
+          -0.1137,
+          -0.0719
+        ],
+        "mean_r_live_cost": -0.0675,
+        "ci95_live": [
+          -0.0876,
+          -0.0522
+        ],
+        "win_pct_live": 24.9
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 353,
+        "mean_r_model_cost": -0.0842,
+        "ci95_model": [
+          -0.1194,
+          -0.0543
+        ],
+        "mean_r_live_cost": -0.062,
+        "ci95_live": [
+          -0.0932,
+          -0.035
+        ],
+        "win_pct_live": 35.1
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 353,
+        "mean_r_model_cost": -0.1062,
+        "ci95_model": [
+          -0.1722,
+          -0.0569
+        ],
+        "mean_r_live_cost": -0.084,
+        "ci95_live": [
+          -0.1461,
+          -0.0364
+        ],
+        "win_pct_live": 36.3
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 353,
+        "mean_r_model_cost": -0.1579,
+        "ci95_model": [
+          -0.6494,
+          0.2922
+        ],
+        "mean_r_live_cost": -0.1357,
+        "ci95_live": [
+          -0.6252,
+          0.3125
+        ],
+        "win_pct_live": 38.8
+      }
+    ],
+    "GOLD.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 216,
+        "mean_r_model_cost": 0.2742,
+        "ci95_model": [
+          -0.0858,
+          0.6213
+        ],
+        "mean_r_live_cost": 0.3128,
+        "ci95_live": [
+          -0.04,
+          0.6575
+        ],
+        "win_pct_live": 61.1
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 216,
+        "mean_r_model_cost": 0.3318,
+        "ci95_model": [
+          -0.0221,
+          0.6769
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 216,
+        "mean_r_model_cost": -0.0402,
+        "ci95_model": [
+          -0.0726,
+          -0.0073
+        ],
+        "mean_r_live_cost": -0.0019,
+        "ci95_live": [
+          -0.023,
+          0.0244
+        ],
+        "win_pct_live": 44.0
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 216,
+        "mean_r_model_cost": -0.0317,
+        "ci95_model": [
+          -0.0828,
+          0.021
+        ],
+        "mean_r_live_cost": 0.0065,
+        "ci95_live": [
+          -0.037,
+          0.0508
+        ],
+        "win_pct_live": 46.3
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 216,
+        "mean_r_model_cost": -0.0025,
+        "ci95_model": [
+          -0.0927,
+          0.0926
+        ],
+        "mean_r_live_cost": 0.0358,
+        "ci95_live": [
+          -0.0474,
+          0.1227
+        ],
+        "win_pct_live": 48.1
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 216,
+        "mean_r_model_cost": 0.5184,
+        "ci95_model": [
+          0.0708,
+          1.0364
+        ],
+        "mean_r_live_cost": 0.5567,
+        "ci95_live": [
+          0.1045,
+          1.0753
+        ],
+        "win_pct_live": 61.6
+      }
+    ],
+    "US100.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 201,
+        "mean_r_model_cost": -0.2675,
+        "ci95_model": [
+          -0.4806,
+          0.0378
+        ],
+        "mean_r_live_cost": -0.227,
+        "ci95_live": [
+          -0.4523,
+          0.1001
+        ],
+        "win_pct_live": 37.3
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 201,
+        "mean_r_model_cost": -0.22,
+        "ci95_model": [
+          -0.4458,
+          0.1079
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 201,
+        "mean_r_model_cost": -0.0393,
+        "ci95_model": [
+          -0.0567,
+          -0.0258
+        ],
+        "mean_r_live_cost": -0.0068,
+        "ci95_live": [
+          -0.0152,
+          0.0012
+        ],
+        "win_pct_live": 44.3
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 201,
+        "mean_r_model_cost": -0.0609,
+        "ci95_model": [
+          -0.075,
+          -0.0478
+        ],
+        "mean_r_live_cost": -0.0284,
+        "ci95_live": [
+          -0.0477,
+          -0.0029
+        ],
+        "win_pct_live": 40.3
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 201,
+        "mean_r_model_cost": -0.1042,
+        "ci95_model": [
+          -0.1351,
+          -0.0696
+        ],
+        "mean_r_live_cost": -0.0717,
+        "ci95_live": [
+          -0.1017,
+          -0.0379
+        ],
+        "win_pct_live": 35.3
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 201,
+        "mean_r_model_cost": -0.331,
+        "ci95_model": [
+          -0.5982,
+          -0.1341
+        ],
+        "mean_r_live_cost": -0.2985,
+        "ci95_live": [
+          -0.5678,
+          -0.0965
+        ],
+        "win_pct_live": 37.8
+      }
+    ],
+    "US500.pro": [
+      {
+        "policy": "bracket (SL 1R / TP 1.5R)",
+        "n": 193,
+        "mean_r_model_cost": -0.1708,
+        "ci95_model": [
+          -0.4989,
+          0.2301
+        ],
+        "mean_r_live_cost": -0.1116,
+        "ci95_live": [
+          -0.4419,
+          0.2979
+        ],
+        "win_pct_live": 38.9
+      },
+      {
+        "policy": "gross, no cost",
+        "n": 193,
+        "mean_r_model_cost": -0.0895,
+        "ci95_model": [
+          -0.419,
+          0.3183
+        ],
+        "mean_r_live_cost": null,
+        "ci95_live": null,
+        "win_pct_live": null
+      },
+      {
+        "policy": "time exit 1 min",
+        "n": 193,
+        "mean_r_model_cost": -0.0719,
+        "ci95_model": [
+          -0.095,
+          -0.0518
+        ],
+        "mean_r_live_cost": -0.0208,
+        "ci95_live": [
+          -0.0338,
+          -0.009
+        ],
+        "win_pct_live": 36.3
+      },
+      {
+        "policy": "time exit 5 min",
+        "n": 193,
+        "mean_r_model_cost": -0.0753,
+        "ci95_model": [
+          -0.1081,
+          -0.0425
+        ],
+        "mean_r_live_cost": -0.0242,
+        "ci95_live": [
+          -0.0555,
+          0.0049
+        ],
+        "win_pct_live": 38.3
+      },
+      {
+        "policy": "time exit 15 min",
+        "n": 193,
+        "mean_r_model_cost": -0.1086,
+        "ci95_model": [
+          -0.1474,
+          -0.0764
+        ],
+        "mean_r_live_cost": -0.0575,
+        "ci95_live": [
+          -0.0933,
+          -0.0323
+        ],
+        "win_pct_live": 37.3
+      },
+      {
+        "policy": "horizon exit 240 min",
+        "n": 193,
+        "mean_r_model_cost": -0.1529,
+        "ci95_model": [
+          -0.4715,
+          0.2227
+        ],
+        "mean_r_live_cost": -0.1018,
+        "ci95_live": [
+          -0.4288,
+          0.2847
+        ],
+        "win_pct_live": 42.5
+      }
+    ]
+  }
+}

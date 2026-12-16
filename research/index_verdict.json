@@ -1,0 +1,62 @@
+[
+  {
+    "model": "scraper-us500",
+    "symbol": "US500.pro",
+    "days": 215,
+    "days_with_ticks": 215,
+    "trades": 212,
+    "net_r": -19.928,
+    "mean_r": -0.094,
+    "ci95_mean_r": [
+      -0.2025,
+      0.0189
+    ],
+    "signed_edge_pct": -0.0045,
+    "ci95_signed_pct": [
+      -0.0109,
+      0.0018
+    ],
+    "signed_positive_pct": 45.3,
+    "win_pct": 45.3,
+    "stop_pct": 97.2,
+    "by_engine": {
+      "A": {
+        "trades": 158,
+        "net_r": -20.87
+      },
+      "B": {
+        "trades": 24,
+        "net_r": 0.69
+      },
+      "C": {
+        "trades": 29,
+        "net_r": -1.12
+      },
+      "D": {
+        "trades": 1,
+        "net_r": 1.38
+      }
+    },
+    "live_spread_bp": 1.01,
+    "cost_r_per_trade": 0.0172,
+    "net_r_after_live_spread": -23.566,
+    "mean_r_after_live_spread": -0.1112
+  },
+  {
+    "model": "scraper-us100",
+    "symbol": "US100.pro",
+    "days": 202,
+    "days_with_ticks": 0,
+    "trades": 0,
+    "net_r": 0,
+    "mean_r": null,
+    "ci95_mean_r": null,
+    "signed_edge_pct": null,
+    "ci95_signed_pct": null,
+    "signed_positive_pct": null,
+    "win_pct": null,
+    "stop_pct": null,
+    "by_engine": {},
+    "live_spread_bp": 0.54
+  }
+]

@@ -1,0 +1,296 @@
+{
+  "minutes": 12.0,
+  "counts": {
+    "accept\u00e9": 48
+  },
+  "records": [
+    {
+      "at": "10:03:11",
+      "gap_s": null,
+      "outcome": "accept\u00e9",
+      "new_ticks": 370
+    },
+    {
+      "at": "10:03:26",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 152
+    },
+    {
+      "at": "10:03:41",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 172
+    },
+    {
+      "at": "10:03:56",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 172
+    },
+    {
+      "at": "10:04:11",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 126
+    },
+    {
+      "at": "10:04:26",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 176
+    },
+    {
+      "at": "10:04:41",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 174
+    },
+    {
+      "at": "10:04:56",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 94
+    },
+    {
+      "at": "10:05:11",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 124
+    },
+    {
+      "at": "10:05:26",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 108
+    },
+    {
+      "at": "10:05:41",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 86
+    },
+    {
+      "at": "10:05:56",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 104
+    },
+    {
+      "at": "10:06:11",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 172
+    },
+    {
+      "at": "10:06:26",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 190
+    },
+    {
+      "at": "10:06:42",
+      "gap_s": 15.4,
+      "outcome": "accept\u00e9",
+      "new_ticks": 182
+    },
+    {
+      "at": "10:06:57",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 154
+    },
+    {
+      "at": "10:07:12",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 132
+    },
+    {
+      "at": "10:07:27",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 104
+    },
+    {
+      "at": "10:07:42",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 138
+    },
+    {
+      "at": "10:07:57",
+      "gap_s": 15.1,
+      "outcome": "accept\u00e9",
+      "new_ticks": 122
+    },
+    {
+      "at": "10:08:12",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 104
+    },
+    {
+      "at": "10:08:27",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 98
+    },
+    {
+      "at": "10:08:42",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 88
+    },
+    {
+      "at": "10:08:57",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 166
+    },
+    {
+      "at": "10:09:12",
+      "gap_s": 15.1,
+      "outcome": "accept\u00e9",
+      "new_ticks": 110
+    },
+    {
+      "at": "10:09:27",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 120
+    },
+    {
+      "at": "10:09:42",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 132
+    },
+    {
+      "at": "10:09:57",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 66
+    },
+    {
+      "at": "10:10:12",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 70
+    },
+    {
+      "at": "10:10:27",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 88
+    },
+    {
+      "at": "10:10:42",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 74
+    },
+    {
+      "at": "10:10:57",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 146
+    },
+    {
+      "at": "10:11:12",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 96
+    },
+    {
+      "at": "10:11:27",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 196
+    },
+    {
+      "at": "10:11:42",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 72
+    },
+    {
+      "at": "10:11:57",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 134
+    },
+    {
+      "at": "10:12:12",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 160
+    },
+    {
+      "at": "10:12:27",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 80
+    },
+    {
+      "at": "10:12:42",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 196
+    },
+    {
+      "at": "10:12:57",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 80
+    },
+    {
+      "at": "10:13:12",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 116
+    },
+    {
+      "at": "10:13:27",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 144
+    },
+    {
+      "at": "10:13:42",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 154
+    },
+    {
+      "at": "10:13:57",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 194
+    },
+    {
+      "at": "10:14:12",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 122
+    },
+    {
+      "at": "10:14:27",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 136
+    },
+    {
+      "at": "10:14:43",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 98
+    },
+    {
+      "at": "10:14:58",
+      "gap_s": 15.0,
+      "outcome": "accept\u00e9",
+      "new_ticks": 96
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "classes": [
+    "achat",
+    "vente",
+    "aucun"
+  ],
+  "planned": 1440,
+  "counts": {
+    "paire_observee": 1300,
+    "sans_p1_observee": 25,
+    "paire_sans_label": 111,
+    "sans_p1_sans_label": 4
+  },
+  "fills_entry_exit": {
+    "paire_observee oui/oui": 1300,
+    "sans_p1_observee oui/oui": 25,
+    "paire_sans_label oui/non": 55,
+    "sans_p1_sans_label non/oui": 1,
+    "paire_sans_label non/oui": 55,
+    "sans_p1_sans_label oui/non": 3,
+    "paire_sans_label non/non": 1
+  },
+  "reasons_no_p1": {
+    "17 Last/17, mark=non": 29
+  },
+  "known_labels_no_p1": {
+    "aucun": 20,
+    "?": 4,
+    "achat": 2,
+    "vente": 3
+  },
+  "weekly": {
+    "2026-W42": {
+      "paire_observee": 154,
+      "sans_p1_observee": 4,
+      "paire_sans_label": 21,
+      "sans_p1_sans_label": 1
+    },
+    "2026-W43": {
+      "paire_observee": 166,
+      "paire_sans_label": 11,
+      "sans_p1_sans_label": 1,
+      "sans_p1_observee": 2
+    },
+    "2026-W44": {
+      "paire_observee": 166,
+      "paire_sans_label": 10,
+      "sans_p1_observee": 3,
+      "sans_p1_sans_label": 1
+    },
+    "2026-W45": {
+      "paire_observee": 166,
+      "paire_sans_label": 10,
+      "sans_p1_observee": 4
+    },
+    "2026-W46": {
+      "paire_observee": 160,
+      "sans_p1_observee": 6,
+      "paire_sans_label": 14
+    },
+    "2026-W47": {
+      "paire_observee": 164,
+      "sans_p1_observee": 2,
+      "paire_sans_label": 14
+    },
+    "2026-W48": {
+      "paire_observee": 165,
+      "paire_sans_label": 13,
+      "sans_p1_observee": 2
+    },
+    "2026-W49": {
+      "paire_observee": 159,
+      "sans_p1_observee": 2,
+      "sans_p1_sans_label": 1,
+      "paire_sans_label": 18
+    }
+  },
+  "max_abs_probability_diff_1300": 0,
+  "input_sha256": {
+    "frozen.json": "41a0d704378d60f82b785980d801b323261e763cc0eadaf5d47876e73bded987",
+    "candidates.joblib": "4df830ab23515c9a09773e1b37f35aa4851ebb2afdd114c3591bf7a57184152c",
+    "test.json.gz": "229a00d5e00a7bf081fbc4f257166312daea846c09eca10cefc649ed330b1618",
+    "train.json.gz": "e490dec34bccd55418d1d91a47a7c8285635cbf8131ce1d0ff006511558c0314",
+    "validation.json.gz": "7631952a57fe93bed716d0d73ae62b0b8786cb8625444c6f509276f6bd564308",
+    "predictions.json": "b3dc29c88c6dbd44125d6168ad2bf470c7e375977b84bd7f0390b1f2224aaedc",
+    "scores.json": "8d301c01e83908afb40c6b237f58bbb600b34ac18e43889c843ddc2ddc65e07e",
+    "data_15m.py": "20e543108236201135197c1d7c2b9f1ac3e9b00ab4fbc399f40c8575d9367751",
+    "model_15m.py": "d8cd2c75c6a9a04c9ecd73a37dd66c3ee7580b23ed020436750dc862d68cee9f"
+  },
+  "refs": {
+    "heure": {
+      "observed_sum": 11.476989467533706,
+      "observed_gain": 0.008828453436564389,
+      "missing_mean_bounds": [
+        -0.08124011716205622,
+        0.07053034455105203
+      ],
+      "predicted_bounds": [
+        0.0017429741052767296,
+        0.013682393843161219
+      ],
+      "endpoint_weekly_CI": [
+        [
+          -0.004300759895484552,
+          0.007497503274582129
+        ],
+        [
+          0.007493876526433492,
+          0.01905477896303449
+        ]
+      ],
+      "unpredicted_extension_mean_bounds": [
+        -1.7103028155430207,
+        0.4813330199708503
+      ],
+      "extension_bounds": [
+        -0.032735725825140366,
+        0.02310035784156607
+      ],
+      "universal_only_predicted": [
+        -0.14920128315553954,
+        0.1654691633363102
+      ],
+      "universal_only_all": [
+        -0.18647431286976826,
+        0.20241457601912063
+      ],
+      "missing_mean_to_tie": -0.10339630150931266,
+      "missing_mean_to_floor": -0.07797287808588925,
+      "min_adverse_to_tie": null,
+      "min_adverse_to_floor": 97,
+      "mean_bounds_all_unknown_issues_same": {
+        "achat": 0.006992959732546548,
+        "vente": 0.007578532469285059,
+        "aucun": 0.008155521954144174
+      },
+      "gamma": {
+        "1": [
+          0.007729528842056511,
+          0.007729528842056511
+        ],
+        "2": [
+          0.006383297354749372,
+          0.009061467066677447
+        ],
+        "3": [
+          0.005631237252344487,
+          0.00979772010206744
+        ],
+        "5": [
+          0.004767936474710984,
+          0.010640466460374873
+        ],
+        "10": [
+          0.0037976921114253955,
+          0.011595642434134799
+        ]
+      },
+      "gamma_to_tie": null,
+      "gamma_to_floor": 161.58058848094902
+    },
+    "global": {
+      "observed_sum": 10.581848893178682,
+      "observed_gain": 0.008139883763983601,
+      "missing_mean_bounds": [
+        -0.11986844664135649,
+        0.06306575817753923
+      ],
+      "predicted_bounds": [
+        -0.0019302258568475465,
+        0.012460771120400805
+      ],
+      "endpoint_weekly_CI": [
+        [
+          -0.009331048850867808,
+          0.005460114385056539
+        ],
+        [
+          0.005809477127346029,
+          0.019004328786197643
+        ]
+      ],
+      "unpredicted_extension_mean_bounds": [
+        -1.6954151734657006,
+        0.486928325731731
+      ],
+      "extension_bounds": [
+        -0.03603513105174806,
+        0.022016020484101208
+      ],
+      "universal_only_predicted": [
+        -0.1498356846965424,
+        0.16483476179530737
+      ],
+      "universal_only_all": [
+        -0.18709593826862592,
+        0.20179295062026298
+      ],
+      "missing_mean_to_tie": -0.09533197201061876,
+      "missing_mean_to_floor": -0.06990854858719533,
+      "min_adverse_to_tie": 74,
+      "min_adverse_to_floor": 53,
+      "mean_bounds_all_unknown_issues_same": {
+        "achat": 0.0016792529969427408,
+        "vente": 0.00317407540443761,
+        "aucun": 0.00836648187257969
+      },
+      "gamma": {
+        "1": [
+          0.006657826804802158,
+          0.006657826804802158
+        ],
+        "2": [
+          0.0048717712432411065,
+          0.00820842591659215
+        ],
+        "3": [
+          0.003800649251486996,
+          0.008968055037679511
+        ],
+        "5": [
+          0.0025268617752477736,
+          0.009775629992094486
+        ],
+        "10": [
+          0.0010699700319547272,
+          0.010630844294630945
+        ]
+      },
+      "gamma_to_tie": 19.77703679978714,
+      "gamma_to_floor": 6.303274941152722
+    }
+  }
+}

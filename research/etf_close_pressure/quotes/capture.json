@@ -1,0 +1,85 @@
+{
+  "symbol": "US500.pro",
+  "started_utc": "2026-12-06T15:05:00.585140+00:00",
+  "ended_utc": "2026-12-06T15:05:35.072964+00:00",
+  "before": {
+    "server": "OANDATMS-MT5",
+    "mode": "demo",
+    "scope_sha256_20": "cbd305f6fad56c182f45",
+    "connected": true,
+    "terminal_trade_allowed": true,
+    "terminal_tradeapi_disabled": false,
+    "build": 6308,
+    "sdk": "5.0.6231",
+    "tzdata": "2026.6",
+    "symbol": "US500.pro",
+    "visible": true,
+    "selected": true,
+    "digits": 1,
+    "profit_currency": "USD"
+  },
+  "after": {
+    "server": "OANDATMS-MT5",
+    "mode": "demo",
+    "scope_sha256_20": "cbd305f6fad56c182f45",
+    "connected": true,
+    "terminal_trade_allowed": true,
+    "terminal_tradeapi_disabled": false,
+    "build": 6308,
+    "sdk": "5.0.6231",
+    "tzdata": "2026.6",
+    "symbol": "US500.pro",
+    "visible": true,
+    "selected": true,
+    "digits": 1,
+    "profit_currency": "USD"
+  },
+  "same_demo_verified_before_each_day_and_after": true,
+  "sdk_method": "copy_ticks_range / COPY_TICKS_INFO",
+  "calls": {
+    "ticks": 4402,
+    "empty_range": 86
+  },
+  "sessions": 1496,
+  "coverage": {
+    "pre": {
+      "ok": 1495,
+      "no_tick_in_window": 1
+    },
+    "en1": {
+      "ok": 1484,
+      "no_tick_in_window": 12
+    },
+    "en2": {
+      "ok": 1483,
+      "no_tick_in_window": 13
+    },
+    "pre1559": {
+      "ok": 1496
+    },
+    "ex1": {
+      "ok": 1407,
+      "no_tick_in_window": 89
+    },
+    "ex2": {
+      "ok": 1406,
+      "no_tick_in_window": 90
+    },
+    "close": {
+      "ok": 1410,
+      "empty_range": 86
+    },
+    "prior_close": {
+      "prior_out_of_range": 1,
+      "ok": 1397,
+      "prior_not_full": 12,
+      "empty_range": 86
+    }
+  },
+  "sha256": {
+    "broker.csv": "a92fe13887f92ce02ad2fa2b77faa4599b95a3a028c99f50c79e9ca6049455d1",
+    "sessions.csv": "0d9259da6fb57b4e54b55025fd5c5ca7d8b3438cd333fbdaa78efe5b5bbe7e69",
+    "capture.py": "512a4e5da59a598312f2b81879ab2bb7fd8539525893ad1f2e92f86146b6ee7a",
+    "calendar_xnys.py": "0ac907e95f9f4e7605a9beb60f4397588ea7022cf01008f682ec98914ff63edf"
+  }
+}

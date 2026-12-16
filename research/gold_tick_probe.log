@@ -1,0 +1,101 @@
+[12/16/26 11:03:11] INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:03:26] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:03:41] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:03:56] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:04:11] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:04:26] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:04:41] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:04:56] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:05:11] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:05:26] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:05:41] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:05:56] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:06:11] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:06:27] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:06:42] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:06:57] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:07:12] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:07:27] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:07:42] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:07:57] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:08:12] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:08:27] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:08:42] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:08:57] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:09:12] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:09:27] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:09:42] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:09:57] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:10:12] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:10:27] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:10:42] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:10:57] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:11:12] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:11:27] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:11:42] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:11:57] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:12:12] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:12:27] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:12:42] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:12:57] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:13:12] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:13:27] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:13:42] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:13:57] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:14:12] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:14:27] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:14:43] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/16/26 11:14:58] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+48 passes sur 12.0 min
+    48  100.0 %  accepté
+wrote research/gold_tick_probe.json

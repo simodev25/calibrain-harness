@@ -1,0 +1,347 @@
+{
+  "periods": {
+    "dec": {
+      "autonomous": {
+        "12-12-12": {
+          "f1": 0.10638297872340426,
+          "false_proposals": 122,
+          "matched": 10,
+          "missed_native": 46,
+          "native": 56,
+          "precision": 0.07575757575757576,
+          "predicted": 132,
+          "recall": 0.17857142857142858
+        },
+        "12-12-12_flexible": {
+          "f1": 0.10638297872340426,
+          "false_proposals": 122,
+          "matched": 10,
+          "missed_native": 46,
+          "native": 56,
+          "precision": 0.07575757575757576,
+          "predicted": 132,
+          "recall": 0.17857142857142858
+        },
+        "24-24-12": {
+          "f1": 0.14012738853503184,
+          "false_proposals": 90,
+          "matched": 11,
+          "missed_native": 45,
+          "native": 56,
+          "precision": 0.10891089108910891,
+          "predicted": 101,
+          "recall": 0.19642857142857142
+        },
+        "24-24-24": {
+          "f1": 0.1276595744680851,
+          "false_proposals": 76,
+          "matched": 9,
+          "missed_native": 47,
+          "native": 56,
+          "precision": 0.10588235294117647,
+          "predicted": 85,
+          "recall": 0.16071428571428573
+        }
+      },
+      "conditional_by_magic": {
+        "987": {
+          "any": 7,
+          "h1_12": 5,
+          "h1_24": 6,
+          "h1_48": 4,
+          "n": 7,
+          "patterns:12,24": 3,
+          "patterns:12,24,48": 2,
+          "patterns:24,48": 1,
+          "patterns:48": 1
+        },
+        "988": {
+          "any": 6,
+          "h1_12": 5,
+          "h1_24": 5,
+          "h1_48": 3,
+          "n": 6,
+          "patterns:12,24": 3,
+          "patterns:12,24,48": 2,
+          "patterns:48": 1
+        },
+        "989": {
+          "any": 6,
+          "h1_12": 5,
+          "h1_24": 3,
+          "h1_48": 2,
+          "n": 7,
+          "patterns:": 1,
+          "patterns:12": 2,
+          "patterns:12,24": 2,
+          "patterns:12,24,48": 1,
+          "patterns:48": 1
+        }
+      },
+      "non_24h_levels": [
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 989,
+          "price": 359696,
+          "side": -1,
+          "t": "2026.12.01 20:55:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 989,
+          "price": 367789,
+          "side": 1,
+          "t": "2026.12.03 05:50:00"
+        },
+        {
+          "compatible_windows": [],
+          "magic": 989,
+          "price": 372748,
+          "side": -1,
+          "t": "2026.12.04 02:05:00"
+        },
+        {
+          "compatible_windows": [
+            48
+          ],
+          "magic": 987,
+          "price": 377605,
+          "side": 1,
+          "t": "2026.12.04 16:00:20"
+        },
+        {
+          "compatible_windows": [
+            48
+          ],
+          "magic": 988,
+          "price": 377705,
+          "side": 1,
+          "t": "2026.12.04 16:00:20"
+        },
+        {
+          "compatible_windows": [
+            48
+          ],
+          "magic": 989,
+          "price": 377705,
+          "side": 1,
+          "t": "2026.12.04 16:00:20"
+        }
+      ]
+    },
+    "nov": {
+      "autonomous": {
+        "12-12-12": {
+          "f1": 0.1044613710554951,
+          "false_proposals": 649,
+          "matched": 48,
+          "missed_native": 174,
+          "native": 222,
+          "precision": 0.06886657101865136,
+          "predicted": 697,
+          "recall": 0.21621621621621623
+        },
+        "12-12-12_flexible": {
+          "f1": 0.1044613710554951,
+          "false_proposals": 649,
+          "matched": 48,
+          "missed_native": 174,
+          "native": 222,
+          "precision": 0.06886657101865136,
+          "predicted": 697,
+          "recall": 0.21621621621621623
+        },
+        "24-24-12": {
+          "f1": 0.11851851851851852,
+          "false_proposals": 540,
+          "matched": 48,
+          "missed_native": 174,
+          "native": 222,
+          "precision": 0.08163265306122448,
+          "predicted": 588,
+          "recall": 0.21621621621621623
+        },
+        "24-24-24": {
+          "f1": 0.10317460317460317,
+          "false_proposals": 495,
+          "matched": 39,
+          "missed_native": 183,
+          "native": 222,
+          "precision": 0.07303370786516854,
+          "predicted": 534,
+          "recall": 0.17567567567567569
+        }
+      },
+      "conditional_by_magic": {
+        "987": {
+          "any": 25,
+          "h1_12": 23,
+          "h1_24": 22,
+          "h1_48": 14,
+          "n": 25,
+          "patterns:12": 1,
+          "patterns:12,24": 10,
+          "patterns:12,24,48": 12,
+          "patterns:48": 2
+        },
+        "988": {
+          "any": 22,
+          "h1_12": 21,
+          "h1_24": 20,
+          "h1_48": 13,
+          "n": 22,
+          "patterns:12": 1,
+          "patterns:12,24": 8,
+          "patterns:12,24,48": 12,
+          "patterns:48": 1
+        },
+        "989": {
+          "any": 29,
+          "h1_12": 29,
+          "h1_24": 21,
+          "h1_48": 14,
+          "n": 30,
+          "patterns:": 1,
+          "patterns:12": 8,
+          "patterns:12,24": 7,
+          "patterns:12,24,48": 14
+        }
+      },
+      "non_24h_levels": [
+        {
+          "compatible_windows": [],
+          "magic": 989,
+          "price": 396375,
+          "side": 1,
+          "t": "2026.11.04 03:30:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 989,
+          "price": 407728,
+          "side": -1,
+          "t": "2026.11.05 17:30:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 989,
+          "price": 407218,
+          "side": -1,
+          "t": "2026.11.06 01:05:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 987,
+          "price": 407318,
+          "side": -1,
+          "t": "2026.11.06 02:00:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 988,
+          "price": 407218,
+          "side": -1,
+          "t": "2026.11.06 02:00:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 989,
+          "price": 412997,
+          "side": 1,
+          "t": "2026.11.09 18:00:00"
+        },
+        {
+          "compatible_windows": [
+            48
+          ],
+          "magic": 987,
+          "price": 403210,
+          "side": -1,
+          "t": "2026.11.09 21:20:00"
+        },
+        {
+          "compatible_windows": [
+            48
+          ],
+          "magic": 988,
+          "price": 403110,
+          "side": -1,
+          "t": "2026.11.09 21:20:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 989,
+          "price": 387382,
+          "side": -1,
+          "t": "2026.11.13 15:35:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 989,
+          "price": 386872,
+          "side": -1,
+          "t": "2026.11.13 18:50:00"
+        },
+        {
+          "compatible_windows": [
+            48
+          ],
+          "magic": 987,
+          "price": 385458,
+          "side": -1,
+          "t": "2026.11.16 02:15:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 989,
+          "price": 384222,
+          "side": -1,
+          "t": "2026.11.16 20:25:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 989,
+          "price": 388581,
+          "side": 1,
+          "t": "2026.11.17 09:10:00"
+        },
+        {
+          "compatible_windows": [
+            12
+          ],
+          "magic": 989,
+          "price": 361715,
+          "side": -1,
+          "t": "2026.11.30 01:02:00"
+        }
+      ]
+    }
+  },
+  "sources": {
+    "code": "a02c2b84fc5ee444ac9ac528d06d7d069526aa966bb7daabe1aefa8028be2293",
+    "history": "06c3a52f384ca0725e3add0aa7a7379d74b3a4fbfb91f36d823d95f027309eba",
+    "protocol": "2139b670bce5f74d455204211d56a4eaa33d6824702129cee100122640744d1c"
+  }
+}

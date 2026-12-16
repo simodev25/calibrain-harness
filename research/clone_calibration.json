@@ -1,0 +1,60 @@
+[
+  {
+    "symbol": "GOLD.pro",
+    "route": "scraper-gold",
+    "note": "no tick cache"
+  },
+  {
+    "symbol": "US500.pro",
+    "route": "scraper-us500",
+    "days": 6,
+    "scale_factor_median": 1.3226,
+    "raw_spread_price_median": 0.7,
+    "scaled_spread_cents_median": 97.8,
+    "scaled_spread_cents_p90": 122.4,
+    "gates": {
+      "b_spread": 80,
+      "c_spread": 79,
+      "d_spread": 79
+    },
+    "spread_at_or_above_b_gate_pct": 66.8,
+    "b_engine_can_place": false
+  },
+  {
+    "symbol": "US100.pro",
+    "route": "scraper-us100",
+    "note": "no usable ticks"
+  },
+  {
+    "symbol": "BTCUSD",
+    "route": "scraper-btc",
+    "days": 12,
+    "scale_factor_median": 0.0321,
+    "raw_spread_price_median": 5.0,
+    "scaled_spread_cents_median": 15.7,
+    "scaled_spread_cents_p90": 40.7,
+    "gates": {
+      "b_spread": 80,
+      "c_spread": 79,
+      "d_spread": 79
+    },
+    "spread_at_or_above_b_gate_pct": 2.2,
+    "b_engine_can_place": true
+  },
+  {
+    "symbol": "ETHUSD",
+    "route": "scraper-eth",
+    "days": 13,
+    "scale_factor_median": 0.7399,
+    "raw_spread_price_median": 0.25,
+    "scaled_spread_cents_median": 14.2,
+    "scaled_spread_cents_p90": 60.8,
+    "gates": {
+      "b_spread": 80,
+      "c_spread": 79,
+      "d_spread": 79
+    },
+    "spread_at_or_above_b_gate_pct": 4.2,
+    "b_engine_can_place": true
+  }
+]

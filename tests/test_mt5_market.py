@@ -168,6 +168,44 @@ def test_poll_refuses_a_reconnected_terminal_with_a_different_account():
     asyncio.run(run())
 
 
+def test_every_symbols_quote_is_refreshed_after_the_bar_reads(monkeypatch):
+    """A quote polled only at the start of a long cycle ages out before the next one.
+
+    The engine refuses to decide on a broker quote older than 30 s. In production the
+    watchlist cycle reached ~29 s for the first-polled symbols, so one slow call
+    blocked the model with ``stale_quote`` (13 552 blocks in 20 days). Quotes must be
+    refreshed at the end of the cycle too, so no symbol waits a whole cycle."""
+    class SlowBridge(FeedClient):
+        delay = 0.2
+        elapsed = 0.0
+
+        async def call(self, name, args=None):
+            self.elapsed += self.delay
+            await asyncio.sleep(0)
+            return await super().call(name, args)
+
+    async def run():
+        symbols = [f"TEST{i}" for i in range(30)]
+        store, client = MarketStore(symbols), SlowBridge()
+        client.now = 1_800_000_000
+        monkeypatch.setattr("ctb.market.mt5.time.time", lambda: client.now + 1 + client.elapsed)
+        feed = Mt5Feed(store, client)
+        await feed.warmup()
+        client.now += 60          # a new minute: the cycle reads bars for every symbol
+        client.calls.clear()
+        await feed.poll_once()
+        await asyncio.gather(*feed._callbacks, return_exceptions=True)
+        last_bar = max(i for i, (name, _) in enumerate(client.calls) if name == "candles")
+        for symbol in symbols:
+            quotes = [i for i, (name, args) in enumerate(client.calls)
+                      if name == "quote" and args["symbol"] == symbol]
+            assert quotes, f"{symbol} was never quoted"
+            assert max(quotes) > last_bar, f"{symbol} waited a whole cycle for its quote"
+        feed.stop()
+
+    asyncio.run(run())
+
+
 def test_mt5_settings_ignore_legacy_venue_symbols_and_resume_flags(monkeypatch):
     monkeypatch.setenv("CTB_VENUE", "demo")
     monkeypatch.setenv("CTB_SYMBOLS", "BTCUSDT")

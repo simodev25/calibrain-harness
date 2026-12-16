@@ -1,0 +1,127 @@
+{
+  "symbol": "US100.pro",
+  "days": 245,
+  "spread": {
+    "n": 0,
+    "median_bp": null,
+    "mean_bp": null,
+    "by_hour": {}
+  },
+  "cost_bp": 1.08,
+  "train_choice": {
+    "k": 10,
+    "kind": "contrarien",
+    "n": 137,
+    "mean_bp": 7.071,
+    "hit_pct": 51.1,
+    "ci95": [
+      -22.9736,
+      41.2985
+    ]
+  },
+  "validation": {
+    "k": 10,
+    "kind": "contrarien",
+    "n": 26,
+    "mean_bp": 5.497,
+    "hit_pct": 57.7,
+    "ci95": [
+      -2.0015,
+      11.9242
+    ]
+  },
+  "train_results": [
+    {
+      "k": 2,
+      "kind": "contrarien",
+      "n": 145,
+      "mean_bp": 0.504,
+      "hit_pct": 45.5,
+      "ci95": [
+        -12.6389,
+        13.0271
+      ]
+    },
+    {
+      "k": 2,
+      "kind": "momentum",
+      "n": 145,
+      "mean_bp": -2.664,
+      "hit_pct": 53.1,
+      "ci95": [
+        -15.1871,
+        10.4789
+      ]
+    },
+    {
+      "k": 3,
+      "kind": "contrarien",
+      "n": 144,
+      "mean_bp": 0.91,
+      "hit_pct": 48.6,
+      "ci95": [
+        -18.1797,
+        22.4489
+      ]
+    },
+    {
+      "k": 3,
+      "kind": "momentum",
+      "n": 144,
+      "mean_bp": -3.07,
+      "hit_pct": 50.0,
+      "ci95": [
+        -24.5347,
+        16.0197
+      ]
+    },
+    {
+      "k": 5,
+      "kind": "contrarien",
+      "n": 142,
+      "mean_bp": -8.751,
+      "hit_pct": 43.0,
+      "ci95": [
+        -30.1537,
+        10.8205
+      ]
+    },
+    {
+      "k": 5,
+      "kind": "momentum",
+      "n": 142,
+      "mean_bp": 6.591,
+      "hit_pct": 55.6,
+      "ci95": [
+        -12.9805,
+        27.9937
+      ]
+    },
+    {
+      "k": 10,
+      "kind": "contrarien",
+      "n": 137,
+      "mean_bp": 7.071,
+      "hit_pct": 51.1,
+      "ci95": [
+        -22.9736,
+        41.2985
+      ]
+    },
+    {
+      "k": 10,
+      "kind": "momentum",
+      "n": 137,
+      "mean_bp": -9.231,
+      "hit_pct": 48.2,
+      "ci95": [
+        -43.4585,
+        20.8136
+      ]
+    }
+  ],
+  "holdout_days": [
+    "2026-09-17",
+    "2026-12-11"
+  ]
+}

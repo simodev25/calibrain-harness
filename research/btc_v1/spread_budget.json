@@ -1,0 +1,11 @@
+{
+  "days_sampled": 48,
+  "quotes": 5670721,
+  "spread_bp_median": 0.476,
+  "spread_bp_p90": 1.553,
+  "median_risk_bp_of_price": 26.84,
+  "edge_r_per_trade": 0.0936,
+  "break_even_cost_bp_of_price": 2.513,
+  "round_trip_spread_bp": 0.952,
+  "spread_only_eats_pct_of_edge": 37.9
+}

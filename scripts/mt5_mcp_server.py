@@ -37,6 +37,8 @@ def main():
             server.add_tool(getattr(bridge, name), name=name)
         if bridge.allow_trading:
             server.add_tool(bridge.place_protected_order, name="place_protected_order")
+            server.add_tool(bridge.place_eth_v1_order, name="place_eth_v1_order")
+            server.add_tool(bridge.close_eth_v1_position, name="close_eth_v1_position")
             server.add_tool(bridge.close_position_result, name="close_position")
             server.add_tool(bridge.place_pending, name="place_pending")
             server.add_tool(bridge.place_exunu_pending, name="place_exunu_pending")

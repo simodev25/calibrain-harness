@@ -372,6 +372,44 @@ def test_each_scraper_route_logs_its_own_kind_and_never_scraper_gold(tmp_path, m
     asyncio.run(serve(tmp_path, monkeypatch, check))
 
 
+def test_a_bridge_disconnect_keeps_the_scraper_service_alive(tmp_path, monkeypatch):
+    """A dropped bridge must not destroy the route's service.
+
+    The service owns the tick cursor, the once-ever intent set and the replay window.
+    Popping it on every reconnect restarts the replay from "now" and re-emits intents
+    already placed, so the live engine loses step with the broker."""
+    async def check(client, engine):
+        engine.s.symbols = ["GOLD.pro"]
+        engine.s.symbol_models = {"GOLD.pro": "scraper-gold"}
+
+        class FakeMcp:
+            connected = True
+            async def call(self, name, args=None):
+                if name == "symbol_info":
+                    return {"point": 0.01}
+                if name == "candles":
+                    return [{"time": 1000, "open": 2000.0, "high": 2001.0, "low": 1999.0,
+                             "close": 2000.5, "spread_points": 17, "tick_volume": 5}]
+                if name == "scraper_gold_ticks":
+                    return {"bracketed": False}
+                raise AssertionError(name)
+
+        mcp = FakeMcp()
+        engine.mcp = mcp
+        services = {}
+        await engine._scraper_pass(services)
+        assert "GOLD.pro" in services
+        service = services["GOLD.pro"]
+        mcp.connected = False
+        await engine._scraper_pass(services)
+        assert services.get("GOLD.pro") is service, "a bridge drop must not rebuild the service"
+        mcp.connected = True
+        await engine._scraper_pass(services)
+        assert services.get("GOLD.pro") is service, "the service must survive the whole outage"
+
+    asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
 def test_a_route_failure_is_logged_under_its_own_kind(tmp_path, monkeypatch):
     async def check(client, engine):
         engine.s.symbols = ["US500.pro"]
@@ -454,6 +492,54 @@ def test_scraper_status_names_a_closed_market(tmp_path, monkeypatch):
         status = engine.scraper_status_view()["GOLD.pro"]
         assert status["state"] == "data_unavailable"
         assert "closed" in status["message"].lower()
+
+    asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
+def test_stop_all_never_closes_an_eth_v1_ticket_through_the_gold_sweep(tmp_path, monkeypatch):
+    async def check(client, engine):
+        demo(engine)
+        calls = []
+
+        class FakeMcp:
+            connected = True
+            def __init__(self):
+                self.positions = [{"ticket": 601, "symbol": GOLD, "owned": True},
+                                  {"ticket": 701, "symbol": "ETHUSD", "owned": True}]
+            async def call(self, name, args=None):
+                calls.append((name, args or {}))
+                if name == "pending_orders":
+                    return []
+                if name == "positions":
+                    return list(self.positions)
+                if name == "close_position":
+                    self.positions = [p for p in self.positions if p["ticket"] != args["ticket"]]
+                    return {"closed": True}
+                if name == "account":
+                    return {"account_id": "test-demo", "mode": "demo"}
+                return {}
+        engine.mcp = FakeMcp()
+        engine.s.symbols = [GOLD, "ETHUSD"]
+        engine.s.symbol_models = {GOLD: "scraper-gold", "ETHUSD": "scraper-eth"}
+        engine._gold_services = {}
+        engine._eth_pilots = {}
+        await engine.gold_kill()
+        closed = [args["ticket"] for name, args in calls if name == "close_position"]
+        assert closed == [601], "the generic sweep must leave ETH V1 tickets to their journal"
+
+    asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
+def test_route_change_waits_for_an_unresolved_eth_v1_request(tmp_path, monkeypatch):
+    async def check(client, engine):
+        demo(engine)
+        engine.s.symbols = [GOLD, "ETHUSD"]
+        engine.s.symbol_models = {GOLD: "scraper-gold", "ETHUSD": "scraper-eth"}
+        from ctb.eth_pilot_journal import EthPilotJournal
+        journal = EthPilotJournal(engine.db)
+        journal.reserve(engine.s.market_id, "scraper-eth:ETHUSD", "scraper-eth:1:1", 1)
+        with pytest.raises(engine_mod.SymbolModelConflict):
+            await engine.set_symbol_models({"ETHUSD": None})
 
     asyncio.run(serve(tmp_path, monkeypatch, check))
 

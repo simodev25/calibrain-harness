@@ -1,0 +1,1799 @@
+{
+  "periods": {
+    "bridge": {
+      "calendar_candidates": {},
+      "leg962": {
+        "FOMC": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "FOMC_open": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "Friday": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "NFP": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "both": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "first_Friday": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "none": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "shifted_both": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        }
+      },
+      "leg963_first": {
+        "8_5_projected": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_5_projected_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_5_raw": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_5_raw_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_6_projected": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_6_projected_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_6_raw": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_6_raw_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_8_projected": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_8_projected_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_8_raw": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        },
+        "8_8_raw_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": null,
+            "false_proposals": 0,
+            "matched": 0,
+            "missed_native": 0,
+            "native": 0,
+            "precision": null,
+            "predicted": 0,
+            "recall": null
+          }
+        }
+      },
+      "leg963_retry": []
+    },
+    "control": {
+      "calendar_candidates": {
+        "2026.09.16": [
+          {
+            "calendar": "FOMC",
+            "in_archive": false,
+            "in_local": false,
+            "side": 1,
+            "time": "2026.09.16 04:51:40"
+          },
+          {
+            "calendar": "FOMC",
+            "in_archive": false,
+            "in_local": false,
+            "side": -1,
+            "time": "2026.09.16 20:37:20"
+          }
+        ],
+        "2026.10.02": [
+          {
+            "calendar": "NFP",
+            "in_archive": false,
+            "in_local": false,
+            "side": -1,
+            "time": "2026.10.02 03:09:40"
+          },
+          {
+            "calendar": "NFP",
+            "in_archive": false,
+            "in_local": false,
+            "side": 1,
+            "time": "2026.10.02 07:12:20"
+          }
+        ],
+        "2026.10.28": [
+          {
+            "calendar": "FOMC",
+            "in_archive": false,
+            "in_local": false,
+            "side": 1,
+            "time": "2026.10.28 01:02:40"
+          }
+        ]
+      },
+      "leg962": {
+        "FOMC": {
+          "extra": [
+            [
+              "2026.10.02 03:09:40",
+              -1
+            ],
+            [
+              "2026.10.02 07:12:20",
+              1
+            ],
+            [
+              "2026.10.26 00:00:40",
+              1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.96,
+            "false_proposals": 3,
+            "matched": 36,
+            "missed_native": 0,
+            "native": 36,
+            "precision": 0.9230769230769231,
+            "predicted": 39,
+            "recall": 1.0
+          }
+        },
+        "FOMC_open": {
+          "extra": [
+            [
+              "2026.09.16 04:51:40",
+              1
+            ],
+            [
+              "2026.09.16 20:37:20",
+              -1
+            ],
+            [
+              "2026.10.02 03:09:40",
+              -1
+            ],
+            [
+              "2026.10.02 07:12:20",
+              1
+            ],
+            [
+              "2026.10.26 00:00:40",
+              1
+            ],
+            [
+              "2026.10.28 01:02:40",
+              1
+            ]
+          ],
+          "missed": [
+            [
+              "2026.10.27 14:00:40",
+              1
+            ]
+          ],
+          "score": {
+            "f1": 0.9090909090909091,
+            "false_proposals": 6,
+            "matched": 35,
+            "missed_native": 1,
+            "native": 36,
+            "precision": 0.8536585365853658,
+            "predicted": 41,
+            "recall": 0.9722222222222222
+          }
+        },
+        "Friday": {
+          "extra": [
+            [
+              "2026.09.16 04:51:40",
+              1
+            ],
+            [
+              "2026.09.16 20:37:20",
+              -1
+            ],
+            [
+              "2026.10.26 00:00:40",
+              1
+            ],
+            [
+              "2026.10.28 01:02:40",
+              1
+            ]
+          ],
+          "missed": [
+            [
+              "2026.09.11 00:41:40",
+              -1
+            ],
+            [
+              "2026.09.18 08:00:40",
+              1
+            ],
+            [
+              "2026.09.25 12:08:40",
+              1
+            ],
+            [
+              "2026.10.09 01:55:40",
+              1
+            ],
+            [
+              "2026.10.16 04:56:40",
+              1
+            ],
+            [
+              "2026.10.23 01:48:40",
+              -1
+            ],
+            [
+              "2026.10.30 01:01:40",
+              -1
+            ]
+          ],
+          "score": {
+            "f1": 0.8405797101449275,
+            "false_proposals": 4,
+            "matched": 29,
+            "missed_native": 7,
+            "native": 36,
+            "precision": 0.8787878787878788,
+            "predicted": 33,
+            "recall": 0.8055555555555556
+          }
+        },
+        "NFP": {
+          "extra": [
+            [
+              "2026.09.16 04:51:40",
+              1
+            ],
+            [
+              "2026.09.16 20:37:20",
+              -1
+            ],
+            [
+              "2026.10.26 00:00:40",
+              1
+            ],
+            [
+              "2026.10.28 01:02:40",
+              1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.9473684210526315,
+            "false_proposals": 4,
+            "matched": 36,
+            "missed_native": 0,
+            "native": 36,
+            "precision": 0.9,
+            "predicted": 40,
+            "recall": 1.0
+          }
+        },
+        "both": {
+          "extra": [
+            [
+              "2026.10.26 00:00:40",
+              1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.9863013698630136,
+            "false_proposals": 1,
+            "matched": 36,
+            "missed_native": 0,
+            "native": 36,
+            "precision": 0.972972972972973,
+            "predicted": 37,
+            "recall": 1.0
+          }
+        },
+        "first_Friday": {
+          "extra": [
+            [
+              "2026.09.16 04:51:40",
+              1
+            ],
+            [
+              "2026.09.16 20:37:20",
+              -1
+            ],
+            [
+              "2026.10.26 00:00:40",
+              1
+            ],
+            [
+              "2026.10.28 01:02:40",
+              1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.9473684210526315,
+            "false_proposals": 4,
+            "matched": 36,
+            "missed_native": 0,
+            "native": 36,
+            "precision": 0.9,
+            "predicted": 40,
+            "recall": 1.0
+          }
+        },
+        "none": {
+          "extra": [
+            [
+              "2026.09.16 04:51:40",
+              1
+            ],
+            [
+              "2026.09.16 20:37:20",
+              -1
+            ],
+            [
+              "2026.10.02 03:09:40",
+              -1
+            ],
+            [
+              "2026.10.02 07:12:20",
+              1
+            ],
+            [
+              "2026.10.26 00:00:40",
+              1
+            ],
+            [
+              "2026.10.28 01:02:40",
+              1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.9230769230769231,
+            "false_proposals": 6,
+            "matched": 36,
+            "missed_native": 0,
+            "native": 36,
+            "precision": 0.8571428571428571,
+            "predicted": 42,
+            "recall": 1.0
+          }
+        },
+        "shifted_both": {
+          "extra": [
+            [
+              "2026.09.16 04:51:40",
+              1
+            ],
+            [
+              "2026.09.16 20:37:20",
+              -1
+            ],
+            [
+              "2026.10.02 03:09:40",
+              -1
+            ],
+            [
+              "2026.10.02 07:12:20",
+              1
+            ],
+            [
+              "2026.10.26 00:00:40",
+              1
+            ],
+            [
+              "2026.10.28 01:02:40",
+              1
+            ]
+          ],
+          "missed": [
+            [
+              "2026.10.01 02:16:40",
+              -1
+            ],
+            [
+              "2026.10.27 14:00:40",
+              1
+            ]
+          ],
+          "score": {
+            "f1": 0.8947368421052632,
+            "false_proposals": 6,
+            "matched": 34,
+            "missed_native": 2,
+            "native": 36,
+            "precision": 0.85,
+            "predicted": 40,
+            "recall": 0.9444444444444444
+          }
+        }
+      },
+      "leg963_first": {
+        "8_5_projected": {
+          "extra": [
+            [
+              "2026.09.16 21:08:00",
+              -1,
+              427127
+            ],
+            [
+              "2026.10.02 03:10:00",
+              -1,
+              415679
+            ],
+            [
+              "2026.10.02 14:31:00",
+              1,
+              420238
+            ]
+          ],
+          "missing": [],
+          "score": {
+            "f1": 0.8571428571428571,
+            "false_proposals": 3,
+            "matched": 9,
+            "missed_native": 0,
+            "native": 9,
+            "precision": 0.75,
+            "predicted": 12,
+            "recall": 1.0
+          }
+        },
+        "8_5_projected_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 9,
+            "missed_native": 0,
+            "native": 9,
+            "precision": 1.0,
+            "predicted": 9,
+            "recall": 1.0
+          }
+        },
+        "8_5_raw": {
+          "extra": [
+            [
+              "2026.09.16 21:08:00",
+              -1,
+              427127
+            ],
+            [
+              "2026.10.02 03:10:00",
+              -1,
+              415679
+            ],
+            [
+              "2026.10.02 14:31:00",
+              1,
+              420238
+            ]
+          ],
+          "missing": [
+            [
+              "2026.10.09 06:21:00",
+              1,
+              416740
+            ]
+          ],
+          "score": {
+            "f1": 0.8,
+            "false_proposals": 3,
+            "matched": 8,
+            "missed_native": 1,
+            "native": 9,
+            "precision": 0.7272727272727273,
+            "predicted": 11,
+            "recall": 0.8888888888888888
+          }
+        },
+        "8_5_raw_calendar": {
+          "extra": [],
+          "missing": [
+            [
+              "2026.10.09 06:21:00",
+              1,
+              416740
+            ]
+          ],
+          "score": {
+            "f1": 0.9411764705882353,
+            "false_proposals": 0,
+            "matched": 8,
+            "missed_native": 1,
+            "native": 9,
+            "precision": 1.0,
+            "predicted": 8,
+            "recall": 0.8888888888888888
+          }
+        },
+        "8_6_projected": {
+          "extra": [
+            [
+              "2026.09.16 21:08:00",
+              -1,
+              427127
+            ],
+            [
+              "2026.10.02 14:31:00",
+              1,
+              420238
+            ]
+          ],
+          "missing": [],
+          "score": {
+            "f1": 0.9,
+            "false_proposals": 2,
+            "matched": 9,
+            "missed_native": 0,
+            "native": 9,
+            "precision": 0.8181818181818182,
+            "predicted": 11,
+            "recall": 1.0
+          }
+        },
+        "8_6_projected_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 9,
+            "missed_native": 0,
+            "native": 9,
+            "precision": 1.0,
+            "predicted": 9,
+            "recall": 1.0
+          }
+        },
+        "8_6_raw": {
+          "extra": [
+            [
+              "2026.09.16 21:08:00",
+              -1,
+              427127
+            ],
+            [
+              "2026.10.02 14:31:00",
+              1,
+              420238
+            ]
+          ],
+          "missing": [
+            [
+              "2026.10.09 06:21:00",
+              1,
+              416740
+            ]
+          ],
+          "score": {
+            "f1": 0.8421052631578947,
+            "false_proposals": 2,
+            "matched": 8,
+            "missed_native": 1,
+            "native": 9,
+            "precision": 0.8,
+            "predicted": 10,
+            "recall": 0.8888888888888888
+          }
+        },
+        "8_6_raw_calendar": {
+          "extra": [],
+          "missing": [
+            [
+              "2026.10.09 06:21:00",
+              1,
+              416740
+            ]
+          ],
+          "score": {
+            "f1": 0.9411764705882353,
+            "false_proposals": 0,
+            "matched": 8,
+            "missed_native": 1,
+            "native": 9,
+            "precision": 1.0,
+            "predicted": 8,
+            "recall": 0.8888888888888888
+          }
+        },
+        "8_8_projected": {
+          "extra": [
+            [
+              "2026.09.16 21:08:00",
+              -1,
+              427127
+            ],
+            [
+              "2026.10.02 14:31:00",
+              1,
+              420238
+            ]
+          ],
+          "missing": [
+            [
+              "2026.09.23 15:43:00",
+              -1,
+              430912
+            ],
+            [
+              "2026.10.07 14:27:00",
+              -1,
+              412123
+            ]
+          ],
+          "score": {
+            "f1": 0.7777777777777778,
+            "false_proposals": 2,
+            "matched": 7,
+            "missed_native": 2,
+            "native": 9,
+            "precision": 0.7777777777777778,
+            "predicted": 9,
+            "recall": 0.7777777777777778
+          }
+        },
+        "8_8_projected_calendar": {
+          "extra": [],
+          "missing": [
+            [
+              "2026.09.23 15:43:00",
+              -1,
+              430912
+            ],
+            [
+              "2026.10.07 14:27:00",
+              -1,
+              412123
+            ]
+          ],
+          "score": {
+            "f1": 0.875,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 2,
+            "native": 9,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 0.7777777777777778
+          }
+        },
+        "8_8_raw": {
+          "extra": [
+            [
+              "2026.09.16 21:08:00",
+              -1,
+              427127
+            ],
+            [
+              "2026.10.02 14:31:00",
+              1,
+              420238
+            ]
+          ],
+          "missing": [
+            [
+              "2026.09.23 15:43:00",
+              -1,
+              430912
+            ],
+            [
+              "2026.10.07 14:27:00",
+              -1,
+              412123
+            ],
+            [
+              "2026.10.09 06:21:00",
+              1,
+              416740
+            ]
+          ],
+          "score": {
+            "f1": 0.7058823529411765,
+            "false_proposals": 2,
+            "matched": 6,
+            "missed_native": 3,
+            "native": 9,
+            "precision": 0.75,
+            "predicted": 8,
+            "recall": 0.6666666666666666
+          }
+        },
+        "8_8_raw_calendar": {
+          "extra": [],
+          "missing": [
+            [
+              "2026.09.23 15:43:00",
+              -1,
+              430912
+            ],
+            [
+              "2026.10.07 14:27:00",
+              -1,
+              412123
+            ],
+            [
+              "2026.10.09 06:21:00",
+              1,
+              416740
+            ]
+          ],
+          "score": {
+            "f1": 0.8,
+            "false_proposals": 0,
+            "matched": 6,
+            "missed_native": 3,
+            "native": 9,
+            "precision": 1.0,
+            "predicted": 6,
+            "recall": 0.6666666666666666
+          }
+        }
+      },
+      "leg963_retry": [
+        {
+          "arms": {
+            "projected_both": {
+              "extra": [
+                "2026.10.09 06:21:59",
+                "2026.10.09 06:22:59",
+                "2026.10.09 06:23:00",
+                "2026.10.09 06:23:40",
+                "2026.10.09 06:23:59",
+                "2026.10.09 06:24:59",
+                "2026.10.09 06:25:00",
+                "2026.10.09 06:25:40",
+                "2026.10.09 06:25:59",
+                "2026.10.09 06:28:59"
+              ],
+              "missed": [
+                "2026.10.09 06:22:00",
+                "2026.10.09 06:24:00",
+                "2026.10.09 06:25:20"
+              ],
+              "score": {
+                "f1": 0.13333333333333333,
+                "false_proposals": 10,
+                "matched": 1,
+                "missed_native": 3,
+                "native": 4,
+                "precision": 0.09090909090909091,
+                "predicted": 11,
+                "recall": 0.25
+              }
+            },
+            "projected_towards_break": {
+              "extra": [
+                "2026.10.09 06:21:59",
+                "2026.10.09 06:23:00",
+                "2026.10.09 06:23:59",
+                "2026.10.09 06:25:00",
+                "2026.10.09 06:25:59"
+              ],
+              "missed": [
+                "2026.10.09 06:22:00",
+                "2026.10.09 06:24:00",
+                "2026.10.09 06:25:20"
+              ],
+              "score": {
+                "f1": 0.2,
+                "false_proposals": 5,
+                "matched": 1,
+                "missed_native": 3,
+                "native": 4,
+                "precision": 0.16666666666666666,
+                "predicted": 6,
+                "recall": 0.25
+              }
+            },
+            "raw_418439_both": {
+              "extra": [],
+              "missed": [
+                "2026.10.09 06:22:00",
+                "2026.10.09 06:24:00",
+                "2026.10.09 06:25:20",
+                "2026.10.09 06:29:20"
+              ],
+              "score": {
+                "f1": 0.0,
+                "false_proposals": 0,
+                "matched": 0,
+                "missed_native": 4,
+                "native": 4,
+                "precision": null,
+                "predicted": 0,
+                "recall": 0.0
+              }
+            },
+            "raw_418439_towards_break": {
+              "extra": [],
+              "missed": [
+                "2026.10.09 06:22:00",
+                "2026.10.09 06:24:00",
+                "2026.10.09 06:25:20",
+                "2026.10.09 06:29:20"
+              ],
+              "score": {
+                "f1": 0.0,
+                "false_proposals": 0,
+                "matched": 0,
+                "missed_native": 4,
+                "native": 4,
+                "precision": null,
+                "predicted": 0,
+                "recall": 0.0
+              }
+            }
+          },
+          "end_exclusive": "2026.10.09 06:29:21",
+          "projected": 418240,
+          "requests": [
+            "2026.10.09 06:22:00",
+            "2026.10.09 06:24:00",
+            "2026.10.09 06:25:20",
+            "2026.10.09 06:29:20"
+          ],
+          "seed": "2026.10.09 06:21:00",
+          "side": 1,
+          "stop": 416740
+        }
+      ]
+    },
+    "dec": {
+      "calendar_candidates": {
+        "2026.12.04": [
+          {
+            "calendar": "NFP",
+            "in_archive": false,
+            "in_local": false,
+            "side": -1,
+            "time": "2026.12.04 08:02:40"
+          },
+          {
+            "calendar": "NFP",
+            "in_archive": false,
+            "in_local": false,
+            "side": 1,
+            "time": "2026.12.04 20:09:40"
+          }
+        ]
+      },
+      "leg962": {
+        "FOMC": {
+          "extra": [
+            [
+              "2026.12.04 08:02:40",
+              -1
+            ],
+            [
+              "2026.12.04 20:09:40",
+              1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.8,
+            "false_proposals": 2,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 0.6666666666666666,
+            "predicted": 6,
+            "recall": 1.0
+          }
+        },
+        "FOMC_open": {
+          "extra": [
+            [
+              "2026.12.04 08:02:40",
+              -1
+            ],
+            [
+              "2026.12.04 20:09:40",
+              1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.8,
+            "false_proposals": 2,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 0.6666666666666666,
+            "predicted": 6,
+            "recall": 1.0
+          }
+        },
+        "Friday": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 1.0,
+            "predicted": 4,
+            "recall": 1.0
+          }
+        },
+        "NFP": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 1.0,
+            "predicted": 4,
+            "recall": 1.0
+          }
+        },
+        "both": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 1.0,
+            "predicted": 4,
+            "recall": 1.0
+          }
+        },
+        "first_Friday": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 1.0,
+            "predicted": 4,
+            "recall": 1.0
+          }
+        },
+        "none": {
+          "extra": [
+            [
+              "2026.12.04 08:02:40",
+              -1
+            ],
+            [
+              "2026.12.04 20:09:40",
+              1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.8,
+            "false_proposals": 2,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 0.6666666666666666,
+            "predicted": 6,
+            "recall": 1.0
+          }
+        },
+        "shifted_both": {
+          "extra": [
+            [
+              "2026.12.04 08:02:40",
+              -1
+            ],
+            [
+              "2026.12.04 20:09:40",
+              1
+            ]
+          ],
+          "missed": [
+            [
+              "2026.12.03 07:42:40",
+              1
+            ]
+          ],
+          "score": {
+            "f1": 0.6666666666666666,
+            "false_proposals": 2,
+            "matched": 3,
+            "missed_native": 1,
+            "native": 4,
+            "precision": 0.6,
+            "predicted": 5,
+            "recall": 0.75
+          }
+        }
+      },
+      "leg963_first": {
+        "8_5_projected": {
+          "extra": [
+            [
+              "2026.12.02 01:38:00",
+              -1,
+              360462
+            ],
+            [
+              "2026.12.04 20:10:00",
+              1,
+              376126
+            ]
+          ],
+          "missing": [],
+          "score": {
+            "f1": 0.5,
+            "false_proposals": 2,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 0.3333333333333333,
+            "predicted": 3,
+            "recall": 1.0
+          }
+        },
+        "8_5_projected_calendar": {
+          "extra": [
+            [
+              "2026.12.02 01:38:00",
+              -1,
+              360462
+            ]
+          ],
+          "missing": [],
+          "score": {
+            "f1": 0.6666666666666666,
+            "false_proposals": 1,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 0.5,
+            "predicted": 2,
+            "recall": 1.0
+          }
+        },
+        "8_5_raw": {
+          "extra": [
+            [
+              "2026.12.02 01:38:00",
+              -1,
+              360462
+            ],
+            [
+              "2026.12.04 20:10:00",
+              1,
+              376126
+            ]
+          ],
+          "missing": [],
+          "score": {
+            "f1": 0.5,
+            "false_proposals": 2,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 0.3333333333333333,
+            "predicted": 3,
+            "recall": 1.0
+          }
+        },
+        "8_5_raw_calendar": {
+          "extra": [
+            [
+              "2026.12.02 01:38:00",
+              -1,
+              360462
+            ]
+          ],
+          "missing": [],
+          "score": {
+            "f1": 0.6666666666666666,
+            "false_proposals": 1,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 0.5,
+            "predicted": 2,
+            "recall": 1.0
+          }
+        },
+        "8_6_projected": {
+          "extra": [
+            [
+              "2026.12.04 20:10:00",
+              1,
+              376126
+            ]
+          ],
+          "missing": [],
+          "score": {
+            "f1": 0.6666666666666666,
+            "false_proposals": 1,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 0.5,
+            "predicted": 2,
+            "recall": 1.0
+          }
+        },
+        "8_6_projected_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0
+          }
+        },
+        "8_6_raw": {
+          "extra": [
+            [
+              "2026.12.04 20:10:00",
+              1,
+              376126
+            ]
+          ],
+          "missing": [],
+          "score": {
+            "f1": 0.6666666666666666,
+            "false_proposals": 1,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 0.5,
+            "predicted": 2,
+            "recall": 1.0
+          }
+        },
+        "8_6_raw_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0
+          }
+        },
+        "8_8_projected": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0
+          }
+        },
+        "8_8_projected_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0
+          }
+        },
+        "8_8_raw": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0
+          }
+        },
+        "8_8_raw_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 1.0,
+            "predicted": 1,
+            "recall": 1.0
+          }
+        }
+      },
+      "leg963_retry": []
+    },
+    "nov": {
+      "calendar_candidates": {
+        "2026.11.06": [
+          {
+            "calendar": "NFP",
+            "in_archive": false,
+            "in_local": false,
+            "side": -1,
+            "time": "2026.11.06 02:30:20"
+          }
+        ]
+      },
+      "leg962": {
+        "FOMC": {
+          "extra": [
+            [
+              "2026.11.06 02:30:20",
+              -1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.9714285714285714,
+            "false_proposals": 1,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 0.9444444444444444,
+            "predicted": 18,
+            "recall": 1.0
+          }
+        },
+        "FOMC_open": {
+          "extra": [
+            [
+              "2026.11.06 02:30:20",
+              -1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.9714285714285714,
+            "false_proposals": 1,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 0.9444444444444444,
+            "predicted": 18,
+            "recall": 1.0
+          }
+        },
+        "Friday": {
+          "extra": [],
+          "missed": [
+            [
+              "2026.11.20 00:32:40",
+              -1
+            ],
+            [
+              "2026.11.27 03:05:40",
+              1
+            ]
+          ],
+          "score": {
+            "f1": 0.9375,
+            "false_proposals": 0,
+            "matched": 15,
+            "missed_native": 2,
+            "native": 17,
+            "precision": 1.0,
+            "predicted": 15,
+            "recall": 0.8823529411764706
+          }
+        },
+        "NFP": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 1.0,
+            "predicted": 17,
+            "recall": 1.0
+          }
+        },
+        "both": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 1.0,
+            "predicted": 17,
+            "recall": 1.0
+          }
+        },
+        "first_Friday": {
+          "extra": [],
+          "missed": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 1.0,
+            "predicted": 17,
+            "recall": 1.0
+          }
+        },
+        "none": {
+          "extra": [
+            [
+              "2026.11.06 02:30:20",
+              -1
+            ]
+          ],
+          "missed": [],
+          "score": {
+            "f1": 0.9714285714285714,
+            "false_proposals": 1,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 0.9444444444444444,
+            "predicted": 18,
+            "recall": 1.0
+          }
+        },
+        "shifted_both": {
+          "extra": [
+            [
+              "2026.11.06 02:30:20",
+              -1
+            ]
+          ],
+          "missed": [
+            [
+              "2026.11.05 00:50:40",
+              1
+            ]
+          ],
+          "score": {
+            "f1": 0.9411764705882353,
+            "false_proposals": 1,
+            "matched": 16,
+            "missed_native": 1,
+            "native": 17,
+            "precision": 0.9411764705882353,
+            "predicted": 17,
+            "recall": 0.9411764705882353
+          }
+        }
+      },
+      "leg963_first": {
+        "8_5_projected": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_5_projected_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_5_raw": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_5_raw_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_6_projected": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_6_projected_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_6_raw": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_6_raw_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_8_projected": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_8_projected_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_8_raw": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        },
+        "8_8_raw_calendar": {
+          "extra": [],
+          "missing": [],
+          "score": {
+            "f1": 1.0,
+            "false_proposals": 0,
+            "matched": 7,
+            "missed_native": 0,
+            "native": 7,
+            "precision": 1.0,
+            "predicted": 7,
+            "recall": 1.0
+          }
+        }
+      },
+      "leg963_retry": []
+    }
+  },
+  "sources": {
+    "code": "75556c3d0c774a09e380412a89b47c025d24d5284070e4392e2fb537c1882eb1",
+    "history": "06c3a52f384ca0725e3add0aa7a7379d74b3a4fbfb91f36d823d95f027309eba",
+    "protocol": "cd2c1eec95e33675ac102d931bfcc2f128bff735f181a816148fd8df856d9f6a"
+  }
+}

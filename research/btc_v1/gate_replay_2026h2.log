@@ -1,0 +1,42 @@
+{
+  "window": [
+    "2026-09-01",
+    "2026-12-11"
+  ],
+  "days": 74,
+  "sampled_quotes": 5588512,
+  "counts": {
+    "armed": 767,
+    "expired": 636,
+    "requote_rejected": 19,
+    "unmeasured_signal": 69,
+    "entry": 28,
+    "time_exit": 10,
+    "not_confirmed": 11,
+    "stop": 18,
+    "busy": 4
+  },
+  "closed": 28,
+  "net_r": -16.441,
+  "mean_r": -0.5872,
+  "win_pct": 25.0,
+  "by_session": {
+    "00\u201308": {
+      "closed": 7,
+      "net_r": -1.39
+    },
+    "08\u201313": {
+      "closed": 6,
+      "net_r": -3.0
+    },
+    "13\u201321": {
+      "closed": 12,
+      "net_r": -9.83
+    },
+    "21\u201324": {
+      "closed": 3,
+      "net_r": -2.22
+    }
+  }
+}
+wrote research/btc_v1/gate_replay.json

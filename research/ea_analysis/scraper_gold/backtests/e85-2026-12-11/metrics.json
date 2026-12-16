@@ -1,0 +1,53 @@
+{
+  "all-1r": {
+    "headers": {
+      "History Quality:": "100%",
+      "Total Net Profit:": "-396.83",
+      "Equity Drawdown Relative:": "5.01% (503.21)",
+      "Profit Factor:": "0.42",
+      "Total Trades:": "62"
+    },
+    "total_events": 503,
+    "total_placements": 121,
+    "C": {
+      "buy stop": 31,
+      "sell stop": 34
+    },
+    "trade_deals": 124,
+    "final": "9603.17"
+  },
+  "all-2": {
+    "headers": {
+      "History Quality:": "100%",
+      "Total Net Profit:": "-396.83",
+      "Equity Drawdown Relative:": "5.01% (503.21)",
+      "Profit Factor:": "0.42",
+      "Total Trades:": "62"
+    },
+    "total_events": 503,
+    "total_placements": 121,
+    "C": {
+      "buy stop": 31,
+      "sell stop": 34
+    },
+    "trade_deals": 124,
+    "final": "9603.17"
+  },
+  "no-b": {
+    "headers": {
+      "History Quality:": "100%",
+      "Total Net Profit:": "-351.24",
+      "Equity Drawdown Relative:": "4.38% (439.29)",
+      "Profit Factor:": "0.44",
+      "Total Trades:": "63"
+    },
+    "total_events": 492,
+    "total_placements": 112,
+    "C": {
+      "buy stop": 35,
+      "sell stop": 41
+    },
+    "trade_deals": 126,
+    "final": "9648.76"
+  }
+}

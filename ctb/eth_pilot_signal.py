@@ -11,7 +11,12 @@ submitting.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from math import isfinite
+
+POSITION_HOLD_MS = 15 * 60_000
+BACKUP_TP_R = 10.0
+ENTRY_END_MS = int(datetime(2026, 12, 20, 23, 59, tzinfo=timezone.utc).timestamp() * 1000)
 
 
 @dataclass(frozen=True)
@@ -108,13 +113,14 @@ class EntryGate:
                 out.append(self._drop(ref, Decision("expired", intent)))
                 continue
             if ref not in self.confirmed:
-                if self._both_crossed(intent, quote) and self._spread_ok(intent, quote):
+                first = self.first_cross.get(ref)
+                if first is not None and quote.ms - first > self.CONFIRM_MS:
+                    out.append(self._drop(ref, Decision("not_confirmed", intent)))
+                elif self._both_crossed(intent, quote) and self._spread_ok(intent, quote):
                     self.confirmed[ref] = quote.ms
                     self.first_cross.pop(ref, None)
                 elif self._entry_crossed(intent, quote):
-                    start = self.first_cross.setdefault(ref, quote.ms)
-                    if quote.ms - start > self.CONFIRM_MS:
-                        out.append(self._drop(ref, Decision("not_confirmed", intent)))
+                    self.first_cross.setdefault(ref, quote.ms)
                 continue
             age = quote.ms - self.confirmed[ref]
             if age > self.SIGNAL_STALE_MS:

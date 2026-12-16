@@ -1,0 +1,3469 @@
+{
+  "code_sha256": "322bec9f651aa130ba19d6147ebfe57fae52c9b6ea1065821e3f56c990855aab",
+  "periods": {
+    "dec": {
+      "accounting_checks": {
+        "removal_free_open": {
+          "max_abs_usd": "955.4400",
+          "median_abs_usd": "668.1640",
+          "n": 17,
+          "within_10c": 0,
+          "within_1c": 0
+        },
+        "removal_reserve": {
+          "max_abs_usd": "0.0120",
+          "median_abs_usd": "0.0060",
+          "n": 17,
+          "within_10c": 17,
+          "within_1c": 13
+        },
+        "skip_free_flat": {
+          "max_abs_usd": "0.00",
+          "median_abs_usd": "0.00",
+          "n": 84,
+          "within_10c": 84,
+          "within_1c": 84
+        },
+        "skip_free_open": {
+          "max_abs_usd": "561.5980",
+          "median_abs_usd": "264.8360",
+          "n": 9,
+          "within_10c": 0,
+          "within_1c": 0
+        },
+        "skip_reserve": {
+          "max_abs_usd": "0.0140",
+          "median_abs_usd": "0.0040",
+          "n": 186,
+          "within_10c": 186,
+          "within_1c": 166
+        }
+      },
+      "balance_reconciled": "10945.71",
+      "clocks": {
+        "clock_15s_95_on_common_5s_grid": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 67257,
+          "tp": 7
+        },
+        "clock_30s_95_on_common_5s_grid": {
+          "fn": 7,
+          "fp": 0,
+          "tn": 67257,
+          "tp": 0
+        },
+        "clock_5s_95_on_common_5s_grid": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 67257,
+          "tp": 7
+        },
+        "clock_60s_95_on_common_5s_grid": {
+          "fn": 7,
+          "fp": 0,
+          "tn": 67257,
+          "tp": 0
+        },
+        "quarter_100_all": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 22414,
+          "tp": 7
+        },
+        "quarter_90_all": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 22414,
+          "tp": 7
+        },
+        "quarter_95_all": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 22414,
+          "tp": 7
+        },
+        "quarter_95_first_quarter_after_native_book_or_position_change": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 53,
+          "tp": 7
+        },
+        "quarter_95_flat": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 22346,
+          "tp": 0
+        },
+        "quarter_95_gated_on_recent_book_or_position_change": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 22414,
+          "tp": 7
+        },
+        "quarter_95_open": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 68,
+          "tp": 7
+        },
+        "quarter_95_open_quote_age_gt15s": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 63,
+          "tp": 7
+        },
+        "quarter_95_open_quote_age_le15s": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 5,
+          "tp": 0
+        },
+        "quarter_95_recent_nonmargin_event_le15s": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 89,
+          "tp": 7
+        },
+        "quarter_95_same_second_mutation_or_quote": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 26,
+          "tp": 0
+        }
+      },
+      "contemporaneous_free_diagnostic": {
+        "episodes": 7,
+        "exact_sequences": 7,
+        "threshold_witness_pct": {
+          "max_after_episode": [
+            "71.02727864022130100541497857",
+            "2026.12.04 14:13:45",
+            "buy"
+          ],
+          "min_before_removal": [
+            "106.5456198230532329224427744",
+            "2026.12.04 14:13:45",
+            "buy",
+            76
+          ]
+        }
+      },
+      "event_seconds": 7,
+      "flat_threshold_witnesses": {
+        "highest_negative": {
+          "free": "10213.53",
+          "observed": [
+            [],
+            []
+          ],
+          "pct": "87.00218239922925766116122438",
+          "reserves": [
+            "8885.9940",
+            "6430.1820"
+          ],
+          "t": "2026.12.03 10:57:45"
+        }
+      },
+      "native_removals": 17,
+      "open_bracket_sensitivity": {
+        "confusion_when_decisive": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 68,
+          "tp": 7
+        },
+        "coverage_checks": {
+          "margin_bounded": 17,
+          "margin_open": 17,
+          "margin_within_10c": 17,
+          "skip_bounded": 9,
+          "skip_open": 9,
+          "skip_within_10c": 9
+        }
+      },
+      "positive_seconds": [
+        {
+          "free": "1087.0920",
+          "last_explicit_quote_age_s": 1625,
+          "observed": [
+            [
+              15,
+              13,
+              14
+            ],
+            []
+          ],
+          "positions": 4,
+          "predicted": [
+            [
+              15,
+              13,
+              14
+            ],
+            []
+          ],
+          "reserve": [
+            "6617.1900",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.12.02 01:37:45"
+        },
+        {
+          "free": "1062.2700",
+          "last_explicit_quote_age_s": 305,
+          "observed": [
+            [],
+            [
+              28,
+              29,
+              27
+            ]
+          ],
+          "positions": 4,
+          "predicted": [
+            [],
+            [
+              28,
+              29,
+              27
+            ]
+          ],
+          "reserve": [
+            "0",
+            "6430.1820"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.12.02 14:44:45"
+        },
+        {
+          "free": "2939.9280",
+          "last_explicit_quote_age_s": 6705,
+          "observed": [
+            [],
+            [
+              35,
+              37
+            ]
+          ],
+          "positions": 3,
+          "predicted": [
+            [],
+            [
+              35,
+              37
+            ]
+          ],
+          "reserve": [
+            "2207.3640",
+            "6430.1820"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.12.03 07:41:45"
+        },
+        {
+          "free": "2725.3200",
+          "last_explicit_quote_age_s": 6885,
+          "observed": [
+            [],
+            [
+              51,
+              52
+            ]
+          ],
+          "positions": 3,
+          "predicted": [
+            [],
+            [
+              51,
+              52
+            ]
+          ],
+          "reserve": [
+            "0",
+            "6430.1820"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.12.03 10:54:45"
+        },
+        {
+          "free": "1035.3360",
+          "last_explicit_quote_age_s": 185,
+          "observed": [
+            [],
+            [
+              59,
+              60,
+              36
+            ]
+          ],
+          "positions": 4,
+          "predicted": [
+            [],
+            [
+              59,
+              60,
+              36
+            ]
+          ],
+          "reserve": [
+            "0",
+            "6430.1820"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.12.03 11:00:45"
+        },
+        {
+          "free": "6277.0140",
+          "last_explicit_quote_age_s": 166,
+          "observed": [
+            [
+              76
+            ],
+            []
+          ],
+          "positions": 2,
+          "predicted": [
+            [
+              76
+            ],
+            []
+          ],
+          "reserve": [
+            "6798.0900",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.12.04 14:13:45"
+        },
+        {
+          "free": "1279.5660",
+          "last_explicit_quote_age_s": 8165,
+          "observed": [
+            [],
+            [
+              91,
+              95,
+              93
+            ]
+          ],
+          "positions": 4,
+          "predicted": [
+            [],
+            [
+              91,
+              95,
+              93
+            ]
+          ],
+          "reserve": [
+            "0",
+            "6537.8040"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.12.04 20:09:45"
+        }
+      ],
+      "pre_post_examples": [],
+      "seconds_of_minute": {
+        "45": 7
+      },
+      "selection": {
+        "earliest_id_only": 7,
+        "highest_then_id": 17,
+        "latest_id_only": 11,
+        "multiple_choices": 13,
+        "notional_then_id": 17,
+        "printed_over_95pct": 17,
+        "tie_at_highest": 7,
+        "total": 17
+      },
+      "sequence_mismatch_examples": [],
+      "shape": {
+        "boundary_with_mutation_or_quote": 31,
+        "exact_directional_sequences_positive": 7,
+        "sweep_with_simultaneous_mutation_or_quote": 0
+      },
+      "side_quarter_95": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 41673,
+        "tp": 7
+      },
+      "simultaneous_boundary_types": {
+        "add+end+quote": {
+          "observed_sweep": 0,
+          "slots": 7
+        },
+        "add+quote": {
+          "observed_sweep": 0,
+          "slots": 23
+        },
+        "end": {
+          "observed_sweep": 0,
+          "slots": 1
+        }
+      },
+      "source": {
+        "agent": 3001,
+        "bounds": [
+          2352,
+          2912
+        ],
+        "log": "20261207.log",
+        "placements": 65,
+        "run_sha256": "e76b769defd79217aed2d6c960f3347f921e2a30c822150bf4ed1789b0e9a120",
+        "scored_end_exclusive": "2026.12.04 23:59:45"
+      },
+      "unscored_positive_seconds": []
+    },
+    "nov": {
+      "accounting_checks": {
+        "removal_free_flat": {
+          "max_abs_usd": "0.00",
+          "median_abs_usd": "0.00",
+          "n": 67,
+          "within_10c": 67,
+          "within_1c": 67
+        },
+        "removal_free_open": {
+          "max_abs_usd": "1808.9975",
+          "median_abs_usd": "722.4030",
+          "n": 64,
+          "within_10c": 7,
+          "within_1c": 7
+        },
+        "removal_reserve": {
+          "max_abs_usd": "0.0180",
+          "median_abs_usd": "0.0060",
+          "n": 131,
+          "within_10c": 131,
+          "within_1c": 92
+        },
+        "skip_free_flat": {
+          "max_abs_usd": "0.00",
+          "median_abs_usd": "0.00",
+          "n": 424,
+          "within_10c": 424,
+          "within_1c": 424
+        },
+        "skip_free_open": {
+          "max_abs_usd": "1309.1735",
+          "median_abs_usd": "221.7600",
+          "n": 27,
+          "within_10c": 9,
+          "within_1c": 9
+        },
+        "skip_reserve": {
+          "max_abs_usd": "0.0180",
+          "median_abs_usd": "0.009000000002",
+          "n": 902,
+          "within_10c": 902,
+          "within_1c": 473
+        }
+      },
+      "balance_reconciled": "15996.56",
+      "clocks": {
+        "clock_15s_95_on_common_5s_grid": {
+          "fn": 0,
+          "fp": 27,
+          "tn": 342464,
+          "tp": 103
+        },
+        "clock_30s_95_on_common_5s_grid": {
+          "fn": 92,
+          "fp": 14,
+          "tn": 342477,
+          "tp": 11
+        },
+        "clock_5s_95_on_common_5s_grid": {
+          "fn": 0,
+          "fp": 195,
+          "tn": 342296,
+          "tp": 103
+        },
+        "clock_60s_95_on_common_5s_grid": {
+          "fn": 100,
+          "fp": 7,
+          "tn": 342484,
+          "tp": 3
+        },
+        "quarter_100_all": {
+          "fn": 71,
+          "fp": 3,
+          "tn": 114091,
+          "tp": 32
+        },
+        "quarter_90_all": {
+          "fn": 0,
+          "fp": 4266,
+          "tn": 109828,
+          "tp": 103
+        },
+        "quarter_95_all": {
+          "fn": 0,
+          "fp": 27,
+          "tn": 114067,
+          "tp": 103
+        },
+        "quarter_95_first_quarter_after_native_book_or_position_change": {
+          "fn": 0,
+          "fp": 1,
+          "tn": 220,
+          "tp": 103
+        },
+        "quarter_95_flat": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 113661,
+          "tp": 67
+        },
+        "quarter_95_gated_on_recent_book_or_position_change": {
+          "fn": 0,
+          "fp": 1,
+          "tn": 114093,
+          "tp": 103
+        },
+        "quarter_95_open": {
+          "fn": 0,
+          "fp": 27,
+          "tn": 406,
+          "tp": 36
+        },
+        "quarter_95_open_quote_age_gt15s": {
+          "fn": 0,
+          "fp": 27,
+          "tn": 385,
+          "tp": 31
+        },
+        "quarter_95_open_quote_age_le15s": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 21,
+          "tp": 5
+        },
+        "quarter_95_recent_nonmargin_event_le15s": {
+          "fn": 0,
+          "fp": 4,
+          "tn": 422,
+          "tp": 103
+        },
+        "quarter_95_same_second_mutation_or_quote": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 148,
+          "tp": 0
+        }
+      },
+      "contemporaneous_free_diagnostic": {
+        "episodes": 103,
+        "exact_sequences": 103,
+        "threshold_witness_pct": {
+          "max_after_episode": [
+            "94.83674176401173553897952776",
+            "2026.11.23 14:56:45",
+            "sell"
+          ],
+          "min_before_removal": [
+            "95.02155763751983822404229576",
+            "2026.11.09 20:38:45",
+            "sell",
+            92
+          ]
+        }
+      },
+      "event_seconds": 103,
+      "flat_threshold_witnesses": {
+        "highest_negative": {
+          "free": "11202.13",
+          "observed": [
+            [],
+            []
+          ],
+          "pct": "93.19221880124583449754644876",
+          "reserves": [
+            "8034.2470",
+            "10439.5135"
+          ],
+          "t": "2026.11.11 15:33:45"
+        },
+        "lowest_positive": {
+          "free": "9999.92",
+          "observed": [
+            [
+              8
+            ],
+            []
+          ],
+          "pct": "95.24836198689589516716133729",
+          "reserves": [
+            "9524.7600",
+            "7014.4260"
+          ],
+          "t": "2026.11.03 14:30:45"
+        }
+      },
+      "native_removals": 131,
+      "open_bracket_sensitivity": {
+        "confusion_when_decisive": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 284,
+          "tp": 29
+        },
+        "coverage_checks": {
+          "margin_bounded": 60,
+          "margin_open": 64,
+          "margin_within_10c": 58,
+          "open_indeterminate": 4,
+          "open_unbounded": 152,
+          "skip_bounded": 27,
+          "skip_open": 27,
+          "skip_within_10c": 27
+        }
+      },
+      "positive_seconds": [
+        {
+          "free": "9999.92",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [
+              8
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              8
+            ],
+            []
+          ],
+          "reserve": [
+            "9524.7600",
+            "7014.4260"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.03 14:30:45"
+        },
+        {
+          "free": "2847.4760",
+          "last_explicit_quote_age_s": 50,
+          "observed": [
+            [],
+            [
+              10,
+              12
+            ]
+          ],
+          "positions": 3,
+          "predicted": [
+            [],
+            [
+              10,
+              12
+            ]
+          ],
+          "reserve": [
+            "2381.5620",
+            "7014.4260"
+          ],
+          "since_prior_book_or_position_change_s": 10,
+          "t": "2026.11.03 14:32:30"
+        },
+        {
+          "free": "9917.12",
+          "last_explicit_quote_age_s": 1,
+          "observed": [
+            [
+              6
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              6
+            ],
+            []
+          ],
+          "reserve": [
+            "9524.3220",
+            "2337.9420"
+          ],
+          "since_prior_book_or_position_change_s": 1,
+          "t": "2026.11.03 14:33:00"
+        },
+        {
+          "free": "9917.12",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [
+              19
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              19
+            ],
+            []
+          ],
+          "reserve": [
+            "9523.7280",
+            "7014.4260"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.03 14:39:45"
+        },
+        {
+          "free": "9917.12",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              23
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              23
+            ],
+            []
+          ],
+          "reserve": [
+            "9523.3320",
+            "7014.4260"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.03 14:45:15"
+        },
+        {
+          "free": "2634.3560",
+          "last_explicit_quote_age_s": 45,
+          "observed": [
+            [],
+            [
+              21,
+              22
+            ]
+          ],
+          "positions": 3,
+          "predicted": [
+            [],
+            [
+              21,
+              22
+            ]
+          ],
+          "reserve": [
+            "0",
+            "7014.4260"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.03 14:45:45"
+        },
+        {
+          "free": "510.3080",
+          "last_explicit_quote_age_s": 10,
+          "observed": [
+            [],
+            [
+              11
+            ]
+          ],
+          "positions": 4,
+          "predicted": [
+            [],
+            [
+              11
+            ]
+          ],
+          "reserve": [
+            "0",
+            "2337.9420"
+          ],
+          "since_prior_book_or_position_change_s": 10,
+          "t": "2026.11.03 14:46:30"
+        },
+        {
+          "free": "2587.0880",
+          "last_explicit_quote_age_s": 245,
+          "observed": [
+            [],
+            [
+              30,
+              32
+            ]
+          ],
+          "positions": 3,
+          "predicted": [
+            [],
+            [
+              30,
+              32
+            ]
+          ],
+          "reserve": [
+            "0",
+            "7014.4260"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.04 06:34:45"
+        },
+        {
+          "free": "10281.56",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [
+              47
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              47
+            ],
+            []
+          ],
+          "reserve": [
+            "9793.3020",
+            "7014.4260"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.05 01:19:45"
+        },
+        {
+          "free": "10281.56",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              50
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              50
+            ],
+            []
+          ],
+          "reserve": [
+            "9793.3020",
+            "7014.4260"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.05 01:20:15"
+        },
+        {
+          "free": "10258.76",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              52
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              52
+            ],
+            []
+          ],
+          "reserve": [
+            "9793.3020",
+            "7014.4260"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.05 01:30:15"
+        },
+        {
+          "free": "2903.7260",
+          "last_explicit_quote_age_s": 45,
+          "observed": [
+            [],
+            [
+              42,
+              43
+            ]
+          ],
+          "positions": 3,
+          "predicted": [
+            [],
+            [
+              42,
+              43
+            ]
+          ],
+          "reserve": [
+            "0",
+            "7014.4260"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.05 01:30:45"
+        },
+        {
+          "free": "2674.6760",
+          "last_explicit_quote_age_s": 1665,
+          "observed": [
+            [
+              63,
+              62
+            ],
+            []
+          ],
+          "positions": 3,
+          "predicted": [
+            [
+              63,
+              62
+            ],
+            []
+          ],
+          "reserve": [
+            "7462.0560",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.06 02:27:45"
+        },
+        {
+          "free": "2244.3805",
+          "last_explicit_quote_age_s": 18945,
+          "observed": [
+            [
+              73,
+              72
+            ],
+            []
+          ],
+          "positions": 3,
+          "predicted": [
+            [
+              73,
+              72,
+              61
+            ],
+            []
+          ],
+          "reserve": [
+            "7876.6480",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.06 14:30:45"
+        },
+        {
+          "free": "8247.1435",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [
+              84
+            ],
+            [
+              86
+            ]
+          ],
+          "positions": 1,
+          "predicted": [
+            [
+              84
+            ],
+            [
+              86
+            ]
+          ],
+          "reserve": [
+            "8083.8940",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.09 01:59:45"
+        },
+        {
+          "free": "8228.9435",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              90
+            ],
+            [
+              89
+            ]
+          ],
+          "positions": 1,
+          "predicted": [
+            [
+              90
+            ],
+            [
+              89
+            ]
+          ],
+          "reserve": [
+            "8083.8940",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 02:00:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [
+              96
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              96
+            ],
+            []
+          ],
+          "reserve": [
+            "10744.4805",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.09 17:02:45"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              98
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              98
+            ],
+            []
+          ],
+          "reserve": [
+            "10744.4805",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 17:50:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              99
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              99
+            ],
+            []
+          ],
+          "reserve": [
+            "10744.4805",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 17:55:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              95
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              95
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:00:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              101
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              101
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:05:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              102
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              102
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:10:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              103
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              103
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:15:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              104
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              104
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:20:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              105
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              105
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:25:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              106
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              106
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:30:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              107
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              107
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:35:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              108
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              108
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:40:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              109
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              109
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:45:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              110
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              110
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:50:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              111
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              111
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 18:55:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              112
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              112
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:00:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              113
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              113
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:05:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              114
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              114
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:10:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              115
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              115
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:15:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              116
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              116
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:20:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              117
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              117
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:25:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              118
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              118
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:30:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              119
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              119
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:35:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              120
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              120
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:40:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              121
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              121
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:45:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              122
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              122
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:50:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              123
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              123
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 19:55:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              124
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              124
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 20:00:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              125
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              125
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 20:05:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              126
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              126
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 20:10:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              127
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              127
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 20:15:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              128
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              128
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 20:20:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              129
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              129
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 20:25:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              130
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              130
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 20:30:15"
+        },
+        {
+          "free": "10954.79",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              131
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              131
+            ],
+            []
+          ],
+          "reserve": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 20:35:15"
+        },
+        {
+          "free": "8058.4095",
+          "last_explicit_quote_age_s": 225,
+          "observed": [
+            [],
+            [
+              92
+            ]
+          ],
+          "positions": 1,
+          "predicted": [
+            [],
+            [
+              92
+            ]
+          ],
+          "reserve": [
+            "5371.3985",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.09 20:38:45"
+        },
+        {
+          "free": "5495.9015",
+          "last_explicit_quote_age_s": 45,
+          "observed": [
+            [],
+            [
+              133
+            ]
+          ],
+          "positions": 2,
+          "predicted": [
+            [],
+            [
+              133,
+              87
+            ]
+          ],
+          "reserve": [
+            "0",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.09 20:40:45"
+        },
+        {
+          "free": "10919.69",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [
+              139
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              139
+            ],
+            []
+          ],
+          "reserve": [
+            "10776.1875",
+            "5240.4300"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.09 20:42:45"
+        },
+        {
+          "free": "10919.69",
+          "last_explicit_quote_age_s": 10,
+          "observed": [
+            [
+              137
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              137
+            ],
+            []
+          ],
+          "reserve": [
+            "10775.9730",
+            "5240.4300"
+          ],
+          "since_prior_book_or_position_change_s": 10,
+          "t": "2026.11.09 20:43:30"
+        },
+        {
+          "free": "10919.69",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [
+              142
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              142
+            ],
+            []
+          ],
+          "reserve": [
+            "10775.9730",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.09 21:00:45"
+        },
+        {
+          "free": "10919.69",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [
+              143
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              143
+            ],
+            []
+          ],
+          "reserve": [
+            "10776.0900",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.09 21:01:45"
+        },
+        {
+          "free": "10919.69",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [
+              144
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              144
+            ],
+            []
+          ],
+          "reserve": [
+            "10775.9730",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.09 21:05:45"
+        },
+        {
+          "free": "10919.69",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              145
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              145
+            ],
+            []
+          ],
+          "reserve": [
+            "10775.9730",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 21:10:15"
+        },
+        {
+          "free": "10919.69",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              146
+            ],
+            []
+          ],
+          "positions": 0,
+          "predicted": [
+            [
+              146
+            ],
+            []
+          ],
+          "reserve": [
+            "10775.9730",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.09 21:15:15"
+        },
+        {
+          "free": "2757.2630",
+          "last_explicit_quote_age_s": 45,
+          "observed": [
+            [],
+            [
+              141,
+              87
+            ]
+          ],
+          "positions": 3,
+          "predicted": [
+            [],
+            [
+              141,
+              87,
+              85
+            ]
+          ],
+          "reserve": [
+            "0",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.09 21:15:45"
+        },
+        {
+          "free": "8364.2495",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [
+              156
+            ],
+            []
+          ],
+          "positions": 1,
+          "predicted": [
+            [
+              156
+            ],
+            []
+          ],
+          "reserve": [
+            "8087.2480",
+            "7861.2950"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 14:30:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [],
+            [
+              160
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              160
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 15:42:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 1,
+          "observed": [
+            [],
+            [
+              161
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              161
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "since_prior_book_or_position_change_s": 1,
+          "t": "2026.11.10 15:44:00"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [],
+            [
+              162
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              162
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 15:46:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [],
+            [
+              163
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              163
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 15:47:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [],
+            [
+              164
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              164
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.2120"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 15:48:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [],
+            [
+              165
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              165
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.10 15:50:15"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 10,
+          "observed": [
+            [],
+            [
+              166
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              166
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "since_prior_book_or_position_change_s": 10,
+          "t": "2026.11.10 15:55:30"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [],
+            [
+              167
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              167
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.2120"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 15:57:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [],
+            [
+              168
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              168
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.5240"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 15:58:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [],
+            [
+              169
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              169
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.10 16:00:15"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 10,
+          "observed": [
+            [],
+            [
+              170
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              170
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "since_prior_book_or_position_change_s": 10,
+          "t": "2026.11.10 16:00:30"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [],
+            [
+              171
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              171
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 16:50:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [],
+            [
+              172
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              172
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 17:12:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [],
+            [
+              173
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              173
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 17:13:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [],
+            [
+              174
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              174
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.10 17:15:15"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 1,
+          "observed": [
+            [],
+            [
+              175
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              175
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "since_prior_book_or_position_change_s": 1,
+          "t": "2026.11.10 17:16:00"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 5,
+          "observed": [
+            [],
+            [
+              176
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              176
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.2120"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 17:16:45"
+        },
+        {
+          "free": "10938.10",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [],
+            [
+              177
+            ]
+          ],
+          "positions": 0,
+          "predicted": [
+            [],
+            [
+              177
+            ]
+          ],
+          "reserve": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.10 17:20:15"
+        },
+        {
+          "free": "2959.1550",
+          "last_explicit_quote_age_s": 45,
+          "observed": [
+            [
+              159,
+              155
+            ],
+            []
+          ],
+          "positions": 3,
+          "predicted": [
+            [
+              159,
+              155
+            ],
+            []
+          ],
+          "reserve": [
+            "8087.2480",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.10 17:20:45"
+        },
+        {
+          "free": "1920.6060",
+          "last_explicit_quote_age_s": 15,
+          "observed": [
+            [
+              154
+            ],
+            []
+          ],
+          "positions": 4,
+          "predicted": [
+            [
+              154
+            ],
+            []
+          ],
+          "reserve": [
+            "2695.3160",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 15,
+          "t": "2026.11.10 17:21:15"
+        },
+        {
+          "free": "432.8065",
+          "last_explicit_quote_age_s": 245,
+          "observed": [
+            [
+              183,
+              182,
+              189
+            ],
+            []
+          ],
+          "positions": 4,
+          "predicted": [
+            [
+              183,
+              182,
+              189
+            ],
+            []
+          ],
+          "reserve": [
+            "8034.2470",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.11 15:37:45"
+        },
+        {
+          "free": "5637.8830",
+          "last_explicit_quote_age_s": 15705,
+          "observed": [
+            [
+              196
+            ],
+            []
+          ],
+          "positions": 2,
+          "predicted": [
+            [
+              196
+            ],
+            []
+          ],
+          "reserve": [
+            "8034.2470",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.12 07:46:45"
+        },
+        {
+          "free": "2616.7545",
+          "last_explicit_quote_age_s": 8085,
+          "observed": [
+            [
+              195
+            ],
+            []
+          ],
+          "positions": 3,
+          "predicted": [
+            [
+              195,
+              197
+            ],
+            []
+          ],
+          "reserve": [
+            "5338.2810",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.12 14:14:45"
+        },
+        {
+          "free": "491.4315",
+          "last_explicit_quote_age_s": 16305,
+          "observed": [
+            [
+              223
+            ],
+            []
+          ],
+          "positions": 4,
+          "predicted": [
+            [
+              223
+            ],
+            []
+          ],
+          "reserve": [
+            "2549.3585",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.16 06:46:45"
+        },
+        {
+          "free": "6243.1040",
+          "last_explicit_quote_age_s": 205,
+          "observed": [
+            [],
+            [
+              258,
+              259
+            ]
+          ],
+          "positions": 2,
+          "predicted": [
+            [],
+            [
+              258,
+              259
+            ]
+          ],
+          "reserve": [
+            "0",
+            "10742.4940"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.17 16:42:45"
+        },
+        {
+          "free": "815.7170",
+          "last_explicit_quote_age_s": 166,
+          "observed": [
+            [
+              267,
+              265,
+              266
+            ],
+            []
+          ],
+          "positions": 4,
+          "predicted": [
+            [
+              267,
+              265,
+              266
+            ],
+            []
+          ],
+          "reserve": [
+            "8168.4680",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.18 01:23:45"
+        },
+        {
+          "free": "6290.0040",
+          "last_explicit_quote_age_s": 9465,
+          "observed": [
+            [
+              277
+            ],
+            []
+          ],
+          "positions": 2,
+          "predicted": [
+            [
+              277
+            ],
+            []
+          ],
+          "reserve": [
+            "8168.4680",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.18 13:37:45"
+        },
+        {
+          "free": "2747.6820",
+          "last_explicit_quote_age_s": 8445,
+          "observed": [
+            [
+              285,
+              276
+            ],
+            []
+          ],
+          "positions": 3,
+          "predicted": [
+            [
+              285,
+              276,
+              275
+            ],
+            []
+          ],
+          "reserve": [
+            "8168.4680",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.18 17:20:45"
+        },
+        {
+          "free": "3450.5660",
+          "last_explicit_quote_age_s": 37785,
+          "observed": [
+            [
+              293,
+              292
+            ],
+            []
+          ],
+          "positions": 3,
+          "predicted": [
+            [
+              293,
+              292
+            ],
+            []
+          ],
+          "reserve": [
+            "8168.4680",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.19 16:29:45"
+        },
+        {
+          "free": "1752.4000",
+          "last_explicit_quote_age_s": 1025,
+          "observed": [
+            [
+              303,
+              302,
+              275
+            ],
+            []
+          ],
+          "positions": 4,
+          "predicted": [
+            [
+              303,
+              302,
+              275
+            ],
+            []
+          ],
+          "reserve": [
+            "8557.4760",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.20 19:27:45"
+        },
+        {
+          "free": "3095.1025",
+          "last_explicit_quote_age_s": 14610,
+          "observed": [
+            [],
+            [
+              324,
+              326
+            ]
+          ],
+          "positions": 3,
+          "predicted": [
+            [],
+            [
+              324,
+              326
+            ]
+          ],
+          "reserve": [
+            "0",
+            "7884.7275"
+          ],
+          "since_prior_book_or_position_change_s": 10,
+          "t": "2026.11.23 08:03:30"
+        },
+        {
+          "free": "3739.4425",
+          "last_explicit_quote_age_s": 17805,
+          "observed": [
+            [],
+            [
+              333
+            ]
+          ],
+          "positions": 3,
+          "predicted": [
+            [],
+            [
+              333,
+              334
+            ]
+          ],
+          "reserve": [
+            "0",
+            "7884.7275"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.23 14:56:45"
+        },
+        {
+          "free": "3933.3660",
+          "last_explicit_quote_age_s": 14865,
+          "observed": [
+            [
+              346,
+              344
+            ],
+            []
+          ],
+          "positions": 3,
+          "predicted": [
+            [
+              346,
+              344
+            ],
+            []
+          ],
+          "reserve": [
+            "8852.4880",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.24 16:07:45"
+        },
+        {
+          "free": "3935.3420",
+          "last_explicit_quote_age_s": 8490,
+          "observed": [
+            [
+              356,
+              354
+            ],
+            []
+          ],
+          "positions": 3,
+          "predicted": [
+            [
+              356,
+              354
+            ],
+            []
+          ],
+          "reserve": [
+            "8852.4880",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 10,
+          "t": "2026.11.25 06:31:30"
+        },
+        {
+          "free": "4066.1580",
+          "last_explicit_quote_age_s": 10905,
+          "observed": [
+            [
+              369,
+              368
+            ],
+            []
+          ],
+          "positions": 3,
+          "predicted": [
+            [
+              369,
+              368
+            ],
+            []
+          ],
+          "reserve": [
+            "8852.4880",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.25 12:36:45"
+        },
+        {
+          "free": "2130.0220",
+          "last_explicit_quote_age_s": 1025,
+          "observed": [
+            [
+              380,
+              379
+            ],
+            []
+          ],
+          "positions": 4,
+          "predicted": [
+            [
+              380,
+              379,
+              345
+            ],
+            []
+          ],
+          "reserve": [
+            "8852.4880",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.25 12:58:45"
+        },
+        {
+          "free": "7329.2770",
+          "last_explicit_quote_age_s": 2205,
+          "observed": [
+            [
+              389
+            ],
+            []
+          ],
+          "positions": 2,
+          "predicted": [
+            [
+              389
+            ],
+            []
+          ],
+          "reserve": [
+            "9221.3750",
+            "0"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.25 14:36:45"
+        },
+        {
+          "free": "4173.9665",
+          "last_explicit_quote_age_s": 5445,
+          "observed": [
+            [],
+            [
+              398,
+              399
+            ]
+          ],
+          "positions": 3,
+          "predicted": [
+            [],
+            [
+              398,
+              399
+            ]
+          ],
+          "reserve": [
+            "0",
+            "8741.8165"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.26 03:20:45"
+        },
+        {
+          "free": "2086.5110",
+          "last_explicit_quote_age_s": 245,
+          "observed": [
+            [],
+            [
+              411,
+              406,
+              407
+            ]
+          ],
+          "positions": 4,
+          "predicted": [
+            [],
+            [
+              411,
+              406,
+              407
+            ]
+          ],
+          "reserve": [
+            "0",
+            "8853.0475"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.27 03:05:45"
+        },
+        {
+          "free": "2422.8645",
+          "last_explicit_quote_age_s": 65,
+          "observed": [
+            [],
+            [
+              428,
+              417
+            ]
+          ],
+          "positions": 4,
+          "predicted": [
+            [],
+            [
+              428,
+              417,
+              418
+            ]
+          ],
+          "reserve": [
+            "0",
+            "8902.7385"
+          ],
+          "since_prior_book_or_position_change_s": 5,
+          "t": "2026.11.30 00:25:45"
+        },
+        {
+          "free": "8958.7320",
+          "last_explicit_quote_age_s": 530,
+          "observed": [
+            [
+              445
+            ],
+            []
+          ],
+          "positions": 2,
+          "predicted": [
+            [
+              445
+            ],
+            []
+          ],
+          "reserve": [
+            "10553.9965",
+            "6171.0440"
+          ],
+          "since_prior_book_or_position_change_s": 10,
+          "t": "2026.11.30 15:04:30"
+        }
+      ],
+      "pre_post_examples": [
+        {
+          "changes": [
+            "add",
+            "quote"
+          ],
+          "native_lines": [
+            139,
+            140
+          ],
+          "post": [
+            [
+              23
+            ],
+            []
+          ],
+          "pre": [
+            [],
+            []
+          ],
+          "t": "2026.11.03 14:45:00"
+        },
+        {
+          "changes": [
+            "add",
+            "quote"
+          ],
+          "native_lines": [
+            255
+          ],
+          "post": [
+            [
+              50
+            ],
+            []
+          ],
+          "pre": [
+            [],
+            []
+          ],
+          "t": "2026.11.05 01:20:00"
+        },
+        {
+          "changes": [
+            "add",
+            "quote"
+          ],
+          "native_lines": [
+            267
+          ],
+          "post": [
+            [
+              52
+            ],
+            []
+          ],
+          "pre": [
+            [],
+            []
+          ],
+          "t": "2026.11.05 01:30:00"
+        },
+        {
+          "changes": [
+            "add",
+            "quote"
+          ],
+          "native_lines": [
+            419,
+            420
+          ],
+          "post": [
+            [
+              90
+            ],
+            [
+              89
+            ]
+          ],
+          "pre": [
+            [],
+            []
+          ],
+          "t": "2026.11.09 02:00:00"
+        }
+      ],
+      "seconds_of_minute": {
+        "00": 3,
+        "15": 45,
+        "30": 8,
+        "45": 47
+      },
+      "selection": {
+        "earliest_id_only": 17,
+        "highest_then_id": 131,
+        "latest_id_only": 105,
+        "multiple_choices": 124,
+        "notional_then_id": 131,
+        "printed_over_95pct": 131,
+        "tie_at_highest": 28,
+        "total": 131
+      },
+      "sequence_mismatch_examples": [
+        {
+          "last_explicit_quote_age_s": 24405,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:16:45"
+        },
+        {
+          "last_explicit_quote_age_s": 24420,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:17:00"
+        },
+        {
+          "last_explicit_quote_age_s": 24435,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:17:15"
+        },
+        {
+          "last_explicit_quote_age_s": 24450,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:17:30"
+        },
+        {
+          "last_explicit_quote_age_s": 24465,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:17:45"
+        },
+        {
+          "last_explicit_quote_age_s": 24480,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:18:00"
+        },
+        {
+          "last_explicit_quote_age_s": 24495,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:18:15"
+        },
+        {
+          "last_explicit_quote_age_s": 24510,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:18:30"
+        },
+        {
+          "last_explicit_quote_age_s": 24525,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:18:45"
+        },
+        {
+          "last_explicit_quote_age_s": 24540,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:19:00"
+        },
+        {
+          "last_explicit_quote_age_s": 24555,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:19:15"
+        },
+        {
+          "last_explicit_quote_age_s": 24570,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:19:30"
+        },
+        {
+          "last_explicit_quote_age_s": 24585,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:19:45"
+        },
+        {
+          "last_explicit_quote_age_s": 24600,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:20:00"
+        },
+        {
+          "last_explicit_quote_age_s": 24615,
+          "observed": [
+            [],
+            []
+          ],
+          "positions": 1,
+          "pre": [
+            [
+              63
+            ],
+            []
+          ],
+          "t": "2026.11.06 00:20:15"
+        }
+      ],
+      "shape": {
+        "boundary_with_mutation_or_quote": 157,
+        "exact_directional_sequences_positive": 95,
+        "silent_boundary_pre_post_different_ids": 45,
+        "silent_boundary_pre_post_different_trigger": 45,
+        "sweep_with_simultaneous_mutation_or_quote": 0
+      },
+      "side_quarter_95": {
+        "fn": 0,
+        "fp": 27,
+        "tn": 199833,
+        "tp": 105
+      },
+      "simultaneous_boundary_types": {
+        "add+close+quote": {
+          "observed_sweep": 0,
+          "slots": 2
+        },
+        "add+end+quote": {
+          "observed_sweep": 0,
+          "slots": 22
+        },
+        "add+quote": {
+          "observed_sweep": 0,
+          "silent_trigger_flips": 44,
+          "slots": 124
+        },
+        "close": {
+          "observed_sweep": 0,
+          "slots": 1
+        },
+        "close+open+quote": {
+          "observed_sweep": 0,
+          "slots": 1
+        },
+        "close+quote": {
+          "observed_sweep": 0,
+          "slots": 1
+        },
+        "end": {
+          "observed_sweep": 0,
+          "slots": 2
+        },
+        "open+quote": {
+          "observed_sweep": 0,
+          "silent_trigger_flips": 1,
+          "slots": 4
+        }
+      },
+      "source": {
+        "agent": 3000,
+        "bounds": [
+          25,
+          2396
+        ],
+        "log": "20261207.log",
+        "placements": 296,
+        "run_sha256": "b22ffbfd45246ad3c0cec56041b94402fa8a38442b09c85453ae7c5da46a4332",
+        "scored_end_exclusive": "2026.11.30 23:59:45"
+      },
+      "unscored_positive_seconds": []
+    }
+  },
+  "protocol": {
+    "bracket_sensitivity": "Secondary diagnostic for open positions only: if executable marks lie inside every current native SL/TP, bound free by summing individual worst/best marked PnLs. Missing/inverted brackets abstain; use 10c clearance for both free and reserve. The tester can defer a trigger, so validate the assumption against printed free, not a hard bound.",
+    "cascade": "For each side remove highest (price,ID) while side reserve > 95% of free. Sequence equality is ordered within each side; no assertion of inter-side priority.",
+    "common_grid": "5/15/30/60s models compared on the SAME 5s wall lattice and SAME native history; no self-generated book.",
+    "domain": "One candidate per broker quarter minute with a strictly prior pending on dates with independent journal trade activity; exclude forced test end. Silence = no margin removal, not proof timer ran. Includes illiquid and closed hours on these dates.",
+    "features": "Only earlier journal events. Reserves=5*lots*entry USD each, independently per side. Free=initial cash + rounded realized gross + floating at last earlier explicit bid/ask - entry margin of open positions. No HCC, CSV or fill-price-as-quote. Assert no overnight position and reconcile terminal balance.",
+    "negative_controls": "90% and 100% budget and alternative clock periods prespecified. Recent activity = latest prior non-margin mutation, explicit quote, edit or refusal at most 15s ago. Repeated silent slots are not independent trials.",
+    "oracle": "Only for labeled positive episodes: separately substitute the free amount printed AFTER removal, validate the entire cascade and tabulate the maximum surviving and minimum removed directional reserve/free. Not a forecast.",
+    "split": "November first; fixed 15s phase 0, 95%, max-by-direction and highest price/highest ticket also evaluated unchanged in December.",
+    "threshold": "For flat pre-second snapshots, strict positive if max side reserve/free > threshold. Highest negative is inclusive lower bound; lowest positive exclusive upper bound. Rounded source amounts limit identification.",
+    "timing": "Main score takes state before all lines of the second, even when a quote, placement or fill has that timestamp. Positives reconciled to adjacent cancellation line. Also compare post-state at silent simultaneous boundaries; last quote may be stale. Per-ticket selection uses exact native line order."
+  }
+}

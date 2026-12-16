@@ -14,10 +14,57 @@ class FakeEngine:
         return self.trace, 0
 
 
+class FirstSlotEngine(FakeEngine):
+    def replay(self, rows, **kwargs):
+        ticks = kwargs["observed_ticks"]
+        if 1800 in rows and any(ms == 1_800_100 for ms, _, _ in ticks):
+            return [(1800, "place_stop", 7, 150000, 100, "C", "buy",
+                     140000, 200000, 149000, 149010)], 0
+        return [], 0
+
+
 def planner(engine, factor=2.0):
     return PilotPlanner(model="scraper-eth", symbol="ETHUSD", params={}, session_time=None,
                         factor=factor, start_s=1000, engine=engine,
                         sizer=lambda symbol, lot, f: round(lot * f / 10, 3))
+
+
+def test_closed_decision_arms_at_receipt_not_at_the_past_slot():
+    p = planner(FirstSlotEngine([]))
+    ticks = [(1_800_100, 74900, 74910)]
+    bar = {1800: (1800, 74900, 74950, 74800, 74900, 10, 1)}
+    gate = EntryGate(1_799_900)
+    assert not p.live_intents({}, ticks, Quote(1_800_100, 749.0, 749.1))
+    gate.on_quote(Quote(1_859_900, 749.0, 749.1), 1_859_900)
+    activation = Quote(1_860_200, 749.0, 749.1)
+    intent, = p.live_intents(bar, ticks, activation)
+    assert intent.armed_ms == 1_860_200 and gate.arm(intent)
+    assert not gate.on_quote(activation, 1_860_200)
+    assert not gate.on_quote(Quote(1_860_300, 750.1, 750.2), 1_860_300)
+    decision, = gate.on_quote(Quote(1_860_800, 750.1, 750.2), 1_860_800)
+    assert decision.kind == "ready"
+
+
+def test_late_snapshot_or_level_already_crossed_does_not_arm():
+    ticks = [(1_800_100, 74900, 74910)]
+    bar = {1800: (1800, 74900, 74950, 74800, 74900, 10, 1)}
+    assert not planner(FirstSlotEngine([])).live_intents(bar, ticks, Quote(1_875_001, 749.0, 749.1))
+    p = planner(FirstSlotEngine([]))
+    assert not p.live_intents(bar, ticks, Quote(1_860_200, 750.1, 750.2))
+    assert not p.live_intents(bar, ticks, Quote(1_860_500, 749.0, 749.1))
+
+
+def test_no_arming_without_a_tick_observed_during_the_decision_minute():
+    p = planner(FirstSlotEngine([]))
+    bar = {1800: (1800, 74900, 74950, 74800, 74900, 10, 1)}
+    assert not p.live_intents(bar, [(1_860_100, 74900, 74910)], Quote(1_860_200, 749.0, 749.1))
+
+
+def test_a_level_that_already_crossed_and_receded_is_not_replayed():
+    p = planner(FirstSlotEngine([]))
+    ticks = [(1_800_100, 74900, 74910), (1_820_000, 75000, 75010)]
+    bar = {1800: (1800, 74900, 75010, 74800, 74900, 10, 1)}
+    assert not p.live_intents(bar, ticks, Quote(1_860_200, 749.0, 749.1))
 
 
 def test_a_placement_becomes_a_native_priced_intent_and_ticks_are_scaled_for_the_engine():

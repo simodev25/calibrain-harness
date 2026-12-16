@@ -1,0 +1,109 @@
+{
+  "branch": "stop 3.00/10.00",
+  "code_sha256": {
+    "exits.py": "b94278aa3a6be59f8294dcffcaeca3cf39b3e03d78fb95279bca341a452d5310",
+    "exits_sim.py": "13300eafaaaa2791d32f88528f433556679acf4473d703903353a7016cdc0354"
+  },
+  "controls": {
+    "activation_fixed_zero": {
+      "2022-25": {
+        "edits": 758,
+        "exact": 117,
+        "positions": 504,
+        "positions_all_exact": 77,
+        "within_10": 326
+      },
+      "params": {
+        "act": 0,
+        "distance": 80,
+        "initial_dist": 240
+      },
+      "train": {
+        "edits": 418,
+        "exact": 67,
+        "positions": 298,
+        "positions_all_exact": 52,
+        "within_10": 181
+      }
+    },
+    "initial_fixed_300": {
+      "2022-25": {
+        "edits": 758,
+        "exact": 117,
+        "positions": 504,
+        "positions_all_exact": 77,
+        "within_10": 326
+      },
+      "params": {
+        "act": 0,
+        "distance": 80,
+        "initial_dist": 300
+      },
+      "train": {
+        "edits": 418,
+        "exact": 67,
+        "positions": 298,
+        "positions_all_exact": 52,
+        "within_10": 181
+      }
+    }
+  },
+  "edits_total": 1176,
+  "grid": {
+    "activation": [
+      0,
+      50,
+      100,
+      150,
+      200,
+      210,
+      220,
+      250,
+      300
+    ],
+    "distance": [
+      60,
+      70,
+      80,
+      90,
+      100,
+      110,
+      120,
+      130,
+      140
+    ],
+    "initial": [
+      240,
+      250,
+      260,
+      270,
+      280,
+      290,
+      300,
+      310,
+      320
+    ]
+  },
+  "report_sha256": "418b1817aa7d28a96edaad5ebcd556c456ea0c94b46ea13b00da112cd17a9fe1",
+  "selected": {
+    "2022-25": {
+      "edits": 758,
+      "exact": 117,
+      "positions": 504,
+      "positions_all_exact": 77,
+      "within_10": 326
+    },
+    "params": {
+      "act": 0,
+      "distance": 80,
+      "initial_dist": 240
+    },
+    "train": {
+      "edits": 418,
+      "exact": 67,
+      "positions": 298,
+      "positions_all_exact": 52,
+      "within_10": 181
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "trades_total": 2080,
+  "trades_with_feature": 2073,
+  "unmeasured": 7,
+  "vol_tercile_bounds_pct": [
+    0.5986,
+    1.0014
+  ],
+  "by_vol_tercile": {
+    "low": {
+      "trades": 691,
+      "net_r": 29.722,
+      "mean_r": 0.043,
+      "win_pct": 51.2
+    },
+    "mid": {
+      "trades": 691,
+      "net_r": 72.947,
+      "mean_r": 0.1056,
+      "win_pct": 60.8
+    },
+    "high": {
+      "trades": 691,
+      "net_r": 92.422,
+      "mean_r": 0.1338,
+      "win_pct": 60.6
+    }
+  },
+  "by_session_utc": {
+    "00-08": {
+      "trades": 704,
+      "net_r": 60.356,
+      "mean_r": 0.0857,
+      "win_pct": 57.1
+    },
+    "08-13": {
+      "trades": 446,
+      "net_r": 25.285,
+      "mean_r": 0.0567,
+      "win_pct": 53.6
+    },
+    "13-21": {
+      "trades": 834,
+      "net_r": 68.44,
+      "mean_r": 0.0821,
+      "win_pct": 58.2
+    },
+    "21-24": {
+      "trades": 96,
+      "net_r": 40.655,
+      "mean_r": 0.4235,
+      "win_pct": 74.0
+    }
+  }
+}
+wrote research/btc_v1/regimes.json

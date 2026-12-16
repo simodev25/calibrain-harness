@@ -1,0 +1,89 @@
+{
+  "anchor": 2026,
+  "anchor_price_cents": 435206,
+  "years": [
+    {
+      "year": 2018,
+      "median_price_cents": 126679,
+      "k": 3.436,
+      "baseline_pnl_usd": -17.39,
+      "scaled_pnl_usd": -13.35,
+      "scaled_pnl_over_k_usd": -3.89,
+      "entries": 1045
+    },
+    {
+      "year": 2019,
+      "median_price_cents": 133854,
+      "k": 3.251,
+      "baseline_pnl_usd": -8.32,
+      "scaled_pnl_usd": 0.96,
+      "scaled_pnl_over_k_usd": 0.3,
+      "entries": 1203
+    },
+    {
+      "year": 2020,
+      "median_price_cents": 173487,
+      "k": 2.509,
+      "baseline_pnl_usd": -18.92,
+      "scaled_pnl_usd": -25.23,
+      "scaled_pnl_over_k_usd": -10.06,
+      "entries": 862
+    },
+    {
+      "year": 2021,
+      "median_price_cents": 179916,
+      "k": 2.419,
+      "baseline_pnl_usd": 1.04,
+      "scaled_pnl_usd": -4.55,
+      "scaled_pnl_over_k_usd": -1.88,
+      "entries": 740
+    },
+    {
+      "year": 2022,
+      "median_price_cents": 180051,
+      "k": 2.417,
+      "baseline_pnl_usd": 46.27,
+      "scaled_pnl_usd": 35.77,
+      "scaled_pnl_over_k_usd": 14.8,
+      "entries": 2265
+    },
+    {
+      "year": 2023,
+      "median_price_cents": 193472,
+      "k": 2.249,
+      "baseline_pnl_usd": -4.34,
+      "scaled_pnl_usd": -5.42,
+      "scaled_pnl_over_k_usd": -2.41,
+      "entries": 1810
+    },
+    {
+      "year": 2024,
+      "median_price_cents": 235649,
+      "k": 1.847,
+      "baseline_pnl_usd": 15.13,
+      "scaled_pnl_usd": 1.57,
+      "scaled_pnl_over_k_usd": 0.85,
+      "entries": 552
+    },
+    {
+      "year": 2025,
+      "median_price_cents": 333059,
+      "k": 1.307,
+      "baseline_pnl_usd": 0.34,
+      "scaled_pnl_usd": -0.43,
+      "scaled_pnl_over_k_usd": -0.33,
+      "entries": 156
+    },
+    {
+      "year": 2026,
+      "median_price_cents": 435206,
+      "k": 1.0,
+      "baseline_pnl_usd": 268.87,
+      "scaled_pnl_usd": 268.87,
+      "scaled_pnl_over_k_usd": 268.87,
+      "entries": 409
+    }
+  ],
+  "baseline_2018_2025_usd": 13.81,
+  "scaled_2018_2025_usd": -2.62
+}

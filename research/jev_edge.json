@@ -1,0 +1,578 @@
+{
+  "all_decisions": {
+    "label": "all symbols",
+    "decisions": 14712,
+    "mean_preferred_r": -0.1691,
+    "mean_opposite_r": -0.2425,
+    "mean_difference_r": 0.0734,
+    "ci95_difference_r": [
+      -0.0135,
+      0.1587
+    ],
+    "win_pct_preferred_beats_opposite": 50.9,
+    "share_positive_preferred_pct": 39.7
+  },
+  "fx_only": {
+    "label": "FX and metals only (crypto excluded)",
+    "decisions": 14017,
+    "mean_preferred_r": -0.1424,
+    "mean_opposite_r": -0.253,
+    "mean_difference_r": 0.1106,
+    "ci95_difference_r": [
+      0.0248,
+      0.1973
+    ],
+    "win_pct_preferred_beats_opposite": 52.0,
+    "share_positive_preferred_pct": 40.9
+  },
+  "actually_traded": {
+    "label": "decisions where Jev sent an order",
+    "decisions": 190,
+    "mean_preferred_r": -0.0059,
+    "mean_opposite_r": -0.2609,
+    "mean_difference_r": 0.2551,
+    "ci95_difference_r": [
+      -0.0338,
+      0.5403
+    ],
+    "win_pct_preferred_beats_opposite": 55.3,
+    "share_positive_preferred_pct": 47.4
+  },
+  "by_symbol": {
+    "EURUSD.pro": {
+      "label": "EURUSD.pro",
+      "decisions": 685,
+      "mean_preferred_r": 0.1111,
+      "mean_opposite_r": -0.4156,
+      "mean_difference_r": 0.5267,
+      "ci95_difference_r": [
+        0.2006,
+        0.9484
+      ],
+      "win_pct_preferred_beats_opposite": 62.2,
+      "share_positive_preferred_pct": 50.5
+    },
+    "USDCAD.pro": {
+      "label": "USDCAD.pro",
+      "decisions": 599,
+      "mean_preferred_r": -0.2269,
+      "mean_opposite_r": -0.184,
+      "mean_difference_r": -0.043,
+      "ci95_difference_r": [
+        -0.4146,
+        0.4587
+      ],
+      "win_pct_preferred_beats_opposite": 44.7,
+      "share_positive_preferred_pct": 32.4
+    },
+    "EURCAD.pro": {
+      "label": "EURCAD.pro",
+      "decisions": 570,
+      "mean_preferred_r": -0.0239,
+      "mean_opposite_r": -0.4442,
+      "mean_difference_r": 0.4203,
+      "ci95_difference_r": [
+        -0.0771,
+        0.8364
+      ],
+      "win_pct_preferred_beats_opposite": 57.5,
+      "share_positive_preferred_pct": 45.6
+    },
+    "CADCHF.pro": {
+      "label": "CADCHF.pro",
+      "decisions": 565,
+      "mean_preferred_r": -0.3199,
+      "mean_opposite_r": -0.3881,
+      "mean_difference_r": 0.0683,
+      "ci95_difference_r": [
+        -0.2994,
+        0.6451
+      ],
+      "win_pct_preferred_beats_opposite": 47.6,
+      "share_positive_preferred_pct": 36.1
+    },
+    "EURCHF.pro": {
+      "label": "EURCHF.pro",
+      "decisions": 557,
+      "mean_preferred_r": -0.182,
+      "mean_opposite_r": -0.4133,
+      "mean_difference_r": 0.2313,
+      "ci95_difference_r": [
+        -0.1452,
+        0.6362
+      ],
+      "win_pct_preferred_beats_opposite": 57.5,
+      "share_positive_preferred_pct": 42.9
+    },
+    "GBPCAD.pro": {
+      "label": "GBPCAD.pro",
+      "decisions": 534,
+      "mean_preferred_r": -0.2628,
+      "mean_opposite_r": -0.1294,
+      "mean_difference_r": -0.1334,
+      "ci95_difference_r": [
+        -0.6087,
+        0.4482
+      ],
+      "win_pct_preferred_beats_opposite": 44.9,
+      "share_positive_preferred_pct": 34.6
+    },
+    "AUDCAD.pro": {
+      "label": "AUDCAD.pro",
+      "decisions": 523,
+      "mean_preferred_r": -0.0882,
+      "mean_opposite_r": -0.3749,
+      "mean_difference_r": 0.2867,
+      "ci95_difference_r": [
+        0.0337,
+        0.6295
+      ],
+      "win_pct_preferred_beats_opposite": 53.7,
+      "share_positive_preferred_pct": 42.4
+    },
+    "EURGBP.pro": {
+      "label": "EURGBP.pro",
+      "decisions": 521,
+      "mean_preferred_r": -0.1915,
+      "mean_opposite_r": -0.3685,
+      "mean_difference_r": 0.177,
+      "ci95_difference_r": [
+        -0.3511,
+        0.7146
+      ],
+      "win_pct_preferred_beats_opposite": 54.9,
+      "share_positive_preferred_pct": 36.7
+    },
+    "EURJPY.pro": {
+      "label": "EURJPY.pro",
+      "decisions": 520,
+      "mean_preferred_r": -0.1064,
+      "mean_opposite_r": -0.209,
+      "mean_difference_r": 0.1026,
+      "ci95_difference_r": [
+        -0.1802,
+        0.4899
+      ],
+      "win_pct_preferred_beats_opposite": 53.1,
+      "share_positive_preferred_pct": 43.3
+    },
+    "AUDUSD.pro": {
+      "label": "AUDUSD.pro",
+      "decisions": 508,
+      "mean_preferred_r": -0.0593,
+      "mean_opposite_r": -0.2656,
+      "mean_difference_r": 0.2063,
+      "ci95_difference_r": [
+        -0.128,
+        0.6318
+      ],
+      "win_pct_preferred_beats_opposite": 57.3,
+      "share_positive_preferred_pct": 46.1
+    },
+    "CADJPY.pro": {
+      "label": "CADJPY.pro",
+      "decisions": 500,
+      "mean_preferred_r": -0.1447,
+      "mean_opposite_r": -0.3208,
+      "mean_difference_r": 0.1761,
+      "ci95_difference_r": [
+        -0.4032,
+        0.9479
+      ],
+      "win_pct_preferred_beats_opposite": 49.4,
+      "share_positive_preferred_pct": 37.8
+    },
+    "GBPUSD.pro": {
+      "label": "GBPUSD.pro",
+      "decisions": 498,
+      "mean_preferred_r": 0.0218,
+      "mean_opposite_r": -0.4104,
+      "mean_difference_r": 0.4322,
+      "ci95_difference_r": [
+        0.0879,
+        0.8263
+      ],
+      "win_pct_preferred_beats_opposite": 59.6,
+      "share_positive_preferred_pct": 46.4
+    },
+    "EURAUD.pro": {
+      "label": "EURAUD.pro",
+      "decisions": 498,
+      "mean_preferred_r": -0.0341,
+      "mean_opposite_r": -0.3312,
+      "mean_difference_r": 0.2971,
+      "ci95_difference_r": [
+        -0.1777,
+        0.8315
+      ],
+      "win_pct_preferred_beats_opposite": 58.0,
+      "share_positive_preferred_pct": 46.8
+    },
+    "USDJPY.pro": {
+      "label": "USDJPY.pro",
+      "decisions": 497,
+      "mean_preferred_r": -0.1561,
+      "mean_opposite_r": -0.3944,
+      "mean_difference_r": 0.2384,
+      "ci95_difference_r": [
+        -0.1398,
+        0.6261
+      ],
+      "win_pct_preferred_beats_opposite": 53.5,
+      "share_positive_preferred_pct": 37.0
+    },
+    "AUDCHF.pro": {
+      "label": "AUDCHF.pro",
+      "decisions": 492,
+      "mean_preferred_r": -0.2576,
+      "mean_opposite_r": -0.074,
+      "mean_difference_r": -0.1836,
+      "ci95_difference_r": [
+        -0.7048,
+        0.4045
+      ],
+      "win_pct_preferred_beats_opposite": 44.9,
+      "share_positive_preferred_pct": 34.1
+    },
+    "USDCHF.pro": {
+      "label": "USDCHF.pro",
+      "decisions": 490,
+      "mean_preferred_r": -0.0583,
+      "mean_opposite_r": -0.3269,
+      "mean_difference_r": 0.2686,
+      "ci95_difference_r": [
+        -0.0454,
+        0.8079
+      ],
+      "win_pct_preferred_beats_opposite": 57.1,
+      "share_positive_preferred_pct": 48.4
+    },
+    "CHFJPY.pro": {
+      "label": "CHFJPY.pro",
+      "decisions": 489,
+      "mean_preferred_r": -0.1462,
+      "mean_opposite_r": -0.3575,
+      "mean_difference_r": 0.2114,
+      "ci95_difference_r": [
+        -0.078,
+        0.6833
+      ],
+      "win_pct_preferred_beats_opposite": 57.3,
+      "share_positive_preferred_pct": 39.9
+    },
+    "GBPCHF.pro": {
+      "label": "GBPCHF.pro",
+      "decisions": 479,
+      "mean_preferred_r": -0.2495,
+      "mean_opposite_r": -0.3148,
+      "mean_difference_r": 0.0652,
+      "ci95_difference_r": [
+        -0.283,
+        0.4901
+      ],
+      "win_pct_preferred_beats_opposite": 56.2,
+      "share_positive_preferred_pct": 40.9
+    },
+    "GBPJPY.pro": {
+      "label": "GBPJPY.pro",
+      "decisions": 473,
+      "mean_preferred_r": -0.1899,
+      "mean_opposite_r": -0.2153,
+      "mean_difference_r": 0.0253,
+      "ci95_difference_r": [
+        -0.4402,
+        0.4112
+      ],
+      "win_pct_preferred_beats_opposite": 49.0,
+      "share_positive_preferred_pct": 36.4
+    },
+    "AUDJPY.pro": {
+      "label": "AUDJPY.pro",
+      "decisions": 368,
+      "mean_preferred_r": -0.1595,
+      "mean_opposite_r": -0.1895,
+      "mean_difference_r": 0.03,
+      "ci95_difference_r": [
+        -0.3443,
+        0.4664
+      ],
+      "win_pct_preferred_beats_opposite": 52.4,
+      "share_positive_preferred_pct": 42.7
+    },
+    "OILWTI.pro": {
+      "label": "OILWTI.pro",
+      "decisions": 338,
+      "mean_preferred_r": -0.1985,
+      "mean_opposite_r": 0.0403,
+      "mean_difference_r": -0.2388,
+      "ci95_difference_r": [
+        -0.8841,
+        0.3332
+      ],
+      "win_pct_preferred_beats_opposite": 45.0,
+      "share_positive_preferred_pct": 36.1
+    },
+    "AUDNZD.pro": {
+      "label": "AUDNZD.pro",
+      "decisions": 307,
+      "mean_preferred_r": -0.1817,
+      "mean_opposite_r": -0.2732,
+      "mean_difference_r": 0.0915,
+      "ci95_difference_r": [
+        -0.0857,
+        0.3323
+      ],
+      "win_pct_preferred_beats_opposite": 58.0,
+      "share_positive_preferred_pct": 43.6
+    },
+    "GOLD.pro": {
+      "label": "GOLD.pro",
+      "decisions": 216,
+      "mean_preferred_r": 0.2742,
+      "mean_opposite_r": -0.2342,
+      "mean_difference_r": 0.5084,
+      "ci95_difference_r": [
+        -0.2169,
+        1.1701
+      ],
+      "win_pct_preferred_beats_opposite": 61.6,
+      "share_positive_preferred_pct": 59.3
+    },
+    "SILVER.pro": {
+      "label": "SILVER.pro",
+      "decisions": 216,
+      "mean_preferred_r": 0.1535,
+      "mean_opposite_r": -0.3032,
+      "mean_difference_r": 0.4567,
+      "ci95_difference_r": [
+        -0.2954,
+        1.1027
+      ],
+      "win_pct_preferred_beats_opposite": 59.7,
+      "share_positive_preferred_pct": 53.7
+    },
+    "OILBRNT.pro": {
+      "label": "OILBRNT.pro",
+      "decisions": 208,
+      "mean_preferred_r": 0.194,
+      "mean_opposite_r": -0.4219,
+      "mean_difference_r": 0.6158,
+      "ci95_difference_r": [
+        -0.1963,
+        1.3832
+      ],
+      "win_pct_preferred_beats_opposite": 64.9,
+      "share_positive_preferred_pct": 54.8
+    },
+    "US100.pro": {
+      "label": "US100.pro",
+      "decisions": 201,
+      "mean_preferred_r": -0.2675,
+      "mean_opposite_r": 0.1805,
+      "mean_difference_r": -0.4479,
+      "ci95_difference_r": [
+        -0.8814,
+        0.0734
+      ],
+      "win_pct_preferred_beats_opposite": 38.8,
+      "share_positive_preferred_pct": 36.3
+    },
+    "JP225.pro": {
+      "label": "JP225.pro",
+      "decisions": 201,
+      "mean_preferred_r": -0.3071,
+      "mean_opposite_r": 0.0657,
+      "mean_difference_r": -0.3727,
+      "ci95_difference_r": [
+        -0.676,
+        -0.054
+      ],
+      "win_pct_preferred_beats_opposite": 36.8,
+      "share_positive_preferred_pct": 27.4
+    },
+    "DE30.pro": {
+      "label": "DE30.pro",
+      "decisions": 197,
+      "mean_preferred_r": -0.3361,
+      "mean_opposite_r": 0.0667,
+      "mean_difference_r": -0.4028,
+      "ci95_difference_r": [
+        -1.054,
+        0.2211
+      ],
+      "win_pct_preferred_beats_opposite": 37.6,
+      "share_positive_preferred_pct": 33.5
+    },
+    "US30.pro": {
+      "label": "US30.pro",
+      "decisions": 193,
+      "mean_preferred_r": -0.3075,
+      "mean_opposite_r": -0.022,
+      "mean_difference_r": -0.2855,
+      "ci95_difference_r": [
+        -0.9677,
+        0.2557
+      ],
+      "win_pct_preferred_beats_opposite": 39.4,
+      "share_positive_preferred_pct": 30.1
+    },
+    "US500.pro": {
+      "label": "US500.pro",
+      "decisions": 193,
+      "mean_preferred_r": -0.1708,
+      "mean_opposite_r": -0.0882,
+      "mean_difference_r": -0.0826,
+      "ci95_difference_r": [
+        -0.6259,
+        0.5529
+      ],
+      "win_pct_preferred_beats_opposite": 46.1,
+      "share_positive_preferred_pct": 38.9
+    },
+    "GB100.pro": {
+      "label": "GB100.pro",
+      "decisions": 191,
+      "mean_preferred_r": -0.1492,
+      "mean_opposite_r": -0.1646,
+      "mean_difference_r": 0.0154,
+      "ci95_difference_r": [
+        -0.6964,
+        0.9605
+      ],
+      "win_pct_preferred_beats_opposite": 47.1,
+      "share_positive_preferred_pct": 42.9
+    },
+    "GBPAUD.pro": {
+      "label": "GBPAUD.pro",
+      "decisions": 186,
+      "mean_preferred_r": -0.2931,
+      "mean_opposite_r": -0.1158,
+      "mean_difference_r": -0.1773,
+      "ci95_difference_r": [
+        -0.8924,
+        0.7064
+      ],
+      "win_pct_preferred_beats_opposite": 45.2,
+      "share_positive_preferred_pct": 41.9
+    },
+    "US2000.pro": {
+      "label": "US2000.pro",
+      "decisions": 160,
+      "mean_preferred_r": -0.1253,
+      "mean_opposite_r": -0.0757,
+      "mean_difference_r": -0.0495,
+      "ci95_difference_r": [
+        -1.0375,
+        0.769
+      ],
+      "win_pct_preferred_beats_opposite": 43.8,
+      "share_positive_preferred_pct": 41.9
+    },
+    "FR40.pro": {
+      "label": "FR40.pro",
+      "decisions": 151,
+      "mean_preferred_r": -0.509,
+      "mean_opposite_r": 0.3101,
+      "mean_difference_r": -0.8192,
+      "ci95_difference_r": [
+        -1.5899,
+        -0.3317
+      ],
+      "win_pct_preferred_beats_opposite": 33.1,
+      "share_positive_preferred_pct": 19.9
+    },
+    "CH20.pro": {
+      "label": "CH20.pro",
+      "decisions": 143,
+      "mean_preferred_r": -0.611,
+      "mean_opposite_r": 0.3888,
+      "mean_difference_r": -0.9998,
+      "ci95_difference_r": [
+        -1.7286,
+        -0.4879
+      ],
+      "win_pct_preferred_beats_opposite": 21.7,
+      "share_positive_preferred_pct": 15.4
+    },
+    "NATGAS.pro": {
+      "label": "NATGAS.pro",
+      "decisions": 108,
+      "mean_preferred_r": 0.0815,
+      "mean_opposite_r": -0.371,
+      "mean_difference_r": 0.4525,
+      "ci95_difference_r": [
+        -0.6168,
+        1.4412
+      ],
+      "win_pct_preferred_beats_opposite": 63.0,
+      "share_positive_preferred_pct": 56.5
+    }
+  },
+  "calibration_by_ev_gap": {
+    "0.0-0.1": {
+      "label": "ev_gap 0.0-0.1",
+      "decisions": 5187,
+      "mean_preferred_r": -0.152,
+      "mean_opposite_r": -0.2522,
+      "mean_difference_r": 0.1002,
+      "ci95_difference_r": [
+        -0.0196,
+        0.2194
+      ],
+      "win_pct_preferred_beats_opposite": 51.3,
+      "share_positive_preferred_pct": 39.6
+    },
+    "0.1-0.25": {
+      "label": "ev_gap 0.1-0.25",
+      "decisions": 5752,
+      "mean_preferred_r": -0.1422,
+      "mean_opposite_r": -0.2223,
+      "mean_difference_r": 0.08,
+      "ci95_difference_r": [
+        -0.0434,
+        0.2038
+      ],
+      "win_pct_preferred_beats_opposite": 51.3,
+      "share_positive_preferred_pct": 40.2
+    },
+    "0.25-0.5": {
+      "label": "ev_gap 0.25-0.5",
+      "decisions": 2638,
+      "mean_preferred_r": -0.0603,
+      "mean_opposite_r": -0.344,
+      "mean_difference_r": 0.2837,
+      "ci95_difference_r": [
+        0.1018,
+        0.4625
+      ],
+      "win_pct_preferred_beats_opposite": 57.1,
+      "share_positive_preferred_pct": 46.5
+    },
+    "0.5-1.0": {
+      "label": "ev_gap 0.5-1.0",
+      "decisions": 355,
+      "mean_preferred_r": -0.41,
+      "mean_opposite_r": -0.2641,
+      "mean_difference_r": -0.1459,
+      "ci95_difference_r": [
+        -0.6819,
+        0.3831
+      ],
+      "win_pct_preferred_beats_opposite": 43.1,
+      "share_positive_preferred_pct": 34.6
+    },
+    "1.0-99.0": {
+      "label": "ev_gap 1.0-99.0",
+      "decisions": 85,
+      "mean_preferred_r": -0.9956,
+      "mean_opposite_r": 0.4872,
+      "mean_difference_r": -1.4828,
+      "ci95_difference_r": [
+        -2.1448,
+        -0.5421
+      ],
+      "win_pct_preferred_beats_opposite": 11.8,
+      "share_positive_preferred_pct": 11.8
+    }
+  }
+}

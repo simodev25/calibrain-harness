@@ -1,0 +1,47 @@
+{
+  "model": "scraper-btc",
+  "stride": 4,
+  "train_days": 71,
+  "test_days": 47,
+  "baseline": {
+    "train": {
+      "trades": 304,
+      "net_r": 2.637,
+      "mean_r": 0.0087,
+      "worst_decile_mean_r": -1.0,
+      "win_pct": 53.9
+    },
+    "test": {
+      "trades": 226,
+      "net_r": 48.892,
+      "mean_r": 0.2163,
+      "worst_decile_mean_r": -1.0,
+      "win_pct": 64.2
+    }
+  },
+  "no_trailing": {
+    "train": {
+      "trades": 274,
+      "net_r": -0.79,
+      "mean_r": -0.0029,
+      "worst_decile_mean_r": -1.0,
+      "win_pct": 29.2
+    },
+    "test": {
+      "trades": 195,
+      "net_r": 72.186,
+      "mean_r": 0.3702,
+      "worst_decile_mean_r": -1.0,
+      "win_pct": 41.5
+    }
+  },
+  "delta_net_r": {
+    "train": -3.427,
+    "test": 23.294
+  },
+  "delta_worst_decile_r": {
+    "train": 0.0,
+    "test": 0.0
+  }
+}
+wrote research/btc_v1/ablation.json

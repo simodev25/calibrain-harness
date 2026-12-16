@@ -1,0 +1,13 @@
+{
+  "all_failed_stop_messages_volume_limit": 20345,
+  "branch_3_10_messages": 18499,
+  "code_sha256": "c623501cfa6c868ed0e0fa01008a048636c15561a8f44cb785f6119ad9fe4d76",
+  "first_reject_broker": "2026-09-21T10:25",
+  "unique_minute_side_price": 17958,
+  "v3_overlap": {
+    "accepted": 456,
+    "predictions": 10242,
+    "rejected_only_remaining": 267,
+    "unexplained": 9519
+  }
+}

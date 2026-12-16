@@ -1,0 +1,16 @@
+{
+  "6m": {
+    "counts": {
+      "scored": 4,
+      "excluded_2_or_more_positions": 1
+    },
+    "first_false_rejects": {}
+  },
+  "2y": {
+    "counts": {
+      "scored": 34,
+      "excluded_2_or_more_positions": 4
+    },
+    "first_false_rejects": {}
+  }
+}

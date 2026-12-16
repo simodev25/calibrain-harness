@@ -1,0 +1,6656 @@
+{
+ "cohorts": {
+  "entered": {
+   "pool": {
+    "candidates": 46,
+    "paired": 46,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 46,
+       "active": 46,
+       "sum": -7.890153427355143,
+       "mean": -0.1715250745077205,
+       "median": -0.1977426364075341,
+       "mean_trade": -0.1715250745077205,
+       "win_rate": 0.3695652173913043,
+       "pf": 0.6132417198857246
+      },
+      "moderate_r": {
+       "n": 46,
+       "active": 46,
+       "sum": -10.722931274768905,
+       "mean": -0.233107201625411,
+       "median": -0.24654221254018585,
+       "mean_trade": -0.233107201625411,
+       "win_rate": 0.30434782608695654,
+       "pf": 0.5143157623619967
+      },
+      "severe_r": {
+       "n": 46,
+       "active": 46,
+       "sum": -13.555709122182668,
+       "mean": -0.29468932874310144,
+       "median": -0.3168924684413098,
+       "mean_trade": -0.29468932874310144,
+       "win_rate": 0.30434782608695654,
+       "pf": 0.4320796102814417
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 46,
+       "active": 46,
+       "sum": 6.264661658605343,
+       "mean": 0.13618829692620313,
+       "median": 0.08907496012758943,
+       "mean_trade": 0.13618829692620313,
+       "win_rate": 0.5869565217391305,
+       "pf": 1.5265660181462941
+      },
+      "moderate_r": {
+       "n": 46,
+       "active": 46,
+       "sum": 3.4320717488778936,
+       "mean": 0.07461025541038899,
+       "median": 0.02317421494501088,
+       "mean_trade": 0.07461025541038899,
+       "win_rate": 0.5,
+       "pf": 1.2547458849621567
+      },
+      "severe_r": {
+       "n": 46,
+       "active": 46,
+       "sum": 0.5994818391504448,
+       "mean": 0.013032213894574889,
+       "median": 0.003310330911232409,
+       "mean_trade": 0.013032213894574889,
+       "win_rate": 0.5,
+       "pf": 1.039236609396274
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 46,
+       "active": 2,
+       "sum": 1.267672621921761,
+       "mean": 0.02755810047656002,
+       "median": 0.0,
+       "mean_trade": 0.6338363109608804,
+       "win_rate": 0.5,
+       "pf": 6.582881446039475
+      },
+      "moderate_r": {
+       "n": 46,
+       "active": 2,
+       "sum": 1.1710464256397715,
+       "mean": 0.025457530992168943,
+       "median": 0.0,
+       "mean_trade": 0.5855232128198857,
+       "win_rate": 0.5,
+       "pf": 5.487077446807569
+      },
+      "severe_r": {
+       "n": 46,
+       "active": 2,
+       "sum": 1.0744202293577823,
+       "mean": 0.023356961507777874,
+       "median": 0.0,
+       "mean_trade": 0.5372101146788911,
+       "win_rate": 0.5,
+       "pf": 4.643340335660665
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 46,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 46,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 46,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 46,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 46,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 46,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 46,
+      "active": 46,
+      "sum": 14.154815085960488,
+      "mean": 0.30771337143392363,
+      "median": 0.3373249637856114,
+      "mean_trade": 0.30771337143392363,
+      "win_rate": 0.6086956521739131,
+      "pf": 1.581735079430299
+     },
+     "moderate_r": {
+      "n": 46,
+      "active": 46,
+      "sum": 14.155003023646799,
+      "mean": 0.30771745703579995,
+      "median": 0.3373262662964758,
+      "mean_trade": 0.30771745703579995,
+      "win_rate": 0.6086956521739131,
+      "pf": 1.5817466737122081
+     },
+     "severe_r": {
+      "n": 46,
+      "active": 46,
+      "sum": 14.155190961333112,
+      "mean": 0.30772154263767637,
+      "median": 0.33732756880734005,
+      "mean_trade": 0.30772154263767637,
+      "win_rate": 0.6086956521739131,
+      "pf": 1.5817582681483955
+     }
+    }
+   },
+   "one_per_symbol": {
+    "candidates": 39,
+    "paired": 39,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 39,
+       "active": 39,
+       "sum": -6.756017316909716,
+       "mean": -0.1732312132540953,
+       "median": -0.22706422018347788,
+       "mean_trade": -0.1732312132540953,
+       "win_rate": 0.41025641025641024,
+       "pf": 0.6198578921800417
+      },
+      "moderate_r": {
+       "n": 39,
+       "active": 39,
+       "sum": -9.368517016411857,
+       "mean": -0.2402183850362015,
+       "median": -0.2609819954128357,
+       "mean_trade": -0.2402183850362015,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.5132950513886017
+      },
+      "severe_r": {
+       "n": 39,
+       "active": 39,
+       "sum": -11.981016715914,
+       "mean": -0.3072055568183077,
+       "median": -0.3388851662404261,
+       "mean_trade": -0.3072055568183077,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.42507221452108207
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 39,
+       "active": 39,
+       "sum": 4.2781557307283435,
+       "mean": 0.10969630078790624,
+       "median": 0.08421052631578768,
+       "mean_trade": 0.10969630078790624,
+       "win_rate": 0.5384615384615384,
+       "pf": 1.392592171565679
+      },
+      "moderate_r": {
+       "n": 39,
+       "active": 39,
+       "sum": 1.6657774355500687,
+       "mean": 0.042712241937181254,
+       "median": -0.043832738095149426,
+       "mean_trade": 0.042712241937181254,
+       "win_rate": 0.48717948717948717,
+       "pf": 1.1342996469936748
+      },
+      "severe_r": {
+       "n": 39,
+       "active": 39,
+       "sum": -0.9466008596282047,
+       "mean": -0.02427181691354371,
+       "median": -0.1521902813299209,
+       "mean_trade": -0.02427181691354371,
+       "win_rate": 0.48717948717948717,
+       "pf": 0.9329878979059182
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 39,
+       "active": 2,
+       "sum": 1.267672621921761,
+       "mean": 0.03250442620312207,
+       "median": 0.0,
+       "mean_trade": 0.6338363109608804,
+       "win_rate": 0.5,
+       "pf": 6.582881446039475
+      },
+      "moderate_r": {
+       "n": 39,
+       "active": 2,
+       "sum": 1.1710464256397715,
+       "mean": 0.030026831426660804,
+       "median": 0.0,
+       "mean_trade": 0.5855232128198857,
+       "win_rate": 0.5,
+       "pf": 5.487077446807569
+      },
+      "severe_r": {
+       "n": 39,
+       "active": 2,
+       "sum": 1.0744202293577823,
+       "mean": 0.027549236650199545,
+       "median": 0.0,
+       "mean_trade": 0.5372101146788911,
+       "win_rate": 0.5,
+       "pf": 4.643340335660665
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 39,
+      "active": 39,
+      "sum": 11.03417304763806,
+      "mean": 0.2829275140420015,
+      "median": 0.42201834862384485,
+      "mean_trade": 0.2829275140420015,
+      "win_rate": 0.5641025641025641,
+      "pf": 1.5052783481221388
+     },
+     "moderate_r": {
+      "n": 39,
+      "active": 39,
+      "sum": 11.034294451961927,
+      "mean": 0.2829306269733827,
+      "median": 0.4220167431192577,
+      "mean_trade": 0.2829306269733827,
+      "win_rate": 0.5641025641025641,
+      "pf": 1.5052868685998972
+     },
+     "severe_r": {
+      "n": 39,
+      "active": 39,
+      "sum": 11.034415856285797,
+      "mean": 0.282933739904764,
+      "median": 0.4220151376146705,
+      "mean_trade": 0.282933739904764,
+      "win_rate": 0.5641025641025641,
+      "pf": 1.5052953891775214
+     }
+    }
+   },
+   "one_global": {
+    "candidates": 4,
+    "paired": 4,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 4,
+       "active": 4,
+       "sum": -1.4037044606903517,
+       "mean": -0.3509261151725879,
+       "median": -0.1977426364075341,
+       "mean_trade": -0.3509261151725879,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "moderate_r": {
+       "n": 4,
+       "active": 4,
+       "sum": -1.589651184806349,
+       "mean": -0.39741279620158726,
+       "median": -0.22424783981168667,
+       "mean_trade": -0.39741279620158726,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "severe_r": {
+       "n": 4,
+       "active": 4,
+       "sum": -1.7755979089223466,
+       "mean": -0.44389947723058665,
+       "median": -0.25075304321583924,
+       "mean_trade": -0.44389947723058665,
+       "win_rate": 0.0,
+       "pf": 0.0
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 4,
+       "active": 4,
+       "sum": 0.11765764875099288,
+       "mean": 0.02941441218774822,
+       "median": 0.007105263157886593,
+       "mean_trade": 0.02941441218774822,
+       "win_rate": 0.5,
+       "pf": 1.7284987299388892
+      },
+      "moderate_r": {
+       "n": 4,
+       "active": 4,
+       "sum": -0.06824048403358196,
+       "mean": -0.01706012100839549,
+       "median": -0.030643865869994735,
+       "mean_trade": -0.01706012100839549,
+       "win_rate": 0.5,
+       "pf": 0.7682027808802854
+      },
+      "severe_r": {
+       "n": 4,
+       "active": 4,
+       "sum": -0.2541386168181568,
+       "mean": -0.0635346542045392,
+       "median": -0.05763949189530967,
+       "mean_trade": -0.0635346542045392,
+       "win_rate": 0.5,
+       "pf": 0.4052282903295308
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 4,
+       "active": 1,
+       "sum": -0.22706422018347788,
+       "mean": -0.05676605504586947,
+       "median": 0.0,
+       "mean_trade": -0.22706422018347788,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "moderate_r": {
+       "n": 4,
+       "active": 1,
+       "sum": -0.2609819954128357,
+       "mean": -0.06524549885320892,
+       "median": 0.0,
+       "mean_trade": -0.2609819954128357,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "severe_r": {
+       "n": 4,
+       "active": 1,
+       "sum": -0.29489977064219347,
+       "mean": -0.07372494266054837,
+       "median": 0.0,
+       "mean_trade": -0.29489977064219347,
+       "win_rate": 0.0,
+       "pf": 0.0
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 4,
+      "active": 4,
+      "sum": 1.5213621094413445,
+      "mean": 0.38034052736033613,
+      "median": 0.3373249637856114,
+      "mean_trade": 0.38034052736033613,
+      "win_rate": 0.75,
+      "pf": 18.734010989054603
+     },
+     "moderate_r": {
+      "n": 4,
+      "active": 4,
+      "sum": 1.521410700772767,
+      "mean": 0.38035267519319177,
+      "median": 0.3373262662964758,
+      "mean_trade": 0.38035267519319177,
+      "win_rate": 0.75,
+      "pf": 18.735582418344926
+     },
+     "severe_r": {
+      "n": 4,
+      "active": 4,
+      "sum": 1.5214592921041898,
+      "mean": 0.38036482302604746,
+      "median": 0.33732756880734005,
+      "mean_trade": 0.38036482302604746,
+      "win_rate": 0.75,
+      "pf": 18.737154025750755
+     }
+    }
+   },
+   "day:2026-12-03": {
+    "candidates": 31,
+    "paired": 31,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 31,
+       "active": 31,
+       "sum": -5.887396046765904,
+       "mean": -0.18991600150857757,
+       "median": -0.39636363636362315,
+       "mean_trade": -0.18991600150857757,
+       "win_rate": 0.3548387096774194,
+       "pf": 0.6024991457258135
+      },
+      "moderate_r": {
+       "n": 31,
+       "active": 31,
+       "sum": -7.660531491556862,
+       "mean": -0.2471139190824794,
+       "median": -0.4573249090908959,
+       "mean_trade": -0.2471139190824794,
+       "win_rate": 0.3225806451612903,
+       "pf": 0.5151985197823847
+      },
+      "severe_r": {
+       "n": 31,
+       "active": 31,
+       "sum": -9.43366693634782,
+       "mean": -0.30431183665638123,
+       "median": -0.5182861818181687,
+       "mean_trade": -0.30431183665638123,
+       "win_rate": 0.3225806451612903,
+       "pf": 0.4411839511410474
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 31,
+       "active": 31,
+       "sum": 3.226387979458256,
+       "mean": 0.10407703159542761,
+       "median": 0.15476190476199345,
+       "mean_trade": 0.10407703159542761,
+       "win_rate": 0.5806451612903226,
+       "pf": 1.3660263572793105
+      },
+      "moderate_r": {
+       "n": 31,
+       "active": 31,
+       "sum": 1.4534520177473325,
+       "mean": 0.04688554895959137,
+       "median": -0.01877367537313433,
+       "mean_trade": 0.04688554895959137,
+       "win_rate": 0.4838709677419355,
+       "pf": 1.1479223281771767
+      },
+      "severe_r": {
+       "n": 31,
+       "active": 31,
+       "sum": -0.3194839439635903,
+       "mean": -0.010305933676244848,
+       "median": -0.0394130223880597,
+       "mean_trade": -0.010305933676244848,
+       "win_rate": 0.4838709677419355,
+       "pf": 0.9709726758035298
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 31,
+       "active": 2,
+       "sum": 1.267672621921761,
+       "mean": 0.04089266522328261,
+       "median": 0.0,
+       "mean_trade": 0.6338363109608804,
+       "win_rate": 0.5,
+       "pf": 6.582881446039475
+      },
+      "moderate_r": {
+       "n": 31,
+       "active": 2,
+       "sum": 1.1710464256397715,
+       "mean": 0.03777569114967005,
+       "median": 0.0,
+       "mean_trade": 0.5855232128198857,
+       "win_rate": 0.5,
+       "pf": 5.487077446807569
+      },
+      "severe_r": {
+       "n": 31,
+       "active": 2,
+       "sum": 1.0744202293577823,
+       "mean": 0.03465871707605749,
+       "median": 0.0,
+       "mean_trade": 0.5372101146788911,
+       "win_rate": 0.5,
+       "pf": 4.643340335660665
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 31,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 31,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 31,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 31,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 31,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 31,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 31,
+      "active": 31,
+      "sum": 9.113784026224161,
+      "mean": 0.2939930331040052,
+      "median": 0.7090909090909091,
+      "mean_trade": 0.2939930331040052,
+      "win_rate": 0.6129032258064516,
+      "pf": 1.5159949473541907
+     },
+     "moderate_r": {
+      "n": 31,
+      "active": 31,
+      "sum": 9.113983509304195,
+      "mean": 0.2939994680420708,
+      "median": 0.7090969090909092,
+      "mean_trade": 0.2939994680420708,
+      "win_rate": 0.6129032258064516,
+      "pf": 1.5160108292325845
+     },
+     "severe_r": {
+      "n": 31,
+      "active": 31,
+      "sum": 9.114182992384228,
+      "mean": 0.2940059029801364,
+      "median": 0.7091029090909091,
+      "mean_trade": 0.2940059029801364,
+      "win_rate": 0.6129032258064516,
+      "pf": 1.5160267113933887
+     }
+    }
+   },
+   "day:2026-12-04": {
+    "candidates": 15,
+    "paired": 15,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 15,
+       "active": 15,
+       "sum": -2.002757380589239,
+       "mean": -0.13351715870594927,
+       "median": -0.12531969309464602,
+       "mean_trade": -0.13351715870594927,
+       "win_rate": 0.4,
+       "pf": 0.6417062754202744
+      },
+      "moderate_r": {
+       "n": 15,
+       "active": 15,
+       "sum": -3.0623997832120438,
+       "mean": -0.20415998554746959,
+       "median": -0.18751368421053768,
+       "mean_trade": -0.20415998554746959,
+       "win_rate": 0.26666666666666666,
+       "pf": 0.5120934191418164
+      },
+      "severe_r": {
+       "n": 15,
+       "active": 15,
+       "sum": -4.122042185834849,
+       "mean": -0.2748028123889899,
+       "median": -0.20660631578948507,
+       "mean_trade": -0.2748028123889899,
+       "win_rate": 0.26666666666666666,
+       "pf": 0.41008389978753884
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 15,
+       "active": 15,
+       "sum": 3.0382736791470872,
+       "mean": 0.20255157860980583,
+       "median": 0.08421052631578768,
+       "mean_trade": 0.20255157860980583,
+       "win_rate": 0.6,
+       "pf": 1.9856307430634739
+      },
+      "moderate_r": {
+       "n": 15,
+       "active": 15,
+       "sum": 1.978619731130561,
+       "mean": 0.13190798207537074,
+       "median": 0.0651221052631561,
+       "mean_trade": 0.13190798207537074,
+       "win_rate": 0.5333333333333333,
+       "pf": 1.5425703710194245
+      },
+      "severe_r": {
+       "n": 15,
+       "active": 15,
+       "sum": 0.9189657831140352,
+       "mean": 0.06126438554093568,
+       "median": 0.04603368421052452,
+       "mean_trade": 0.06126438554093568,
+       "win_rate": 0.5333333333333333,
+       "pf": 1.2150977158241762
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 15,
+      "active": 15,
+      "sum": 5.041031059736326,
+      "mean": 0.3360687373157551,
+      "median": 0.21818181818181268,
+      "mean_trade": 0.3360687373157551,
+      "win_rate": 0.6,
+      "pf": 1.7558313063171078
+     },
+     "moderate_r": {
+      "n": 15,
+      "active": 15,
+      "sum": 5.041019514342604,
+      "mean": 0.3360679676228403,
+      "median": 0.21818333333332782,
+      "mean_trade": 0.3360679676228403,
+      "win_rate": 0.6,
+      "pf": 1.755830124795193
+     },
+     "severe_r": {
+      "n": 15,
+      "active": 15,
+      "sum": 5.041007968948884,
+      "mean": 0.3360671979299256,
+      "median": 0.21818484848484296,
+      "mean_trade": 0.3360671979299256,
+      "win_rate": 0.6,
+      "pf": 1.75582894327156
+     }
+    }
+   },
+   "family:forex": {
+    "candidates": 15,
+    "paired": 15,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 15,
+       "active": 15,
+       "sum": 1.9508522463741516,
+       "mean": 0.13005681642494343,
+       "median": 0.017142857142906007,
+       "mean_trade": 0.13005681642494343,
+       "win_rate": 0.6,
+       "pf": 1.3949198771857638
+      },
+      "moderate_r": {
+       "n": 15,
+       "active": 15,
+       "sum": 0.2498798311175242,
+       "mean": 0.016658655407834948,
+       "median": -0.07081171428566542,
+       "mean_trade": 0.016658655407834948,
+       "win_rate": 0.4,
+       "pf": 1.0426725953138074
+      },
+      "severe_r": {
+       "n": 15,
+       "active": 15,
+       "sum": -1.4510925841391027,
+       "mean": -0.09673950560927351,
+       "median": -0.15731575342461265,
+       "mean_trade": -0.09673950560927351,
+       "win_rate": 0.4,
+       "pf": 0.7892510806114809
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 15,
+       "active": 15,
+       "sum": -2.8156155412844193,
+       "mean": -0.18770770275229462,
+       "median": -0.10958904109584792,
+       "mean_trade": -0.18770770275229462,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.5175611236222354
+      },
+      "moderate_r": {
+       "n": 15,
+       "active": 15,
+       "sum": -4.516544974903086,
+       "mean": -0.3011029983268724,
+       "median": -0.19166164383557396,
+       "mean_trade": -0.3011029983268724,
+       "win_rate": 0.2,
+       "pf": 0.3507656516393415
+      },
+      "severe_r": {
+       "n": 15,
+       "active": 15,
+       "sum": -6.217474408521753,
+       "mean": -0.41449829390145015,
+       "median": -0.2737342465753,
+       "mean_trade": -0.41449829390145015,
+       "win_rate": 0.2,
+       "pf": 0.25030888572607596
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 15,
+       "active": 1,
+       "sum": 1.4947368421052387,
+       "mean": 0.09964912280701592,
+       "median": 0.0,
+       "mean_trade": 1.4947368421052387,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 15,
+       "active": 1,
+       "sum": 1.432028421052607,
+       "mean": 0.09546856140350714,
+       "median": 0.0,
+       "mean_trade": 1.432028421052607,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 15,
+       "active": 1,
+       "sum": 1.3693199999999757,
+       "mean": 0.09128799999999838,
+       "median": 0.0,
+       "mean_trade": 1.3693199999999757,
+       "win_rate": 1.0,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 15,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 15,
+      "active": 15,
+      "sum": -4.766467787658571,
+      "mean": -0.3177645191772381,
+      "median": -0.11643835616438594,
+      "mean_trade": -0.3177645191772381,
+      "win_rate": 0.4,
+      "pf": 0.6234105125056715
+     },
+     "moderate_r": {
+      "n": 15,
+      "active": 15,
+      "sum": -4.766424806020611,
+      "mean": -0.3177616537347074,
+      "median": -0.11642842465753664,
+      "mean_trade": -0.3177616537347074,
+      "win_rate": 0.4,
+      "pf": 0.6234121882079123
+     },
+     "severe_r": {
+      "n": 15,
+      "active": 15,
+      "sum": -4.76638182438265,
+      "mean": -0.31775878829217663,
+      "median": -0.11641849315068734,
+      "mean_trade": -0.31775878829217663,
+      "win_rate": 0.4,
+      "pf": 0.623413863925462
+     }
+    }
+   },
+   "family:indices": {
+    "candidates": 21,
+    "paired": 21,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 21,
+       "active": 21,
+       "sum": -6.98908290797775,
+       "mean": -0.33281347180846427,
+       "median": -0.311562224183577,
+       "mean_trade": -0.33281347180846427,
+       "win_rate": 0.23809523809523808,
+       "pf": 0.24704797841795054
+      },
+      "moderate_r": {
+       "n": 21,
+       "active": 21,
+       "sum": -7.9254271411056045,
+       "mean": -0.3774012924336002,
+       "median": -0.3574275816416529,
+       "mean_trade": -0.3774012924336002,
+       "win_rate": 0.23809523809523808,
+       "pf": 0.20002823013182386
+      },
+      "severe_r": {
+       "n": 21,
+       "active": 21,
+       "sum": -8.86177137423346,
+       "mean": -0.4219891130587362,
+       "median": -0.4032929390997288,
+       "mean_trade": -0.4219891130587362,
+       "win_rate": 0.23809523809523808,
+       "pf": 0.15858808128532936
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 21,
+       "active": 21,
+       "sum": 5.348894409568672,
+       "mean": 0.2547092575985082,
+       "median": 0.2709620476610832,
+       "mean_trade": 0.2547092575985082,
+       "win_rate": 0.7142857142857143,
+       "pf": 2.4802990010568653
+      },
+      "moderate_r": {
+       "n": 21,
+       "active": 21,
+       "sum": 4.4125731248947115,
+       "mean": 0.21012252975689105,
+       "median": 0.2250946601941812,
+       "mean_trade": 0.21012252975689105,
+       "win_rate": 0.6190476190476191,
+       "pf": 2.1005871765133786
+      },
+      "severe_r": {
+       "n": 21,
+       "active": 21,
+       "sum": 3.476251840220753,
+       "mean": 0.16553580191527395,
+       "median": 0.17922727272727917,
+       "mean_trade": 0.16553580191527395,
+       "win_rate": 0.6190476190476191,
+       "pf": 1.786513684114938
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 21,
+       "active": 1,
+       "sum": -0.22706422018347788,
+       "mean": -0.010812581913498947,
+       "median": 0.0,
+       "mean_trade": -0.22706422018347788,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "moderate_r": {
+       "n": 21,
+       "active": 1,
+       "sum": -0.2609819954128357,
+       "mean": -0.01242771406727789,
+       "median": 0.0,
+       "mean_trade": -0.2609819954128357,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "severe_r": {
+       "n": 21,
+       "active": 1,
+       "sum": -0.29489977064219347,
+       "mean": -0.014042846221056832,
+       "median": 0.0,
+       "mean_trade": -0.29489977064219347,
+       "win_rate": 0.0,
+       "pf": 0.0
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 21,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 21,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 21,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 21,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 21,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 21,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 21,
+      "active": 21,
+      "sum": 12.337977317546422,
+      "mean": 0.5875227294069725,
+      "median": 0.5825242718446602,
+      "mean_trade": 0.5875227294069725,
+      "win_rate": 0.7142857142857143,
+      "pf": 3.090889239921656
+     },
+     "moderate_r": {
+      "n": 21,
+      "active": 21,
+      "sum": 12.338000266000318,
+      "mean": 0.5875238221904913,
+      "median": 0.5825222418358341,
+      "mean_trade": 0.5875238221904913,
+      "win_rate": 0.7142857142857143,
+      "pf": 3.090908307945046
+     },
+     "severe_r": {
+      "n": 21,
+      "active": 21,
+      "sum": 12.338023214454214,
+      "mean": 0.5875249149740102,
+      "median": 0.582520211827008,
+      "mean_trade": 0.5875249149740102,
+      "win_rate": 0.7142857142857143,
+      "pf": 3.0909273762452902
+     }
+    }
+   },
+   "family:matieres_premieres": {
+    "candidates": 10,
+    "paired": 10,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 10,
+       "active": 10,
+       "sum": -2.8519227657515454,
+       "mean": -0.2851922765751545,
+       "median": -0.9999999999999964,
+       "mean_trade": -0.2851922765751545,
+       "win_rate": 0.3,
+       "pf": 0.5384211367775188
+      },
+      "moderate_r": {
+       "n": 10,
+       "active": 10,
+       "sum": -3.047383964780825,
+       "mean": -0.3047383964780825,
+       "median": -1.0187144653465372,
+       "mean_trade": -0.3047383964780825,
+       "win_rate": 0.3,
+       "pf": 0.5174456731671033
+      },
+      "severe_r": {
+       "n": 10,
+       "active": 10,
+       "sum": -3.2428451638101046,
+       "mean": -0.32428451638101047,
+       "median": -1.0374289306930717,
+       "mean_trade": -0.32428451638101047,
+       "win_rate": 0.3,
+       "pf": 0.4973576943702804
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 10,
+       "active": 10,
+       "sum": 3.7313827903210903,
+       "mean": 0.37313827903210905,
+       "median": 0.5711580086580056,
+       "mean_trade": 0.37313827903210905,
+       "win_rate": 0.7,
+       "pf": 2.5245061490504432
+      },
+      "moderate_r": {
+       "n": 10,
+       "active": 10,
+       "sum": 3.5360435988862675,
+       "mean": 0.3536043598886267,
+       "median": 0.5502952786796507,
+       "mean_trade": 0.3536043598886267,
+       "win_rate": 0.7,
+       "pf": 2.4107407838515305
+      },
+      "severe_r": {
+       "n": 10,
+       "active": 10,
+       "sum": 3.3407044074514443,
+       "mean": 0.3340704407451444,
+       "median": 0.5294325487012956,
+       "mean_trade": 0.3340704407451444,
+       "win_rate": 0.7,
+       "pf": 2.302200605252322
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 10,
+      "active": 10,
+      "sum": 6.583305556072636,
+      "mean": 0.6583305556072636,
+      "median": 1.571158008658005,
+      "mean_trade": 0.6583305556072636,
+      "win_rate": 0.7,
+      "pf": 2.140103857454944
+     },
+     "moderate_r": {
+      "n": 10,
+      "active": 10,
+      "sum": 6.583427563667092,
+      "mean": 0.6583427563667092,
+      "median": 1.5711458739177453,
+      "mean_trade": 0.6583427563667092,
+      "win_rate": 0.7,
+      "pf": 2.140137076985083
+     },
+     "severe_r": {
+      "n": 10,
+      "active": 10,
+      "sum": 6.583549571261549,
+      "mean": 0.6583549571261549,
+      "median": 1.5711337391774856,
+      "mean_trade": 0.6583549571261549,
+      "win_rate": 0.7,
+      "pf": 2.140170297219763
+     }
+    }
+   },
+   "ev:negative": {
+    "candidates": 44,
+    "paired": 44,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 44,
+       "active": 44,
+       "sum": -9.157826049276904,
+       "mean": -0.20813241021083873,
+       "median": -0.23999163840758364,
+       "mean_trade": -0.20813241021083873,
+       "win_rate": 0.36363636363636365,
+       "pf": 0.5460505992757646
+      },
+      "moderate_r": {
+       "n": 44,
+       "active": 44,
+       "sum": -11.893977700408676,
+       "mean": -0.2703176750092881,
+       "median": -0.29476500565459446,
+       "mean_trade": -0.2703176750092881,
+       "win_rate": 0.29545454545454547,
+       "pf": 0.4548300013429447
+      },
+      "severe_r": {
+       "n": 44,
+       "active": 44,
+       "sum": -14.63012935154045,
+       "mean": -0.3325029398077375,
+       "median": -0.3710890526700774,
+       "mean_trade": -0.3325029398077375,
+       "win_rate": 0.29545454545454547,
+       "pf": 0.3793989903859343
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 44,
+       "active": 44,
+       "sum": 7.069707530164983,
+       "mean": 0.16067517114011326,
+       "median": 0.08907496012758943,
+       "mean_trade": 0.16067517114011326,
+       "win_rate": 0.5909090909090909,
+       "pf": 1.648763627669342
+      },
+      "moderate_r": {
+       "n": 44,
+       "active": 44,
+       "sum": 4.333711211697794,
+       "mean": 0.09849343662949532,
+       "median": 0.02317421494501088,
+       "mean_trade": 0.09849343662949532,
+       "win_rate": 0.5,
+       "pf": 1.3492152568350155
+      },
+      "severe_r": {
+       "n": 44,
+       "active": 44,
+       "sum": 1.5977148932306062,
+       "mean": 0.036311702118877416,
+       "median": 0.003310330911232409,
+       "mean_trade": 0.036311702118877416,
+       "win_rate": 0.5,
+       "pf": 1.1128864923605426
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 44,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 44,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 44,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 44,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 44,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 44,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 44,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 44,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 44,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 44,
+      "active": 44,
+      "sum": 16.22753357944189,
+      "mean": 0.368807581350952,
+      "median": 0.41757792539601907,
+      "mean_trade": 0.368807581350952,
+      "win_rate": 0.6136363636363636,
+      "pf": 1.743109886435117
+     },
+     "moderate_r": {
+      "n": 44,
+      "active": 44,
+      "sum": 16.22768891210647,
+      "mean": 0.36881111163878344,
+      "median": 0.41757901565476396,
+      "mean_trade": 0.36881111163878344,
+      "win_rate": 0.6136363636363636,
+      "pf": 1.743121344297686
+     },
+     "severe_r": {
+      "n": 44,
+      "active": 44,
+      "sum": 16.227844244771056,
+      "mean": 0.3688146419266149,
+      "median": 0.4175801059135088,
+      "mean_trade": 0.3688146419266149,
+      "win_rate": 0.6136363636363636,
+      "pf": 1.7431328022942343
+     }
+    }
+   },
+   "ev:zero": {
+    "candidates": 0,
+    "paired": 0,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 0,
+      "active": 0,
+      "sum": null,
+      "mean": null,
+      "median": null,
+      "mean_trade": null,
+      "win_rate": null,
+      "pf": null
+     },
+     "moderate_r": {
+      "n": 0,
+      "active": 0,
+      "sum": null,
+      "mean": null,
+      "median": null,
+      "mean_trade": null,
+      "win_rate": null,
+      "pf": null
+     },
+     "severe_r": {
+      "n": 0,
+      "active": 0,
+      "sum": null,
+      "mean": null,
+      "median": null,
+      "mean_trade": null,
+      "win_rate": null,
+      "pf": null
+     }
+    }
+   },
+   "ev:positive": {
+    "candidates": 2,
+    "paired": 2,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 2,
+       "active": 2,
+       "sum": 1.267672621921761,
+       "mean": 0.6338363109608804,
+       "median": 0.6338363109608804,
+       "mean_trade": 0.6338363109608804,
+       "win_rate": 0.5,
+       "pf": 6.582881446039475
+      },
+      "moderate_r": {
+       "n": 2,
+       "active": 2,
+       "sum": 1.1710464256397715,
+       "mean": 0.5855232128198857,
+       "median": 0.5855232128198857,
+       "mean_trade": 0.5855232128198857,
+       "win_rate": 0.5,
+       "pf": 5.487077446807569
+      },
+      "severe_r": {
+       "n": 2,
+       "active": 2,
+       "sum": 1.0744202293577823,
+       "mean": 0.5372101146788911,
+       "median": 0.5372101146788911,
+       "mean_trade": 0.5372101146788911,
+       "win_rate": 0.5,
+       "pf": 4.643340335660665
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 2,
+       "active": 2,
+       "sum": -0.8050458715596397,
+       "mean": -0.40252293577981985,
+       "median": -0.40252293577981985,
+       "mean_trade": -0.40252293577981985,
+       "win_rate": 0.5,
+       "pf": 0.19495412844036566
+      },
+      "moderate_r": {
+       "n": 2,
+       "active": 2,
+       "sum": -0.9016394628199005,
+       "mean": -0.45081973140995024,
+       "median": -0.45081973140995024,
+       "mean_trade": -0.45081973140995024,
+       "win_rate": 0.5,
+       "pf": 0.1515372690061468
+      },
+      "severe_r": {
+       "n": 2,
+       "active": 2,
+       "sum": -0.9982330540801613,
+       "mean": -0.49911652704008064,
+       "median": -0.49911652704008064,
+       "mean_trade": -0.49911652704008064,
+       "win_rate": 0.5,
+       "pf": 0.1129564538363814
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 2,
+       "active": 2,
+       "sum": 1.267672621921761,
+       "mean": 0.6338363109608804,
+       "median": 0.6338363109608804,
+       "mean_trade": 0.6338363109608804,
+       "win_rate": 0.5,
+       "pf": 6.582881446039475
+      },
+      "moderate_r": {
+       "n": 2,
+       "active": 2,
+       "sum": 1.1710464256397715,
+       "mean": 0.5855232128198857,
+       "median": 0.5855232128198857,
+       "mean_trade": 0.5855232128198857,
+       "win_rate": 0.5,
+       "pf": 5.487077446807569
+      },
+      "severe_r": {
+       "n": 2,
+       "active": 2,
+       "sum": 1.0744202293577823,
+       "mean": 0.5372101146788911,
+       "median": 0.5372101146788911,
+       "mean_trade": 0.5372101146788911,
+       "win_rate": 0.5,
+       "pf": 4.643340335660665
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 2,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 2,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 2,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 2,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 2,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 2,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 2,
+      "active": 2,
+      "sum": -2.0727184934814007,
+      "mean": -1.0363592467407003,
+      "median": -1.0363592467407003,
+      "mean_trade": -1.0363592467407003,
+      "win_rate": 0.5,
+      "pf": 0.1691634730770698
+     },
+     "moderate_r": {
+      "n": 2,
+      "active": 2,
+      "sum": -2.072685888459672,
+      "mean": -1.036342944229836,
+      "median": -1.036342944229836,
+      "mean_trade": -1.036342944229836,
+      "win_rate": 0.5,
+      "pf": 0.1691651492956328
+     },
+     "severe_r": {
+      "n": 2,
+      "active": 2,
+      "sum": -2.0726532834379436,
+      "mean": -1.0363266417189718,
+      "median": -1.0363266417189718,
+      "mean_trade": -1.0363266417189718,
+      "win_rate": 0.5,
+      "pf": 0.1691668255601693
+     }
+    }
+   }
+  },
+  "refused": {
+   "pool": {
+    "candidates": 74,
+    "paired": 66,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 66,
+       "active": 66,
+       "sum": -0.6252469776947689,
+       "mean": -0.009473439055981346,
+       "median": 0.07141570141570516,
+       "mean_trade": -0.009473439055981346,
+       "win_rate": 0.5151515151515151,
+       "pf": 0.9756941745349549
+      },
+      "moderate_r": {
+       "n": 66,
+       "active": 66,
+       "sum": -6.27436054980461,
+       "mean": -0.09506606893643349,
+       "median": -0.0029338971912854124,
+       "mean_trade": -0.09506606893643349,
+       "win_rate": 0.5,
+       "pf": 0.7795241159110713
+      },
+      "severe_r": {
+       "n": 66,
+       "active": 66,
+       "sum": -11.92347412191445,
+       "mean": -0.18065869881688562,
+       "median": -0.09170902086301028,
+       "mean_trade": -0.18065869881688562,
+       "win_rate": 0.4393939393939394,
+       "pf": 0.6218303597525153
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 66,
+       "active": 66,
+       "sum": -5.31381832733405,
+       "mean": -0.08051239889900076,
+       "median": -0.16016847017795527,
+       "mean_trade": -0.08051239889900076,
+       "win_rate": 0.4393939393939394,
+       "pf": 0.8050048048188718
+      },
+      "moderate_r": {
+       "n": 66,
+       "active": 66,
+       "sum": -10.963288419857813,
+       "mean": -0.16611043060390626,
+       "median": -0.22340600639776143,
+       "mean_trade": -0.16611043060390626,
+       "win_rate": 0.42424242424242425,
+       "pf": 0.643251526022644
+      },
+      "severe_r": {
+       "n": 66,
+       "active": 66,
+       "sum": -16.612758512381575,
+       "mean": -0.2517084623088118,
+       "median": -0.34869350951419387,
+       "mean_trade": -0.2517084623088118,
+       "win_rate": 0.4090909090909091,
+       "pf": 0.5161392615252269
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 66,
+       "active": 4,
+       "sum": 1.3238739201974454,
+       "mean": 0.020058695760567354,
+       "median": 0.0,
+       "mean_trade": 0.33096848004936136,
+       "win_rate": 0.75,
+       "pf": 2.3238739201974514
+      },
+      "moderate_r": {
+       "n": 66,
+       "active": 4,
+       "sum": 1.0977733544511135,
+       "mean": 0.01663292961289566,
+       "median": 0.0,
+       "mean_trade": 0.27444333861277836,
+       "win_rate": 0.75,
+       "pf": 2.061107853559465
+      },
+      "severe_r": {
+       "n": 66,
+       "active": 4,
+       "sum": 0.8716727887047819,
+       "mean": 0.01320716346522397,
+       "median": 0.0,
+       "mean_trade": 0.21791819717619548,
+       "win_rate": 0.75,
+       "pf": 1.8153271879507844
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 66,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 66,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 66,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 66,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 66,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 66,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 66,
+      "active": 66,
+      "sum": -4.68857134963928,
+      "mean": -0.07103895984301939,
+      "median": -0.18318532818535113,
+      "mean_trade": -0.07103895984301939,
+      "win_rate": 0.4696969696969697,
+      "pf": 0.9098527516540239
+     },
+     "moderate_r": {
+      "n": 66,
+      "active": 66,
+      "sum": -4.688927870053201,
+      "mean": -0.07104436166747274,
+      "median": -0.18318580469757761,
+      "mean_trade": -0.07104436166747274,
+      "win_rate": 0.4696969696969697,
+      "pf": 0.9098463292998134
+     },
+     "severe_r": {
+      "n": 66,
+      "active": 66,
+      "sum": -4.689284390467125,
+      "mean": -0.07104976349192614,
+      "median": -0.18318628120980418,
+      "mean_trade": -0.07104976349192614,
+      "win_rate": 0.4696969696969697,
+      "pf": 0.9098399070072186
+     }
+    }
+   },
+   "one_per_symbol": {
+    "candidates": 37,
+    "paired": 32,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 32,
+       "active": 32,
+       "sum": -3.240220707942343,
+       "mean": -0.10125689712319821,
+       "median": -0.2791084701462098,
+       "mean_trade": -0.10125689712319821,
+       "win_rate": 0.4375,
+       "pf": 0.7833449927599058
+      },
+      "moderate_r": {
+       "n": 32,
+       "active": 32,
+       "sum": -5.781712866729754,
+       "mean": -0.18067852708530482,
+       "median": -0.3367915038185124,
+       "mean_trade": -0.18067852708530482,
+       "win_rate": 0.40625,
+       "pf": 0.6474329393660676
+      },
+      "severe_r": {
+       "n": 32,
+       "active": 32,
+       "sum": -8.323205025517165,
+       "mean": -0.2601001570474114,
+       "median": -0.3944745374908149,
+       "mean_trade": -0.2601001570474114,
+       "win_rate": 0.375,
+       "pf": 0.5356750059905783
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 32,
+       "active": 32,
+       "sum": 1.8007904621038628,
+       "mean": 0.056274701940745714,
+       "median": 0.16370378449121264,
+       "mean_trade": 0.056274701940745714,
+       "win_rate": 0.53125,
+       "pf": 1.1525867523805067
+      },
+      "moderate_r": {
+       "n": 32,
+       "active": 32,
+       "sum": -0.7408502847112257,
+       "mean": -0.023151571397225804,
+       "median": 0.09272182820995437,
+       "mean_trade": -0.023151571397225804,
+       "win_rate": 0.53125,
+       "pf": 0.9437286634888548
+      },
+      "severe_r": {
+       "n": 32,
+       "active": 32,
+       "sum": -3.2824910315263143,
+       "mean": -0.10257784473519732,
+       "median": 0.021739871928696072,
+       "mean_trade": -0.10257784473519732,
+       "win_rate": 0.53125,
+       "pf": 0.7740826026667732
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 32,
+       "active": 1,
+       "sum": 0.9522058823529423,
+       "mean": 0.02975643382352945,
+       "median": 0.0,
+       "mean_trade": 0.9522058823529423,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 32,
+       "active": 1,
+       "sum": 0.8694428308823541,
+       "mean": 0.027170088465073565,
+       "median": 0.0,
+       "mean_trade": 0.8694428308823541,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 32,
+       "active": 1,
+       "sum": 0.7866797794117659,
+       "mean": 0.024583743106617685,
+       "median": 0.0,
+       "mean_trade": 0.7866797794117659,
+       "win_rate": 1.0,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 32,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 32,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 32,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 32,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 32,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 32,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 32,
+      "active": 32,
+      "sum": 5.041011170046207,
+      "mean": 0.15753159906394396,
+      "median": 0.532539001878618,
+      "mean_trade": 0.15753159906394396,
+      "win_rate": 0.5625,
+      "pf": 1.2145247544407156
+     },
+     "moderate_r": {
+      "n": 32,
+      "active": 32,
+      "sum": 5.040862582018529,
+      "mean": 0.15752695568807903,
+      "median": 0.5325375832108078,
+      "mean_trade": 0.15752695568807903,
+      "win_rate": 0.5625,
+      "pf": 1.214518006050546
+     },
+     "severe_r": {
+      "n": 32,
+      "active": 32,
+      "sum": 5.040713993990851,
+      "mean": 0.15752231231221409,
+      "median": 0.5325361645429976,
+      "mean_trade": 0.15752231231221409,
+      "win_rate": 0.5625,
+      "pf": 1.2145112576871218
+     }
+    }
+   },
+   "one_global": {
+    "candidates": 7,
+    "paired": 6,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 6,
+       "active": 6,
+       "sum": 3.610860049797398,
+       "mean": 0.6018100082995663,
+       "median": 0.9859613283291393,
+       "mean_trade": 0.6018100082995663,
+       "win_rate": 0.6666666666666666,
+       "pf": 3.646357936929853
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 6,
+       "sum": 2.9949918308297345,
+       "mean": 0.4991653051382891,
+       "median": 0.8289001508385221,
+       "mean_trade": 0.4991653051382891,
+       "win_rate": 0.6666666666666666,
+       "pf": 3.0026613979202725
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 6,
+       "sum": 2.3791236118620716,
+       "mean": 0.3965206019770119,
+       "median": 0.671838973347905,
+       "mean_trade": 0.3965206019770119,
+       "win_rate": 0.6666666666666666,
+       "pf": 2.4626829400519386
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 6,
+       "active": 6,
+       "sum": -2.4535846203523537,
+       "mean": -0.4089307700587256,
+       "median": -0.7577319587629057,
+       "mean_trade": -0.4089307700587256,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.3020595068205966
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 6,
+       "sum": -3.0694884066229924,
+       "mean": -0.5115814011038321,
+       "median": -0.8663978578671838,
+       "mean_trade": -0.5115814011038321,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.23268991611869935
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 6,
+       "sum": -3.685392192893631,
+       "mean": -0.6142320321489385,
+       "median": -0.9750637569714596,
+       "mean_trade": -0.6142320321489385,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.17831837533960967
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 6,
+      "active": 6,
+      "sum": -6.064444670149752,
+      "mean": -1.010740778358292,
+      "median": -1.743693287092056,
+      "mean_trade": -1.010740778358292,
+      "win_rate": 0.3333333333333333,
+      "pf": 0.2857618495751795
+     },
+     "moderate_r": {
+      "n": 6,
+      "active": 6,
+      "sum": -6.0644802374527265,
+      "mean": -1.0107467062421212,
+      "median": -1.743709876953807,
+      "mean_trade": -1.0107467062421212,
+      "win_rate": 0.3333333333333333,
+      "pf": 0.28576044021180014
+     },
+     "severe_r": {
+      "n": 6,
+      "active": 6,
+      "sum": -6.064515804755702,
+      "mean": -1.0107526341259503,
+      "median": -1.7437264668155583,
+      "mean_trade": -1.0107526341259503,
+      "win_rate": 0.3333333333333333,
+      "pf": 0.2857590308593901
+     }
+    }
+   },
+   "day:2026-12-03": {
+    "candidates": 44,
+    "paired": 42,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 42,
+       "active": 42,
+       "sum": -4.842337001413546,
+       "mean": -0.11529373812889396,
+       "median": -0.3973285486443381,
+       "mean_trade": -0.11529373812889396,
+       "win_rate": 0.42857142857142855,
+       "pf": 0.7568286808680885
+      },
+      "moderate_r": {
+       "n": 42,
+       "active": 42,
+       "sum": -8.145961225255206,
+       "mean": -0.19395145774417158,
+       "median": -0.45200994816589457,
+       "mean_trade": -0.19395145774417158,
+       "win_rate": 0.40476190476190477,
+       "pf": 0.6256458393172512
+      },
+      "severe_r": {
+       "n": 42,
+       "active": 42,
+       "sum": -11.449585449096865,
+       "mean": -0.2726091773594492,
+       "median": -0.5332064992025772,
+       "mean_trade": -0.2726091773594492,
+       "win_rate": 0.38095238095238093,
+       "pf": 0.5169546267651934
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 42,
+       "active": 42,
+       "sum": 3.5152012733278117,
+       "mean": 0.08369526841256694,
+       "median": 0.2746342737722366,
+       "mean_trade": 0.08369526841256694,
+       "win_rate": 0.5476190476190477,
+       "pf": 1.2267643667908996
+      },
+      "moderate_r": {
+       "n": 42,
+       "active": 42,
+       "sum": 0.2114081572198504,
+       "mean": 0.005033527552853581,
+       "median": 0.1609244318181774,
+       "mean_trade": 0.005033527552853581,
+       "win_rate": 0.5476190476190477,
+       "pf": 1.0123767559223193
+      },
+      "severe_r": {
+       "n": 42,
+       "active": 42,
+       "sum": -3.0923849588881116,
+       "mean": -0.0736282133068598,
+       "median": 0.05290946969696528,
+       "mean_trade": -0.0736282133068598,
+       "win_rate": 0.5238095238095238,
+       "pf": 0.8345437010611487
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 42,
+       "active": 4,
+       "sum": 1.3238739201974454,
+       "mean": 0.0315208076237487,
+       "median": 0.0,
+       "mean_trade": 0.33096848004936136,
+       "win_rate": 0.75,
+       "pf": 2.3238739201974514
+      },
+      "moderate_r": {
+       "n": 42,
+       "active": 4,
+       "sum": 1.0977733544511135,
+       "mean": 0.026137460820264607,
+       "median": 0.0,
+       "mean_trade": 0.27444333861277836,
+       "win_rate": 0.75,
+       "pf": 2.061107853559465
+      },
+      "severe_r": {
+       "n": 42,
+       "active": 4,
+       "sum": 0.8716727887047819,
+       "mean": 0.020754114016780522,
+       "median": 0.0,
+       "mean_trade": 0.21791819717619548,
+       "win_rate": 0.75,
+       "pf": 1.8153271879507844
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 42,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 42,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 42,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 42,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 42,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 42,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 42,
+      "active": 42,
+      "sum": 8.357538274741358,
+      "mean": 0.19898900654146093,
+      "median": 0.7318580542264753,
+      "mean_trade": 0.19898900654146093,
+      "win_rate": 0.5476190476190477,
+      "pf": 1.2733678767467496
+     },
+     "moderate_r": {
+      "n": 42,
+      "active": 42,
+      "sum": 8.357369382475058,
+      "mean": 0.19898498529702519,
+      "median": 0.7318593002392344,
+      "mean_trade": 0.19898498529702519,
+      "win_rate": 0.5476190476190477,
+      "pf": 1.2733606916913431
+     },
+     "severe_r": {
+      "n": 42,
+      "active": 42,
+      "sum": 8.357200490208754,
+      "mean": 0.19898096405258936,
+      "median": 0.7318605462519936,
+      "mean_trade": 0.19898096405258936,
+      "win_rate": 0.5476190476190477,
+      "pf": 1.2733535067232378
+     }
+    }
+   },
+   "day:2026-12-04": {
+    "candidates": 30,
+    "paired": 24,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 24,
+       "active": 24,
+       "sum": 4.217090023718777,
+       "mean": 0.17571208432161572,
+       "median": 0.4065297478546901,
+       "mean_trade": 0.17571208432161572,
+       "win_rate": 0.6666666666666666,
+       "pf": 1.7257221496105448
+      },
+      "moderate_r": {
+       "n": 24,
+       "active": 24,
+       "sum": 1.871600675450596,
+       "mean": 0.07798336147710817,
+       "median": 0.2480742689784738,
+       "mean_trade": 0.07798336147710817,
+       "win_rate": 0.6666666666666666,
+       "pf": 1.2794174881766
+      },
+      "severe_r": {
+       "n": 24,
+       "active": 24,
+       "sum": -0.47388867281758473,
+       "mean": -0.019745361367399364,
+       "median": 0.0863078631677896,
+       "mean_trade": -0.019745361367399364,
+       "win_rate": 0.5416666666666666,
+       "pf": 0.9394508565771579
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 24,
+       "active": 24,
+       "sum": -8.829019600661862,
+       "mean": -0.36787581669424424,
+       "median": -0.5003915074161549,
+       "mean_trade": -0.36787581669424424,
+       "win_rate": 0.25,
+       "pf": 0.24855970784331335
+      },
+      "moderate_r": {
+       "n": 24,
+       "active": 24,
+       "sum": -11.174696577077663,
+       "mean": -0.465612357378236,
+       "median": -0.554241897485136,
+       "mean_trade": -0.465612357378236,
+       "win_rate": 0.20833333333333334,
+       "pf": 0.18134567025833506
+      },
+      "severe_r": {
+       "n": 24,
+       "active": 24,
+       "sum": -13.520373553493464,
+       "mean": -0.5633488980622277,
+       "median": -0.651090181763726,
+       "mean_trade": -0.5633488980622277,
+       "win_rate": 0.20833333333333334,
+       "pf": 0.13573152246938974
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 24,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 24,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 24,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 24,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 24,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 24,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 24,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 24,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 24,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 24,
+      "active": 24,
+      "sum": -13.04610962438064,
+      "mean": -0.54358790101586,
+      "median": -0.8711988658858825,
+      "mean_trade": -0.54358790101586,
+      "win_rate": 0.3333333333333333,
+      "pf": 0.3914393197875905
+     },
+     "moderate_r": {
+      "n": 24,
+      "active": 24,
+      "sum": -13.046297252528259,
+      "mean": -0.5435957188553441,
+      "median": -0.8712077912872286,
+      "mean_trade": -0.5435957188553441,
+      "win_rate": 0.3333333333333333,
+      "pf": 0.3914323774904688
+     },
+     "severe_r": {
+      "n": 24,
+      "active": 24,
+      "sum": -13.046484880675878,
+      "mean": -0.5436035366948283,
+      "median": -0.8712167166885747,
+      "mean_trade": -0.5436035366948283,
+      "win_rate": 0.3333333333333333,
+      "pf": 0.39142543523464185
+     }
+    }
+   },
+   "family:forex": {
+    "candidates": 41,
+    "paired": 37,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 37,
+       "active": 37,
+       "sum": 6.095998720595941,
+       "mean": 0.16475672217826867,
+       "median": 0.22522522522520041,
+       "mean_trade": 0.16475672217826867,
+       "win_rate": 0.6216216216216216,
+       "pf": 1.5478001377484774
+      },
+      "moderate_r": {
+       "n": 37,
+       "active": 37,
+       "sum": 1.6266484754326223,
+       "mean": 0.04396347230898979,
+       "median": 0.07503648648646166,
+       "mean_trade": 0.04396347230898979,
+       "win_rate": 0.5945945945945946,
+       "pf": 1.1252409542171902
+      },
+      "severe_r": {
+       "n": 37,
+       "active": 37,
+       "sum": -2.8427017697306955,
+       "mean": -0.07682977756028907,
+       "median": -0.057536842105278624,
+       "mean_trade": -0.07682977756028907,
+       "win_rate": 0.4864864864864865,
+       "pf": 0.8127982180400405
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 37,
+       "active": 37,
+       "sum": -11.448481802353836,
+       "mean": -0.3094184270906442,
+       "median": -0.409090909090864,
+       "mean_trade": -0.3094184270906442,
+       "win_rate": 0.32432432432432434,
+       "pf": 0.38622759260278133
+      },
+      "moderate_r": {
+       "n": 37,
+       "active": 37,
+       "sum": -15.918146045582931,
+       "mean": -0.43022016339413327,
+       "median": -0.5606849999999549,
+       "mean_trade": -0.43022016339413327,
+       "win_rate": 0.2972972972972973,
+       "pf": 0.26973638437882014
+      },
+      "severe_r": {
+       "n": 37,
+       "active": 37,
+       "sum": -20.387810288812027,
+       "mean": -0.5510218996976224,
+       "median": -0.7122790909090457,
+       "mean_trade": -0.5510218996976224,
+       "win_rate": 0.2702702702702703,
+       "pf": 0.18661740534996601
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 37,
+       "active": 2,
+       "sum": 1.944852941176457,
+       "mean": 0.05256359300476911,
+       "median": 0.0,
+       "mean_trade": 0.9724264705882285,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 37,
+       "active": 2,
+       "sum": 1.7793262867646922,
+       "mean": 0.04808989964228898,
+       "median": 0.0,
+       "mean_trade": 0.8896631433823461,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 37,
+       "active": 2,
+       "sum": 1.6137996323529276,
+       "mean": 0.043616206279808854,
+       "median": 0.0,
+       "mean_trade": 0.8068998161764638,
+       "win_rate": 1.0,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 37,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 37,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 37,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 37,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 37,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 37,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 37,
+      "active": 37,
+      "sum": -17.544480522949776,
+      "mean": -0.47417514926891285,
+      "median": -0.7545454545454522,
+      "mean_trade": -0.47417514926891285,
+      "win_rate": 0.3783783783783784,
+      "pf": 0.5063038360705755
+     },
+     "moderate_r": {
+      "n": 37,
+      "active": 37,
+      "sum": -17.544794521015554,
+      "mean": -0.47418363570312305,
+      "median": -0.7545459090909067,
+      "mean_trade": -0.47418363570312305,
+      "win_rate": 0.3783783783783784,
+      "pf": 0.5062975377606441
+     },
+     "severe_r": {
+      "n": 37,
+      "active": 37,
+      "sum": -17.54510851908133,
+      "mean": -0.4741921221373333,
+      "median": -0.7545463636363612,
+      "mean_trade": -0.4741921221373333,
+      "win_rate": 0.3783783783783784,
+      "pf": 0.5062912395154552
+     }
+    }
+   },
+   "family:indices": {
+    "candidates": 22,
+    "paired": 19,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 19,
+       "active": 19,
+       "sum": -10.776879489400995,
+       "mean": -0.567204183652684,
+       "median": -1.0,
+       "mean_trade": -0.567204183652684,
+       "win_rate": 0.15789473684210525,
+       "pf": 0.1656923892507367
+      },
+      "moderate_r": {
+       "n": 19,
+       "active": 19,
+       "sum": -11.752368681950525,
+       "mean": -0.6185457201026592,
+       "median": -1.025482506203474,
+       "mean_trade": -0.6185457201026592,
+       "win_rate": 0.15789473684210525,
+       "pf": 0.14544040729608576
+      },
+      "severe_r": {
+       "n": 19,
+       "active": 19,
+       "sum": -12.727857874500055,
+       "mean": -0.6698872565526345,
+       "median": -1.0509650124069478,
+       "mean_trade": -0.6698872565526345,
+       "win_rate": 0.15789473684210525,
+       "pf": 0.12750792011519976
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 19,
+       "active": 19,
+       "sum": 10.999424385643191,
+       "mean": 0.5789170729285891,
+       "median": 0.7436974789916272,
+       "mean_trade": 0.5789170729285891,
+       "win_rate": 0.7894736842105263,
+       "pf": 5.683088893278327
+      },
+      "moderate_r": {
+       "n": 19,
+       "active": 19,
+       "sum": 10.023887555776817,
+       "mean": 0.5275730292514115,
+       "median": 0.6513985294117952,
+       "mean_trade": 0.5275730292514115,
+       "win_rate": 0.7894736842105263,
+       "pf": 4.980674418026372
+      },
+      "severe_r": {
+       "n": 19,
+       "active": 19,
+       "sum": 9.048350725910444,
+       "mean": 0.4762289855742339,
+       "median": 0.5590995798319633,
+       "mean_trade": 0.4762289855742339,
+       "win_rate": 0.7894736842105263,
+       "pf": 4.366800756874714
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 19,
+       "active": 1,
+       "sum": -0.9999999999999957,
+       "mean": -0.052631578947368196,
+       "median": 0.0,
+       "mean_trade": -0.9999999999999957,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "moderate_r": {
+       "n": 19,
+       "active": 1,
+       "sum": -1.0345539812646327,
+       "mean": -0.05445020954024383,
+       "median": 0.0,
+       "mean_trade": -1.0345539812646327,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "severe_r": {
+       "n": 19,
+       "active": 1,
+       "sum": -1.0691079625292697,
+       "mean": -0.056268840133119453,
+       "median": 0.0,
+       "mean_trade": -1.0691079625292697,
+       "win_rate": 0.0,
+       "pf": 0.0
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 19,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 19,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 19,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 19,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 19,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 19,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 19,
+      "active": 19,
+      "sum": 21.77630387504419,
+      "mean": 1.146121256581273,
+      "median": 1.752100840336165,
+      "mean_trade": 1.146121256581273,
+      "win_rate": 0.7894736842105263,
+      "pf": 5.8510062976598185
+     },
+     "moderate_r": {
+      "n": 19,
+      "active": 19,
+      "sum": 21.776256237727342,
+      "mean": 1.1461187493540708,
+      "median": 1.7521002100840641,
+      "mean_trade": 1.1461187493540708,
+      "win_rate": 0.7894736842105263,
+      "pf": 5.850931772086981
+     },
+     "severe_r": {
+      "n": 19,
+      "active": 19,
+      "sum": 21.7762086004105,
+      "mean": 1.1461162421268682,
+      "median": 1.7520995798319634,
+      "mean_trade": 1.1461162421268682,
+      "win_rate": 0.7894736842105263,
+      "pf": 5.850857248477919
+     }
+    }
+   },
+   "family:matieres_premieres": {
+    "candidates": 11,
+    "paired": 10,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 10,
+       "active": 10,
+       "sum": 4.055633791110285,
+       "mean": 0.4055633791110286,
+       "median": 0.5642592793916104,
+       "mean_trade": 0.4055633791110286,
+       "win_rate": 0.8,
+       "pf": 3.415701098200581
+      },
+      "moderate_r": {
+       "n": 10,
+       "active": 10,
+       "sum": 3.851359656713293,
+       "mean": 0.3851359656713293,
+       "median": 0.5520458539490485,
+       "mean_trade": 0.3851359656713293,
+       "win_rate": 0.8,
+       "pf": 3.2423349631322247
+      },
+      "severe_r": {
+       "n": 10,
+       "active": 10,
+       "sum": 3.6470855223163,
+       "mean": 0.36470855223163,
+       "median": 0.5398324285064866,
+       "mean_trade": 0.36470855223163,
+       "win_rate": 0.8,
+       "pf": 3.076609693936678
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 10,
+       "active": 10,
+       "sum": -4.8647609106234055,
+       "mean": -0.4864760910623405,
+       "median": -0.6593005050672693,
+       "mean_trade": -0.4864760910623405,
+       "win_rate": 0.2,
+       "pf": 0.2215906634389163
+      },
+      "moderate_r": {
+       "n": 10,
+       "active": 10,
+       "sum": -5.069029930051698,
+       "mean": -0.5069029930051698,
+       "median": -0.6731697715167992,
+       "mean_trade": -0.5069029930051698,
+       "win_rate": 0.2,
+       "pf": 0.20984035495104802
+      },
+      "severe_r": {
+       "n": 10,
+       "active": 10,
+       "sum": -5.27329894947999,
+       "mean": -0.5273298949479991,
+       "median": -0.6870390379663289,
+       "mean_trade": -0.5273298949479991,
+       "win_rate": 0.2,
+       "pf": 0.1986813468561788
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 10,
+       "active": 1,
+       "sum": 0.3790209790209841,
+       "mean": 0.037902097902098406,
+       "median": 0.0,
+       "mean_trade": 0.3790209790209841,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 10,
+       "active": 1,
+       "sum": 0.353001048951054,
+       "mean": 0.0353001048951054,
+       "median": 0.0,
+       "mean_trade": 0.353001048951054,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 10,
+       "active": 1,
+       "sum": 0.32698111888112397,
+       "mean": 0.0326981118881124,
+       "median": 0.0,
+       "mean_trade": 0.32698111888112397,
+       "win_rate": 1.0,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 10,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 10,
+      "active": 10,
+      "sum": -8.920394701733692,
+      "mean": -0.8920394701733692,
+      "median": -1.3037678547982328,
+      "mean_trade": -0.8920394701733692,
+      "win_rate": 0.2,
+      "pf": 0.25564848608618956
+     },
+     "moderate_r": {
+      "n": 10,
+      "active": 10,
+      "sum": -8.92038958676499,
+      "mean": -0.8920389586764991,
+      "median": -1.3037816766137247,
+      "mean_trade": -0.8920389586764991,
+      "win_rate": 0.2,
+      "pf": 0.2556493910713372
+     },
+     "severe_r": {
+      "n": 10,
+      "active": 10,
+      "sum": -8.920384471796291,
+      "mean": -0.8920384471796291,
+      "median": -1.3037954984292166,
+      "mean_trade": -0.8920384471796291,
+      "win_rate": 0.2,
+      "pf": 0.25565029605532213
+     }
+    }
+   },
+   "ev:negative": {
+    "candidates": 69,
+    "paired": 62,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 62,
+       "active": 62,
+       "sum": -1.9491208978922143,
+       "mean": -0.0314374338369712,
+       "median": 0.012857142857123045,
+       "mean_trade": -0.0314374338369712,
+       "win_rate": 0.5,
+       "pf": 0.9211653384384468
+      },
+      "moderate_r": {
+       "n": 62,
+       "active": 62,
+       "sum": -7.3721339042557235,
+       "mean": -0.11890538555251168,
+       "median": -0.06123010504203663,
+       "mean_trade": -0.11890538555251168,
+       "win_rate": 0.4838709677419355,
+       "pf": 0.7311766225451894
+      },
+      "severe_r": {
+       "n": 62,
+       "active": 62,
+       "sum": -12.795146910619232,
+       "mean": -0.20637333726805213,
+       "median": -0.16022389473689155,
+       "mean_trade": -0.20637333726805213,
+       "win_rate": 0.41935483870967744,
+       "pf": 0.57994055771351
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 62,
+       "active": 62,
+       "sum": -3.1508912712657615,
+       "mean": -0.05082082695589938,
+       "median": -0.11176962676964597,
+       "mean_trade": -0.05082082695589938,
+       "win_rate": 0.45161290322580644,
+       "pf": 0.8700521141555652
+      },
+      "moderate_r": {
+       "n": 62,
+       "active": 62,
+       "sum": -8.574254002040256,
+       "mean": -0.13829441938774606,
+       "median": -0.20137326669379607,
+       "mean_trade": -0.13829441938774606,
+       "win_rate": 0.43548387096774194,
+       "pf": 0.6886155411079834
+      },
+      "severe_r": {
+       "n": 62,
+       "active": 62,
+       "sum": -13.997616732814752,
+       "mean": -0.22576801181959277,
+       "median": -0.32447728120980046,
+       "mean_trade": -0.22576801181959277,
+       "win_rate": 0.41935483870967744,
+       "pf": 0.5476901981942023
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 62,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 62,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 62,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 62,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 62,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 62,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 62,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 62,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 62,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 62,
+      "active": 62,
+      "sum": -1.201770373373546,
+      "mean": -0.01938339311892816,
+      "median": -0.0867226890756322,
+      "mean_trade": -0.01938339311892816,
+      "win_rate": 0.4838709677419355,
+      "pf": 0.9742565636222991
+     },
+     "moderate_r": {
+      "n": 62,
+      "active": 62,
+      "sum": -1.2021200977845306,
+      "mean": -0.019389033835234364,
+      "median": -0.08672313445378346,
+      "mean_trade": -0.019389033835234364,
+      "win_rate": 0.4838709677419355,
+      "pf": 0.9742492033769046
+     },
+     "severe_r": {
+      "n": 62,
+      "active": 62,
+      "sum": -1.2024698221955188,
+      "mean": -0.019394674551540626,
+      "median": -0.08672357983193474,
+      "mean_trade": -0.019394674551540626,
+      "win_rate": 0.4838709677419355,
+      "pf": 0.9742418432065626
+     }
+    }
+   },
+   "ev:zero": {
+    "candidates": 0,
+    "paired": 0,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 0,
+      "active": 0,
+      "sum": null,
+      "mean": null,
+      "median": null,
+      "mean_trade": null,
+      "win_rate": null,
+      "pf": null
+     },
+     "moderate_r": {
+      "n": 0,
+      "active": 0,
+      "sum": null,
+      "mean": null,
+      "median": null,
+      "mean_trade": null,
+      "win_rate": null,
+      "pf": null
+     },
+     "severe_r": {
+      "n": 0,
+      "active": 0,
+      "sum": null,
+      "mean": null,
+      "median": null,
+      "mean_trade": null,
+      "win_rate": null,
+      "pf": null
+     }
+    }
+   },
+   "ev:positive": {
+    "candidates": 5,
+    "paired": 4,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 4,
+       "active": 4,
+       "sum": 1.3238739201974454,
+       "mean": 0.33096848004936136,
+       "median": 0.6656134306869632,
+       "mean_trade": 0.33096848004936136,
+       "win_rate": 0.75,
+       "pf": 2.3238739201974514
+      },
+      "moderate_r": {
+       "n": 4,
+       "active": 4,
+       "sum": 1.0977733544511135,
+       "mean": 0.27444333861277836,
+       "median": 0.611221939916704,
+       "mean_trade": 0.27444333861277836,
+       "win_rate": 0.75,
+       "pf": 2.061107853559465
+      },
+      "severe_r": {
+       "n": 4,
+       "active": 4,
+       "sum": 0.8716727887047819,
+       "mean": 0.21791819717619548,
+       "median": 0.556830449146445,
+       "mean_trade": 0.21791819717619548,
+       "win_rate": 0.75,
+       "pf": 1.8153271879507844
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 4,
+       "active": 4,
+       "sum": -2.1629270560682885,
+       "mean": -0.5407317640170721,
+       "median": -0.9999999999999825,
+       "mean_trade": -0.5407317640170721,
+       "win_rate": 0.25,
+       "pf": 0.2799067818230305
+      },
+      "moderate_r": {
+       "n": 4,
+       "active": 4,
+       "sum": -2.389034417817556,
+       "mean": -0.597258604454389,
+       "median": -1.0544009990744374,
+       "mean_trade": -0.597258604454389,
+       "win_rate": 0.25,
+       "pf": 0.25231328351232235
+      },
+      "severe_r": {
+       "n": 4,
+       "active": 4,
+       "sum": -2.6151417795668244,
+       "mean": -0.6537854448917061,
+       "median": -1.1088019981488924,
+       "mean_trade": -0.6537854448917061,
+       "win_rate": 0.25,
+       "pf": 0.2278411792459691
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 4,
+       "active": 4,
+       "sum": 1.3238739201974454,
+       "mean": 0.33096848004936136,
+       "median": 0.6656134306869632,
+       "mean_trade": 0.33096848004936136,
+       "win_rate": 0.75,
+       "pf": 2.3238739201974514
+      },
+      "moderate_r": {
+       "n": 4,
+       "active": 4,
+       "sum": 1.0977733544511135,
+       "mean": 0.27444333861277836,
+       "median": 0.611221939916704,
+       "mean_trade": 0.27444333861277836,
+       "win_rate": 0.75,
+       "pf": 2.061107853559465
+      },
+      "severe_r": {
+       "n": 4,
+       "active": 4,
+       "sum": 0.8716727887047819,
+       "mean": 0.21791819717619548,
+       "median": 0.556830449146445,
+       "mean_trade": 0.21791819717619548,
+       "win_rate": 0.75,
+       "pf": 1.8153271879507844
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 4,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 4,
+      "active": 4,
+      "sum": -3.4868009762657337,
+      "mean": -0.8717002440664334,
+      "median": -1.667451665981072,
+      "mean_trade": -0.8717002440664334,
+      "win_rate": 0.25,
+      "pf": 0.34551515790514137
+     },
+     "moderate_r": {
+      "n": 4,
+      "active": 4,
+      "sum": -3.48680777226867,
+      "mean": -0.8717019430671675,
+      "median": -1.667462369138209,
+      "mean_trade": -0.8717019430671675,
+      "win_rate": 0.25,
+      "pf": 0.3455152925597475
+     },
+     "severe_r": {
+      "n": 4,
+      "active": 4,
+      "sum": -3.4868145682716065,
+      "mean": -0.8717036420679016,
+      "median": -1.6674730722953461,
+      "mean_trade": -0.8717036420679016,
+      "win_rate": 0.25,
+      "pf": 0.3455154272137734
+     }
+    }
+   }
+  },
+  "all": {
+   "pool": {
+    "candidates": 120,
+    "paired": 112,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 112,
+       "active": 112,
+       "sum": -8.515400405049911,
+       "mean": -0.07603036075937422,
+       "median": -0.12478105866853376,
+       "mean_trade": -0.07603036075937422,
+       "win_rate": 0.45535714285714285,
+       "pf": 0.8153838610206695
+      },
+      "moderate_r": {
+       "n": 112,
+       "active": 112,
+       "sum": -16.997291824573516,
+       "mean": -0.15176153414797783,
+       "median": -0.1643255542264796,
+       "mean_trade": -0.15176153414797783,
+       "win_rate": 0.41964285714285715,
+       "pf": 0.6636614042443485
+      },
+      "severe_r": {
+       "n": 112,
+       "active": 112,
+       "sum": -25.47918324409712,
+       "mean": -0.2274927075365814,
+       "median": -0.20939415789476234,
+       "mean_trade": -0.2274927075365814,
+       "win_rate": 0.38392857142857145,
+       "pf": 0.5400741847630662
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 112,
+       "active": 112,
+       "sum": 0.9508433312712934,
+       "mean": 0.008489672600636548,
+       "median": -0.008412958571637189,
+       "mean_trade": 0.008489672600636548,
+       "win_rate": 0.5,
+       "pf": 1.0242882886187086
+      },
+      "moderate_r": {
+       "n": 112,
+       "active": 112,
+       "sum": -7.531216670979919,
+       "mean": -0.06724300599089213,
+       "median": -0.10030904514365688,
+       "mean_trade": -0.06724300599089213,
+       "win_rate": 0.45535714285714285,
+       "pf": 0.8296246438161097
+      },
+      "severe_r": {
+       "n": 112,
+       "active": 112,
+       "sum": -16.01327667323113,
+       "mean": -0.1429756845824208,
+       "median": -0.20034188112264656,
+       "mean_trade": -0.1429756845824208,
+       "win_rate": 0.44642857142857145,
+       "pf": 0.6772323408668914
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 112,
+       "active": 6,
+       "sum": 2.591546542119206,
+       "mean": 0.02313880841177863,
+       "median": 0.0,
+       "mean_trade": 0.4319244236865344,
+       "win_rate": 0.6666666666666666,
+       "pf": 3.1119893315214684
+      },
+      "moderate_r": {
+       "n": 112,
+       "active": 6,
+       "sum": 2.268819780090885,
+       "mean": 0.020257319465097186,
+       "median": 0.0,
+       "mean_trade": 0.3781366300151475,
+       "win_rate": 0.6666666666666666,
+       "pf": 2.7512595720494772
+      },
+      "severe_r": {
+       "n": 112,
+       "active": 6,
+       "sum": 1.9460930180625642,
+       "mean": 0.017375830518415753,
+       "median": 0.0,
+       "mean_trade": 0.3243488363437607,
+       "win_rate": 0.6666666666666666,
+       "pf": 2.426746323158807
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 112,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 112,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 112,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 112,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 112,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 112,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 112,
+      "active": 112,
+      "sum": 9.466243736321207,
+      "mean": 0.08452003336001078,
+      "median": 0.2024412927226295,
+      "mean_trade": 0.08452003336001078,
+      "win_rate": 0.5267857142857143,
+      "pf": 1.123997511075078
+     },
+     "moderate_r": {
+      "n": 112,
+      "active": 112,
+      "sum": 9.466075153593598,
+      "mean": 0.08451852815708569,
+      "median": 0.20244057971015178,
+      "mean_trade": 0.08451852815708569,
+      "win_rate": 0.5267857142857143,
+      "pf": 1.123995160526262
+     },
+     "severe_r": {
+      "n": 112,
+      "active": 112,
+      "sum": 9.465906570865988,
+      "mean": 0.0845170229541606,
+      "median": 0.20243986669767405,
+      "mean_trade": 0.0845170229541606,
+      "win_rate": 0.5267857142857143,
+      "pf": 1.1239928099828407
+     }
+    }
+   },
+   "one_per_symbol": {
+    "candidates": 63,
+    "paired": 58,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 58,
+       "active": 58,
+       "sum": -6.8655065588542366,
+       "mean": -0.11837080273886615,
+       "median": -0.1906735428384467,
+       "mean_trade": -0.11837080273886615,
+       "win_rate": 0.43103448275862066,
+       "pf": 0.7427411713025684
+      },
+      "moderate_r": {
+       "n": 58,
+       "active": 58,
+       "sum": -10.876525572472424,
+       "mean": -0.1875263029736625,
+       "median": -0.26165632799962646,
+       "mean_trade": -0.1875263029736625,
+       "win_rate": 0.39655172413793105,
+       "pf": 0.6236412143265957
+      },
+      "severe_r": {
+       "n": 58,
+       "active": 58,
+       "sum": -14.88754458609061,
+       "mean": -0.2566818032084588,
+       "median": -0.3471432569746643,
+       "mean_trade": -0.2566818032084588,
+       "win_rate": 0.3793103448275862,
+       "pf": 0.5228603595419148
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 58,
+       "active": 58,
+       "sum": 5.028113787339834,
+       "mean": 0.08669161702310059,
+       "median": 0.11146942500760745,
+       "mean_trade": 0.08669161702310059,
+       "win_rate": 0.5344827586206896,
+       "pf": 1.2504651548198364
+      },
+      "moderate_r": {
+       "n": 58,
+       "active": 58,
+       "sum": 1.0170064149094826,
+       "mean": 0.017534593360508322,
+       "median": 0.06925498326741883,
+       "mean_trade": 0.017534593360508322,
+       "win_rate": 0.5172413793103449,
+       "pf": 1.0456157617686275
+      },
+      "severe_r": {
+       "n": 58,
+       "active": 58,
+       "sum": -2.9941009575208684,
+       "mean": -0.05162243030208394,
+       "median": 0.021739871928696072,
+       "mean_trade": -0.05162243030208394,
+       "win_rate": 0.5172413793103449,
+       "pf": 0.8781717518990966
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 58,
+       "active": 2,
+       "sum": 2.446942724458181,
+       "mean": 0.04218866766307209,
+       "median": 0.0,
+       "mean_trade": 1.2234713622290905,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 58,
+       "active": 2,
+       "sum": 2.301471251934961,
+       "mean": 0.03968053882646485,
+       "median": 0.0,
+       "mean_trade": 1.1507356259674806,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 58,
+       "active": 2,
+       "sum": 2.155999779411742,
+       "mean": 0.037172409989857616,
+       "median": 0.0,
+       "mean_trade": 1.077999889705871,
+       "win_rate": 1.0,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 58,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 58,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 58,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 58,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 58,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 58,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 58,
+      "active": 58,
+      "sum": 11.893620346194071,
+      "mean": 0.20506241976196674,
+      "median": 0.3543773273296593,
+      "mean_trade": 0.20506241976196674,
+      "win_rate": 0.5517241379310345,
+      "pf": 1.2982924946627903
+     },
+     "moderate_r": {
+      "n": 58,
+      "active": 58,
+      "sum": 11.893531987381907,
+      "mean": 0.20506089633417082,
+      "median": 0.35437815620958085,
+      "mean_trade": 0.20506089633417082,
+      "win_rate": 0.5517241379310345,
+      "pf": 1.2982904882870963
+     },
+     "severe_r": {
+      "n": 58,
+      "active": 58,
+      "sum": 11.893443628569743,
+      "mean": 0.20505937290637488,
+      "median": 0.3543789850895023,
+      "mean_trade": 0.20505937290637488,
+      "win_rate": 0.5517241379310345,
+      "pf": 1.2982884819085818
+     }
+    }
+   },
+   "one_global": {
+    "candidates": 7,
+    "paired": 6,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 6,
+       "active": 6,
+       "sum": 1.5964515151661658,
+       "mean": 0.2660752525276943,
+       "median": -0.08425494277482246,
+       "mean_trade": 0.2660752525276943,
+       "win_rate": 0.3333333333333333,
+       "pf": 2.1418933435785665
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 6,
+       "sum": 0.9768650913093578,
+       "mean": 0.16281084855155964,
+       "median": -0.15080443779792485,
+       "mean_trade": 0.16281084855155964,
+       "win_rate": 0.3333333333333333,
+       "pf": 1.555431374280523
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 6,
+       "sum": 0.3572786674525499,
+       "mean": 0.05954644457542498,
+       "median": -0.1852171715664499,
+       "mean_trade": 0.05954644457542498,
+       "win_rate": 0.3333333333333333,
+       "pf": 1.1685732774193387
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 6,
+       "active": 6,
+       "sum": -1.8794467815141815,
+       "mean": -0.3132411302523636,
+       "median": -0.08075350300258088,
+       "mean_trade": -0.3132411302523636,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.13286618687864507
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 6,
+       "sum": -2.4989252517939913,
+       "mean": -0.41648754196566523,
+       "median": -0.14719866850158003,
+       "mean_trade": -0.41648754196566523,
+       "win_rate": 0.16666666666666666,
+       "pf": 0.060540289228660255
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 6,
+       "sum": -3.1184037220738015,
+       "mean": -0.5197339536789669,
+       "median": -0.28030145348839736,
+       "mean_trade": -0.5197339536789669,
+       "win_rate": 0.16666666666666666,
+       "pf": 0.03916642098994121
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 6,
+       "active": 1,
+       "sum": -0.22706422018347788,
+       "mean": -0.037844036697246314,
+       "median": 0.0,
+       "mean_trade": -0.22706422018347788,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 1,
+       "sum": -0.2609819954128357,
+       "mean": -0.043496999235472615,
+       "median": 0.0,
+       "mean_trade": -0.2609819954128357,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 1,
+       "sum": -0.29489977064219347,
+       "mean": -0.04914996177369891,
+       "median": 0.0,
+       "mean_trade": -0.29489977064219347,
+       "win_rate": 0.0,
+       "pf": 0.0
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 6,
+      "active": 6,
+      "sum": -3.475898296680347,
+      "mean": -0.5793163827800578,
+      "median": 0.08501306767920755,
+      "mean_trade": -0.5793163827800578,
+      "win_rate": 0.5,
+      "pf": 0.3166062314387344
+     },
+     "moderate_r": {
+      "n": 6,
+      "active": 6,
+      "sum": -3.4757903431033497,
+      "mean": -0.579298390517225,
+      "median": 0.08501375414800802,
+      "mean_trade": -0.579298390517225,
+      "win_rate": 0.5,
+      "pf": 0.316617792662848
+     },
+     "severe_r": {
+      "n": 6,
+      "active": 6,
+      "sum": -3.475682389526351,
+      "mean": -0.5792803982543918,
+      "median": 0.08501444061680855,
+      "mean_trade": -0.5792803982543918,
+      "win_rate": 0.5,
+      "pf": 0.3166293542139366
+     }
+    }
+   },
+   "day:2026-12-03": {
+    "candidates": 75,
+    "paired": 73,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 73,
+       "active": 73,
+       "sum": -10.729733048179451,
+       "mean": -0.1469826444956089,
+       "median": -0.39636363636362315,
+       "mean_trade": -0.1469826444956089,
+       "win_rate": 0.3972602739726027,
+       "pf": 0.6910021873009684
+      },
+      "moderate_r": {
+       "n": 73,
+       "active": 73,
+       "sum": -15.806492716812068,
+       "mean": -0.21652729749057628,
+       "median": -0.4573249090908959,
+       "mean_trade": -0.21652729749057628,
+       "win_rate": 0.3698630136986301,
+       "pf": 0.5791827402199702
+      },
+      "severe_r": {
+       "n": 73,
+       "active": 73,
+       "sum": -20.883252385444685,
+       "mean": -0.2860719504855436,
+       "median": -0.5190954545455053,
+       "mean_trade": -0.2860719504855436,
+       "win_rate": 0.3561643835616438,
+       "pf": 0.4854370202707944
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 73,
+       "active": 73,
+       "sum": 6.741589252786068,
+       "mean": 0.09235053770939819,
+       "median": 0.25757575757576284,
+       "mean_trade": 0.09235053770939819,
+       "win_rate": 0.5616438356164384,
+       "pf": 1.2772469142328633
+      },
+      "moderate_r": {
+       "n": 73,
+       "active": 73,
+       "sum": 1.6648601749671827,
+       "mean": 0.02280630376667374,
+       "median": 0.1495795454545507,
+       "mean_trade": 0.02280630376667374,
+       "win_rate": 0.5205479452054794,
+       "pf": 1.0618749745490315
+      },
+      "severe_r": {
+       "n": 73,
+       "active": 73,
+       "sum": -3.411868902851702,
+       "mean": -0.04673793017605071,
+       "median": 0.04158333333333858,
+       "mean_trade": -0.04673793017605071,
+       "win_rate": 0.5068493150684932,
+       "pf": 0.8851081708174121
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 73,
+       "active": 6,
+       "sum": 2.591546542119206,
+       "mean": 0.035500637563276795,
+       "median": 0.0,
+       "mean_trade": 0.4319244236865344,
+       "win_rate": 0.6666666666666666,
+       "pf": 3.1119893315214684
+      },
+      "moderate_r": {
+       "n": 73,
+       "active": 6,
+       "sum": 2.268819780090885,
+       "mean": 0.03107972301494363,
+       "median": 0.0,
+       "mean_trade": 0.3781366300151475,
+       "win_rate": 0.6666666666666666,
+       "pf": 2.7512595720494772
+      },
+      "severe_r": {
+       "n": 73,
+       "active": 6,
+       "sum": 1.9460930180625642,
+       "mean": 0.026658808466610468,
+       "median": 0.0,
+       "mean_trade": 0.3243488363437607,
+       "win_rate": 0.6666666666666666,
+       "pf": 2.426746323158807
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 73,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 73,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 73,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 73,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 73,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 73,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 73,
+      "active": 73,
+      "sum": 17.47132230096552,
+      "mean": 0.23933318220500713,
+      "median": 0.7090909090909091,
+      "mean_trade": 0.23933318220500713,
+      "win_rate": 0.5753424657534246,
+      "pf": 1.3622122416048048
+     },
+     "moderate_r": {
+      "n": 73,
+      "active": 73,
+      "sum": 17.47135289177925,
+      "mean": 0.23933360125725003,
+      "median": 0.7090969090909092,
+      "mean_trade": 0.23933360125725003,
+      "win_rate": 0.5753424657534246,
+      "pf": 1.3622126602793028
+     },
+     "severe_r": {
+      "n": 73,
+      "active": 73,
+      "sum": 17.47138348259298,
+      "mean": 0.2393340203094929,
+      "median": 0.7091029090909091,
+      "mean_trade": 0.2393340203094929,
+      "win_rate": 0.5753424657534246,
+      "pf": 1.3622130789533027
+     }
+    }
+   },
+   "day:2026-12-04": {
+    "candidates": 45,
+    "paired": 39,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 39,
+       "active": 39,
+       "sum": 2.2143326431295383,
+       "mean": 0.05677776008024457,
+       "median": 0.140350877192967,
+       "mean_trade": 0.05677776008024457,
+       "win_rate": 0.5641025641025641,
+       "pf": 1.1942295496903503
+      },
+      "moderate_r": {
+       "n": 39,
+       "active": 39,
+       "sum": -1.1907991077614477,
+       "mean": -0.030533310455421736,
+       "median": 0.037972368420993385,
+       "mean_trade": -0.030533310455421736,
+       "win_rate": 0.5128205128205128,
+       "pf": 0.9082224016472673
+      },
+      "severe_r": {
+       "n": 39,
+       "active": 39,
+       "sum": -4.595930858652434,
+       "mean": -0.11784438099108804,
+       "median": -0.10826578947374346,
+       "mean_trade": -0.11784438099108804,
+       "win_rate": 0.4358974358974359,
+       "pf": 0.689758003005414
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 39,
+       "active": 39,
+       "sum": -5.790745921514774,
+       "mean": -0.148480664654225,
+       "median": -0.25225225225230447,
+       "mean_trade": -0.148480664654225,
+       "win_rate": 0.38461538461538464,
+       "pf": 0.6095783426291114
+      },
+      "moderate_r": {
+       "n": 39,
+       "active": 39,
+       "sum": -9.196076845947102,
+       "mean": -0.23579684220377184,
+       "median": -0.3893004261363636,
+       "mean_trade": -0.23579684220377184,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.4683374944809117
+      },
+      "severe_r": {
+       "n": 39,
+       "active": 39,
+       "sum": -12.601407770379428,
+       "mean": -0.3231130197533187,
+       "median": -0.4786412500000107,
+       "mean_trade": -0.3231130197533187,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.36727333403741474
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 39,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 39,
+      "active": 39,
+      "sum": -8.005078564644313,
+      "mean": -0.20525842473446954,
+      "median": -0.4035087719298386,
+      "mean_trade": -0.20525842473446954,
+      "win_rate": 0.4358974358974359,
+      "pf": 0.7151943968243265
+     },
+     "moderate_r": {
+      "n": 39,
+      "active": 39,
+      "sum": -8.005277738185654,
+      "mean": -0.2052635317483501,
+      "median": -0.40351228070176837,
+      "mean_trade": -0.2052635317483501,
+      "win_rate": 0.4358974358974359,
+      "pf": 0.7151879075416372
+     },
+     "severe_r": {
+      "n": 39,
+      "active": 39,
+      "sum": -8.005476911726994,
+      "mean": -0.20526863876223062,
+      "median": -0.40351578947369826,
+      "mean_trade": -0.20526863876223062,
+      "win_rate": 0.4358974358974359,
+      "pf": 0.7151814182861493
+     }
+    }
+   },
+   "family:forex": {
+    "candidates": 56,
+    "paired": 52,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 52,
+       "active": 52,
+       "sum": 8.046850966970093,
+       "mean": 0.15474713398019407,
+       "median": 0.1622807017543486,
+       "mean_trade": 0.15474713398019407,
+       "win_rate": 0.6153846153846154,
+       "pf": 1.5007994033634586
+      },
+      "moderate_r": {
+       "n": 52,
+       "active": 52,
+       "sum": 1.8765283065501466,
+       "mean": 0.03608708281827205,
+       "median": 0.039689692982418784,
+       "mean_trade": 0.03608708281827205,
+       "win_rate": 0.5384615384615384,
+       "pf": 1.0995828187099725
+      },
+      "severe_r": {
+       "n": 52,
+       "active": 52,
+       "sum": -4.2937943538697985,
+       "mean": -0.08257296834364997,
+       "median": -0.072776126126115,
+       "mean_trade": -0.08257296834364997,
+       "win_rate": 0.46153846153846156,
+       "pf": 0.8054521828153188
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 52,
+       "active": 52,
+       "sum": -14.264097343638255,
+       "mean": -0.27430956430073566,
+       "median": -0.2866765848417818,
+       "mean_trade": -0.27430956430073566,
+       "win_rate": 0.3269230769230769,
+       "pf": 0.41752714137970115
+      },
+      "moderate_r": {
+       "n": 52,
+       "active": 52,
+       "sum": -20.434691020486017,
+       "mean": -0.3929748273170388,
+       "median": -0.44637461980334886,
+       "mean_trade": -0.3929748273170388,
+       "win_rate": 0.2692307692307692,
+       "pf": 0.2893401924022837
+      },
+      "severe_r": {
+       "n": 52,
+       "active": 52,
+       "sum": -26.60528469733378,
+       "mean": -0.5116400903333419,
+       "median": -0.606072654764916,
+       "mean_trade": -0.5116400903333419,
+       "win_rate": 0.25,
+       "pf": 0.20245181966110687
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 52,
+       "active": 3,
+       "sum": 3.4395897832816957,
+       "mean": 0.06614595737080184,
+       "median": 0.0,
+       "mean_trade": 1.1465299277605652,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 52,
+       "active": 3,
+       "sum": 3.2113547078172995,
+       "mean": 0.06175682130417883,
+       "median": 0.0,
+       "mean_trade": 1.070451569272433,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 52,
+       "active": 3,
+       "sum": 2.9831196323529032,
+       "mean": 0.05736768523755583,
+       "median": 0.0,
+       "mean_trade": 0.9943732107843011,
+       "win_rate": 1.0,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 52,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 52,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 52,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 52,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 52,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 52,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 52,
+      "active": 52,
+      "sum": -22.310948310608346,
+      "mean": -0.42905669828092974,
+      "median": -0.44049312470367175,
+      "mean_trade": -0.42905669828092974,
+      "win_rate": 0.38461538461538464,
+      "pf": 0.5370589797200161
+     },
+     "moderate_r": {
+      "n": 52,
+      "active": 52,
+      "sum": -22.311219327036163,
+      "mean": -0.42906191013531086,
+      "median": -0.44049510431486183,
+      "mean_trade": -0.42906191013531086,
+      "win_rate": 0.38461538461538464,
+      "pf": 0.5370545554217305
+     },
+     "severe_r": {
+      "n": 52,
+      "active": 52,
+      "sum": -22.311490343463984,
+      "mean": -0.429067121989692,
+      "median": -0.440497083926052,
+      "mean_trade": -0.429067121989692,
+      "win_rate": 0.38461538461538464,
+      "pf": 0.5370501311463652
+     }
+    }
+   },
+   "family:indices": {
+    "candidates": 43,
+    "paired": 40,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 40,
+       "active": 40,
+       "sum": -17.765962397378743,
+       "mean": -0.4441490599344686,
+       "median": -0.5412020813422533,
+       "mean_trade": -0.4441490599344686,
+       "win_rate": 0.2,
+       "pf": 0.19970963390613333
+      },
+      "moderate_r": {
+       "n": 40,
+       "active": 40,
+       "sum": -19.67779582305613,
+       "mean": -0.49194489557640325,
+       "median": -0.6264987336731443,
+       "mean_trade": -0.49194489557640325,
+       "win_rate": 0.2,
+       "pf": 0.16829823541195116
+      },
+      "severe_r": {
+       "n": 40,
+       "active": 40,
+       "sum": -21.589629248733516,
+       "mean": -0.5397407312183379,
+       "median": -0.6936850553947469,
+       "mean_trade": -0.5397407312183379,
+       "win_rate": 0.2,
+       "pf": 0.14053887370014578
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 40,
+       "active": 40,
+       "sum": 16.348318795211863,
+       "mean": 0.40870796988029656,
+       "median": 0.4065501495827429,
+       "mean_trade": 0.40870796988029656,
+       "win_rate": 0.75,
+       "pf": 3.74202105124191
+      },
+      "moderate_r": {
+       "n": 40,
+       "active": 40,
+       "sum": 14.436460680671528,
+       "mean": 0.36091151701678825,
+       "median": 0.3373792835773894,
+       "mean_trade": 0.36091151701678825,
+       "win_rate": 0.7,
+       "pf": 3.2116614280378757
+      },
+      "severe_r": {
+       "n": 40,
+       "active": 40,
+       "sum": 12.524602566131197,
+       "mean": 0.3131150641532799,
+       "median": 0.27256142165759223,
+       "mean_trade": 0.3131150641532799,
+       "win_rate": 0.7,
+       "pf": 2.7622053647631906
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 40,
+       "active": 2,
+       "sum": -1.2270642201834736,
+       "mean": -0.03067660550458684,
+       "median": 0.0,
+       "mean_trade": -0.6135321100917368,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "moderate_r": {
+       "n": 40,
+       "active": 2,
+       "sum": -1.2955359766774683,
+       "mean": -0.03238839941693671,
+       "median": 0.0,
+       "mean_trade": -0.6477679883387342,
+       "win_rate": 0.0,
+       "pf": 0.0
+      },
+      "severe_r": {
+       "n": 40,
+       "active": 2,
+       "sum": -1.364007733171463,
+       "mean": -0.03410019332928658,
+       "median": 0.0,
+       "mean_trade": -0.6820038665857315,
+       "win_rate": 0.0,
+       "pf": 0.0
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 40,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 40,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 40,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 40,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 40,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 40,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 40,
+      "active": 40,
+      "sum": 34.11428119259061,
+      "mean": 0.8528570298147652,
+      "median": 0.9208877561856219,
+      "mean_trade": 0.8528570298147652,
+      "win_rate": 0.75,
+      "pf": 4.283421962756466
+     },
+     "moderate_r": {
+      "n": 40,
+      "active": 40,
+      "sum": 34.11425650372766,
+      "mean": 0.8528564125931914,
+      "median": 0.9208958320059468,
+      "mean_trade": 0.8528564125931914,
+      "win_rate": 0.75,
+      "pf": 4.283414432789218
+     },
+     "severe_r": {
+      "n": 40,
+      "active": 40,
+      "sum": 34.11423181486471,
+      "mean": 0.8528557953716178,
+      "median": 0.9209039078262717,
+      "mean_trade": 0.8528557953716178,
+      "win_rate": 0.75,
+      "pf": 4.283406902845609
+     }
+    }
+   },
+   "family:matieres_premieres": {
+    "candidates": 21,
+    "paired": 20,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 20,
+       "active": 20,
+       "sum": 1.2037110253587404,
+       "mean": 0.06018555126793702,
+       "median": 0.35826048951048955,
+       "mean_trade": 0.06018555126793702,
+       "win_rate": 0.55,
+       "pf": 1.1531928321136644
+      },
+      "moderate_r": {
+       "n": 20,
+       "active": 20,
+       "sum": 0.8039756919324678,
+       "mean": 0.04019878459662339,
+       "median": 0.33496771197552455,
+       "mean_trade": 0.04019878459662339,
+       "win_rate": 0.55,
+       "pf": 1.1000881358599524
+      },
+      "severe_r": {
+       "n": 20,
+       "active": 20,
+       "sum": 0.4042403585061954,
+       "mean": 0.02021201792530977,
+       "median": 0.3116749344405595,
+       "mean_trade": 0.02021201792530977,
+       "win_rate": 0.55,
+       "pf": 1.0492503646442632
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 20,
+       "active": 20,
+       "sum": -1.133378120302315,
+       "mean": -0.05666890601511575,
+       "median": -0.4614095486532448,
+       "mean_trade": -0.05666890601511575,
+       "win_rate": 0.45,
+       "pf": 0.8696849953830539
+      },
+      "moderate_r": {
+       "n": 20,
+       "active": 20,
+       "sum": -1.5329863311654306,
+       "mean": -0.07664931655827152,
+       "median": -0.48084679029665667,
+       "mean_trade": -0.07664931655827152,
+       "win_rate": 0.45,
+       "pf": 0.8281735367895667
+      },
+      "severe_r": {
+       "n": 20,
+       "active": 20,
+       "sum": -1.9325945420285464,
+       "mean": -0.09662972710142732,
+       "median": -0.5002840319400684,
+       "mean_trade": -0.09662972710142732,
+       "win_rate": 0.45,
+       "pf": 0.7886998768241786
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 20,
+       "active": 1,
+       "sum": 0.3790209790209841,
+       "mean": 0.018951048951049203,
+       "median": 0.0,
+       "mean_trade": 0.3790209790209841,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 20,
+       "active": 1,
+       "sum": 0.353001048951054,
+       "mean": 0.0176500524475527,
+       "median": 0.0,
+       "mean_trade": 0.353001048951054,
+       "win_rate": 1.0,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 20,
+       "active": 1,
+       "sum": 0.32698111888112397,
+       "mean": 0.0163490559440562,
+       "median": 0.0,
+       "mean_trade": 0.32698111888112397,
+       "win_rate": 1.0,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 20,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 20,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 20,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 20,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 20,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 20,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 20,
+      "active": 20,
+      "sum": -2.337089145661055,
+      "mean": -0.11685445728305276,
+      "median": -0.8639620237806384,
+      "mean_trade": -0.11685445728305276,
+      "win_rate": 0.45,
+      "pf": 0.8683954281807769
+     },
+     "moderate_r": {
+      "n": 20,
+      "active": 20,
+      "sum": -2.336962023097898,
+      "mean": -0.1168481011548949,
+      "median": -0.8639642386556687,
+      "mean_trade": -0.1168481011548949,
+      "win_rate": 0.45,
+      "pf": 0.8684021899191204
+     },
+     "severe_r": {
+      "n": 20,
+      "active": 20,
+      "sum": -2.336834900534742,
+      "mean": -0.1168417450267371,
+      "median": -0.8639664535306991,
+      "mean_trade": -0.1168417450267371,
+      "win_rate": 0.45,
+      "pf": 0.8684089516982305
+     }
+    }
+   },
+   "ev:negative": {
+    "candidates": 113,
+    "paired": 106,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 106,
+       "active": 106,
+       "sum": -11.106946947169119,
+       "mean": -0.10478251836951999,
+       "median": -0.14405519538448464,
+       "mean_trade": -0.10478251836951999,
+       "win_rate": 0.44339622641509435,
+       "pf": 0.7526173036431969
+      },
+      "moderate_r": {
+       "n": 106,
+       "active": 106,
+       "sum": -19.2661116046644,
+       "mean": -0.18175576985532454,
+       "median": -0.20980805693903687,
+       "mean_trade": -0.18175576985532454,
+       "win_rate": 0.4056603773584906,
+       "pf": 0.6087361557182952
+      },
+      "severe_r": {
+       "n": 106,
+       "active": 106,
+       "sum": -27.42527626215968,
+       "mean": -0.2587290213411291,
+       "median": -0.2610294393063748,
+       "mean_trade": -0.2587290213411291,
+       "win_rate": 0.36792452830188677,
+       "pf": 0.49244836202685116
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 106,
+       "active": 106,
+       "sum": 3.9188162588992212,
+       "mean": 0.03696996470659643,
+       "median": 0.0073158145442997775,
+       "mean_trade": 0.03696996470659643,
+       "win_rate": 0.5094339622641509,
+       "pf": 1.1115056724864754
+      },
+      "moderate_r": {
+       "n": 106,
+       "active": 106,
+       "sum": -4.240542790342462,
+       "mean": -0.04000512066360813,
+       "median": -0.07261018414322133,
+       "mean_trade": -0.04000512066360813,
+       "win_rate": 0.46226415094339623,
+       "pf": 0.893842494119518
+      },
+      "severe_r": {
+       "n": 106,
+       "active": 106,
+       "sum": -12.399901839584144,
+       "mean": -0.11698020603381269,
+       "median": -0.15675147466553238,
+       "mean_trade": -0.11698020603381269,
+       "win_rate": 0.4528301886792453,
+       "pf": 0.7250591586203404
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 106,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 106,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 106,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 106,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 106,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 106,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 106,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 106,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 106,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 106,
+      "active": 106,
+      "sum": 15.025763206068342,
+      "mean": 0.14175248307611643,
+      "median": 0.23540669856459534,
+      "mean_trade": 0.14175248307611643,
+      "win_rate": 0.5377358490566038,
+      "pf": 1.2192904358117946
+     },
+     "moderate_r": {
+      "n": 106,
+      "active": 106,
+      "sum": 15.02556881432194,
+      "mean": 0.14175064919171643,
+      "median": 0.23540956140351083,
+      "mean_trade": 0.14175064919171643,
+      "win_rate": 0.5377358490566038,
+      "pf": 1.2192872456694113
+     },
+     "severe_r": {
+      "n": 106,
+      "active": 106,
+      "sum": 15.025374422575537,
+      "mean": 0.1417488153073164,
+      "median": 0.23541242424242625,
+      "mean_trade": 0.1417488153073164,
+      "win_rate": 0.5377358490566038,
+      "pf": 1.2192840555373023
+     }
+    }
+   },
+   "ev:zero": {
+    "candidates": 0,
+    "paired": 0,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 0,
+       "active": 0,
+       "sum": null,
+       "mean": null,
+       "median": null,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 0,
+      "active": 0,
+      "sum": null,
+      "mean": null,
+      "median": null,
+      "mean_trade": null,
+      "win_rate": null,
+      "pf": null
+     },
+     "moderate_r": {
+      "n": 0,
+      "active": 0,
+      "sum": null,
+      "mean": null,
+      "median": null,
+      "mean_trade": null,
+      "win_rate": null,
+      "pf": null
+     },
+     "severe_r": {
+      "n": 0,
+      "active": 0,
+      "sum": null,
+      "mean": null,
+      "median": null,
+      "mean_trade": null,
+      "win_rate": null,
+      "pf": null
+     }
+    }
+   },
+   "ev:positive": {
+    "candidates": 7,
+    "paired": 6,
+    "policies": {
+     "original": {
+      "r": {
+       "n": 6,
+       "active": 6,
+       "sum": 2.591546542119206,
+       "mean": 0.4319244236865344,
+       "median": 0.6656134306869632,
+       "mean_trade": 0.4319244236865344,
+       "win_rate": 0.6666666666666666,
+       "pf": 3.1119893315214684
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 6,
+       "sum": 2.268819780090885,
+       "mean": 0.3781366300151475,
+       "median": 0.611221939916704,
+       "mean_trade": 0.3781366300151475,
+       "win_rate": 0.6666666666666666,
+       "pf": 2.7512595720494772
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 6,
+       "sum": 1.9460930180625642,
+       "mean": 0.3243488363437607,
+       "median": 0.556830449146445,
+       "mean_trade": 0.3243488363437607,
+       "win_rate": 0.6666666666666666,
+       "pf": 2.426746323158807
+      }
+     },
+     "inverse": {
+      "r": {
+       "n": 6,
+       "active": 6,
+       "sum": -2.967972927627928,
+       "mean": -0.4946621546046547,
+       "median": -0.9999999999999825,
+       "mean_trade": -0.4946621546046547,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.25868812092304405
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 6,
+       "sum": -3.2906738806374567,
+       "mean": -0.5484456467729095,
+       "median": -1.0443612661023205,
+       "mean_trade": -0.5484456467729095,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.22716195264595934
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 6,
+       "sum": -3.6133748336469855,
+       "mean": -0.6022291389411643,
+       "median": -1.0887225322046392,
+       "mean_trade": -0.6022291389411643,
+       "win_rate": 0.3333333333333333,
+       "pf": 0.19918840803129848
+      }
+     },
+     "original_ev_pos": {
+      "r": {
+       "n": 6,
+       "active": 6,
+       "sum": 2.591546542119206,
+       "mean": 0.4319244236865344,
+       "median": 0.6656134306869632,
+       "mean_trade": 0.4319244236865344,
+       "win_rate": 0.6666666666666666,
+       "pf": 3.1119893315214684
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 6,
+       "sum": 2.268819780090885,
+       "mean": 0.3781366300151475,
+       "median": 0.611221939916704,
+       "mean_trade": 0.3781366300151475,
+       "win_rate": 0.6666666666666666,
+       "pf": 2.7512595720494772
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 6,
+       "sum": 1.9460930180625642,
+       "mean": 0.3243488363437607,
+       "median": 0.556830449146445,
+       "mean_trade": 0.3243488363437607,
+       "win_rate": 0.6666666666666666,
+       "pf": 2.426746323158807
+      }
+     },
+     "inverse_ev_pos": {
+      "r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     },
+     "abstention": {
+      "r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "moderate_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      },
+      "severe_r": {
+       "n": 6,
+       "active": 0,
+       "sum": 0.0,
+       "mean": 0.0,
+       "median": 0.0,
+       "mean_trade": null,
+       "win_rate": null,
+       "pf": null
+      }
+     }
+    },
+    "difference": {
+     "r": {
+      "n": 6,
+      "active": 6,
+      "sum": -5.559519469747134,
+      "mean": -0.9265865782911891,
+      "median": -1.667451665981072,
+      "mean_trade": -0.9265865782911891,
+      "win_rate": 0.3333333333333333,
+      "pf": 0.2892718837566247
+     },
+     "moderate_r": {
+      "n": 6,
+      "active": 6,
+      "sum": -5.559493660728342,
+      "mean": -0.926582276788057,
+      "median": -1.667462369138209,
+      "mean_trade": -0.926582276788057,
+      "win_rate": 0.3333333333333333,
+      "pf": 0.2892731178856347
+     },
+     "severe_r": {
+      "n": 6,
+      "active": 6,
+      "sum": -5.55946785170955,
+      "mean": -0.926577975284925,
+      "median": -1.6674730722953461,
+      "mean_trade": -0.926577975284925,
+      "win_rate": 0.3333333333333333,
+      "pf": 0.2892743520218171
+     }
+    }
+   }
+  }
+ },
+ "execution": {
+  "entered": {
+   "original": {
+    "exits": {
+     "time": 25,
+     "stop": 16,
+     "target": 5
+    },
+    "spread_mean_r": 0.04036585409830705,
+    "mean_bp": -14.419054886295806,
+    "stop_gap_mean_r": 0.029174890954625624,
+    "stop_gap_max_r": 0.3968253968253841,
+    "lag_median_ms": 220.0,
+    "missing": {}
+   },
+   "inverse": {
+    "exits": {
+     "time": 34,
+     "stop": 8,
+     "target": 4
+    },
+    "spread_mean_r": 0.05353460275064484,
+    "mean_bp": 14.27956485688963,
+    "stop_gap_mean_r": 0.018073699804475346,
+    "stop_gap_max_r": 0.128571428571447,
+    "lag_median_ms": 220.0,
+    "missing": {}
+   }
+  },
+  "refused": {
+   "original": {
+    "exits": {
+     "stop": 22,
+     "time": 39,
+     "target": 5
+    },
+    "spread_mean_r": 0.04189823887491347,
+    "mean_bp": -0.03413434279799952,
+    "stop_gap_mean_r": 0.014721323541829968,
+    "stop_gap_max_r": 0.25757575757575357,
+    "lag_median_ms": 105.5,
+    "missing": {
+     "uncertified_block": 7
+    }
+   },
+   "inverse": {
+    "exits": {
+     "time": 40,
+     "target": 5,
+     "stop": 21
+    },
+    "spread_mean_r": 0.04016896390917646,
+    "mean_bp": -1.2877964414371732,
+    "stop_gap_mean_r": 0.007441372084633981,
+    "stop_gap_max_r": 0.10422535211269657,
+    "lag_median_ms": 105.5,
+    "missing": {
+     "uncertified_block": 7
+    }
+   }
+  },
+  "all": {
+   "original": {
+    "exits": {
+     "time": 64,
+     "stop": 38,
+     "target": 10
+    },
+    "spread_mean_r": 0.04126886655595012,
+    "mean_bp": -5.942226708877455,
+    "stop_gap_mean_r": 0.020807036136691298,
+    "stop_gap_max_r": 0.3968253968253841,
+    "lag_median_ms": 137.5,
+    "missing": {
+     "uncertified_block": 7
+    }
+   },
+   "inverse": {
+    "exits": {
+     "time": 74,
+     "target": 9,
+     "stop": 29
+    },
+    "spread_mean_r": 0.04565842271906526,
+    "mean_bp": 5.105941234661335,
+    "stop_gap_mean_r": 0.01037442800734884,
+    "stop_gap_max_r": 0.128571428571447,
+    "lag_median_ms": 137.5,
+    "missing": {
+     "uncertified_block": 7
+    }
+   }
+  }
+ },
+ "actual": {
+  "n": 46,
+  "wins": 15,
+  "pf": 0.6162271712893383,
+  "net_eur": -168.53,
+  "with_quote": 46,
+  "median_adverse_diff_bp": -0.36017868645703616,
+  "median_abs_diff_bp": 0.4560051999127029,
+  "max_abs_diff_bp": 1.512325452437944,
+  "commission": 0.0,
+  "swap": 0.0,
+  "fee": 0.0
+ },
+ "upstream_sha256": {
+  "signaux-directionnels.csv": "4b6b96646421781417785143354f650b900d3cc90f57f6d556357f151e410945",
+  "entrees-verifiees.csv": "4f6b7fe584d58cf11ddac22f976f474a7feb5095790c4e02c179d04c4e742e7e",
+  "dossiers-primaires.jsonl.gz": "7c7a2b2a29fd6369225ed30bb877c35acd22c6050d75b8e9313369c5475a733c"
+ }
+}

@@ -1,0 +1,156 @@
+{
+  "started": "2026-12-06T14:37:27.613336+00:00",
+  "finished": "2026-12-06T14:38:28.998705+00:00",
+  "scope": "mt5:cbd305f6fad56c182f45",
+  "demo": true,
+  "read_only": true,
+  "currency": "EUR",
+  "server": "OANDATMS-MT5",
+  "timezone": "Europe/Warsaw",
+  "clock": "BrokerClock",
+  "method": "Mt5Bridge.quote_history/COPY_TICKS_INFO",
+  "tick_size": {
+    "CADCHF.pro": 1e-05,
+    "CADJPY.pro": 0.001,
+    "CH20.pro": 1.0,
+    "DE30.pro": 0.1,
+    "EU50.pro": 0.1,
+    "EURCAD.pro": 1e-05,
+    "EURCHF.pro": 1e-05,
+    "EURGBP.pro": 1e-05,
+    "EURUSD.pro": 1e-05,
+    "FR40.pro": 0.1,
+    "GB100.pro": 0.1,
+    "GBPAUD.pro": 1e-05,
+    "GBPCAD.pro": 1e-05,
+    "GBPJPY.pro": 0.001,
+    "GOLD.pro": 0.01,
+    "JP225.pro": 0.1,
+    "OILBRNT.pro": 0.01,
+    "OILWTI.pro": 0.01,
+    "US100.pro": 0.1,
+    "US2000.pro": 0.1,
+    "US30.pro": 1.0,
+    "US500.pro": 0.1,
+    "USDCAD.pro": 1e-05
+  },
+  "stats": {
+    "CADCHF.pro": {
+      "chunks": 114,
+      "certified": 114,
+      "ticks": 69776
+    },
+    "CADJPY.pro": {
+      "chunks": 116,
+      "certified": 116,
+      "ticks": 83100
+    },
+    "CH20.pro": {
+      "chunks": 63,
+      "certified": 63,
+      "ticks": 21751
+    },
+    "DE30.pro": {
+      "chunks": 63,
+      "certified": 63,
+      "ticks": 111137
+    },
+    "EU50.pro": {
+      "chunks": 39,
+      "certified": 39,
+      "ticks": 11560
+    },
+    "EURCAD.pro": {
+      "chunks": 114,
+      "certified": 110,
+      "ticks": 233854
+    },
+    "EURCHF.pro": {
+      "chunks": 117,
+      "certified": 117,
+      "ticks": 160632
+    },
+    "EURGBP.pro": {
+      "chunks": 140,
+      "certified": 133,
+      "ticks": 125460
+    },
+    "EURUSD.pro": {
+      "chunks": 115,
+      "certified": 106,
+      "ticks": 140850
+    },
+    "FR40.pro": {
+      "chunks": 38,
+      "certified": 38,
+      "ticks": 37946
+    },
+    "GB100.pro": {
+      "chunks": 76,
+      "certified": 76,
+      "ticks": 46836
+    },
+    "GBPAUD.pro": {
+      "chunks": 67,
+      "certified": 67,
+      "ticks": 122187
+    },
+    "GBPCAD.pro": {
+      "chunks": 37,
+      "certified": 37,
+      "ticks": 33453
+    },
+    "GBPJPY.pro": {
+      "chunks": 78,
+      "certified": 78,
+      "ticks": 270320
+    },
+    "GOLD.pro": {
+      "chunks": 131,
+      "certified": 121,
+      "ticks": 564607
+    },
+    "JP225.pro": {
+      "chunks": 13,
+      "certified": 13,
+      "ticks": 16952
+    },
+    "OILBRNT.pro": {
+      "chunks": 95,
+      "certified": 95,
+      "ticks": 25960
+    },
+    "OILWTI.pro": {
+      "chunks": 94,
+      "certified": 94,
+      "ticks": 58077
+    },
+    "US100.pro": {
+      "chunks": 62,
+      "certified": 62,
+      "ticks": 527512
+    },
+    "US2000.pro": {
+      "chunks": 110,
+      "certified": 101,
+      "ticks": 137298
+    },
+    "US30.pro": {
+      "chunks": 75,
+      "certified": 75,
+      "ticks": 172561
+    },
+    "US500.pro": {
+      "chunks": 107,
+      "certified": 85,
+      "ticks": 168344
+    },
+    "USDCAD.pro": {
+      "chunks": 91,
+      "certified": 91,
+      "ticks": 115730
+    }
+  },
+  "protocol_sha256": "5995415346a340cb9780b8e4bf6928937c65c73fed7d709010720f33e388f52f",
+  "opportunities_sha256": "3cd06fb95ea506f6859f804260f93ac4872e8484c58bbb2ad78568dfa138d27c"
+}

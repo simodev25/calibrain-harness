@@ -1,0 +1,283 @@
+{
+  "state": {
+    "june-warm": {
+      "balance": "10193.32",
+      "events": 520,
+      "refusals": []
+    },
+    "matched-cold": {
+      "balance": "10193.00",
+      "events": 521,
+      "refusals": [
+        [
+          "margin_refused",
+          "2026.06.08 07:00:00",
+          "B",
+          "sell",
+          10019,
+          0,
+          10193.0
+        ]
+      ]
+    },
+    "cold-hi": {
+      "balance": "10194.00",
+      "events": 521,
+      "refusals": [
+        [
+          "margin_refused",
+          "2026.06.08 07:00:00",
+          "B",
+          "sell",
+          10019,
+          0,
+          10194.0
+        ]
+      ]
+    }
+  },
+  "compare": {
+    "june-warm vs matched-cold/all": {
+      "counts": [
+        520,
+        521
+      ],
+      "first_difference": {
+        "index": 4,
+        "a": [
+          "cancel",
+          "2026.06.08 08:00:00",
+          "buy",
+          4471.99,
+          0.101,
+          2
+        ],
+        "b": [
+          "margin_refused",
+          "2026.06.08 07:00:00",
+          "B",
+          "sell",
+          10019,
+          0,
+          10193.0
+        ]
+      },
+      "equal_prefix": 4
+    },
+    "june-warm vs matched-cold/without_logged_margin_refusals": {
+      "counts": [
+        520,
+        520
+      ],
+      "first_difference": {
+        "index": 95,
+        "a": [
+          "place_stop",
+          "2026.06.15 15:45:00",
+          "buy",
+          4471.99,
+          4462.49,
+          4496.99,
+          0.105,
+          "Scrap C",
+          "4363.34",
+          "4363.35",
+          31
+        ],
+        "b": [
+          "place_stop",
+          "2026.06.15 15:45:00",
+          "buy",
+          4471.99,
+          4462.49,
+          4496.99,
+          0.104,
+          "Scrap C",
+          "4363.34",
+          "4363.35",
+          31
+        ]
+      },
+      "equal_prefix": 95
+    },
+    "june-warm vs matched-cold/place_cancel_only": {
+      "counts": [
+        263,
+        263
+      ],
+      "first_difference": {
+        "index": 50,
+        "a": [
+          "place_stop",
+          "2026.06.15 15:45:00",
+          "buy",
+          4471.99,
+          4462.49,
+          4496.99,
+          0.105,
+          "Scrap C",
+          "4363.34",
+          "4363.35",
+          31
+        ],
+        "b": [
+          "place_stop",
+          "2026.06.15 15:45:00",
+          "buy",
+          4471.99,
+          4462.49,
+          4496.99,
+          0.104,
+          "Scrap C",
+          "4363.34",
+          "4363.35",
+          31
+        ]
+      },
+      "equal_prefix": 50
+    },
+    "june-warm vs cold-hi/all": {
+      "counts": [
+        520,
+        521
+      ],
+      "first_difference": {
+        "index": 4,
+        "a": [
+          "cancel",
+          "2026.06.08 08:00:00",
+          "buy",
+          4471.99,
+          0.101,
+          2
+        ],
+        "b": [
+          "margin_refused",
+          "2026.06.08 07:00:00",
+          "B",
+          "sell",
+          10019,
+          0,
+          10194.0
+        ]
+      },
+      "equal_prefix": 4
+    },
+    "june-warm vs cold-hi/without_logged_margin_refusals": {
+      "counts": [
+        520,
+        520
+      ],
+      "first_difference": null,
+      "equal_prefix": 520
+    },
+    "june-warm vs cold-hi/place_cancel_only": {
+      "counts": [
+        263,
+        263
+      ],
+      "first_difference": null,
+      "equal_prefix": 263
+    },
+    "matched-cold vs cold-hi/all": {
+      "counts": [
+        521,
+        521
+      ],
+      "first_difference": {
+        "index": 4,
+        "a": [
+          "margin_refused",
+          "2026.06.08 07:00:00",
+          "B",
+          "sell",
+          10019,
+          0,
+          10193.0
+        ],
+        "b": [
+          "margin_refused",
+          "2026.06.08 07:00:00",
+          "B",
+          "sell",
+          10019,
+          0,
+          10194.0
+        ]
+      },
+      "equal_prefix": 4
+    },
+    "matched-cold vs cold-hi/without_logged_margin_refusals": {
+      "counts": [
+        520,
+        520
+      ],
+      "first_difference": {
+        "index": 95,
+        "a": [
+          "place_stop",
+          "2026.06.15 15:45:00",
+          "buy",
+          4471.99,
+          4462.49,
+          4496.99,
+          0.104,
+          "Scrap C",
+          "4363.34",
+          "4363.35",
+          31
+        ],
+        "b": [
+          "place_stop",
+          "2026.06.15 15:45:00",
+          "buy",
+          4471.99,
+          4462.49,
+          4496.99,
+          0.105,
+          "Scrap C",
+          "4363.34",
+          "4363.35",
+          31
+        ]
+      },
+      "equal_prefix": 95
+    },
+    "matched-cold vs cold-hi/place_cancel_only": {
+      "counts": [
+        263,
+        263
+      ],
+      "first_difference": {
+        "index": 50,
+        "a": [
+          "place_stop",
+          "2026.06.15 15:45:00",
+          "buy",
+          4471.99,
+          4462.49,
+          4496.99,
+          0.104,
+          "Scrap C",
+          "4363.34",
+          "4363.35",
+          31
+        ],
+        "b": [
+          "place_stop",
+          "2026.06.15 15:45:00",
+          "buy",
+          4471.99,
+          4462.49,
+          4496.99,
+          0.105,
+          "Scrap C",
+          "4363.34",
+          "4363.35",
+          31
+        ]
+      },
+      "equal_prefix": 50
+    }
+  }
+}

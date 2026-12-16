@@ -1,0 +1,598 @@
+{
+  "records": [
+    {
+      "time": "2026-11-17 14:52",
+      "symbol": "GOLD.pro",
+      "kind": "sl",
+      "level": 3873.5,
+      "fill": 3873.85,
+      "slippage_bp": 0.904
+    },
+    {
+      "time": "2026-11-23 01:14",
+      "symbol": "GOLD.pro",
+      "kind": "sl",
+      "level": 3612.0,
+      "fill": 3612.12,
+      "slippage_bp": 0.332
+    },
+    {
+      "time": "2026-11-23 13:55",
+      "symbol": "US500.pro",
+      "kind": "sl",
+      "level": 7130.0,
+      "fill": 7130.9,
+      "slippage_bp": 1.262
+    },
+    {
+      "time": "2026-11-25 11:42",
+      "symbol": "US30.pro",
+      "kind": "sl",
+      "level": 49440.0,
+      "fill": 49439.0,
+      "slippage_bp": 0.202
+    },
+    {
+      "time": "2026-11-25 14:36",
+      "symbol": "GB100.pro",
+      "kind": "sl",
+      "level": 10465.0,
+      "fill": 10464.8,
+      "slippage_bp": 0.191
+    },
+    {
+      "time": "2026-11-27 01:59",
+      "symbol": "AUDCAD.pro",
+      "kind": "sl",
+      "level": 0.94733,
+      "fill": 0.94735,
+      "slippage_bp": 0.211
+    },
+    {
+      "time": "2026-11-27 15:00",
+      "symbol": "OILWTI.pro",
+      "kind": "sl",
+      "level": 83.82,
+      "fill": 83.82,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-11-27 16:27",
+      "symbol": "OILWTI.pro",
+      "kind": "sl",
+      "level": 83.08,
+      "fill": 83.08,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-11-27 17:56",
+      "symbol": "GB100.pro",
+      "kind": "sl",
+      "level": 10745.8,
+      "fill": 10745.8,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-11-27 17:59",
+      "symbol": "US100.pro",
+      "kind": "sl",
+      "level": 26745.6,
+      "fill": 26748.5,
+      "slippage_bp": 1.084
+    },
+    {
+      "time": "2026-11-27 18:00",
+      "symbol": "US500.pro",
+      "kind": "sl",
+      "level": 7320.5,
+      "fill": 7317.8,
+      "slippage_bp": -3.688
+    },
+    {
+      "time": "2026-11-30 01:10",
+      "symbol": "EURJPY.pro",
+      "kind": "tp",
+      "level": 174.006,
+      "fill": 174.003,
+      "slippage_bp": -0.172
+    },
+    {
+      "time": "2026-12-03 10:00",
+      "symbol": "US100.pro",
+      "kind": "sl",
+      "level": 27202.4,
+      "fill": 27201.9,
+      "slippage_bp": 0.184
+    },
+    {
+      "time": "2026-12-03 10:33",
+      "symbol": "OILBRNT.pro",
+      "kind": "sl",
+      "level": 93.62,
+      "fill": 93.62,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-03 10:34",
+      "symbol": "OILWTI.pro",
+      "kind": "sl",
+      "level": 85.49,
+      "fill": 85.49,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-03 12:11",
+      "symbol": "GBPAUD.pro",
+      "kind": "sl",
+      "level": 1.9635,
+      "fill": 1.96352,
+      "slippage_bp": 0.102
+    },
+    {
+      "time": "2026-12-03 13:30",
+      "symbol": "OILBRNT.pro",
+      "kind": "sl",
+      "level": 93.12,
+      "fill": 93.12,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-03 14:53",
+      "symbol": "OILWTI.pro",
+      "kind": "sl",
+      "level": 84.54,
+      "fill": 84.54,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-03 14:53",
+      "symbol": "EURGBP.pro",
+      "kind": "sl",
+      "level": 0.83336,
+      "fill": 0.83336,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-03 15:19",
+      "symbol": "EU50.pro",
+      "kind": "sl",
+      "level": 6216.7,
+      "fill": 6217.6,
+      "slippage_bp": 1.448
+    },
+    {
+      "time": "2026-12-03 16:03",
+      "symbol": "US30.pro",
+      "kind": "sl",
+      "level": 51127.0,
+      "fill": 51127.0,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-03 16:03",
+      "symbol": "US100.pro",
+      "kind": "sl",
+      "level": 27722.5,
+      "fill": 27722.5,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-03 16:53",
+      "symbol": "OILWTI.pro",
+      "kind": "tp",
+      "level": 85.99,
+      "fill": 85.99,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-03 16:54",
+      "symbol": "OILBRNT.pro",
+      "kind": "tp",
+      "level": 94.5,
+      "fill": 94.5,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-03 17:33",
+      "symbol": "OILWTI.pro",
+      "kind": "sl",
+      "level": 85.08,
+      "fill": 85.07,
+      "slippage_bp": 1.175
+    },
+    {
+      "time": "2026-12-03 17:41",
+      "symbol": "OILBRNT.pro",
+      "kind": "sl",
+      "level": 93.45,
+      "fill": 93.45,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-03 20:19",
+      "symbol": "USDCAD.pro",
+      "kind": "sl",
+      "level": 1.4272,
+      "fill": 1.4272,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-04 13:30",
+      "symbol": "EURUSD.pro",
+      "kind": "sl",
+      "level": 1.08126,
+      "fill": 1.08208,
+      "slippage_bp": 7.584
+    },
+    {
+      "time": "2026-12-04 13:30",
+      "symbol": "US2000.pro",
+      "kind": "sl",
+      "level": 2787.2,
+      "fill": 2787.5,
+      "slippage_bp": 1.076
+    },
+    {
+      "time": "2026-12-04 13:31",
+      "symbol": "CADJPY.pro",
+      "kind": "tp",
+      "level": 113.06,
+      "fill": 113.061,
+      "slippage_bp": -0.088
+    },
+    {
+      "time": "2026-12-04 13:33",
+      "symbol": "GBPCAD.pro",
+      "kind": "tp",
+      "level": 1.84501,
+      "fill": 1.845,
+      "slippage_bp": -0.054
+    },
+    {
+      "time": "2026-12-04 15:58",
+      "symbol": "FR40.pro",
+      "kind": "sl",
+      "level": 8366.0,
+      "fill": 8365.7,
+      "slippage_bp": 0.359
+    },
+    {
+      "time": "2026-12-04 16:33",
+      "symbol": "CH20.pro",
+      "kind": "sl",
+      "level": 15166.0,
+      "fill": 15166.0,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-07 10:35",
+      "symbol": "EURGBP.pro",
+      "kind": "sl",
+      "level": 0.8355,
+      "fill": 0.8355,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-07 11:17",
+      "symbol": "EURCAD.pro",
+      "kind": "tp",
+      "level": 1.54518,
+      "fill": 1.5451899999999998,
+      "slippage_bp": -0.065
+    },
+    {
+      "time": "2026-12-07 12:08",
+      "symbol": "CADCHF.pro",
+      "kind": "sl",
+      "level": 0.59841,
+      "fill": 0.59841,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-09 19:04",
+      "symbol": "USDCAD.pro",
+      "kind": "sl",
+      "level": 1.4336,
+      "fill": 1.43361,
+      "slippage_bp": 0.07
+    },
+    {
+      "time": "2026-12-14 01:04",
+      "symbol": "US100.pro",
+      "kind": "sl",
+      "level": 26483.1,
+      "fill": 26483.1,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-14 01:15",
+      "symbol": "ETHUSD",
+      "kind": "sl",
+      "level": 1471.01,
+      "fill": 1471.55,
+      "slippage_bp": 3.671
+    },
+    {
+      "time": "2026-12-14 01:15",
+      "symbol": "ETHUSD",
+      "kind": "sl",
+      "level": 1471.76,
+      "fill": 1474.55,
+      "slippage_bp": 18.957
+    },
+    {
+      "time": "2026-12-14 01:15",
+      "symbol": "SOLUSD",
+      "kind": "sl",
+      "level": 57.54,
+      "fill": 57.56,
+      "slippage_bp": 3.476
+    },
+    {
+      "time": "2026-12-14 01:20",
+      "symbol": "BTCUSD",
+      "kind": "sl",
+      "level": 47609.52,
+      "fill": 47617.0,
+      "slippage_bp": 1.571
+    },
+    {
+      "time": "2026-12-14 01:22",
+      "symbol": "BTCUSD",
+      "kind": "sl",
+      "level": 47710.51,
+      "fill": 47712.0,
+      "slippage_bp": 0.312
+    },
+    {
+      "time": "2026-12-14 01:22",
+      "symbol": "BTCUSD",
+      "kind": "sl",
+      "level": 47710.51,
+      "fill": 47712.0,
+      "slippage_bp": 0.312
+    },
+    {
+      "time": "2026-12-14 01:39",
+      "symbol": "ETHUSD",
+      "kind": "sl",
+      "level": 1468.25,
+      "fill": 1470.05,
+      "slippage_bp": 12.259
+    },
+    {
+      "time": "2026-12-14 02:05",
+      "symbol": "BTCUSD",
+      "kind": "tp",
+      "level": 47148.06,
+      "fill": 47148.0,
+      "slippage_bp": -0.013
+    },
+    {
+      "time": "2026-12-14 08:09",
+      "symbol": "ETHUSD",
+      "kind": "sl",
+      "level": 1483.45,
+      "fill": 1482.55,
+      "slippage_bp": 6.067
+    },
+    {
+      "time": "2026-12-14 08:09",
+      "symbol": "ETHUSD",
+      "kind": "sl",
+      "level": 1483.36,
+      "fill": 1482.55,
+      "slippage_bp": 5.461
+    },
+    {
+      "time": "2026-12-14 08:29",
+      "symbol": "US500.pro",
+      "kind": "sl",
+      "level": 7112.6,
+      "fill": 7112.6,
+      "slippage_bp": 0.0
+    },
+    {
+      "time": "2026-12-14 10:05",
+      "symbol": "ETHUSD",
+      "kind": "sl",
+      "level": 1462.5,
+      "fill": 1462.65,
+      "slippage_bp": 1.026
+    },
+    {
+      "time": "2026-12-14 11:42",
+      "symbol": "SOLUSD",
+      "kind": "sl",
+      "level": 57.12,
+      "fill": 57.23,
+      "slippage_bp": 19.258
+    },
+    {
+      "time": "2026-12-14 12:12",
+      "symbol": "GOLD.pro",
+      "kind": "sl",
+      "level": 3695.18,
+      "fill": 3695.2,
+      "slippage_bp": 0.054
+    },
+    {
+      "time": "2026-12-15 20:57",
+      "symbol": "GOLD.pro",
+      "kind": "sl",
+      "level": 3704.8,
+      "fill": 3704.61,
+      "slippage_bp": 0.513
+    }
+  ],
+  "by_symbol": [
+    {
+      "symbol": "OILWTI.pro",
+      "n": 6,
+      "median_bp": 0.0,
+      "mean_bp": 0.196,
+      "max_bp": 1.175
+    },
+    {
+      "symbol": "ETHUSD",
+      "n": 6,
+      "median_bp": 5.764,
+      "mean_bp": 7.907,
+      "max_bp": 18.957
+    },
+    {
+      "symbol": "GOLD.pro",
+      "n": 4,
+      "median_bp": 0.423,
+      "mean_bp": 0.451,
+      "max_bp": 0.904
+    },
+    {
+      "symbol": "US100.pro",
+      "n": 4,
+      "median_bp": 0.092,
+      "mean_bp": 0.317,
+      "max_bp": 1.084
+    },
+    {
+      "symbol": "OILBRNT.pro",
+      "n": 4,
+      "median_bp": 0.0,
+      "mean_bp": 0.0,
+      "max_bp": 0.0
+    },
+    {
+      "symbol": "BTCUSD",
+      "n": 4,
+      "median_bp": 0.312,
+      "mean_bp": 0.546,
+      "max_bp": 1.571
+    },
+    {
+      "symbol": "US500.pro",
+      "n": 3,
+      "median_bp": 0.0,
+      "mean_bp": -0.809,
+      "max_bp": 1.262
+    },
+    {
+      "symbol": "US30.pro",
+      "n": 2,
+      "median_bp": 0.101,
+      "mean_bp": 0.101,
+      "max_bp": 0.202
+    },
+    {
+      "symbol": "GB100.pro",
+      "n": 2,
+      "median_bp": 0.096,
+      "mean_bp": 0.096,
+      "max_bp": 0.191
+    },
+    {
+      "symbol": "EURGBP.pro",
+      "n": 2,
+      "median_bp": 0.0,
+      "mean_bp": 0.0,
+      "max_bp": 0.0
+    },
+    {
+      "symbol": "USDCAD.pro",
+      "n": 2,
+      "median_bp": 0.035,
+      "mean_bp": 0.035,
+      "max_bp": 0.07
+    },
+    {
+      "symbol": "SOLUSD",
+      "n": 2,
+      "median_bp": 11.367,
+      "mean_bp": 11.367,
+      "max_bp": 19.258
+    },
+    {
+      "symbol": "AUDCAD.pro",
+      "n": 1,
+      "median_bp": 0.211,
+      "mean_bp": 0.211,
+      "max_bp": 0.211
+    },
+    {
+      "symbol": "EURJPY.pro",
+      "n": 1,
+      "median_bp": -0.172,
+      "mean_bp": -0.172,
+      "max_bp": -0.172
+    },
+    {
+      "symbol": "GBPAUD.pro",
+      "n": 1,
+      "median_bp": 0.102,
+      "mean_bp": 0.102,
+      "max_bp": 0.102
+    },
+    {
+      "symbol": "EU50.pro",
+      "n": 1,
+      "median_bp": 1.448,
+      "mean_bp": 1.448,
+      "max_bp": 1.448
+    },
+    {
+      "symbol": "EURUSD.pro",
+      "n": 1,
+      "median_bp": 7.584,
+      "mean_bp": 7.584,
+      "max_bp": 7.584
+    },
+    {
+      "symbol": "US2000.pro",
+      "n": 1,
+      "median_bp": 1.076,
+      "mean_bp": 1.076,
+      "max_bp": 1.076
+    },
+    {
+      "symbol": "CADJPY.pro",
+      "n": 1,
+      "median_bp": -0.088,
+      "mean_bp": -0.088,
+      "max_bp": -0.088
+    },
+    {
+      "symbol": "GBPCAD.pro",
+      "n": 1,
+      "median_bp": -0.054,
+      "mean_bp": -0.054,
+      "max_bp": -0.054
+    },
+    {
+      "symbol": "FR40.pro",
+      "n": 1,
+      "median_bp": 0.359,
+      "mean_bp": 0.359,
+      "max_bp": 0.359
+    },
+    {
+      "symbol": "CH20.pro",
+      "n": 1,
+      "median_bp": 0.0,
+      "mean_bp": 0.0,
+      "max_bp": 0.0
+    },
+    {
+      "symbol": "EURCAD.pro",
+      "n": 1,
+      "median_bp": -0.065,
+      "mean_bp": -0.065,
+      "max_bp": -0.065
+    },
+    {
+      "symbol": "CADCHF.pro",
+      "n": 1,
+      "median_bp": 0.0,
+      "mean_bp": 0.0,
+      "max_bp": 0.0
+    }
+  ]
+}

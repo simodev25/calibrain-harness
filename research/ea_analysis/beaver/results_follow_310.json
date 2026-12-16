@@ -1,0 +1,2965 @@
+{
+  "periods": {
+    "dec": {
+      "day_gaps": [
+        {
+          "day": "2026.12.02",
+          "native_gap": [
+            92
+          ],
+          "one_pct": 90,
+          "prior_range": 9012
+        },
+        {
+          "day": "2026.12.03",
+          "native_gap": [],
+          "one_pct": 109,
+          "prior_range": 10895
+        },
+        {
+          "day": "2026.12.04",
+          "native_gap": [
+            143
+          ],
+          "one_pct": 140,
+          "prior_range": 14019
+        }
+      ],
+      "modifications": [
+        {
+          "distance": 300,
+          "fill": 1796175460,
+          "id": 11,
+          "magic": 987,
+          "sl": 358624,
+          "t": 1796175460
+        },
+        {
+          "distance": 300,
+          "fill": 1796175460,
+          "id": 12,
+          "magic": 988,
+          "sl": 358624,
+          "t": 1796175460
+        },
+        {
+          "distance": 300,
+          "fill": 1796222680,
+          "id": 24,
+          "magic": 987,
+          "sl": 367694,
+          "t": 1796222680
+        },
+        {
+          "distance": 92,
+          "fill": 1796222680,
+          "id": 24,
+          "magic": 987,
+          "sl": 367902,
+          "t": 1796222699
+        },
+        {
+          "distance": 300,
+          "fill": 1796222680,
+          "id": 25,
+          "magic": 988,
+          "sl": 367694,
+          "t": 1796222680
+        },
+        {
+          "distance": 92,
+          "fill": 1796222680,
+          "id": 25,
+          "magic": 988,
+          "sl": 367902,
+          "t": 1796222699
+        },
+        {
+          "distance": 300,
+          "fill": 1796222680,
+          "id": 26,
+          "magic": 989,
+          "sl": 367694,
+          "t": 1796222680
+        },
+        {
+          "distance": 80,
+          "fill": 1796222680,
+          "id": 26,
+          "magic": 989,
+          "sl": 367914,
+          "t": 1796222699
+        },
+        {
+          "distance": 300,
+          "fill": 1796270020,
+          "id": 39,
+          "magic": 987,
+          "sl": 367589,
+          "t": 1796270020
+        },
+        {
+          "distance": 300,
+          "fill": 1796283760,
+          "id": 40,
+          "magic": 988,
+          "sl": 368220,
+          "t": 1796283760
+        },
+        {
+          "distance": 300,
+          "fill": 1796295280,
+          "id": 53,
+          "magic": 989,
+          "sl": 368804,
+          "t": 1796295280
+        },
+        {
+          "distance": 300,
+          "fill": 1796295280,
+          "id": 54,
+          "magic": 987,
+          "sl": 368804,
+          "t": 1796295280
+        },
+        {
+          "distance": 300,
+          "fill": 1796295280,
+          "id": 55,
+          "magic": 988,
+          "sl": 368804,
+          "t": 1796295280
+        },
+        {
+          "distance": 80,
+          "fill": 1796353540,
+          "id": 77,
+          "magic": 989,
+          "sl": 372439,
+          "t": 1796353600
+        },
+        {
+          "distance": 300,
+          "fill": 1796393620,
+          "id": 81,
+          "magic": 988,
+          "sl": 363425,
+          "t": 1796393620
+        },
+        {
+          "distance": 300,
+          "fill": 1796393620,
+          "id": 82,
+          "magic": 989,
+          "sl": 363425,
+          "t": 1796393620
+        },
+        {
+          "distance": 300,
+          "fill": 1796414980,
+          "id": 90,
+          "magic": 987,
+          "sl": 378064,
+          "t": 1796414980
+        },
+        {
+          "distance": 143,
+          "fill": 1796414980,
+          "id": 90,
+          "magic": 987,
+          "sl": 378221,
+          "t": 1796414999
+        },
+        {
+          "distance": 300,
+          "fill": 1796414980,
+          "id": 92,
+          "magic": 988,
+          "sl": 378064,
+          "t": 1796414980
+        },
+        {
+          "distance": 143,
+          "fill": 1796414980,
+          "id": 92,
+          "magic": 988,
+          "sl": 378221,
+          "t": 1796414999
+        },
+        {
+          "distance": 300,
+          "fill": 1796414980,
+          "id": 94,
+          "magic": 989,
+          "sl": 378064,
+          "t": 1796414980
+        }
+      ],
+      "variants": {
+        "current": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 9,
+              "edits_exact": 5,
+              "exit_exact": 4,
+              "market_actual": 2,
+              "market_exact": 1,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 12,
+              "edits_exact": 6,
+              "exit_exact": 3,
+              "market_actual": 1,
+              "market_exact": 0,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 8,
+              "edits_exact": 5,
+              "exit_exact": 5,
+              "market_actual": 1,
+              "market_exact": 0,
+              "positions": 7
+            }
+          },
+          "differences": []
+        },
+        "fixed": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 7,
+              "edits_exact": 5,
+              "exit_exact": 4,
+              "market_actual": 2,
+              "market_exact": 1,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 8,
+              "edits_exact": 6,
+              "exit_exact": 4,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 6,
+              "edits_exact": 6,
+              "exit_exact": 7,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 7
+            }
+          },
+          "differences": []
+        },
+        "minute": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 7,
+              "edits_exact": 5,
+              "exit_exact": 4,
+              "market_actual": 2,
+              "market_exact": 1,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 8,
+              "edits_exact": 6,
+              "exit_exact": 4,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 6,
+              "edits_exact": 6,
+              "exit_exact": 7,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 7
+            }
+          },
+          "differences": []
+        },
+        "no_midnight_exception": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 7,
+              "edits_exact": 5,
+              "exit_exact": 4,
+              "market_actual": 2,
+              "market_exact": 1,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 8,
+              "edits_exact": 6,
+              "exit_exact": 4,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 8,
+              "edits_exact": 6,
+              "exit_exact": 6,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 7
+            }
+          },
+          "differences": []
+        },
+        "no_virtual_memory": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 7,
+              "edits_exact": 5,
+              "exit_exact": 3,
+              "market_actual": 2,
+              "market_exact": 0,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 8,
+              "edits_exact": 6,
+              "exit_exact": 4,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 6,
+              "edits_exact": 6,
+              "exit_exact": 7,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 7
+            }
+          },
+          "differences": []
+        },
+        "oracle_daily": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 7,
+              "edits_exact": 7,
+              "exit_exact": 6,
+              "market_actual": 2,
+              "market_exact": 1,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 8,
+              "edits_exact": 8,
+              "exit_exact": 6,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 6,
+              "edits_exact": 6,
+              "exit_exact": 7,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 7
+            }
+          },
+          "differences": [
+            {
+              "actual": [
+                1796270039,
+                367730,
+                "market"
+              ],
+              "actual_edits": [
+                [
+                  1796270020,
+                  367589
+                ]
+              ],
+              "edits": [
+                [
+                  1796270020,
+                  367589
+                ]
+              ],
+              "fill": "2026.12.03 03:53:40",
+              "id": 39,
+              "magic": 987,
+              "prediction": [
+                1796270080,
+                367589,
+                "sl"
+              ]
+            }
+          ]
+        },
+        "previous": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 7,
+              "edits_exact": 5,
+              "exit_exact": 4,
+              "market_actual": 2,
+              "market_exact": 1,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 8,
+              "edits_exact": 6,
+              "exit_exact": 4,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 5,
+              "edits_exact": 5,
+              "exit_exact": 6,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 7
+            }
+          },
+          "differences": []
+        },
+        "prior_daily_range": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 7,
+              "edits_exact": 5,
+              "exit_exact": 4,
+              "market_actual": 2,
+              "market_exact": 1,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 8,
+              "edits_exact": 6,
+              "exit_exact": 4,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 6,
+              "edits_exact": 6,
+              "exit_exact": 7,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 7
+            }
+          },
+          "differences": [
+            {
+              "actual": [
+                1796222740,
+                367902,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1796222680,
+                  367694
+                ],
+                [
+                  1796222699,
+                  367902
+                ]
+              ],
+              "edits": [
+                [
+                  1796222680,
+                  367694
+                ],
+                [
+                  1796222699,
+                  367904
+                ]
+              ],
+              "fill": "2026.12.02 14:44:40",
+              "id": 24,
+              "magic": 987,
+              "prediction": [
+                1796222740,
+                367904,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1796222740,
+                367902,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1796222680,
+                  367694
+                ],
+                [
+                  1796222699,
+                  367902
+                ]
+              ],
+              "edits": [
+                [
+                  1796222680,
+                  367694
+                ],
+                [
+                  1796222699,
+                  367904
+                ]
+              ],
+              "fill": "2026.12.02 14:44:40",
+              "id": 25,
+              "magic": 988,
+              "prediction": [
+                1796222740,
+                367904,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1796270039,
+                367730,
+                "market"
+              ],
+              "actual_edits": [
+                [
+                  1796270020,
+                  367589
+                ]
+              ],
+              "edits": [
+                [
+                  1796270020,
+                  367589
+                ]
+              ],
+              "fill": "2026.12.03 03:53:40",
+              "id": 39,
+              "magic": 987,
+              "prediction": [
+                1796270080,
+                367589,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1796415020,
+                378221,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1796414980,
+                  378064
+                ],
+                [
+                  1796414999,
+                  378221
+                ]
+              ],
+              "edits": [
+                [
+                  1796414980,
+                  378064
+                ],
+                [
+                  1796414999,
+                  378224
+                ]
+              ],
+              "fill": "2026.12.04 20:09:40",
+              "id": 90,
+              "magic": 987,
+              "prediction": [
+                1796415020,
+                378224,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1796415020,
+                378221,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1796414980,
+                  378064
+                ],
+                [
+                  1796414999,
+                  378221
+                ]
+              ],
+              "edits": [
+                [
+                  1796414980,
+                  378064
+                ],
+                [
+                  1796414999,
+                  378224
+                ]
+              ],
+              "fill": "2026.12.04 20:09:40",
+              "id": 92,
+              "magic": 988,
+              "prediction": [
+                1796415020,
+                378224,
+                "sl"
+              ]
+            }
+          ]
+        },
+        "prior_range_at_place": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 7,
+              "edits_exact": 5,
+              "exit_exact": 5,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 8,
+              "edits_exact": 6,
+              "exit_exact": 4,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 6,
+              "edits_exact": 6,
+              "exit_exact": 7,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 7
+            }
+          },
+          "differences": []
+        },
+        "two_ticks": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 7,
+              "edits_exact": 5,
+              "exit_exact": 4,
+              "market_actual": 2,
+              "market_exact": 1,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 8,
+              "edits_exact": 6,
+              "exit_exact": 4,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 6,
+              "edits_exact": 6,
+              "exit_exact": 7,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 7
+            }
+          },
+          "differences": []
+        },
+        "until_0101": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 7,
+              "edit_proposed": 7,
+              "edits_exact": 5,
+              "exit_exact": 4,
+              "market_actual": 2,
+              "market_exact": 1,
+              "positions": 7
+            },
+            "988": {
+              "edit_actual": 8,
+              "edit_proposed": 8,
+              "edits_exact": 6,
+              "exit_exact": 4,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 6
+            },
+            "989": {
+              "edit_actual": 6,
+              "edit_proposed": 6,
+              "edits_exact": 6,
+              "exit_exact": 7,
+              "market_actual": 1,
+              "market_exact": 1,
+              "positions": 7
+            }
+          },
+          "differences": []
+        }
+      }
+    },
+    "nov": {
+      "day_gaps": [
+        {
+          "day": "2026.11.04",
+          "native_gap": [
+            76
+          ],
+          "one_pct": 76,
+          "prior_range": 7570
+        },
+        {
+          "day": "2026.11.06",
+          "native_gap": [
+            89
+          ],
+          "one_pct": 89,
+          "prior_range": 8909
+        },
+        {
+          "day": "2026.11.09",
+          "native_gap": [],
+          "one_pct": 77,
+          "prior_range": 7699
+        },
+        {
+          "day": "2026.11.10",
+          "native_gap": [
+            94
+          ],
+          "one_pct": 94,
+          "prior_range": 9424
+        },
+        {
+          "day": "2026.11.11",
+          "native_gap": [],
+          "one_pct": 133,
+          "prior_range": 13306
+        },
+        {
+          "day": "2026.11.12",
+          "native_gap": [
+            85
+          ],
+          "one_pct": 84,
+          "prior_range": 8443
+        },
+        {
+          "day": "2026.11.16",
+          "native_gap": [],
+          "one_pct": 55,
+          "prior_range": 5537
+        },
+        {
+          "day": "2026.11.18",
+          "native_gap": [
+            56
+          ],
+          "one_pct": 54,
+          "prior_range": 5412
+        },
+        {
+          "day": "2026.11.19",
+          "native_gap": [
+            143
+          ],
+          "one_pct": 138,
+          "prior_range": 13759
+        },
+        {
+          "day": "2026.11.20",
+          "native_gap": [
+            144
+          ],
+          "one_pct": 139,
+          "prior_range": 13880
+        },
+        {
+          "day": "2026.11.23",
+          "native_gap": [],
+          "one_pct": 134,
+          "prior_range": 13387
+        },
+        {
+          "day": "2026.11.24",
+          "native_gap": [
+            134
+          ],
+          "one_pct": 131,
+          "prior_range": 13127
+        },
+        {
+          "day": "2026.11.25",
+          "native_gap": [
+            135
+          ],
+          "one_pct": 132,
+          "prior_range": 13170
+        },
+        {
+          "day": "2026.11.26",
+          "native_gap": [
+            160
+          ],
+          "one_pct": 163,
+          "prior_range": 16314
+        },
+        {
+          "day": "2026.11.27",
+          "native_gap": [],
+          "one_pct": 56,
+          "prior_range": 5590
+        }
+      ],
+      "modifications": [
+        {
+          "distance": 300,
+          "fill": 1793774080,
+          "id": 34,
+          "magic": 987,
+          "sl": 396950,
+          "t": 1793774080
+        },
+        {
+          "distance": 76,
+          "fill": 1793774080,
+          "id": 34,
+          "magic": 987,
+          "sl": 397174,
+          "t": 1793774099
+        },
+        {
+          "distance": 300,
+          "fill": 1793774080,
+          "id": 35,
+          "magic": 988,
+          "sl": 396950,
+          "t": 1793774080
+        },
+        {
+          "distance": 76,
+          "fill": 1793774080,
+          "id": 35,
+          "magic": 988,
+          "sl": 397174,
+          "t": 1793774099
+        },
+        {
+          "distance": 300,
+          "fill": 1793773840,
+          "id": 36,
+          "magic": 989,
+          "sl": 396146,
+          "t": 1793773840
+        },
+        {
+          "distance": 300,
+          "fill": 1793932060,
+          "id": 66,
+          "magic": 989,
+          "sl": 407005,
+          "t": 1793932060
+        },
+        {
+          "distance": 80,
+          "fill": 1793932060,
+          "id": 66,
+          "magic": 989,
+          "sl": 406785,
+          "t": 1793932079
+        },
+        {
+          "distance": 300,
+          "fill": 1793932060,
+          "id": 67,
+          "magic": 987,
+          "sl": 407005,
+          "t": 1793932060
+        },
+        {
+          "distance": 89,
+          "fill": 1793932060,
+          "id": 67,
+          "magic": 987,
+          "sl": 406794,
+          "t": 1793932079
+        },
+        {
+          "distance": 300,
+          "fill": 1793932060,
+          "id": 68,
+          "magic": 988,
+          "sl": 407005,
+          "t": 1793932060
+        },
+        {
+          "distance": 89,
+          "fill": 1793932060,
+          "id": 68,
+          "magic": 988,
+          "sl": 406794,
+          "t": 1793932079
+        },
+        {
+          "distance": 300,
+          "fill": 1793975440,
+          "id": 74,
+          "magic": 987,
+          "sl": 403623,
+          "t": 1793975440
+        },
+        {
+          "distance": 300,
+          "fill": 1793975440,
+          "id": 75,
+          "magic": 988,
+          "sl": 403623,
+          "t": 1793975440
+        },
+        {
+          "distance": 300,
+          "fill": 1793975440,
+          "id": 76,
+          "magic": 989,
+          "sl": 403623,
+          "t": 1793975440
+        },
+        {
+          "distance": 300,
+          "fill": 1794331240,
+          "id": 85,
+          "magic": 989,
+          "sl": 403307,
+          "t": 1794331240
+        },
+        {
+          "distance": 80,
+          "fill": 1794331240,
+          "id": 85,
+          "magic": 989,
+          "sl": 403087,
+          "t": 1794331259
+        },
+        {
+          "distance": 80,
+          "fill": 1794331240,
+          "id": 85,
+          "magic": 989,
+          "sl": 402631,
+          "t": 1794331300
+        },
+        {
+          "distance": 300,
+          "fill": 1794256840,
+          "id": 94,
+          "magic": 987,
+          "sl": 413108,
+          "t": 1794256840
+        },
+        {
+          "distance": 300,
+          "fill": 1794331240,
+          "id": 152,
+          "magic": 987,
+          "sl": 403307,
+          "t": 1794331240
+        },
+        {
+          "distance": 94,
+          "fill": 1794331240,
+          "id": 152,
+          "magic": 987,
+          "sl": 403101,
+          "t": 1794331259
+        },
+        {
+          "distance": 94,
+          "fill": 1794331240,
+          "id": 152,
+          "magic": 987,
+          "sl": 402645,
+          "t": 1794331300
+        },
+        {
+          "distance": 300,
+          "fill": 1794331240,
+          "id": 153,
+          "magic": 988,
+          "sl": 403307,
+          "t": 1794331240
+        },
+        {
+          "distance": 94,
+          "fill": 1794331240,
+          "id": 153,
+          "magic": 988,
+          "sl": 403101,
+          "t": 1794331259
+        },
+        {
+          "distance": 94,
+          "fill": 1794331240,
+          "id": 153,
+          "magic": 988,
+          "sl": 402645,
+          "t": 1794331300
+        },
+        {
+          "distance": 300,
+          "fill": 1794411460,
+          "id": 186,
+          "magic": 987,
+          "sl": 401382,
+          "t": 1794411460
+        },
+        {
+          "distance": 300,
+          "fill": 1794411460,
+          "id": 187,
+          "magic": 988,
+          "sl": 401382,
+          "t": 1794411460
+        },
+        {
+          "distance": 300,
+          "fill": 1794411460,
+          "id": 188,
+          "magic": 989,
+          "sl": 401382,
+          "t": 1794411460
+        },
+        {
+          "distance": 80,
+          "fill": 1794469600,
+          "id": 200,
+          "magic": 989,
+          "sl": 396720,
+          "t": 1794469660
+        },
+        {
+          "distance": 300,
+          "fill": 1794464420,
+          "id": 201,
+          "magic": 987,
+          "sl": 397343,
+          "t": 1794464420
+        },
+        {
+          "distance": 85,
+          "fill": 1794464420,
+          "id": 201,
+          "magic": 987,
+          "sl": 397075,
+          "t": 1794465020
+        },
+        {
+          "distance": 85,
+          "fill": 1794469600,
+          "id": 202,
+          "magic": 988,
+          "sl": 396725,
+          "t": 1794469660
+        },
+        {
+          "distance": 300,
+          "fill": 1794492880,
+          "id": 206,
+          "magic": 989,
+          "sl": 392552,
+          "t": 1794492880
+        },
+        {
+          "distance": 80,
+          "fill": 1794492880,
+          "id": 206,
+          "magic": 989,
+          "sl": 392332,
+          "t": 1794492899
+        },
+        {
+          "distance": 300,
+          "fill": 1794492880,
+          "id": 207,
+          "magic": 987,
+          "sl": 392552,
+          "t": 1794492880
+        },
+        {
+          "distance": 85,
+          "fill": 1794492880,
+          "id": 207,
+          "magic": 987,
+          "sl": 392337,
+          "t": 1794492899
+        },
+        {
+          "distance": 300,
+          "fill": 1794492880,
+          "id": 208,
+          "magic": 988,
+          "sl": 392552,
+          "t": 1794492880
+        },
+        {
+          "distance": 85,
+          "fill": 1794492880,
+          "id": 208,
+          "magic": 988,
+          "sl": 392337,
+          "t": 1794492899
+        },
+        {
+          "distance": 300,
+          "fill": 1794587920,
+          "id": 224,
+          "magic": 989,
+          "sl": 387572,
+          "t": 1794587920
+        },
+        {
+          "distance": 300,
+          "fill": 1794794560,
+          "id": 227,
+          "magic": 989,
+          "sl": 387087,
+          "t": 1794794560
+        },
+        {
+          "distance": 300,
+          "fill": 1794794500,
+          "id": 228,
+          "magic": 987,
+          "sl": 387188,
+          "t": 1794794500
+        },
+        {
+          "distance": 300,
+          "fill": 1794794560,
+          "id": 229,
+          "magic": 988,
+          "sl": 387087,
+          "t": 1794794560
+        },
+        {
+          "distance": 300,
+          "fill": 1794811600,
+          "id": 238,
+          "magic": 987,
+          "sl": 385313,
+          "t": 1794811600
+        },
+        {
+          "distance": 300,
+          "fill": 1794926320,
+          "id": 251,
+          "magic": 989,
+          "sl": 384313,
+          "t": 1794926320
+        },
+        {
+          "distance": 80,
+          "fill": 1794926320,
+          "id": 251,
+          "magic": 989,
+          "sl": 384093,
+          "t": 1794926339
+        },
+        {
+          "distance": 300,
+          "fill": 1794933760,
+          "id": 252,
+          "magic": 989,
+          "sl": 388554,
+          "t": 1794933760
+        },
+        {
+          "distance": 80,
+          "fill": 1794933760,
+          "id": 252,
+          "magic": 989,
+          "sl": 388774,
+          "t": 1794933779
+        },
+        {
+          "distance": 80,
+          "fill": 1794933760,
+          "id": 252,
+          "magic": 989,
+          "sl": 389028,
+          "t": 1794933800
+        },
+        {
+          "distance": 300,
+          "fill": 1794965020,
+          "id": 264,
+          "magic": 988,
+          "sl": 383194,
+          "t": 1794965020
+        },
+        {
+          "distance": 300,
+          "fill": 1795009060,
+          "id": 279,
+          "magic": 989,
+          "sl": 375723,
+          "t": 1795009060
+        },
+        {
+          "distance": 300,
+          "fill": 1795006340,
+          "id": 280,
+          "magic": 987,
+          "sl": 376214,
+          "t": 1795006340
+        },
+        {
+          "distance": 300,
+          "fill": 1795009060,
+          "id": 281,
+          "magic": 988,
+          "sl": 375723,
+          "t": 1795009060
+        },
+        {
+          "distance": 300,
+          "fill": 1795022440,
+          "id": 286,
+          "magic": 989,
+          "sl": 374612,
+          "t": 1795022440
+        },
+        {
+          "distance": 80,
+          "fill": 1795022440,
+          "id": 286,
+          "magic": 989,
+          "sl": 374392,
+          "t": 1795022459
+        },
+        {
+          "distance": 80,
+          "fill": 1795022440,
+          "id": 286,
+          "magic": 989,
+          "sl": 373944,
+          "t": 1795022500
+        },
+        {
+          "distance": 300,
+          "fill": 1795022440,
+          "id": 287,
+          "magic": 987,
+          "sl": 374612,
+          "t": 1795022440
+        },
+        {
+          "distance": 56,
+          "fill": 1795022440,
+          "id": 287,
+          "magic": 987,
+          "sl": 374368,
+          "t": 1795022459
+        },
+        {
+          "distance": 56,
+          "fill": 1795022440,
+          "id": 287,
+          "magic": 987,
+          "sl": 373920,
+          "t": 1795022500
+        },
+        {
+          "distance": 300,
+          "fill": 1795022440,
+          "id": 288,
+          "magic": 988,
+          "sl": 374612,
+          "t": 1795022440
+        },
+        {
+          "distance": 56,
+          "fill": 1795022440,
+          "id": 288,
+          "magic": 988,
+          "sl": 374368,
+          "t": 1795022459
+        },
+        {
+          "distance": 56,
+          "fill": 1795022440,
+          "id": 288,
+          "magic": 988,
+          "sl": 373920,
+          "t": 1795022500
+        },
+        {
+          "distance": 300,
+          "fill": 1795105780,
+          "id": 296,
+          "magic": 989,
+          "sl": 368878,
+          "t": 1795105780
+        },
+        {
+          "distance": 300,
+          "fill": 1795105780,
+          "id": 297,
+          "magic": 987,
+          "sl": 368878,
+          "t": 1795105780
+        },
+        {
+          "distance": 143,
+          "fill": 1795105780,
+          "id": 297,
+          "magic": 987,
+          "sl": 368721,
+          "t": 1795105799
+        },
+        {
+          "distance": 300,
+          "fill": 1795105780,
+          "id": 298,
+          "magic": 988,
+          "sl": 368878,
+          "t": 1795105780
+        },
+        {
+          "distance": 143,
+          "fill": 1795105780,
+          "id": 298,
+          "magic": 988,
+          "sl": 368721,
+          "t": 1795105799
+        },
+        {
+          "distance": 300,
+          "fill": 1795139140,
+          "id": 306,
+          "magic": 989,
+          "sl": 359253,
+          "t": 1795139140
+        },
+        {
+          "distance": 300,
+          "fill": 1795155220,
+          "id": 308,
+          "magic": 989,
+          "sl": 351991,
+          "t": 1795155220
+        },
+        {
+          "distance": 80,
+          "fill": 1795155220,
+          "id": 308,
+          "magic": 989,
+          "sl": 351771,
+          "t": 1795155239
+        },
+        {
+          "distance": 80,
+          "fill": 1795202860,
+          "id": 310,
+          "magic": 989,
+          "sl": 351014,
+          "t": 1795202920
+        },
+        {
+          "distance": 300,
+          "fill": 1795202860,
+          "id": 311,
+          "magic": 987,
+          "sl": 351838,
+          "t": 1795202860
+        },
+        {
+          "distance": 144,
+          "fill": 1795202860,
+          "id": 311,
+          "magic": 987,
+          "sl": 351682,
+          "t": 1795202879
+        },
+        {
+          "distance": 144,
+          "fill": 1795202860,
+          "id": 311,
+          "magic": 987,
+          "sl": 351078,
+          "t": 1795202920
+        },
+        {
+          "distance": 144,
+          "fill": 1795202860,
+          "id": 312,
+          "magic": 988,
+          "sl": 351078,
+          "t": 1795202920
+        },
+        {
+          "distance": 300,
+          "fill": 1795210360,
+          "id": 319,
+          "magic": 987,
+          "sl": 350707,
+          "t": 1795210360
+        },
+        {
+          "distance": 144,
+          "fill": 1795210360,
+          "id": 319,
+          "magic": 987,
+          "sl": 350551,
+          "t": 1795210379
+        },
+        {
+          "distance": 144,
+          "fill": 1795210360,
+          "id": 319,
+          "magic": 987,
+          "sl": 350489,
+          "t": 1795210400
+        },
+        {
+          "distance": 300,
+          "fill": 1795421000,
+          "id": 327,
+          "magic": 989,
+          "sl": 362890,
+          "t": 1795421000
+        },
+        {
+          "distance": 300,
+          "fill": 1795421000,
+          "id": 328,
+          "magic": 987,
+          "sl": 362890,
+          "t": 1795421000
+        },
+        {
+          "distance": 300,
+          "fill": 1795421000,
+          "id": 329,
+          "magic": 988,
+          "sl": 362890,
+          "t": 1795421000
+        },
+        {
+          "distance": 300,
+          "fill": 1795445800,
+          "id": 337,
+          "magic": 989,
+          "sl": 365156,
+          "t": 1795445800
+        },
+        {
+          "distance": 300,
+          "fill": 1795445800,
+          "id": 338,
+          "magic": 987,
+          "sl": 365156,
+          "t": 1795445800
+        },
+        {
+          "distance": 300,
+          "fill": 1795445800,
+          "id": 339,
+          "magic": 988,
+          "sl": 365156,
+          "t": 1795445800
+        },
+        {
+          "distance": 134,
+          "fill": 1795536400,
+          "id": 347,
+          "magic": 987,
+          "sl": 360752,
+          "t": 1795536460
+        },
+        {
+          "distance": 134,
+          "fill": 1795536400,
+          "id": 347,
+          "magic": 987,
+          "sl": 360650,
+          "t": 1795536500
+        },
+        {
+          "distance": 300,
+          "fill": 1795536460,
+          "id": 348,
+          "magic": 988,
+          "sl": 360918,
+          "t": 1795536460
+        },
+        {
+          "distance": 134,
+          "fill": 1795536460,
+          "id": 348,
+          "magic": 988,
+          "sl": 360752,
+          "t": 1795536479
+        },
+        {
+          "distance": 134,
+          "fill": 1795536460,
+          "id": 348,
+          "magic": 988,
+          "sl": 360650,
+          "t": 1795536500
+        },
+        {
+          "distance": 300,
+          "fill": 1795536460,
+          "id": 349,
+          "magic": 989,
+          "sl": 360918,
+          "t": 1795536460
+        },
+        {
+          "distance": 80,
+          "fill": 1795536460,
+          "id": 349,
+          "magic": 989,
+          "sl": 360698,
+          "t": 1795536479
+        },
+        {
+          "distance": 80,
+          "fill": 1795536460,
+          "id": 349,
+          "magic": 989,
+          "sl": 360596,
+          "t": 1795536500
+        },
+        {
+          "distance": 300,
+          "fill": 1795588280,
+          "id": 362,
+          "magic": 989,
+          "sl": 353716,
+          "t": 1795588280
+        },
+        {
+          "distance": 135,
+          "fill": 1795588240,
+          "id": 363,
+          "magic": 987,
+          "sl": 353551,
+          "t": 1795588280
+        },
+        {
+          "distance": 300,
+          "fill": 1795588280,
+          "id": 364,
+          "magic": 988,
+          "sl": 353716,
+          "t": 1795588280
+        },
+        {
+          "distance": 300,
+          "fill": 1795610200,
+          "id": 370,
+          "magic": 987,
+          "sl": 351472,
+          "t": 1795610200
+        },
+        {
+          "distance": 135,
+          "fill": 1795610200,
+          "id": 370,
+          "magic": 987,
+          "sl": 351307,
+          "t": 1795610219
+        },
+        {
+          "distance": 135,
+          "fill": 1795610200,
+          "id": 370,
+          "magic": 987,
+          "sl": 351074,
+          "t": 1795610240
+        },
+        {
+          "distance": 300,
+          "fill": 1795610200,
+          "id": 371,
+          "magic": 988,
+          "sl": 351472,
+          "t": 1795610200
+        },
+        {
+          "distance": 135,
+          "fill": 1795610200,
+          "id": 371,
+          "magic": 988,
+          "sl": 351307,
+          "t": 1795610219
+        },
+        {
+          "distance": 135,
+          "fill": 1795610200,
+          "id": 371,
+          "magic": 988,
+          "sl": 351074,
+          "t": 1795610240
+        },
+        {
+          "distance": 300,
+          "fill": 1795610200,
+          "id": 372,
+          "magic": 989,
+          "sl": 351472,
+          "t": 1795610200
+        },
+        {
+          "distance": 80,
+          "fill": 1795610200,
+          "id": 372,
+          "magic": 989,
+          "sl": 351252,
+          "t": 1795610219
+        },
+        {
+          "distance": 80,
+          "fill": 1795610200,
+          "id": 372,
+          "magic": 989,
+          "sl": 351019,
+          "t": 1795610240
+        },
+        {
+          "distance": 300,
+          "fill": 1795617400,
+          "id": 390,
+          "magic": 989,
+          "sl": 348591,
+          "t": 1795617400
+        },
+        {
+          "distance": 80,
+          "fill": 1795617400,
+          "id": 390,
+          "magic": 989,
+          "sl": 348371,
+          "t": 1795617419
+        },
+        {
+          "distance": 80,
+          "fill": 1795617400,
+          "id": 390,
+          "magic": 989,
+          "sl": 348207,
+          "t": 1795617440
+        },
+        {
+          "distance": 300,
+          "fill": 1795617400,
+          "id": 392,
+          "magic": 988,
+          "sl": 348591,
+          "t": 1795617400
+        },
+        {
+          "distance": 135,
+          "fill": 1795617400,
+          "id": 392,
+          "magic": 988,
+          "sl": 348426,
+          "t": 1795617419
+        },
+        {
+          "distance": 135,
+          "fill": 1795617400,
+          "id": 392,
+          "magic": 988,
+          "sl": 348262,
+          "t": 1795617440
+        },
+        {
+          "distance": 160,
+          "fill": 1795663160,
+          "id": 400,
+          "magic": 987,
+          "sl": 358793,
+          "t": 1795663240
+        },
+        {
+          "distance": 160,
+          "fill": 1795663160,
+          "id": 400,
+          "magic": 987,
+          "sl": 358963,
+          "t": 1795663300
+        },
+        {
+          "distance": 300,
+          "fill": 1795663240,
+          "id": 401,
+          "magic": 988,
+          "sl": 358653,
+          "t": 1795663240
+        },
+        {
+          "distance": 160,
+          "fill": 1795663240,
+          "id": 401,
+          "magic": 988,
+          "sl": 358963,
+          "t": 1795663300
+        },
+        {
+          "distance": 300,
+          "fill": 1795663240,
+          "id": 402,
+          "magic": 989,
+          "sl": 358653,
+          "t": 1795663240
+        },
+        {
+          "distance": 80,
+          "fill": 1795663240,
+          "id": 402,
+          "magic": 989,
+          "sl": 359043,
+          "t": 1795663300
+        },
+        {
+          "distance": 300,
+          "fill": 1795748740,
+          "id": 408,
+          "magic": 989,
+          "sl": 361067,
+          "t": 1795748740
+        },
+        {
+          "distance": 300,
+          "fill": 1795748740,
+          "id": 409,
+          "magic": 987,
+          "sl": 361067,
+          "t": 1795748740
+        },
+        {
+          "distance": 300,
+          "fill": 1795748740,
+          "id": 410,
+          "magic": 988,
+          "sl": 361067,
+          "t": 1795748740
+        },
+        {
+          "distance": 300,
+          "fill": 1796004020,
+          "id": 441,
+          "magic": 989,
+          "sl": 370149,
+          "t": 1796004020
+        }
+      ],
+      "variants": {
+        "current": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 37,
+              "edits_exact": 21,
+              "exit_exact": 12,
+              "market_actual": 2,
+              "market_exact": 0,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 38,
+              "edits_exact": 21,
+              "exit_exact": 9,
+              "market_actual": 3,
+              "market_exact": 0,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 47,
+              "edits_exact": 34,
+              "exit_exact": 21,
+              "market_actual": 5,
+              "market_exact": 0,
+              "positions": 30
+            }
+          },
+          "differences": []
+        },
+        "fixed": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 35,
+              "edits_exact": 22,
+              "exit_exact": 15,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 34,
+              "edits_exact": 23,
+              "exit_exact": 11,
+              "market_actual": 3,
+              "market_exact": 1,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 43,
+              "edits_exact": 43,
+              "exit_exact": 30,
+              "market_actual": 5,
+              "market_exact": 5,
+              "positions": 30
+            }
+          },
+          "differences": []
+        },
+        "minute": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 15,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 13,
+              "market_actual": 3,
+              "market_exact": 3,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 43,
+              "edits_exact": 43,
+              "exit_exact": 30,
+              "market_actual": 5,
+              "market_exact": 5,
+              "positions": 30
+            }
+          },
+          "differences": []
+        },
+        "no_midnight_exception": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 15,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 13,
+              "market_actual": 3,
+              "market_exact": 3,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 45,
+              "edits_exact": 43,
+              "exit_exact": 29,
+              "market_actual": 5,
+              "market_exact": 5,
+              "positions": 30
+            }
+          },
+          "differences": []
+        },
+        "no_virtual_memory": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 15,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 13,
+              "market_actual": 3,
+              "market_exact": 3,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 43,
+              "edits_exact": 43,
+              "exit_exact": 30,
+              "market_actual": 5,
+              "market_exact": 5,
+              "positions": 30
+            }
+          },
+          "differences": []
+        },
+        "oracle_daily": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 36,
+              "edits_exact": 36,
+              "exit_exact": 25,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 36,
+              "edits_exact": 36,
+              "exit_exact": 22,
+              "market_actual": 3,
+              "market_exact": 3,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 43,
+              "edits_exact": 43,
+              "exit_exact": 30,
+              "market_actual": 5,
+              "market_exact": 5,
+              "positions": 30
+            }
+          },
+          "differences": [
+            {
+              "actual": [
+                1795202939,
+                351078,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795202860,
+                  351838
+                ],
+                [
+                  1795202879,
+                  351682
+                ],
+                [
+                  1795202920,
+                  351078
+                ]
+              ],
+              "edits": [
+                [
+                  1795202860,
+                  351838
+                ],
+                [
+                  1795202920,
+                  351078
+                ]
+              ],
+              "fill": "2026.11.20 19:27:40",
+              "id": 311,
+              "magic": 987,
+              "prediction": [
+                1795202939,
+                351078,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795210420,
+                350489,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795210360,
+                  350707
+                ],
+                [
+                  1795210379,
+                  350551
+                ],
+                [
+                  1795210400,
+                  350489
+                ]
+              ],
+              "edits": [
+                [
+                  1795210360,
+                  350707
+                ],
+                [
+                  1795210400,
+                  350489
+                ]
+              ],
+              "fill": "2026.11.20 21:32:40",
+              "id": 319,
+              "magic": 987,
+              "prediction": [
+                1795210420,
+                350489,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795663320,
+                358963,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795663240,
+                  358793
+                ],
+                [
+                  1795663300,
+                  358963
+                ]
+              ],
+              "edits": [
+                [
+                  1795663300,
+                  358963
+                ]
+              ],
+              "fill": "2026.11.26 03:19:20",
+              "id": 400,
+              "magic": 987,
+              "prediction": [
+                1795663320,
+                358963,
+                "sl"
+              ]
+            }
+          ]
+        },
+        "previous": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 28,
+              "edits_exact": 22,
+              "exit_exact": 15,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 29,
+              "edits_exact": 22,
+              "exit_exact": 13,
+              "market_actual": 3,
+              "market_exact": 3,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 34,
+              "edits_exact": 34,
+              "exit_exact": 21,
+              "market_actual": 5,
+              "market_exact": 5,
+              "positions": 30
+            }
+          },
+          "differences": []
+        },
+        "prior_daily_range": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 15,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 13,
+              "market_actual": 3,
+              "market_exact": 3,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 43,
+              "edits_exact": 43,
+              "exit_exact": 30,
+              "market_actual": 5,
+              "market_exact": 5,
+              "positions": 30
+            }
+          },
+          "differences": [
+            {
+              "actual": [
+                1794465040,
+                397075,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1794464420,
+                  397343
+                ],
+                [
+                  1794465020,
+                  397075
+                ]
+              ],
+              "edits": [
+                [
+                  1794464420,
+                  397343
+                ],
+                [
+                  1794465020,
+                  397074
+                ]
+              ],
+              "fill": "2026.11.12 06:20:20",
+              "id": 201,
+              "magic": 987,
+              "prediction": [
+                1794465040,
+                397074,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1794469679,
+                396725,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1794469660,
+                  396725
+                ]
+              ],
+              "edits": [
+                [
+                  1794469660,
+                  396724
+                ]
+              ],
+              "fill": "2026.11.12 07:46:40",
+              "id": 202,
+              "magic": 988,
+              "prediction": [
+                1794469679,
+                396724,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1794492940,
+                392337,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1794492880,
+                  392552
+                ],
+                [
+                  1794492899,
+                  392337
+                ]
+              ],
+              "edits": [
+                [
+                  1794492880,
+                  392552
+                ],
+                [
+                  1794492899,
+                  392336
+                ]
+              ],
+              "fill": "2026.11.12 14:14:40",
+              "id": 207,
+              "magic": 987,
+              "prediction": [
+                1794492940,
+                392336,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1794492940,
+                392337,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1794492880,
+                  392552
+                ],
+                [
+                  1794492899,
+                  392337
+                ]
+              ],
+              "edits": [
+                [
+                  1794492880,
+                  392552
+                ],
+                [
+                  1794492899,
+                  392336
+                ]
+              ],
+              "fill": "2026.11.12 14:14:40",
+              "id": 208,
+              "magic": 988,
+              "prediction": [
+                1794492940,
+                392336,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795022519,
+                373920,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795022440,
+                  374612
+                ],
+                [
+                  1795022459,
+                  374368
+                ],
+                [
+                  1795022500,
+                  373920
+                ]
+              ],
+              "edits": [
+                [
+                  1795022440,
+                  374612
+                ],
+                [
+                  1795022459,
+                  374366
+                ],
+                [
+                  1795022500,
+                  373918
+                ]
+              ],
+              "fill": "2026.11.18 17:20:40",
+              "id": 287,
+              "magic": 987,
+              "prediction": [
+                1795022519,
+                373918,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795022519,
+                373920,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795022440,
+                  374612
+                ],
+                [
+                  1795022459,
+                  374368
+                ],
+                [
+                  1795022500,
+                  373920
+                ]
+              ],
+              "edits": [
+                [
+                  1795022440,
+                  374612
+                ],
+                [
+                  1795022459,
+                  374366
+                ],
+                [
+                  1795022500,
+                  373918
+                ]
+              ],
+              "fill": "2026.11.18 17:20:40",
+              "id": 288,
+              "magic": 988,
+              "prediction": [
+                1795022519,
+                373918,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795105800,
+                368721,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795105780,
+                  368878
+                ],
+                [
+                  1795105799,
+                  368721
+                ]
+              ],
+              "edits": [
+                [
+                  1795105780,
+                  368878
+                ]
+              ],
+              "fill": "2026.11.19 16:29:40",
+              "id": 297,
+              "magic": 987,
+              "prediction": [
+                1795105799,
+                368719,
+                "market"
+              ]
+            },
+            {
+              "actual": [
+                1795105800,
+                368721,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795105780,
+                  368878
+                ],
+                [
+                  1795105799,
+                  368721
+                ]
+              ],
+              "edits": [
+                [
+                  1795105780,
+                  368878
+                ]
+              ],
+              "fill": "2026.11.19 16:29:40",
+              "id": 298,
+              "magic": 988,
+              "prediction": [
+                1795105799,
+                368719,
+                "market"
+              ]
+            },
+            {
+              "actual": [
+                1795202939,
+                351078,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795202860,
+                  351838
+                ],
+                [
+                  1795202879,
+                  351682
+                ],
+                [
+                  1795202920,
+                  351078
+                ]
+              ],
+              "edits": [
+                [
+                  1795202860,
+                  351838
+                ],
+                [
+                  1795202920,
+                  351073
+                ]
+              ],
+              "fill": "2026.11.20 19:27:40",
+              "id": 311,
+              "magic": 987,
+              "prediction": [
+                1795202939,
+                351073,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795202939,
+                351078,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795202920,
+                  351078
+                ]
+              ],
+              "edits": [
+                [
+                  1795202920,
+                  351073
+                ]
+              ],
+              "fill": "2026.11.20 19:27:40",
+              "id": 312,
+              "magic": 988,
+              "prediction": [
+                1795202939,
+                351073,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795210420,
+                350489,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795210360,
+                  350707
+                ],
+                [
+                  1795210379,
+                  350551
+                ],
+                [
+                  1795210400,
+                  350489
+                ]
+              ],
+              "edits": [
+                [
+                  1795210360,
+                  350707
+                ],
+                [
+                  1795210400,
+                  350484
+                ]
+              ],
+              "fill": "2026.11.20 21:32:40",
+              "id": 319,
+              "magic": 987,
+              "prediction": [
+                1795210420,
+                350484,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795536520,
+                360650,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795536460,
+                  360752
+                ],
+                [
+                  1795536500,
+                  360650
+                ]
+              ],
+              "edits": [
+                [
+                  1795536460,
+                  360749
+                ],
+                [
+                  1795536500,
+                  360647
+                ]
+              ],
+              "fill": "2026.11.24 16:06:40",
+              "id": 347,
+              "magic": 987,
+              "prediction": [
+                1795536520,
+                360647,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795536520,
+                360650,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795536460,
+                  360918
+                ],
+                [
+                  1795536479,
+                  360752
+                ],
+                [
+                  1795536500,
+                  360650
+                ]
+              ],
+              "edits": [
+                [
+                  1795536460,
+                  360918
+                ],
+                [
+                  1795536479,
+                  360749
+                ],
+                [
+                  1795536500,
+                  360647
+                ]
+              ],
+              "fill": "2026.11.24 16:07:40",
+              "id": 348,
+              "magic": 988,
+              "prediction": [
+                1795536520,
+                360647,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795588300,
+                353551,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795588280,
+                  353551
+                ]
+              ],
+              "edits": [
+                [
+                  1795588280,
+                  353548
+                ]
+              ],
+              "fill": "2026.11.25 06:30:40",
+              "id": 363,
+              "magic": 987,
+              "prediction": [
+                1795588300,
+                353548,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795610260,
+                351074,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795610200,
+                  351472
+                ],
+                [
+                  1795610219,
+                  351307
+                ],
+                [
+                  1795610240,
+                  351074
+                ]
+              ],
+              "edits": [
+                [
+                  1795610200,
+                  351472
+                ],
+                [
+                  1795610219,
+                  351304
+                ],
+                [
+                  1795610240,
+                  351071
+                ]
+              ],
+              "fill": "2026.11.25 12:36:40",
+              "id": 370,
+              "magic": 987,
+              "prediction": [
+                1795610260,
+                351071,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795610260,
+                351074,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795610200,
+                  351472
+                ],
+                [
+                  1795610219,
+                  351307
+                ],
+                [
+                  1795610240,
+                  351074
+                ]
+              ],
+              "edits": [
+                [
+                  1795610200,
+                  351472
+                ],
+                [
+                  1795610219,
+                  351304
+                ],
+                [
+                  1795610240,
+                  351071
+                ]
+              ],
+              "fill": "2026.11.25 12:36:40",
+              "id": 371,
+              "magic": 988,
+              "prediction": [
+                1795610260,
+                351071,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795617460,
+                348262,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795617400,
+                  348591
+                ],
+                [
+                  1795617419,
+                  348426
+                ],
+                [
+                  1795617440,
+                  348262
+                ]
+              ],
+              "edits": [
+                [
+                  1795617400,
+                  348591
+                ],
+                [
+                  1795617419,
+                  348423
+                ],
+                [
+                  1795617440,
+                  348259
+                ]
+              ],
+              "fill": "2026.11.25 14:36:40",
+              "id": 392,
+              "magic": 988,
+              "prediction": [
+                1795617460,
+                348259,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795663320,
+                358963,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795663240,
+                  358793
+                ],
+                [
+                  1795663300,
+                  358963
+                ]
+              ],
+              "edits": [
+                [
+                  1795663300,
+                  358960
+                ]
+              ],
+              "fill": "2026.11.26 03:19:20",
+              "id": 400,
+              "magic": 987,
+              "prediction": [
+                1795663360,
+                358960,
+                "sl"
+              ]
+            },
+            {
+              "actual": [
+                1795663320,
+                358963,
+                "sl"
+              ],
+              "actual_edits": [
+                [
+                  1795663240,
+                  358653
+                ],
+                [
+                  1795663300,
+                  358963
+                ]
+              ],
+              "edits": [
+                [
+                  1795663240,
+                  358653
+                ],
+                [
+                  1795663300,
+                  358960
+                ]
+              ],
+              "fill": "2026.11.26 03:20:40",
+              "id": 401,
+              "magic": 988,
+              "prediction": [
+                1795663360,
+                358960,
+                "sl"
+              ]
+            }
+          ]
+        },
+        "prior_range_at_place": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 35,
+              "edits_exact": 20,
+              "exit_exact": 14,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 35,
+              "edits_exact": 20,
+              "exit_exact": 12,
+              "market_actual": 3,
+              "market_exact": 3,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 43,
+              "edits_exact": 43,
+              "exit_exact": 30,
+              "market_actual": 5,
+              "market_exact": 5,
+              "positions": 30
+            }
+          },
+          "differences": []
+        },
+        "two_ticks": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 15,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 13,
+              "market_actual": 3,
+              "market_exact": 3,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 43,
+              "edits_exact": 43,
+              "exit_exact": 30,
+              "market_actual": 5,
+              "market_exact": 5,
+              "positions": 30
+            }
+          },
+          "differences": []
+        },
+        "until_0101": {
+          "by_magic": {
+            "987": {
+              "edit_actual": 39,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 15,
+              "market_actual": 2,
+              "market_exact": 2,
+              "positions": 25
+            },
+            "988": {
+              "edit_actual": 36,
+              "edit_proposed": 35,
+              "edits_exact": 23,
+              "exit_exact": 13,
+              "market_actual": 3,
+              "market_exact": 3,
+              "positions": 22
+            },
+            "989": {
+              "edit_actual": 43,
+              "edit_proposed": 43,
+              "edits_exact": 43,
+              "exit_exact": 30,
+              "market_actual": 5,
+              "market_exact": 5,
+              "positions": 30
+            }
+          },
+          "differences": []
+        }
+      }
+    }
+  },
+  "sources": {
+    "code": "7f9e014a599f1d5c8a375f6a5318d25b33a53a3d0467e7ef24d215c2c282b754",
+    "history": "06c3a52f384ca0725e3add0aa7a7379d74b3a4fbfb91f36d823d95f027309eba",
+    "protocol": "a8f89f7657e2be213f4d4b2c84dc42b94b4e8d70e083db57cd2a2e16b9453b01"
+  }
+}

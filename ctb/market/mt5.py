@@ -196,6 +196,13 @@ class Mt5Feed:
                 if bars_due:
                     for tf in TIMEFRAMES:
                         await self._poll_bars(symbol, tf)
+        if bars_due:
+            # A quote polled only at the top of a bar cycle waits the whole cycle for its
+            # next one. On the live watchlist that reached ~29 s against a 30 s staleness
+            # gate, so a single slow call blocked the model with ``stale_quote``. Refresh
+            # every quote again at the end so no symbol ever waits a full cycle.
+            for symbol in self.store.symbols:
+                await self._poll_quote(symbol)
         self._last_minute = minute
 
     async def poll_loop(self) -> None:

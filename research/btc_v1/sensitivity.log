@@ -1,0 +1,20 @@
+{"config": "baseline", "train_net_r": 34.71, "train_delta": 0.0, "test_net_r": 34.113, "test_delta": 0.0, "trades": 266}
+{"config": "offsets_x08", "train_net_r": 25.936, "train_delta": -8.774, "test_net_r": 35.086, "test_delta": 0.973, "trades": 256}
+{"config": "trailing_x08", "train_net_r": 35.87, "train_delta": 1.16, "test_net_r": 29.748, "test_delta": -4.365, "trades": 267}
+{"config": "gates_x08", "train_net_r": 34.784, "train_delta": 0.074, "test_net_r": 34.85, "test_delta": 0.737, "trades": 265}
+{"config": "ages_x08", "train_net_r": 34.239, "train_delta": -0.471, "test_net_r": 34.829, "test_delta": 0.716, "trades": 261}
+{"config": "offsets_x09", "train_net_r": 25.904, "train_delta": -8.806, "test_net_r": 24.901, "test_delta": -9.212, "trades": 264}
+{"config": "trailing_x09", "train_net_r": 34.528, "train_delta": -0.182, "test_net_r": 31.02, "test_delta": -3.093, "trades": 267}
+{"config": "gates_x09", "train_net_r": 34.71, "train_delta": 0.0, "test_net_r": 33.768, "test_delta": -0.345, "trades": 266}
+{"config": "ages_x09", "train_net_r": 34.628, "train_delta": -0.082, "test_net_r": 34.444, "test_delta": 0.331, "trades": 263}
+{"config": "offsets_x11", "train_net_r": 27.934, "train_delta": -6.776, "test_net_r": 24.723, "test_delta": -9.39, "trades": 270}
+{"config": "trailing_x11", "train_net_r": 34.907, "train_delta": 0.197, "test_net_r": 32.528, "test_delta": -1.585, "trades": 265}
+{"config": "gates_x11", "train_net_r": 34.71, "train_delta": 0.0, "test_net_r": 34.113, "test_delta": 0.0, "trades": 266}
+{"config": "ages_x11", "train_net_r": 33.71, "train_delta": -1.0, "test_net_r": 30.629, "test_delta": -3.484, "trades": 267}
+{"config": "offsets_x12", "train_net_r": 19.799, "train_delta": -14.911, "test_net_r": 28.542, "test_delta": -5.571, "trades": 269}
+{"config": "trailing_x12", "train_net_r": 30.634, "train_delta": -4.076, "test_net_r": 31.759, "test_delta": -2.354, "trades": 265}
+{"config": "gates_x12", "train_net_r": 34.71, "train_delta": 0.0, "test_net_r": 34.113, "test_delta": 0.0, "trades": 266}
+{"config": "ages_x12", "train_net_r": 32.073, "train_delta": -2.637, "test_net_r": 30.629, "test_delta": -3.484, "trades": 268}
+
+baseline train 34.71 R over 57 days | test 34.113 R over 37 days
+wrote research/btc_v1/sensitivity.json

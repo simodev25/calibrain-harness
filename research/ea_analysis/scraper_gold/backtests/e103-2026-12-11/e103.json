@@ -1,0 +1,150 @@
+{
+  "6m": {
+    "counts": {
+      "base": {
+        "cancel/exact": 123,
+        "trigger/fill_unblocked": 66,
+        "cancel/early": 1,
+        "cancel/late": 1
+      },
+      "next_m15_if_above_80": {
+        "cancel/exact": 124,
+        "trigger/fill_unblocked": 66,
+        "cancel/late": 1
+      },
+      "filter_without_retry": {
+        "cancel/exact": 123,
+        "trigger/fill_unblocked": 66,
+        "cancel/late": 2
+      }
+    },
+    "cancel_mismatches": {
+      "base": [
+        [
+          "2026.07.09 00:15:00",
+          "00:05",
+          600,
+          221
+        ],
+        [
+          "2026.11.27 18:00:00",
+          "00:05",
+          -194700,
+          1079
+        ]
+      ],
+      "filter_without_retry": [
+        [
+          "2026.07.09 00:15:00",
+          "01:00",
+          -2700,
+          221
+        ],
+        [
+          "2026.11.27 18:00:00",
+          "00:05",
+          -194700,
+          1079
+        ]
+      ],
+      "next_m15_if_above_80": [
+        [
+          "2026.11.27 18:00:00",
+          "00:05",
+          -194700,
+          1079
+        ]
+      ]
+    },
+    "moved": [
+      [
+        "cancel",
+        "moved",
+        1
+      ]
+    ]
+  },
+  "2y": {
+    "counts": {
+      "base": {
+        "cancel/exact": 322,
+        "trigger/fill_unblocked": 128,
+        "cancel/late": 2,
+        "cancel/early": 1
+      },
+      "next_m15_if_above_80": {
+        "cancel/exact": 323,
+        "trigger/fill_unblocked": 128,
+        "cancel/late": 2
+      },
+      "filter_without_retry": {
+        "cancel/exact": 322,
+        "trigger/fill_unblocked": 128,
+        "cancel/late": 3
+      }
+    },
+    "cancel_mismatches": {
+      "base": [
+        [
+          "2026.07.03 18:00:00",
+          "00:05",
+          -194700,
+          1741
+        ],
+        [
+          "2026.07.09 00:15:00",
+          "00:05",
+          600,
+          1775
+        ],
+        [
+          "2026.11.27 18:00:00",
+          "00:05",
+          -194700,
+          2641
+        ]
+      ],
+      "next_m15_if_above_80": [
+        [
+          "2026.07.03 18:00:00",
+          "00:05",
+          -194700,
+          1741
+        ],
+        [
+          "2026.11.27 18:00:00",
+          "00:05",
+          -194700,
+          2641
+        ]
+      ],
+      "filter_without_retry": [
+        [
+          "2026.07.03 18:00:00",
+          "00:05",
+          -194700,
+          1741
+        ],
+        [
+          "2026.07.09 00:15:00",
+          "01:00",
+          -2700,
+          1775
+        ],
+        [
+          "2026.11.27 18:00:00",
+          "00:05",
+          -194700,
+          2641
+        ]
+      ]
+    },
+    "moved": [
+      [
+        "cancel",
+        "moved",
+        1
+      ]
+    ]
+  }
+}

@@ -1,0 +1,965 @@
+{
+  "periods": {
+    "dec": {
+      "archive": [
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": -1,
+          "sl": 361254,
+          "t": 1796087380,
+          "tp": 355754
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": -1,
+          "sl": 358724,
+          "t": 1796175460,
+          "tp": 353224
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": 1,
+          "sl": 367594,
+          "t": 1796222680,
+          "tp": 373094
+        },
+        {
+          "kind": "4/51",
+          "observed": "submitted",
+          "s": 1,
+          "sl": 368120,
+          "t": 1796283760,
+          "tp": 373620
+        },
+        {
+          "kind": "no_tp",
+          "observed": "submitted",
+          "s": 1,
+          "sl": 368773,
+          "t": 1796295660,
+          "tp": 0
+        }
+      ],
+      "autonomous_signals": {
+        "body": {
+          "local": {
+            "f1": 0.2857142857142857,
+            "false_proposals": 5,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 0.16666666666666666,
+            "predicted": 6,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.2857142857142857,
+            "false_proposals": 5,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 0.16666666666666666,
+            "predicted": 6,
+            "recall": 1.0
+          }
+        },
+        "body_and_range": {
+          "local": {
+            "f1": 0.2857142857142857,
+            "false_proposals": 5,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 0.16666666666666666,
+            "predicted": 6,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.2857142857142857,
+            "false_proposals": 5,
+            "matched": 1,
+            "missed_native": 0,
+            "native": 1,
+            "precision": 0.16666666666666666,
+            "predicted": 6,
+            "recall": 1.0
+          }
+        },
+        "break_1": {
+          "local": {
+            "f1": 0.000739781764379508,
+            "false_proposals": 5403,
+            "matched": 2,
+            "missed_native": 0,
+            "native": 2,
+            "precision": 0.0003700277520814061,
+            "predicted": 5405,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.0014790164540580515,
+            "false_proposals": 5401,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 0.0007400555041628122,
+            "predicted": 5405,
+            "recall": 1.0
+          }
+        },
+        "break_1_jump": {
+          "local": {
+            "f1": 0.0013563919972872161,
+            "false_proposals": 2945,
+            "matched": 2,
+            "missed_native": 0,
+            "native": 2,
+            "precision": 0.0006786562606040041,
+            "predicted": 2947,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.0027109454422229754,
+            "false_proposals": 2943,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 0.0013573125212080082,
+            "predicted": 2947,
+            "recall": 1.0
+          }
+        },
+        "break_24": {
+          "local": {
+            "f1": 0.0030840400925212026,
+            "false_proposals": 1293,
+            "matched": 2,
+            "missed_native": 0,
+            "native": 2,
+            "precision": 0.0015444015444015444,
+            "predicted": 1295,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.006158583525789068,
+            "false_proposals": 1291,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 0.003088803088803089,
+            "predicted": 1295,
+            "recall": 1.0
+          }
+        },
+        "break_24_jump": {
+          "local": {
+            "f1": 0.004571428571428572,
+            "false_proposals": 871,
+            "matched": 2,
+            "missed_native": 0,
+            "native": 2,
+            "precision": 0.002290950744558992,
+            "predicted": 873,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.009122006841505131,
+            "false_proposals": 869,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 0.004581901489117984,
+            "predicted": 873,
+            "recall": 1.0
+          }
+        },
+        "break_5": {
+          "local": {
+            "f1": 0.001455604075691412,
+            "false_proposals": 2744,
+            "matched": 2,
+            "missed_native": 0,
+            "native": 2,
+            "precision": 0.0007283321194464676,
+            "predicted": 2746,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.002909090909090909,
+            "false_proposals": 2742,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 0.0014566642388929353,
+            "predicted": 2746,
+            "recall": 1.0
+          }
+        },
+        "break_5_jump": {
+          "local": {
+            "f1": 0.002294893861158921,
+            "false_proposals": 1739,
+            "matched": 2,
+            "missed_native": 0,
+            "native": 2,
+            "precision": 0.0011487650775416428,
+            "predicted": 1741,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.004584527220630372,
+            "false_proposals": 1737,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 0.0022975301550832855,
+            "predicted": 1741,
+            "recall": 1.0
+          }
+        },
+        "jump": {
+          "local": {
+            "f1": 0.0009049773755656109,
+            "false_proposals": 4416,
+            "matched": 2,
+            "missed_native": 0,
+            "native": 2,
+            "precision": 0.0004526935264825713,
+            "predicted": 4418,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.0018091361374943465,
+            "false_proposals": 4414,
+            "matched": 4,
+            "missed_native": 0,
+            "native": 4,
+            "precision": 0.0009053870529651426,
+            "predicted": 4418,
+            "recall": 1.0
+          }
+        }
+      },
+      "natives": [
+        {
+          "fill": 362869,
+          "holding_seconds": 40,
+          "id": 2,
+          "kind": "other",
+          "liquidation_reason": "tp",
+          "magic": 909,
+          "s": 1,
+          "sl": 362818,
+          "sl_distance": 50,
+          "t": 1796083500,
+          "tp": 362919
+        },
+        {
+          "fill": 360837,
+          "holding_seconds": 79,
+          "id": 7,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": -1,
+          "sl": 361254,
+          "sl_distance": 400,
+          "t": 1796087380,
+          "tp": 355754
+        },
+        {
+          "fill": 368521,
+          "holding_seconds": 79,
+          "id": 48,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": 1,
+          "sl": 368120,
+          "sl_distance": 400,
+          "t": 1796283760,
+          "tp": 373620
+        },
+        {
+          "fill": 370933,
+          "holding_seconds": 60,
+          "id": 69,
+          "kind": "no_tp",
+          "liquidation_reason": "market",
+          "magic": 963,
+          "s": 1,
+          "sl": 368773,
+          "sl_distance": 2151,
+          "t": 1796295660,
+          "tp": 0
+        }
+      ]
+    },
+    "nov": {
+      "archive": [
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": 1,
+          "sl": 396727,
+          "t": 1793717180,
+          "tp": 402227
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": 1,
+          "sl": 396850,
+          "t": 1793774080,
+          "tp": 402350
+        },
+        {
+          "kind": "4/51",
+          "observed": "submitted",
+          "s": 1,
+          "sl": 406636,
+          "t": 1793839840,
+          "tp": 412136
+        },
+        {
+          "kind": "no_tp",
+          "observed": "submitted",
+          "s": 1,
+          "sl": 406588,
+          "t": 1793842260,
+          "tp": 0
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": 1,
+          "sl": 410238,
+          "t": 1794189580,
+          "tp": 415738
+        },
+        {
+          "kind": "no_tp",
+          "observed": "submitted",
+          "s": 1,
+          "sl": 412995,
+          "t": 1794258960,
+          "tp": 0
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": -1,
+          "sl": 404378,
+          "t": 1794321040,
+          "tp": 398878
+        },
+        {
+          "kind": "no_tp",
+          "observed": "volume_refusal",
+          "s": -1,
+          "sl": 404756,
+          "t": 1794331260,
+          "tp": 0
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": -1,
+          "sl": 401482,
+          "t": 1794411460,
+          "tp": 395982
+        },
+        {
+          "kind": "4/51",
+          "observed": "submitted",
+          "s": -1,
+          "sl": 398765,
+          "t": 1794442480,
+          "tp": 393265
+        },
+        {
+          "kind": "4/51",
+          "observed": "submitted",
+          "s": -1,
+          "sl": 387187,
+          "t": 1794794560,
+          "tp": 381687
+        },
+        {
+          "kind": "no_tp",
+          "observed": "submitted",
+          "s": -1,
+          "sl": 386993,
+          "t": 1794811620,
+          "tp": 0
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": -1,
+          "sl": 383294,
+          "t": 1794965020,
+          "tp": 377794
+        },
+        {
+          "kind": "no_tp",
+          "observed": "submitted",
+          "s": -1,
+          "sl": 384984,
+          "t": 1794965040,
+          "tp": 0
+        },
+        {
+          "kind": "4/51",
+          "observed": "submitted",
+          "s": -1,
+          "sl": 372469,
+          "t": 1795060540,
+          "tp": 366969
+        },
+        {
+          "kind": "4/51",
+          "observed": "submitted",
+          "s": -1,
+          "sl": 362435,
+          "t": 1795134760,
+          "tp": 356935
+        },
+        {
+          "kind": "4/51",
+          "observed": "submitted",
+          "s": 1,
+          "sl": 363278,
+          "t": 1795421800,
+          "tp": 368778
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": -1,
+          "sl": 356304,
+          "t": 1795540780,
+          "tp": 350804
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": -1,
+          "sl": 355119,
+          "t": 1795568440,
+          "tp": 349619
+        },
+        {
+          "kind": "no_tp",
+          "observed": "submitted",
+          "s": -1,
+          "sl": 352013,
+          "t": 1795611540,
+          "tp": 0
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": 1,
+          "sl": 358553,
+          "t": 1795663240,
+          "tp": 364053
+        },
+        {
+          "kind": "4/51",
+          "observed": "volume_refusal",
+          "s": 1,
+          "sl": 360967,
+          "t": 1795748740,
+          "tp": 366467
+        },
+        {
+          "kind": "4/51",
+          "observed": "submitted",
+          "s": 1,
+          "sl": 368206,
+          "t": 1795998280,
+          "tp": 373706
+        },
+        {
+          "kind": "no_tp",
+          "observed": "submitted",
+          "s": 1,
+          "sl": 367312,
+          "t": 1795998360,
+          "tp": 0
+        }
+      ],
+      "autonomous_signals": {
+        "body": {
+          "local": {
+            "f1": 0.17391304347826086,
+            "false_proposals": 35,
+            "matched": 4,
+            "missed_native": 3,
+            "native": 7,
+            "precision": 0.10256410256410256,
+            "predicted": 39,
+            "recall": 0.5714285714285714
+          },
+          "other_run_priced_union": {
+            "f1": 0.17391304347826086,
+            "false_proposals": 35,
+            "matched": 4,
+            "missed_native": 3,
+            "native": 7,
+            "precision": 0.10256410256410256,
+            "predicted": 39,
+            "recall": 0.5714285714285714
+          }
+        },
+        "body_and_range": {
+          "local": {
+            "f1": 0.2222222222222222,
+            "false_proposals": 25,
+            "matched": 4,
+            "missed_native": 3,
+            "native": 7,
+            "precision": 0.13793103448275862,
+            "predicted": 29,
+            "recall": 0.5714285714285714
+          },
+          "other_run_priced_union": {
+            "f1": 0.2222222222222222,
+            "false_proposals": 25,
+            "matched": 4,
+            "missed_native": 3,
+            "native": 7,
+            "precision": 0.13793103448275862,
+            "predicted": 29,
+            "recall": 0.5714285714285714
+          }
+        },
+        "break_1": {
+          "local": {
+            "f1": 0.0008972633467922835,
+            "false_proposals": 26724,
+            "matched": 12,
+            "missed_native": 0,
+            "native": 12,
+            "precision": 0.0004488330341113106,
+            "predicted": 26736,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.0012708855081673084,
+            "false_proposals": 26719,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 0.0006358467983243566,
+            "predicted": 26736,
+            "recall": 1.0
+          }
+        },
+        "break_1_jump": {
+          "local": {
+            "f1": 0.00168008400420021,
+            "false_proposals": 14261,
+            "matched": 12,
+            "missed_native": 0,
+            "native": 12,
+            "precision": 0.0008407482659567014,
+            "predicted": 14273,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.0023792862141357595,
+            "false_proposals": 14256,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 0.0011910600434386603,
+            "predicted": 14273,
+            "recall": 1.0
+          }
+        },
+        "break_24": {
+          "local": {
+            "f1": 0.003973509933774834,
+            "false_proposals": 6016,
+            "matched": 12,
+            "missed_native": 0,
+            "native": 12,
+            "precision": 0.0019907100199071004,
+            "predicted": 6028,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.0056244830438378825,
+            "false_proposals": 6011,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 0.002820172528201725,
+            "predicted": 6028,
+            "recall": 1.0
+          }
+        },
+        "break_24_jump": {
+          "local": {
+            "f1": 0.006214396685655101,
+            "false_proposals": 3838,
+            "matched": 12,
+            "missed_native": 0,
+            "native": 12,
+            "precision": 0.003116883116883117,
+            "predicted": 3850,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.008792345487457979,
+            "false_proposals": 3833,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 0.004415584415584416,
+            "predicted": 3850,
+            "recall": 1.0
+          }
+        },
+        "break_5": {
+          "local": {
+            "f1": 0.001783988701404891,
+            "false_proposals": 13429,
+            "matched": 12,
+            "missed_native": 0,
+            "native": 12,
+            "precision": 0.0008927907149765642,
+            "predicted": 13441,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.0025263783623123794,
+            "false_proposals": 13424,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 0.0012647868462167993,
+            "predicted": 13441,
+            "recall": 1.0
+          }
+        },
+        "break_5_jump": {
+          "local": {
+            "f1": 0.0029332681495966755,
+            "false_proposals": 8158,
+            "matched": 12,
+            "missed_native": 0,
+            "native": 12,
+            "precision": 0.0014687882496940024,
+            "predicted": 8170,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.004152925369488213,
+            "false_proposals": 8153,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 0.00208078335373317,
+            "predicted": 8170,
+            "recall": 1.0
+          }
+        },
+        "jump": {
+          "local": {
+            "f1": 0.0011140509678317784,
+            "false_proposals": 21519,
+            "matched": 12,
+            "missed_native": 0,
+            "native": 12,
+            "precision": 0.0005573359342343597,
+            "predicted": 21531,
+            "recall": 1.0
+          },
+          "other_run_priced_union": {
+            "f1": 0.001577872656395025,
+            "false_proposals": 21514,
+            "matched": 17,
+            "missed_native": 0,
+            "native": 17,
+            "precision": 0.000789559240165343,
+            "predicted": 21531,
+            "recall": 1.0
+          }
+        }
+      },
+      "natives": [
+        {
+          "fill": 394752,
+          "holding_seconds": 40,
+          "id": 2,
+          "kind": "other",
+          "liquidation_reason": "sl",
+          "magic": 909,
+          "s": 1,
+          "sl": 394673,
+          "sl_distance": 50,
+          "t": 1793664300,
+          "tp": 394802
+        },
+        {
+          "fill": 397128,
+          "holding_seconds": 20,
+          "id": 25,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": 1,
+          "sl": 396727,
+          "sl_distance": 400,
+          "t": 1793717180,
+          "tp": 402227
+        },
+        {
+          "fill": 407048,
+          "holding_seconds": 120,
+          "id": 44,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": 1,
+          "sl": 406636,
+          "sl_distance": 400,
+          "t": 1793839840,
+          "tp": 412136
+        },
+        {
+          "fill": 409146,
+          "holding_seconds": 1060,
+          "id": 57,
+          "kind": "no_tp",
+          "liquidation_reason": "market",
+          "magic": 963,
+          "s": 1,
+          "sl": 406588,
+          "sl_distance": 2536,
+          "t": 1793842260,
+          "tp": 0
+        },
+        {
+          "fill": 410641,
+          "holding_seconds": 60,
+          "id": 88,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": 1,
+          "sl": 410238,
+          "sl_distance": 400,
+          "t": 1794189580,
+          "tp": 415738
+        },
+        {
+          "fill": 414466,
+          "holding_seconds": 60,
+          "id": 150,
+          "kind": "no_tp",
+          "liquidation_reason": "market",
+          "magic": 963,
+          "s": 1,
+          "sl": 412995,
+          "sl_distance": 1452,
+          "t": 1794258960,
+          "tp": 0
+        },
+        {
+          "fill": 403977,
+          "holding_seconds": 19,
+          "id": 157,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": -1,
+          "sl": 404378,
+          "sl_distance": 400,
+          "t": 1794321040,
+          "tp": 398878
+        },
+        {
+          "fill": 402993,
+          "holding_seconds": 1340,
+          "id": 178,
+          "kind": "no_tp",
+          "liquidation_reason": "market",
+          "magic": 963,
+          "s": -1,
+          "sl": 404756,
+          "sl_distance": 1750,
+          "t": 1794331260,
+          "tp": 0
+        },
+        {
+          "fill": 398359,
+          "holding_seconds": 160,
+          "id": 198,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": -1,
+          "sl": 398765,
+          "sl_distance": 400,
+          "t": 1794442480,
+          "tp": 393265
+        },
+        {
+          "fill": 386776,
+          "holding_seconds": 79,
+          "id": 231,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": -1,
+          "sl": 387187,
+          "sl_distance": 400,
+          "t": 1794794560,
+          "tp": 381687
+        },
+        {
+          "fill": 385278,
+          "holding_seconds": 60,
+          "id": 243,
+          "kind": "no_tp",
+          "liquidation_reason": "market",
+          "magic": 963,
+          "s": -1,
+          "sl": 386993,
+          "sl_distance": 1708,
+          "t": 1794811620,
+          "tp": 0
+        },
+        {
+          "fill": 383164,
+          "holding_seconds": 60,
+          "id": 274,
+          "kind": "no_tp",
+          "liquidation_reason": "market",
+          "magic": 963,
+          "s": -1,
+          "sl": 384984,
+          "sl_distance": 1803,
+          "t": 1794965040,
+          "tp": 0
+        },
+        {
+          "fill": 372057,
+          "holding_seconds": 100,
+          "id": 294,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": -1,
+          "sl": 372469,
+          "sl_distance": 400,
+          "t": 1795060540,
+          "tp": 366969
+        },
+        {
+          "fill": 362015,
+          "holding_seconds": 120,
+          "id": 304,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": -1,
+          "sl": 362435,
+          "sl_distance": 400,
+          "t": 1795134760,
+          "tp": 356935
+        },
+        {
+          "fill": 363679,
+          "holding_seconds": 540,
+          "id": 335,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": 1,
+          "sl": 363278,
+          "sl_distance": 400,
+          "t": 1795421800,
+          "tp": 368778
+        },
+        {
+          "fill": 355892,
+          "holding_seconds": 60,
+          "id": 358,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": -1,
+          "sl": 356304,
+          "sl_distance": 400,
+          "t": 1795540780,
+          "tp": 350804
+        },
+        {
+          "fill": 354692,
+          "holding_seconds": 60,
+          "id": 360,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": -1,
+          "sl": 355119,
+          "sl_distance": 400,
+          "t": 1795568440,
+          "tp": 349619
+        },
+        {
+          "fill": 349455,
+          "holding_seconds": 40,
+          "id": 386,
+          "kind": "no_tp",
+          "liquidation_reason": "market",
+          "magic": 963,
+          "s": -1,
+          "sl": 352013,
+          "sl_distance": 2557,
+          "t": 1795611540,
+          "tp": 0
+        },
+        {
+          "fill": 368607,
+          "holding_seconds": 79,
+          "id": 429,
+          "kind": "4/51",
+          "liquidation_reason": "sl",
+          "magic": 962,
+          "s": 1,
+          "sl": 368206,
+          "sl_distance": 400,
+          "t": 1795998280,
+          "tp": 373706
+        },
+        {
+          "fill": 370273,
+          "holding_seconds": 0,
+          "id": 436,
+          "kind": "no_tp",
+          "liquidation_reason": "market",
+          "magic": 963,
+          "s": 1,
+          "sl": 367312,
+          "sl_distance": 2944,
+          "t": 1795998360,
+          "tp": 0
+        }
+      ]
+    }
+  },
+  "sources": {
+    "code": "4c264f3c75004c266c496a2d5a993c3786cf25d8b3a7cfd047cfd5adf09d6512",
+    "history": "06c3a52f384ca0725e3add0aa7a7379d74b3a4fbfb91f36d823d95f027309eba",
+    "protocol": "04efd1814abbac8ee07da362f10c3b971f424573717256802858118586352cc6"
+  }
+}

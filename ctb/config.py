@@ -173,6 +173,7 @@ class Settings:
     news_mode: str = field(default_factory=lambda: os.environ.get('CTB_NEWS_MODE','legacy'))
     gold_execution: bool = field(default_factory=lambda: _b("CTB_GOLD_EXECUTION", False))
     eth_pilot_execution: bool = field(default_factory=lambda: _b("CTB_ETH_PILOT_EXECUTION", False))
+    eth_pilot_shadow: bool = field(default_factory=lambda: _b("CTB_ETH_PILOT_SHADOW", False))
     world_news_command: str = field(default_factory=lambda: os.environ.get('CTB_WORLD_NEWS_COMMAND',
         str(ROOT.parent/'.runtime/world-intel/venv/bin/world-intel-mcp')))
     supervisor_enabled: bool = field(default_factory=lambda: _b("CTB_SUPERVISOR_ENABLED", False))
@@ -392,6 +393,7 @@ class Settings:
             "account_currency": self.account_currency,
             "mt5_allow_trading": self.mt5_allow_trading,
             "eth_pilot_execution": self.eth_pilot_execution,
+            "eth_pilot_shadow": self.eth_pilot_shadow,
             "mt5_commission_bp": self.mt5_commission_bp,
             "mt5_timezone": self.mt5_timezone,
             "mt5_timezone_server": self.mt5_timezone_server,

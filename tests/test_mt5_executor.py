@@ -5,10 +5,11 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from ctb.broker.mt5_bridge import Mt5Bridge
+from ctb.broker.mt5_bridge import MAGIC, Mt5Bridge, owned_comment
 from ctb.broker.mt5_executor import Mt5Executor
 from ctb.config import Settings
 from ctb.db import DB
+from ctb.eth_pilot_journal import EthPilotJournal
 from test_mt5_bridge import SDK
 
 
@@ -45,6 +46,84 @@ def executor(tmp_path):
 async def entry(ex, side="long"):
     return await ex.open(symbol="EURUSD.pro", side=side, sl_bp=20, tp_bp=30, decision_id=1,
                          ev_r=.4, exploration=False, decision_price=1.1001, horizon_min=120)
+
+
+def v1_claim(ex, *, status="filled", **changes):
+    sdk = ex.client.sdk
+    symbol_info = sdk.symbol_info
+    sdk.symbol_info = lambda symbol: symbol_info("EURUSD.pro" if symbol == "ETHUSD" else symbol)
+    ref = "scraper-eth:1797379200:7"
+    scope = "scraper-eth:ETHUSD"
+    journal = EthPilotJournal(ex.db)
+    ex.eth_v1_portfolio = journal
+    opened = int(time.time() * 1000)
+    exact = dict(ticket=701, identifier=707, symbol="ETHUSD", magic=MAGIC, comment=owned_comment(ref),
+                 volume=.1, type=0, sl=1.098, tp=1.103, price_open=1.1, profit=0, time_msc=opened)
+    journal.reserve(ex.s.market_id, scope, ref, opened)
+    journal.finish(ex.s.market_id, scope, ref, status,
+                   {"ticket": 701, "position": exact, "currency": "EUR"})
+    sdk.pos.append(NS(**{**exact, **changes}))
+    ex.s.trading_enabled = True
+    ex.s.max_positions = 5
+    ex.s.max_same_side = 3
+
+
+def test_confirmed_eth_counts_as_risk_but_is_never_a_jev_managed_trade(executor):
+    v1_claim(executor)
+    async def run():
+        result = await entry(executor)
+        assert result["ok"]
+        requests = [args for name, args in executor.client.calls if name == "place_protected_order"]
+        assert requests[0]["expected_lots"] == {"701": .1}
+        assert [x["symbol"] for x in executor.active()] == ["EURUSD.pro"]
+        assert not await executor.close("ETHUSD", "manual")
+        await executor.kill("test")
+        assert [r["position"] for r in executor.client.sdk.sent if "position" in r] == [101]
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("changes", [
+    {"comment": "cb:unknown"}, {"identifier": 777}, {"volume": .09}, {"type": 1},
+    {"tp": 0.}, {"status": "uncertain"},
+])
+def test_unrecognized_or_unprotected_eth_still_blocks_jev_before_sending(executor, changes):
+    v1_claim(executor, **changes)
+    result = asyncio.run(entry(executor))
+    assert not result["ok"] and not executor.client.sdk.sent
+
+
+def test_jev_limit_includes_eth_v1_open_stop_risk(executor):
+    v1_claim(executor)
+    executor.s.max_open_risk_pct = .6
+    result = asyncio.run(entry(executor))
+    assert not result["ok"] and result["reason"] == "portfolio risk cap"
+    assert not executor.client.sdk.sent
+
+
+def test_native_jev_final_check_rejects_an_eth_owner_change_after_order_check(executor):
+    v1_claim(executor)
+    sdk = executor.client.sdk
+    check = sdk.order_check
+    def replace_comment(req):
+        response = check(req)
+        sdk.pos[0].comment = "cb:unexpected"
+        return response
+    sdk.order_check = replace_comment
+    result = asyncio.run(entry(executor))
+    assert not result["ok"] and len(sdk.checked) == 1 and not sdk.sent
+
+
+@pytest.mark.parametrize("status", ["sending", "uncertain", "closing", "close_uncertain"])
+def test_jev_never_enters_while_an_eth_write_is_unresolved(executor, status):
+    journal = EthPilotJournal(executor.db)
+    executor.eth_v1_portfolio = journal
+    ref = "scraper-eth:1797379200:9"
+    journal.reserve(executor.s.market_id, "scraper-eth:ETHUSD", ref, int(time.time() * 1000))
+    with executor.db.lock:
+        executor.db.conn.execute("UPDATE eth_pilot_requests SET status=? WHERE ref=?", (status, ref))
+    executor.s.trading_enabled = True
+    result = asyncio.run(entry(executor))
+    assert not result["ok"] and "ETH" in result["reason"] and not executor.client.sdk.sent
 
 
 def test_observe_only_never_submits(executor):

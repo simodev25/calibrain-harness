@@ -1,0 +1,53 @@
+{
+  "difference": {
+    "index": 1689,
+    "reference": [
+      "cancel",
+      "2025.05.07 18:00:00",
+      "sell",
+      3362.73,
+      0.099
+    ],
+    "candidate": [
+      "cancel",
+      "2025.05.07 13:22:59",
+      "sell",
+      2835.14,
+      0.098
+    ]
+  },
+  "groups": {
+    "long-normal": {
+      "date": "2025.05.28 21:22:40",
+      "ids": [
+        463,
+        338,
+        243,
+        176,
+        140,
+        61,
+        25
+      ],
+      "wall_from_inputs": 1.146,
+      "wall_from_h1": 0.976,
+      "agent_span": [
+        10506,
+        21058
+      ],
+      "cancel_balance": "10049.42"
+    },
+    "long-paused": {
+      "date": "2025.05.09 02:00:00",
+      "ids": [
+        463
+      ],
+      "wall_from_inputs": 1.228,
+      "wall_from_h1": 1.005,
+      "agent_span": [
+        21088,
+        31402
+      ],
+      "cancel_balance": "10164.13"
+    }
+  }
+}

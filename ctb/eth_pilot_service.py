@@ -8,100 +8,62 @@ uncertain submission and never adopts a position it did not submit.
 """
 from __future__ import annotations
 
+from collections import Counter
+
+from .eth_pilot_execution import EthPilotExecutor
 from .eth_pilot_signal import Quote
-
-#: A far target keeps the broker's protected-order contract (SL *and* TP) while
-#: leaving the time exit as the real exit. It is logged whenever it fills.
-BACKUP_TP_R = 10.0
-
-
-class EthPilotExecutor:
-    def __init__(self, mcp, journal, settings, *, symbol="ETHUSD", model="scraper-eth", scope=None):
-        self.mcp, self.journal, self.s = mcp, journal, settings
-        self.symbol, self.model = symbol, model
-        self.scope = scope or f"{model}:{symbol}"
-        self.submitted: dict[str, dict] = {}          # ref -> {"ticket", "at_ms"}
-        self.uncertain: set[str] = set()
-
-    def blocker(self) -> str | None:
-        if not self.s.trading_enabled:
-            return "Auto-trade is off"
-        if self.s.mt5_commission_bp is None:
-            return "Broker commission estimate is unknown"
-        return None
-
-    async def submit(self, intent, *, stop_loss: float, take_profit: float, at_ms: int) -> dict:
-        """Submit one protected order. A ref is submitted at most once, ever."""
-        if intent.ref in self.submitted:
-            return {"status": "duplicate", **self.submitted[intent.ref]}
-        if intent.ref in self.uncertain:
-            return {"status": "uncertain", "ref": intent.ref}
-        if (reason := self.blocker()) is not None:
-            return {"status": "blocked", "reason": reason}
-        account = await self.mcp.call("account")
-        if account.get("mode") != "demo" or account.get("read_only"):
-            return {"status": "blocked", "reason": "A verified writable demo account is required"}
-        try:
-            result = await self.mcp.call("place_protected_order", {
-                "symbol": self.symbol, "side": "long" if intent.side == 1 else "short",
-                "volume": intent.volume, "stop_loss": stop_loss, "take_profit": take_profit,
-                "request_id": intent.ref})
-        except Exception as exc:  # noqa: BLE001  a lost reply is never a retry
-            self.uncertain.add(intent.ref)
-            return {"status": "uncertain", "ref": intent.ref, "reason": str(exc)[:200]}
-        ticket = result.get("ticket")
-        if ticket:
-            self.submitted[intent.ref] = {"ticket": ticket, "at_ms": at_ms}
-            if self.journal:
-                self.journal.remember(self.scope, intent.ref, intent.ref)
-                self.journal.ticket(self.scope, intent.ref, ticket)
-        return {"status": result.get("status", "submitted"), "ref": intent.ref, "ticket": ticket}
-
-    async def open_pilot_positions(self) -> list[dict]:
-        positions = await self.mcp.call("positions")
-        return [p for p in positions if p.get("symbol") == self.symbol and p.get("owned")]
-
-    async def close_due(self, now_ms: int, hold_ms: int) -> list[int]:
-        """Close only this pilot's own positions once their time exit is due."""
-        closed = []
-        for ticket, info in list(self.submitted.items()):
-            if now_ms - info["at_ms"] < hold_ms:
-                continue
-            mine = [p for p in await self.open_pilot_positions() if p["ticket"] == info["ticket"]]
-            if mine:
-                await self.mcp.call("close_position", {"ticket": info["ticket"]})
-                closed.append(info["ticket"])
-        return closed
 
 
 class EthPilotService:
     """One pilot loop: fresh quotes -> gate -> (confirmed) protected order."""
 
-    HOLD_MS = 15 * 60_000
     SUBMIT_MAX_AGE_MS = 2_000
 
     def __init__(self, mcp, journal, settings, *, gate, planner, rows_fn, symbol="ETHUSD",
-                 model="scraper-eth", execution=False, executor=None):
+                 model="scraper-eth", execution=False, executor=None, clock_ms=None, shadow=None,
+                 halted=lambda: False):
         self.mcp, self.s, self.gate, self.planner, self.rows_fn = mcp, settings, gate, planner, rows_fn
         self.symbol, self.model, self.execution = symbol, model, execution
-        self.executor = executor or EthPilotExecutor(mcp, journal, settings, symbol=symbol, model=model)
+        self.executor = executor or EthPilotExecutor(mcp, journal, settings, symbol=symbol, model=model, halted=halted)
         self.ticks: list[tuple[int, int, int]] = []
         self.last_mode: str | None = None
         self.journal = journal
+        self.clock_ms = clock_ms
+        self.shadow = shadow
+        self.reconcile_at = 0
+        self.report_at = None
+        self.counts = Counter()
 
     def _record(self, kind: str, detail: str) -> None:
+        self.counts[kind] += 1
         if self.journal and hasattr(self.journal, "note"):
             self.journal.note(self.executor.scope, kind, detail)
 
     async def cycle(self, now_ms: int) -> dict:
-        if not self.execution:
+        if not self.execution and self.shadow is None:
             self.last_mode = "observe"
             return {"mode": "observe"}
+        if self.execution and now_ms >= self.reconcile_at:
+            self.reconcile_at = now_ms + 5000
+            for event in await self.executor.reconcile(now_ms):
+                self._record("reconcile", repr(event))
+        if self.execution and (self.report_at is None or now_ms >= self.report_at):
+            self.report_at = now_ms + 300_000
+            block = self.executor.blocker()
+            self._record("heartbeat", f"ticks={len(self.ticks)} counts={dict(self.counts)} blocker={block}")
+            self.counts.clear()
         quote = await self.mcp.call("quote", {"symbol": self.symbol})
-        if quote.get("stale"):
+        now_ms = self.clock_ms() if self.clock_ms else now_ms
+        q = Quote(int(quote["time_ms"]), float(quote["bid"]), float(quote["ask"]))
+        if quote.get("stale") or not 0 <= now_ms - q.ms <= self.gate.QUOTE_STALE_MS:
+            self.counts["quote_stale_poll"] += 1
             self.last_mode = "data_unavailable"
             return {"mode": "data_unavailable", "reason": "stale quote"}
-        q = Quote(int(quote["time_ms"]), float(quote["bid"]), float(quote["ask"]))
+        if q.ms <= self.gate.watermark:
+            return {"mode": self.last_mode or "warming"}
+        gap = q.ms - self.gate.watermark > self.gate.GAP_MS
+        if gap:
+            self.ticks.clear()
         self.ticks.append((q.ms, round(q.bid * 100), round(q.ask * 100)))
         # Keep the buffer bounded: the engine only needs the ticks since the
         # last decision slot, and an unbounded list would slow every replay.
@@ -110,24 +72,48 @@ class EthPilotService:
             self.ticks = [tick for tick in self.ticks if tick[0] >= floor]
         # Arm any new clone placement before consuming the quote, so a level is
         # never armed retroactively from a price that already crossed it.
-        for intent in self.planner.intents(self.rows_fn(), self.ticks, now_ms // 1000):
+        rows = self.rows_fn()
+        pivot = [] if gap else self.planner.live_intents(rows, self.ticks, q)
+        shadow_events, shadow_error = [], None
+        if self.shadow is not None:
+            try:
+                shadow_events = self.shadow.on_quote(rows, q, now_ms, pivot, gap=gap)
+                if self.journal and shadow_events:
+                    self.journal.record_shadow(shadow_events)
+            except Exception as exc:
+                shadow_error = repr(exc)
+        if not self.execution:
+            self.gate.on_quote(q, now_ms)  # advance the feed cursor without arming the execution gate
+            self.last_mode = "shadow"
+            return {"mode": "shadow", "shadow": shadow_events, "shadow_error": shadow_error}
+        for intent in pivot:
             if not self.gate.arm(intent):
                 self._record("arm_rejected", intent.ref)
+            else:
+                self._record("armed", intent.ref)
+        confirmed_before = set(self.gate.confirmed)
+        gap_refs = list(self.gate.armed) if gap else ()
         decisions = self.gate.on_quote(q, now_ms)
+        for ref in gap_refs:
+            self._record("unmeasured_signal", ref)
+        for ref in self.gate.confirmed.keys() - confirmed_before:
+            self._record("confirmed", f"{ref} time_ms={self.gate.confirmed[ref]}")
         applied = []
         for decision in decisions:
             if decision.kind != "ready":
                 self._record(decision.kind, getattr(decision.intent, "ref", ""))
                 continue
-            if now_ms - decision.confirmed_at_ms > self.SUBMIT_MAX_AGE_MS:
+            now_ms = self.clock_ms() if self.clock_ms else now_ms
+            if (not 0 <= now_ms - decision.confirmed_at_ms <= self.SUBMIT_MAX_AGE_MS
+                    or not 0 <= now_ms - q.ms <= self.gate.QUOTE_STALE_MS):
                 self._record("stale_dropped", decision.intent.ref)
                 continue
             intent = decision.intent
-            stop_loss = intent.level - intent.side * intent.risk
-            take_profit = intent.level + intent.side * BACKUP_TP_R * intent.risk
-            outcome = await self.executor.submit(intent, stop_loss=stop_loss,
-                                                 take_profit=take_profit, at_ms=now_ms)
+            outcome = await self.executor.submit(intent, confirmed_ms=decision.confirmed_at_ms,
+                                                 quote_ms=q.ms, at_ms=now_ms)
+            details = f"{intent.ref} {outcome.get('reason') or ''}".rstrip()
+            self._record(outcome["status"], details)
             applied.append(outcome)
-        closed = await self.executor.close_due(now_ms, self.HOLD_MS)
         self.last_mode = "execute"
-        return {"mode": "execute", "ticks": len(self.ticks), "applied": applied, "closed": closed}
+        return {"mode": "execute", "ticks": len(self.ticks), "applied": applied,
+                "shadow": shadow_events, "shadow_error": shadow_error}

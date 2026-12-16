@@ -1,0 +1,15 @@
+{
+  "pair": "GBPUSD",
+  "month": "2024_01",
+  "url": "https://huggingface.co/datasets/expected-value/dukascopy-ticks/resolve/2c91278a85c3479b0c3453eb8f3f3402f3b2ecf3/gbp_usd/2024_01.parquet",
+  "sha256": "b25fedecb5b1bc339a1d0c37d5222ea66a8f2af68811e49842e97a31c521190e",
+  "bytes": 21560785,
+  "local": "quotes/GBPUSD/2024_01.csv.gz",
+  "rows": 2133972,
+  "invalid_quote": 0,
+  "out_of_month": 0,
+  "reversals": 0,
+  "valid_ticks": 2133972,
+  "hours": 530,
+  "snapshot_sha256": "c7096d18d78478eaa5ad56b54991897c3a5db5aa8621e862f8347bd2503e3e5e"
+}

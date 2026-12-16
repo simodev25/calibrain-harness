@@ -1,0 +1,204 @@
+{
+  "code_sha256": {
+    "data.py": "4edd334fad7744e9e0e2e04b77f2ec521a3cd0df2ada1df1dbc5c00e44717474",
+    "levels.py": "2c537d759e91079c5d6295089c71b8c464199631c51b24e999a835ac8fe5e009",
+    "timing.py": "e8bb70bcb9bede93390523125e8e3de6da33160a1213a06fefdaf9d98e823925"
+  },
+  "history_sha256": {
+    "2018.hcc": "fecb46b331ef48a2169e46056b9262491218685c56936d7ab4e79e6025ba7561",
+    "2019.hcc": "f8d7d3acb081e910be96adcffd7e061b14f1c37916715860e14769f2e69a7b35",
+    "2020.hcc": "1286a0e51d7c8deb4e236a86d0241981de664945af37ae4a29219f0d3e17c022",
+    "2021.hcc": "51afdbbbfed6eb23f1ba85767c1051c401609b0334d3aae6158e98d7bdaaae7c",
+    "2022.hcc": "e34a92dbf0c42f503a768fd3ee03165a81d507e0a5b30c9f6b07284dde28dc54",
+    "2023.hcc": "f2fcee81340a465badf23d17cc141e69620a0763b6e7d6759d6e228b094c4a86",
+    "2024.hcc": "dd1cd8396ab40e63c93d23b03fa3b03ea00eb98648db91c90550afcb28c91cca",
+    "2025.hcc": "7fff5ec8eee78577193b9e35cc17bf105999efb98ba6ea98b8e6d8d0d465f405",
+    "2026.hcc": "c63a7c262f9b2962c29e89fac76bcb6cbbddf7bcae65c39c397511677fd29afc"
+  },
+  "protocol_sha256": "905dba2f517e8bf31169e6614046f820ce8d5e9cf8cec3b41852a3cda0c9e85f",
+  "segments": {
+    "2018-21": {
+      "delayed_five_minutes": {
+        "f1": 0.004447079750963534,
+        "false_proposals": 11782,
+        "matched": 30,
+        "missed_native": 1650,
+        "native": 1680,
+        "precision": 0.0025397900440230275,
+        "predicted": 11812,
+        "recall": 0.017857142857142856
+      },
+      "extremum_only": {
+        "f1": 4.521408871004205e-05,
+        "false_proposals": 42553,
+        "matched": 1,
+        "missed_native": 1679,
+        "native": 1680,
+        "precision": 2.349955350848334e-05,
+        "predicted": 42554,
+        "recall": 0.0005952380952380953
+      },
+      "m5_opportunities": 278362,
+      "primary": {
+        "f1": 0.10672991402312482,
+        "false_proposals": 11092,
+        "matched": 720,
+        "missed_native": 960,
+        "native": 1680,
+        "precision": 0.06095496105655266,
+        "predicted": 11812,
+        "recall": 0.42857142857142855
+      },
+      "time_and_side_only": {
+        "f1": 0.11384524162466647,
+        "false_proposals": 11044,
+        "matched": 768,
+        "missed_native": 912,
+        "native": 1680,
+        "precision": 0.0650186251269895,
+        "predicted": 11812,
+        "recall": 0.45714285714285713
+      }
+    },
+    "2022-25": {
+      "delayed_five_minutes": {
+        "f1": 0.002770631308133782,
+        "false_proposals": 23003,
+        "matched": 35,
+        "missed_native": 2192,
+        "native": 2227,
+        "precision": 0.001519229099748242,
+        "predicted": 23038,
+        "recall": 0.01571621014818141
+      },
+      "extremum_only": {
+        "f1": 8.639868673996155e-05,
+        "false_proposals": 44068,
+        "matched": 2,
+        "missed_native": 2225,
+        "native": 2227,
+        "precision": 4.538234626730202e-05,
+        "predicted": 44070,
+        "recall": 0.000898069151324652
+      },
+      "m5_opportunities": 279718,
+      "primary": {
+        "f1": 0.09158915495745101,
+        "false_proposals": 21881,
+        "matched": 1157,
+        "missed_native": 1070,
+        "native": 2227,
+        "precision": 0.05022137338310617,
+        "predicted": 23038,
+        "recall": 0.5195330040413112
+      },
+      "time_and_side_only": {
+        "f1": 0.09689293489016426,
+        "false_proposals": 21814,
+        "matched": 1224,
+        "missed_native": 1003,
+        "native": 2227,
+        "precision": 0.05312961194548138,
+        "predicted": 23038,
+        "recall": 0.549618320610687
+      }
+    },
+    "2026": {
+      "delayed_five_minutes": {
+        "f1": 0.007380629612893508,
+        "false_proposals": 10193,
+        "matched": 49,
+        "missed_native": 2987,
+        "native": 3036,
+        "precision": 0.004784221831673501,
+        "predicted": 10242,
+        "recall": 0.016139657444005272
+      },
+      "extremum_only": {
+        "f1": 0.0001432870038687491,
+        "false_proposals": 10921,
+        "matched": 1,
+        "missed_native": 3035,
+        "native": 3036,
+        "precision": 9.155832265152902e-05,
+        "predicted": 10922,
+        "recall": 0.00032938076416337287
+      },
+      "m5_opportunities": 65284,
+      "primary": {
+        "f1": 0.06868504292815183,
+        "false_proposals": 9786,
+        "matched": 456,
+        "missed_native": 2580,
+        "native": 3036,
+        "precision": 0.04452255418863503,
+        "predicted": 10242,
+        "recall": 0.15019762845849802
+      },
+      "time_and_side_only": {
+        "f1": 0.08073505045940654,
+        "false_proposals": 9706,
+        "matched": 536,
+        "missed_native": 2500,
+        "native": 3036,
+        "precision": 0.05233352860769381,
+        "predicted": 10242,
+        "recall": 0.17654808959156784
+      }
+    }
+  },
+  "signature": "3.00/10.00; both directions",
+  "threshold_cents": 2000,
+  "training": {
+    "1600": {
+      "f1": 0.008925545136142809,
+      "false_proposals": 15943,
+      "matched": 79,
+      "missed_native": 1601,
+      "native": 1680,
+      "precision": 0.004930720259642991,
+      "predicted": 16022,
+      "recall": 0.04702380952380952
+    },
+    "1800": {
+      "f1": 0.028287461773700305,
+      "false_proposals": 13794,
+      "matched": 222,
+      "missed_native": 1458,
+      "native": 1680,
+      "precision": 0.015839041095890412,
+      "predicted": 14016,
+      "recall": 0.13214285714285715
+    },
+    "2000": {
+      "f1": 0.10672991402312482,
+      "false_proposals": 11092,
+      "matched": 720,
+      "missed_native": 960,
+      "native": 1680,
+      "precision": 0.06095496105655266,
+      "predicted": 11812,
+      "recall": 0.42857142857142855
+    },
+    "2200": {
+      "f1": 0.025962861072902337,
+      "false_proposals": 9801,
+      "matched": 151,
+      "missed_native": 1529,
+      "native": 1680,
+      "precision": 0.015172829581993568,
+      "predicted": 9952,
+      "recall": 0.08988095238095238
+    },
+    "2400": {
+      "f1": 0.01029678982434888,
+      "false_proposals": 8175,
+      "matched": 51,
+      "missed_native": 1629,
+      "native": 1680,
+      "precision": 0.006199854121079504,
+      "predicted": 8226,
+      "recall": 0.030357142857142857
+    }
+  }
+}

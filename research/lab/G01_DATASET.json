@@ -1,0 +1,8 @@
+{
+  "sha256": "b9710f6b706c0b68c4681c94f503fbc5ffd87ac4f2d217091665d5e697f3b32d",
+  "scope": "OANDATMS-MT5 demo; G01 frozen discovery calendar only",
+  "previous_unscored_sha256": "81764697a2a8ff9599687de1e4cde7eb0d1340680aedc73908ae9e62a79f5059",
+  "previous_unscored_history_requests": 2116,
+  "previous_unscored_capture_seconds": 83.56,
+  "previous_status": "QUARANTINED: future-dependent coverage predicate, no strategy score read"
+}

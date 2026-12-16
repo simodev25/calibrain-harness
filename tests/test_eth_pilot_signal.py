@@ -82,6 +82,15 @@ def test_a_lone_entry_crossing_that_never_confirms_is_abandoned():
     assert [d.kind for d in out] == ["not_confirmed"]
 
 
+def test_both_sides_crossing_after_the_confirmation_deadline_is_refused():
+    gate = EntryGate(1000)
+    assert gate.arm(signal())
+    for ms in (1100, 21_100, 41_100, 61_100):
+        assert not gate.on_quote(Quote(ms, 99.95, 100.03), ms)
+    outcome, = gate.on_quote(Quote(61_101, 100.01, 100.05), 61_101)
+    assert outcome.kind == "not_confirmed"
+
+
 def test_broker_cotations_need_valid_sides_and_current_time():
     gate = EntryGate(1000)
     assert gate.arm(signal())

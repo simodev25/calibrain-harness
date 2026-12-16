@@ -1,0 +1,170 @@
+{
+  "code_sha256": "398eb958775d737a8090c33b3152b4106d48c6bf66e155710b2c135b7da372cd",
+  "periods": {
+    "dec": {
+      "intact": {
+        "local": {
+          "early": 1,
+          "first_minute_exact": 6,
+          "first_second_exact": 6,
+          "late": 0,
+          "level_in_both": 7,
+          "native_levels": 9,
+          "predicted_levels": 24
+        },
+        "priced_long": {
+          "early": 2,
+          "first_minute_exact": 15,
+          "first_second_exact": 15,
+          "late": 0,
+          "level_in_both": 17,
+          "native_levels": 19,
+          "predicted_levels": 24
+        }
+      },
+      "intact_dominant": {
+        "local": {
+          "early": 0,
+          "first_minute_exact": 3,
+          "first_second_exact": 3,
+          "late": 0,
+          "level_in_both": 3,
+          "native_levels": 9,
+          "predicted_levels": 10
+        },
+        "priced_long": {
+          "early": 0,
+          "first_minute_exact": 8,
+          "first_second_exact": 8,
+          "late": 0,
+          "level_in_both": 8,
+          "native_levels": 19,
+          "predicted_levels": 10
+        }
+      },
+      "intact_not_old": {
+        "local": {
+          "early": 1,
+          "first_minute_exact": 6,
+          "first_second_exact": 6,
+          "late": 0,
+          "level_in_both": 7,
+          "native_levels": 9,
+          "predicted_levels": 24
+        },
+        "priced_long": {
+          "early": 2,
+          "first_minute_exact": 15,
+          "first_second_exact": 15,
+          "late": 0,
+          "level_in_both": 17,
+          "native_levels": 19,
+          "predicted_levels": 24
+        }
+      },
+      "recent": {
+        "local": {
+          "early": 1,
+          "first_minute_exact": 6,
+          "first_second_exact": 6,
+          "late": 0,
+          "level_in_both": 7,
+          "native_levels": 9,
+          "predicted_levels": 24
+        },
+        "priced_long": {
+          "early": 2,
+          "first_minute_exact": 15,
+          "first_second_exact": 15,
+          "late": 0,
+          "level_in_both": 17,
+          "native_levels": 19,
+          "predicted_levels": 24
+        }
+      }
+    },
+    "nov": {
+      "intact": {
+        "local": {
+          "early": 12,
+          "first_minute_exact": 26,
+          "first_second_exact": 26,
+          "late": 0,
+          "level_in_both": 38,
+          "native_levels": 46,
+          "predicted_levels": 79
+        },
+        "priced_long": {
+          "early": 2,
+          "first_minute_exact": 44,
+          "first_second_exact": 44,
+          "late": 0,
+          "level_in_both": 46,
+          "native_levels": 55,
+          "predicted_levels": 79
+        }
+      },
+      "intact_dominant": {
+        "local": {
+          "early": 5,
+          "first_minute_exact": 13,
+          "first_second_exact": 13,
+          "late": 0,
+          "level_in_both": 18,
+          "native_levels": 46,
+          "predicted_levels": 24
+        },
+        "priced_long": {
+          "early": 1,
+          "first_minute_exact": 21,
+          "first_second_exact": 21,
+          "late": 0,
+          "level_in_both": 22,
+          "native_levels": 55,
+          "predicted_levels": 24
+        }
+      },
+      "intact_not_old": {
+        "local": {
+          "early": 12,
+          "first_minute_exact": 21,
+          "first_second_exact": 21,
+          "late": 0,
+          "level_in_both": 33,
+          "native_levels": 46,
+          "predicted_levels": 64
+        },
+        "priced_long": {
+          "early": 2,
+          "first_minute_exact": 39,
+          "first_second_exact": 39,
+          "late": 0,
+          "level_in_both": 41,
+          "native_levels": 55,
+          "predicted_levels": 64
+        }
+      },
+      "recent": {
+        "local": {
+          "early": 12,
+          "first_minute_exact": 26,
+          "first_second_exact": 26,
+          "late": 0,
+          "level_in_both": 38,
+          "native_levels": 46,
+          "predicted_levels": 79
+        },
+        "priced_long": {
+          "early": 2,
+          "first_minute_exact": 44,
+          "first_second_exact": 44,
+          "late": 0,
+          "level_in_both": 46,
+          "native_levels": 55,
+          "predicted_levels": 79
+        }
+      }
+    }
+  },
+  "protocol_sha256": "e0d268020160cc8564924b4e416eceb04d3cb22e4059ec46c95c78605ae02951"
+}

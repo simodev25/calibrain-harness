@@ -1,0 +1,86 @@
+{
+  "code_sha256": "e7c58ad34cde7b294ab22d68f8a518265a73280525f1e39fba3c04291f54e5ea",
+  "periods": {
+    "dec": {
+      "cross_checks": {
+        "buy_within_10c": 93,
+        "free_within_10c": 93,
+        "n": 93,
+        "required_within_10c": 93,
+        "sell_within_10c": 93
+      },
+      "examples": [],
+      "matrices": {
+        "max_100": {
+          "accept_allow": 65,
+          "skip_veto": 93
+        },
+        "max_95": {
+          "accept_allow": 65,
+          "skip_veto": 93
+        },
+        "same_100": {
+          "accept_allow": 65,
+          "skip_veto": 93
+        },
+        "same_95": {
+          "accept_allow": 65,
+          "skip_veto": 93
+        },
+        "sum_100": {
+          "accept_allow": 31,
+          "accept_veto": 34,
+          "skip_veto": 93
+        },
+        "sum_95": {
+          "accept_allow": 31,
+          "accept_veto": 34,
+          "skip_veto": 93
+        }
+      }
+    },
+    "nov": {
+      "cross_checks": {
+        "buy_within_10c": 451,
+        "free_within_10c": 451,
+        "n": 451,
+        "required_within_10c": 451,
+        "sell_within_10c": 451
+      },
+      "examples": [],
+      "matrices": {
+        "max_100": {
+          "accept_allow": 296,
+          "skip_veto": 451
+        },
+        "max_95": {
+          "accept_allow": 227,
+          "accept_veto": 69,
+          "skip_veto": 451
+        },
+        "same_100": {
+          "accept_allow": 296,
+          "skip_allow": 7,
+          "skip_veto": 444
+        },
+        "same_95": {
+          "accept_allow": 227,
+          "accept_veto": 69,
+          "skip_allow": 7,
+          "skip_veto": 444
+        },
+        "sum_100": {
+          "accept_allow": 115,
+          "accept_veto": 181,
+          "skip_veto": 451
+        },
+        "sum_95": {
+          "accept_allow": 109,
+          "accept_veto": 187,
+          "skip_veto": 451
+        }
+      }
+    }
+  },
+  "protocol_sha256": "5751cf80d99a867bdeafd6b81e31af42cf1fddc99963fe410322080c839f43e0"
+}

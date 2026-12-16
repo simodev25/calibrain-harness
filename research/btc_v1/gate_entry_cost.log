@@ -1,0 +1,22 @@
+{
+  "days": 24,
+  "placements": 315,
+  "confirmed": 11,
+  "confirmation_rate_pct": 3.5,
+  "entry_penalty_bp_mean": 1.612,
+  "entry_penalty_bp_median": 1.142,
+  "entry_penalty_bp_p90": 3.051,
+  "entry_penalty_bp_p99": 3.051,
+  "delay_after_engine_fill_s_median": 3.06,
+  "delay_after_engine_fill_s_p90": 11.377,
+  "cost_break_even_bp": 2.513,
+  "penalty_over_break_even_pct_of_confirmed": 36.4,
+  "gate_severities": {
+    "expired": 154,
+    "not_confirmed": 5,
+    "quote_gap": 65,
+    "ready": 11,
+    "requote_rejected": 7
+  }
+}
+wrote research/btc_v1/gate_entry_cost.json

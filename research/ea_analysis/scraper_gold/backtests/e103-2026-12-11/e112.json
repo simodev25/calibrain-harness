@@ -1,0 +1,128 @@
+{
+  "6m": {
+    "counts": {
+      "base": {
+        "cancel/exact": 123,
+        "trigger/fill_unblocked": 66,
+        "cancel/early": 1,
+        "cancel/late": 1
+      },
+      "retry_spread": {
+        "cancel/exact": 124,
+        "trigger/fill_unblocked": 66,
+        "cancel/late": 1
+      }
+    },
+    "cancel_mismatches": {
+      "base": [
+        [
+          "2026.07.09 00:15:00",
+          "00:05",
+          600,
+          221
+        ],
+        [
+          "2026.11.27 18:00:00",
+          "00:05",
+          -194700,
+          1079
+        ]
+      ],
+      "retry_spread": [
+        [
+          "2026.11.27 18:00:00",
+          "00:05",
+          -194700,
+          1079
+        ]
+      ]
+    }
+  },
+  "2y": {
+    "counts": {
+      "base": {
+        "cancel/exact": 322,
+        "trigger/fill_unblocked": 128,
+        "cancel/late": 2,
+        "cancel/early": 1
+      },
+      "retry_spread": {
+        "cancel/exact": 323,
+        "trigger/fill_unblocked": 128,
+        "cancel/late": 2
+      }
+    },
+    "cancel_mismatches": {
+      "base": [
+        [
+          "2026.07.03 18:00:00",
+          "00:05",
+          -194700,
+          1741
+        ],
+        [
+          "2026.07.09 00:15:00",
+          "00:05",
+          600,
+          1775
+        ],
+        [
+          "2026.11.27 18:00:00",
+          "00:05",
+          -194700,
+          2641
+        ]
+      ],
+      "retry_spread": [
+        [
+          "2026.07.03 18:00:00",
+          "00:05",
+          -194700,
+          1741
+        ],
+        [
+          "2026.11.27 18:00:00",
+          "00:05",
+          -194700,
+          2641
+        ]
+      ]
+    }
+  },
+  "late-wide": {
+    "counts": {
+      "base": {
+        "cancel/exact": 25,
+        "trigger/fill_unblocked": 12,
+        "cancel/early": 1
+      },
+      "retry_spread": {
+        "cancel/exact": 26,
+        "trigger/fill_unblocked": 12
+      }
+    },
+    "cancel_mismatches": {
+      "base": [
+        [
+          "2026.07.09 00:30:00",
+          "00:05",
+          1500,
+          221
+        ]
+      ]
+    }
+  },
+  "jan-tight": {
+    "counts": {
+      "base": {
+        "cancel/exact": 22,
+        "trigger/fill_unblocked": 12
+      },
+      "retry_spread": {
+        "cancel/exact": 22,
+        "trigger/fill_unblocked": 12
+      }
+    },
+    "cancel_mismatches": {}
+  }
+}

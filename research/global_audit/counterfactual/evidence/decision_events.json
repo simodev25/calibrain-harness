@@ -1,0 +1,6019 @@
+{
+ "scope": "mt5:cbd305f6fad56c182f45",
+ "server": "OANDATMS-MT5",
+ "timezone": "Europe/Warsaw",
+ "model": "typesafe/jev-1.14",
+ "opportunities_sha256": "3cd06fb95ea506f6859f804260f93ac4872e8484c58bbb2ad78568dfa138d27c",
+ "rows": [
+  {
+   "id": 9373,
+   "symbol": "JP225.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796289602.15346,
+   "mirror_id": 9374,
+   "until_exclusive": 1796289722.15346,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 44784,
+      "ts": 1796289602.799983,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 44818,
+      "ts": 1796289603.7487879,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 949ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 44786,
+      "ts": 1796289602.801599,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 44791,
+      "ts": 1796289603.095785,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 294ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 44819,
+    "ts": 1796289603.7496471,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.105R (EV -0.108R, P target 0.10); strict gates would block: best EV -0.108R < min edge 0.15R; setup_quality 0.96 < 1.5; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1083R, short=-0.213R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796289603750
+  },
+  {
+   "id": 9363,
+   "symbol": "US100.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796289602.2330508,
+   "mirror_id": 9376,
+   "until_exclusive": 1796289722.2330508,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 44789,
+      "ts": 1796289602.880173,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 44794,
+      "ts": 1796289603.097353,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 217ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 44795,
+      "ts": 1796289603.097879,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 44827,
+      "ts": 1796289603.8930402,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 795ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 44829,
+    "ts": 1796289603.894432,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.133R (EV -0.045R, P target 0.03); strict gates would block: best EV -0.045R < min edge 0.15R; setup_quality 0.65 < 1.5; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0445R, short=-0.1773R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796289603895
+  },
+  {
+   "id": 9389,
+   "symbol": "US2000.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796289602.8799622,
+   "mirror_id": 9390,
+   "until_exclusive": 1796289722.8799622,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 44825,
+      "ts": 1796289603.75239,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 44865,
+      "ts": 1796289604.9476402,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 1195ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 44828,
+      "ts": 1796289603.893184,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 44838,
+      "ts": 1796289604.1234848,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 230ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 44866,
+    "ts": 1796289604.948608,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.070R (EV -0.108R, P target 0.07); strict gates would block: best EV -0.108R < min edge 0.15R; setup_quality 0.79 < 1.5; not validated: only 9 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1784R, short=-0.1082R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796289604949
+  },
+  {
+   "id": 9411,
+   "symbol": "OILWTI.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796289902.480194,
+   "mirror_id": 9412,
+   "until_exclusive": 1796290022.480194,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 44946,
+      "ts": 1796289902.480206,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 44964,
+      "ts": 1796289902.740014,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 260ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 44947,
+      "ts": 1796289902.48063,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 44966,
+      "ts": 1796289902.748929,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 268ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 44968,
+    "ts": 1796289902.750381,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.100R (EV -0.142R, P target 0.08); strict gates would block: best EV -0.142R < min edge 0.15R; setup_quality 0.81 < 1.5; not validated: only 1 independent windows (need 30); EV long=-0.1421R, short=-0.2425R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796289902751
+  },
+  {
+   "id": 9410,
+   "symbol": "OILBRNT.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796289902.512616,
+   "mirror_id": 9414,
+   "until_exclusive": 1796290022.512616,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 44950,
+      "ts": 1796289902.515792,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 44962,
+      "ts": 1796289902.7159529,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 200ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 44954,
+      "ts": 1796289902.555242,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 44971,
+      "ts": 1796289902.813437,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 258ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 44972,
+    "ts": 1796289902.814464,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.172R (EV -0.052R, P target 0.11); strict gates would block: best EV -0.052R < min edge 0.15R; setup_quality 0.73 < 1.5; not validated: only 1 independent windows (need 30); EV long=-0.0519R, short=-0.2244R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796289902815
+  },
+  {
+   "id": 9480,
+   "symbol": "GB100.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796290202.1782038,
+   "mirror_id": 9481,
+   "until_exclusive": 1796290322.1782038,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 45191,
+      "ts": 1796290202.27596,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 45206,
+      "ts": 1796290202.731379,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 455ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 45193,
+      "ts": 1796290202.277621,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 45202,
+      "ts": 1796290202.470027,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 192ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 45207,
+    "ts": 1796290202.732335,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.562R (EV -0.014R, P target 0.20); strict gates would block: best EV -0.014R < min edge 0.15R; not validated: only 1 independent windows (need 30); EV long=-0.0144R, short=-0.5766R"
+   },
+   "refusal": {
+    "id": 45225,
+    "ts": 1796290202.914732,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796290202733
+  },
+  {
+   "id": 9477,
+   "symbol": "FR40.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796290201.959934,
+   "mirror_id": 9478,
+   "until_exclusive": 1796290321.959934,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 45183,
+      "ts": 1796290202.1782799,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 45197,
+      "ts": 1796290202.360716,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 182ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 45185,
+      "ts": 1796290202.179669,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 45199,
+      "ts": 1796290202.383563,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 204ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 45201,
+    "ts": 1796290202.385129,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.311R (EV -0.024R, P target 0.11); strict gates would block: best EV -0.024R < min edge 0.15R; not validated: only 1 independent windows (need 30); EV long=-0.0243R, short=-0.3348R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796290202386
+  },
+  {
+   "id": 9537,
+   "symbol": "GB100.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796290502.3592262,
+   "mirror_id": 9543,
+   "until_exclusive": 1796290622.3592262,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 45403,
+      "ts": 1796290502.458831,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 45412,
+      "ts": 1796290502.6876512,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 229ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 45414,
+      "ts": 1796290502.688684,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 45421,
+      "ts": 1796290503.0093079,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 320ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 45430,
+    "ts": 1796290503.045556,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.553R (EV -0.014R, P target 0.21); strict gates would block: best EV -0.014R < min edge 0.15R; not validated: only 1 independent windows (need 30); EV long=-0.0136R, short=-0.5661R"
+   },
+   "refusal": {
+    "id": 45439,
+    "ts": 1796290503.131825,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796290503046
+  },
+  {
+   "id": 9691,
+   "symbol": "GBPJPY.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796291105.5590441,
+   "mirror_id": 9694,
+   "until_exclusive": 1796291225.5590441,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 45936,
+      "ts": 1796291105.5590541,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 45944,
+      "ts": 1796291105.747666,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 188ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 45937,
+      "ts": 1796291105.559613,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 45948,
+      "ts": 1796291105.795109,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 235ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 45949,
+    "ts": 1796291105.796043,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.050R (EV -0.428R, P target 0.13); strict gates would block: best EV -0.428R < min edge 0.15R; not validated: no validation for this symbol yet; EV long=-0.4278R, short=-0.478R"
+   },
+   "refusal": {
+    "id": 45950,
+    "ts": 1796291105.81212,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796291105797
+  },
+  {
+   "id": 9759,
+   "symbol": "EU50.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796291701.7145169,
+   "mirror_id": 9765,
+   "until_exclusive": 1796291821.7145169,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46217,
+      "ts": 1796291701.7180119,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46222,
+      "ts": 1796291702.0080068,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 290ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46227,
+      "ts": 1796291702.0103061,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46236,
+      "ts": 1796291702.376253,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 366ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46243,
+    "ts": 1796291702.4103959,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.210R (EV -0.237R, P target 0.11); strict gates would block: best EV -0.237R < min edge 0.15R; setup_quality 0.91 < 1.5; not validated: only 1 independent windows (need 30); EV long=-0.2371R, short=-0.4469R"
+   },
+   "refusal": {
+    "id": 46254,
+    "ts": 1796291702.513624,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796291702411
+  },
+  {
+   "id": 9774,
+   "symbol": "US30.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796291702.510099,
+   "mirror_id": 9775,
+   "until_exclusive": 1796291822.510099,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46252,
+      "ts": 1796291702.51011,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46262,
+      "ts": 1796291702.7369359,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 227ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46253,
+      "ts": 1796291702.510724,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46261,
+      "ts": 1796291702.734905,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 224ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46263,
+    "ts": 1796291702.7380228,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.173R (EV -0.124R, P target 0.08); strict gates would block: best EV -0.124R < min edge 0.15R; setup_quality 1.22 < 1.5; direction P(up) 0.55 > 0.47 for a short; not validated: only 1 independent windows (need 30); EV long=-0.2975R, short=-0.124R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796291702739
+  },
+  {
+   "id": 9776,
+   "symbol": "US500.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796291702.8998241,
+   "mirror_id": 9777,
+   "until_exclusive": 1796291822.8998241,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46265,
+      "ts": 1796291702.8998349,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46273,
+      "ts": 1796291703.112006,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 212ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46266,
+      "ts": 1796291702.900456,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46274,
+      "ts": 1796291703.1124601,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 212ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46275,
+    "ts": 1796291703.113497,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.067R (EV -0.130R, P target 0.06); strict gates would block: best EV -0.130R < min edge 0.15R; setup_quality 1.32 < 1.5; direction P(up) 0.57 > 0.47 for a short; not validated: only 1 independent windows (need 30); EV long=-0.1967R, short=-0.13R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796291703114
+  },
+  {
+   "id": 9802,
+   "symbol": "EURCHF.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796291705.3720179,
+   "mirror_id": 9803,
+   "until_exclusive": 1796291825.3720179,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46337,
+      "ts": 1796291705.3720279,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46348,
+      "ts": 1796291705.574877,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 203ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46338,
+      "ts": 1796291705.372631,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46349,
+      "ts": 1796291705.5885398,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 216ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46350,
+    "ts": 1796291705.589484,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.079R (EV -0.258R, P target 0.14); strict gates would block: best EV -0.258R < min edge 0.15R; setup_quality 1.33 < 1.5; direction P(up) 0.61 > 0.47 for a short; return distribution mean (+0.06d) disagrees with short bracket; not validated: no validation for this symbol yet; EV long=-0.3363R, short=-0.2577R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796291705590
+  },
+  {
+   "id": 9811,
+   "symbol": "GOLD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292002.076651,
+   "mirror_id": 9813,
+   "until_exclusive": 1796292122.076651,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46395,
+      "ts": 1796292002.076662,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46410,
+      "ts": 1796292002.4517481,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 375ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46396,
+      "ts": 1796292002.077533,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46411,
+      "ts": 1796292002.452234,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 374ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46415,
+    "ts": 1796292002.454713,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.195R (EV -0.062R, P target 0.11); strict gates would block: best EV -0.062R < min edge 0.15R; not validated: only 1 independent windows (need 30); EV long=-0.0625R, short=-0.2576R"
+   },
+   "refusal": {
+    "id": 46427,
+    "ts": 1796292002.819744,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796292002455
+  },
+  {
+   "id": 9821,
+   "symbol": "EU50.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292003.564254,
+   "mirror_id": 9822,
+   "until_exclusive": 1796292123.564254,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46432,
+      "ts": 1796292003.564265,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46434,
+      "ts": 1796292003.7558742,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 191ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46433,
+      "ts": 1796292003.564917,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46435,
+      "ts": 1796292003.772429,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 207ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46436,
+    "ts": 1796292003.773419,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.185R (EV -0.233R, P target 0.09); strict gates would block: best EV -0.233R < min edge 0.15R; setup_quality 0.89 < 1.5; not validated: only 1 independent windows (need 30); EV long=-0.2331R, short=-0.4177R"
+   },
+   "refusal": {
+    "id": 46437,
+    "ts": 1796292003.875048,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796292003774
+  },
+  {
+   "id": 9842,
+   "symbol": "CADJPY.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292005.559344,
+   "mirror_id": 9844,
+   "until_exclusive": 1796292125.559344,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46497,
+      "ts": 1796292005.559354,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46504,
+      "ts": 1796292005.758053,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 198ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46498,
+      "ts": 1796292005.560055,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46509,
+      "ts": 1796292005.79475,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 234ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46510,
+    "ts": 1796292005.7956119,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 1.128R (EV +0.317R, P target 0.49); strict gates would block: setup_quality 1.46 < 1.5; not validated: only 1 independent windows (need 30); EV long=0.3169R, short=-0.811R"
+   },
+   "refusal": {
+    "id": 46512,
+    "ts": 1796292005.818845,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796292005796
+  },
+  {
+   "id": 9853,
+   "symbol": "EURGBP.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292007.4061491,
+   "mirror_id": 9856,
+   "until_exclusive": 1796292127.4061491,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46532,
+      "ts": 1796292007.4061608,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46540,
+      "ts": 1796292007.625427,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 219ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46533,
+      "ts": 1796292007.4067242,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46544,
+      "ts": 1796292007.7176871,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 311ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46545,
+    "ts": 1796292007.718521,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.199R (EV -0.120R, P target 0.08); strict gates would block: best EV -0.120R < min edge 0.15R; setup_quality 1.07 < 1.5; direction P(up) 0.41 < 0.53 for a long; not validated: no validation for this symbol yet; EV long=-0.1203R, short=-0.3196R"
+   },
+   "refusal": {
+    "id": 46549,
+    "ts": 1796292007.953962,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292007719
+  },
+  {
+   "id": 9849,
+   "symbol": "EURUSD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796292006.960188,
+   "mirror_id": 9851,
+   "until_exclusive": 1796292126.960188,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46518,
+      "ts": 1796292006.960198,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46525,
+      "ts": 1796292007.132551,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 172ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46522,
+      "ts": 1796292007.002254,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46527,
+      "ts": 1796292007.288248,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 286ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46529,
+    "ts": 1796292007.2893739,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.136R (EV -0.152R, P target 0.12); strict gates would block: best EV -0.152R < min edge 0.15R; setup_quality 0.86 < 1.5; direction P(up) 0.52 > 0.47 for a short; not validated: only 1 independent windows (need 30); EV long=-0.2883R, short=-0.1524R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796292007290
+  },
+  {
+   "id": 9850,
+   "symbol": "CADCHF.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292006.9999669,
+   "mirror_id": 9852,
+   "until_exclusive": 1796292126.9999669,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46519,
+      "ts": 1796292006.9999769,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46526,
+      "ts": 1796292007.2877078,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 287ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46523,
+      "ts": 1796292007.0026119,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46528,
+      "ts": 1796292007.288362,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 286ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46530,
+    "ts": 1796292007.2899761,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.849R (EV +0.142R, P target 0.36); strict gates would block: best EV +0.142R < min edge 0.15R; setup_quality 0.96 < 1.5; not validated: only 1 independent windows (need 30); EV long=0.142R, short=-0.7075R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796292007290
+  },
+  {
+   "id": 9861,
+   "symbol": "GBPJPY.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292008.203632,
+   "mirror_id": 9862,
+   "until_exclusive": 1796292128.203632,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46554,
+      "ts": 1796292008.2036438,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46562,
+      "ts": 1796292008.513634,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 310ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46555,
+      "ts": 1796292008.2052639,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46563,
+      "ts": 1796292008.5141299,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 309ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46564,
+    "ts": 1796292008.515002,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.190R (EV -0.325R, P target 0.17); strict gates would block: best EV -0.325R < min edge 0.15R; not validated: no validation for this symbol yet; EV long=-0.3247R, short=-0.5144R"
+   },
+   "refusal": {
+    "id": 46565,
+    "ts": 1796292008.530498,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292008516
+  },
+  {
+   "id": 9866,
+   "symbol": "GOLD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292301.0778291,
+   "mirror_id": 9868,
+   "until_exclusive": 1796292421.0778291,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46603,
+      "ts": 1796292301.0778399,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46617,
+      "ts": 1796292301.503725,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 426ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46604,
+      "ts": 1796292301.0785248,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46623,
+      "ts": 1796292301.512575,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 434ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46625,
+    "ts": 1796292301.513721,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.205R (EV -0.035R, P target 0.09); strict gates would block: best EV -0.035R < min edge 0.15R; not validated: only 1 independent windows (need 30); EV long=-0.0354R, short=-0.2408R"
+   },
+   "refusal": {
+    "id": 46628,
+    "ts": 1796292301.5419362,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292301514
+  },
+  {
+   "id": 9877,
+   "symbol": "DE30.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292301.409577,
+   "mirror_id": 9878,
+   "until_exclusive": 1796292421.409577,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46634,
+      "ts": 1796292301.711488,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46650,
+      "ts": 1796292301.93992,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 228ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46636,
+      "ts": 1796292301.727382,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46651,
+      "ts": 1796292301.940385,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 213ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46655,
+    "ts": 1796292301.974035,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.117R (EV -0.158R, P target 0.05); strict gates would block: best EV -0.158R < min edge 0.15R; setup_quality 0.91 < 1.5; not validated: only 1 independent windows (need 30); EV long=-0.1578R, short=-0.2745R"
+   },
+   "refusal": {
+    "id": 46658,
+    "ts": 1796292302.0577412,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292301975
+  },
+  {
+   "id": 9879,
+   "symbol": "EU50.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292301.502208,
+   "mirror_id": 9880,
+   "until_exclusive": 1796292421.502208,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46639,
+      "ts": 1796292301.871823,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46659,
+      "ts": 1796292302.063172,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 191ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46645,
+      "ts": 1796292301.937025,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46661,
+      "ts": 1796292302.125797,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 189ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46663,
+    "ts": 1796292302.12726,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.208R (EV -0.175R, P target 0.10); strict gates would block: best EV -0.175R < min edge 0.15R; setup_quality 0.72 < 1.5; not validated: only 1 independent windows (need 30); EV long=-0.1751R, short=-0.3835R"
+   },
+   "refusal": {
+    "id": 46676,
+    "ts": 1796292302.2969,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292302128
+  },
+  {
+   "id": 9881,
+   "symbol": "GB100.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292301.905791,
+   "mirror_id": 9885,
+   "until_exclusive": 1796292421.905791,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46653,
+      "ts": 1796292301.97215,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46665,
+      "ts": 1796292302.267209,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 295ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46660,
+      "ts": 1796292302.063626,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46673,
+      "ts": 1796292302.271324,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 207ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46675,
+    "ts": 1796292302.272438,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.552R (EV -0.035R, P target 0.22); strict gates would block: best EV -0.035R < min edge 0.15R; not validated: only 1 independent windows (need 30); EV long=-0.035R, short=-0.5872R"
+   },
+   "refusal": {
+    "id": 46677,
+    "ts": 1796292302.331132,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292302273
+  },
+  {
+   "id": 9893,
+   "symbol": "CH20.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292302.461196,
+   "mirror_id": 9894,
+   "until_exclusive": 1796292422.461196,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46683,
+      "ts": 1796292302.462317,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46696,
+      "ts": 1796292302.649151,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 187ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46685,
+      "ts": 1796292302.477414,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46700,
+      "ts": 1796292302.744145,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 267ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46701,
+    "ts": 1796292302.745065,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.290R (EV -0.218R, P target 0.10); strict gates would block: best EV -0.218R < min edge 0.15R; setup_quality 1.09 < 1.5; not validated: only 1 independent windows (need 30); EV long=-0.2182R, short=-0.5084R"
+   },
+   "refusal": {
+    "id": 46702,
+    "ts": 1796292302.769889,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292302746
+  },
+  {
+   "id": 9901,
+   "symbol": "CADJPY.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292302.871813,
+   "mirror_id": 9902,
+   "until_exclusive": 1796292422.871813,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46708,
+      "ts": 1796292302.871825,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46723,
+      "ts": 1796292303.1733031,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 301ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46711,
+      "ts": 1796292302.873416,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46724,
+      "ts": 1796292303.173901,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 300ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46728,
+    "ts": 1796292303.253407,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 1.137R (EV +0.383R, P target 0.52); strict gates would block: setup_quality 1.39 < 1.5; not validated: only 1 independent windows (need 30); EV long=0.3833R, short=-0.7542R"
+   },
+   "refusal": {
+    "id": 46737,
+    "ts": 1796292303.4278421,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292303254
+  },
+  {
+   "id": 9903,
+   "symbol": "USDCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796292302.9936671,
+   "mirror_id": 9904,
+   "until_exclusive": 1796292422.9936671,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46714,
+      "ts": 1796292302.9936771,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46730,
+      "ts": 1796292303.398682,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 405ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46717,
+      "ts": 1796292303.0312362,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46731,
+      "ts": 1796292303.399717,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 368ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46735,
+    "ts": 1796292303.402234,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.193R (EV -0.168R, P target 0.08); strict gates would block: best EV -0.168R < min edge 0.15R; setup_quality 0.76 < 1.5; not validated: only 1 independent windows (need 30); EV long=-0.3603R, short=-0.1678R"
+   },
+   "refusal": {
+    "id": 46749,
+    "ts": 1796292303.8272011,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292303403
+  },
+  {
+   "id": 9905,
+   "symbol": "GBPAUD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796292303.031064,
+   "mirror_id": 9907,
+   "until_exclusive": 1796292423.031064,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46720,
+      "ts": 1796292303.171038,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46736,
+      "ts": 1796292303.4029372,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 232ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46727,
+      "ts": 1796292303.252249,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46739,
+      "ts": 1796292303.624949,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 372ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46740,
+    "ts": 1796292303.758736,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.536R (EV -0.093R, P target 0.14); strict gates would block: best EV -0.093R < min edge 0.15R; not validated: only 1 independent windows (need 30); EV long=-0.6295R, short=-0.0934R"
+   },
+   "refusal": {
+    "id": 46750,
+    "ts": 1796292303.8563771,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292303759
+  },
+  {
+   "id": 9911,
+   "symbol": "EURGBP.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292303.7999392,
+   "mirror_id": 9912,
+   "until_exclusive": 1796292423.7999392,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46746,
+      "ts": 1796292303.7999501,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46752,
+      "ts": 1796292304.089084,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 289ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46748,
+      "ts": 1796292303.801625,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46751,
+      "ts": 1796292304.088737,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 287ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46753,
+    "ts": 1796292304.0900722,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.235R (EV -0.112R, P target 0.08); strict gates would block: best EV -0.112R < min edge 0.15R; setup_quality 1.50 < 1.5; direction P(up) 0.49 < 0.53 for a long; not validated: no validation for this symbol yet; EV long=-0.1117R, short=-0.3472R"
+   },
+   "refusal": {
+    "id": 46754,
+    "ts": 1796292304.115065,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292304091
+  },
+  {
+   "id": 9925,
+   "symbol": "GOLD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292602.83067,
+   "mirror_id": 9926,
+   "until_exclusive": 1796292722.83067,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 46883,
+      "ts": 1796292602.830688,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 46902,
+      "ts": 1796292603.164808,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 334ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 46884,
+      "ts": 1796292602.831292,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 46895,
+      "ts": 1796292603.121979,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 290ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 46903,
+    "ts": 1796292603.165565,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.310R (EV +0.013R, P target 0.11); strict gates would block: best EV +0.013R < min edge 0.15R; not validated: only 1 independent windows (need 30); EV long=0.0135R, short=-0.2963R"
+   },
+   "refusal": {
+    "id": 46911,
+    "ts": 1796292603.191158,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292603166
+  },
+  {
+   "id": 9996,
+   "symbol": "DE30.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796292901.3984041,
+   "mirror_id": 9999,
+   "until_exclusive": 1796293021.3984041,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 47128,
+      "ts": 1796292901.654402,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 47143,
+      "ts": 1796292901.916429,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 262ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 47131,
+      "ts": 1796292901.730735,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 47148,
+      "ts": 1796292902.164093,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 433ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 47155,
+    "ts": 1796292902.228321,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.105R (EV -0.068R, P target 0.03); strict gates would block: best EV -0.068R < min edge 0.15R; setup_quality 0.89 < 1.5; direction P(up) 0.56 > 0.47 for a short; return distribution mean (+0.05d) disagrees with short bracket; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1734R, short=-0.0684R"
+   },
+   "refusal": {
+    "id": 47160,
+    "ts": 1796292902.2549021,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292902229
+  },
+  {
+   "id": 9997,
+   "symbol": "EU50.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796292901.484104,
+   "mirror_id": 10000,
+   "until_exclusive": 1796293021.484104,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 47134,
+      "ts": 1796292901.743792,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 47149,
+      "ts": 1796292902.164347,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 420ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 47136,
+      "ts": 1796292901.7492638,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 47150,
+      "ts": 1796292902.164722,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 415ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 47158,
+    "ts": 1796292902.229564,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.099R (EV -0.092R, P target 0.05); strict gates would block: best EV -0.092R < min edge 0.15R; setup_quality 0.67 < 1.5; direction P(up) 0.54 > 0.47 for a short; return distribution mean (+0.04d) disagrees with short bracket; not validated: no validation for this symbol yet; model drift detected (long_bracket, short_bracket); EV long=-0.191R, short=-0.092R"
+   },
+   "refusal": {
+    "id": 47161,
+    "ts": 1796292902.2867079,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292902230
+  },
+  {
+   "id": 10019,
+   "symbol": "CADJPY.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292902.882378,
+   "mirror_id": 10021,
+   "until_exclusive": 1796293022.882378,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 47199,
+      "ts": 1796292902.962359,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 47212,
+      "ts": 1796292903.162446,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 200ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 47204,
+      "ts": 1796292903.073958,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 47218,
+      "ts": 1796292903.276484,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 202ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 47219,
+    "ts": 1796292903.277314,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.406R (EV -0.068R, P target 0.17); strict gates would block: best EV -0.068R < min edge 0.15R; setup_quality 1.05 < 1.5; not validated: only 4 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0676R, short=-0.4737R"
+   },
+   "refusal": {
+    "id": 47224,
+    "ts": 1796292903.3349051,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292903278
+  },
+  {
+   "id": 10022,
+   "symbol": "USDCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796292902.9190452,
+   "mirror_id": 10023,
+   "until_exclusive": 1796293022.9190452,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 47206,
+      "ts": 1796292903.1129,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 47225,
+      "ts": 1796292903.3359191,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 223ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 47209,
+      "ts": 1796292903.118641,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 47223,
+      "ts": 1796292903.333465,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 215ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 47226,
+    "ts": 1796292903.337004,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.199R (EV -0.189R, P target 0.12); strict gates would block: best EV -0.189R < min edge 0.15R; setup_quality 0.75 < 1.5; direction P(up) 0.57 > 0.47 for a short; not validated: only 4 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3871R, short=-0.1885R"
+   },
+   "refusal": {
+    "id": 47252,
+    "ts": 1796292903.8147001,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292903338
+  },
+  {
+   "id": 10029,
+   "symbol": "EURGBP.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796292903.4759638,
+   "mirror_id": 10032,
+   "until_exclusive": 1796293023.4759638,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 47233,
+      "ts": 1796292903.513282,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 47244,
+      "ts": 1796292903.738622,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 225ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 47237,
+      "ts": 1796292903.7353878,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 47255,
+      "ts": 1796292903.933007,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 197ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 47257,
+    "ts": 1796292903.934562,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.128R (EV -0.248R, P target 0.07); strict gates would block: best EV -0.248R < min edge 0.15R; direction P(up) 0.45 < 0.53 for a long; return distribution mean (-0.12d) disagrees with long bracket; not validated: only 1 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.2476R, short=-0.3757R"
+   },
+   "refusal": {
+    "id": 47258,
+    "ts": 1796292903.9589639,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292903935
+  },
+  {
+   "id": 10034,
+   "symbol": "EURCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796292903.735074,
+   "mirror_id": 10035,
+   "until_exclusive": 1796293023.735074,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 47248,
+      "ts": 1796292903.802742,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 47262,
+      "ts": 1796292903.9973278,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 194ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 47249,
+      "ts": 1796292903.80306,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 47259,
+      "ts": 1796292903.9899678,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 187ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 47263,
+    "ts": 1796292903.998467,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.859R (EV +0.182R, P target 0.31); strict gates would block: setup_quality 0.93 < 1.5; not validated: only 1 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.6768R, short=0.1817R"
+   },
+   "refusal": {
+    "id": 47264,
+    "ts": 1796292904.01789,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292903999
+  },
+  {
+   "id": 10037,
+   "symbol": "GBPJPY.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796292903.800714,
+   "mirror_id": 10039,
+   "until_exclusive": 1796293023.800714,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 47254,
+      "ts": 1796292903.908992,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 47267,
+      "ts": 1796292904.109838,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 201ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 47260,
+      "ts": 1796292903.990486,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 47273,
+      "ts": 1796292904.2029078,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 212ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 47274,
+    "ts": 1796292904.203758,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.143R (EV -0.141R, P target 0.09); strict gates would block: best EV -0.141R < min edge 0.15R; not validated: only 3 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.2843R, short=-0.1413R"
+   },
+   "refusal": {
+    "id": 47275,
+    "ts": 1796292904.219112,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796292904204
+  },
+  {
+   "id": 10162,
+   "symbol": "OILBRNT.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796295601.653269,
+   "mirror_id": 10163,
+   "until_exclusive": 1796295721.653269,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 47816,
+      "ts": 1796295602.2979462,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 47829,
+      "ts": 1796295602.624637,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 326ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 47817,
+      "ts": 1796295602.298599,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 47826,
+      "ts": 1796295602.623801,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 325ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 47830,
+    "ts": 1796295602.625498,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.250R (EV -0.046R, P target 0.14); strict gates would block: best EV -0.046R < min edge 0.15R; setup_quality 0.86 < 1.5; not validated: only 11 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0457R, short=-0.2955R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796295602626
+  },
+  {
+   "id": 10213,
+   "symbol": "GOLD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796296501.26035,
+   "mirror_id": 10214,
+   "until_exclusive": 1796296621.26035,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 48025,
+      "ts": 1796296501.260365,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 48036,
+      "ts": 1796296501.507253,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 247ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 48026,
+      "ts": 1796296501.2609432,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 48037,
+      "ts": 1796296501.507689,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 246ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 48040,
+    "ts": 1796296501.509162,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.052R (EV -0.096R, P target 0.09); strict gates would block: best EV -0.096R < min edge 0.15R; direction P(up) 0.57 > 0.47 for a short; return distribution mean (+0.09d) disagrees with short bracket; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1486R, short=-0.0964R"
+   },
+   "refusal": {
+    "id": 48041,
+    "ts": 1796296501.535071,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796296501510
+  },
+  {
+   "id": 10309,
+   "symbol": "GBPAUD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796297406.397326,
+   "mirror_id": 10310,
+   "until_exclusive": 1796297526.397326,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 48379,
+      "ts": 1796297406.397336,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 48393,
+      "ts": 1796297406.631871,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 234ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 48380,
+      "ts": 1796297406.397855,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 48390,
+      "ts": 1796297406.5994701,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 201ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 48394,
+    "ts": 1796297406.6327412,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.165R (EV -0.152R, P target 0.11); strict gates would block: best EV -0.152R < min edge 0.15R; setup_quality 0.93 < 1.5; not validated: only 10 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3172R, short=-0.1521R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796297406633
+  },
+  {
+   "id": 10319,
+   "symbol": "EURCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796297407.235187,
+   "mirror_id": 10320,
+   "until_exclusive": 1796297527.235187,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 48410,
+      "ts": 1796297407.2352,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 48422,
+      "ts": 1796297407.532081,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 297ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 48411,
+      "ts": 1796297407.2357912,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 48421,
+      "ts": 1796297407.531855,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 296ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 48423,
+    "ts": 1796297407.532923,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.271R (EV -0.185R, P target 0.16); strict gates would block: best EV -0.185R < min edge 0.15R; setup_quality 1.11 < 1.5; not validated: only 1 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.4557R, short=-0.1846R"
+   },
+   "refusal": {
+    "id": 48428,
+    "ts": 1796297407.551466,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796297407533
+  },
+  {
+   "id": 10331,
+   "symbol": "OILWTI.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796298301.406802,
+   "mirror_id": 10332,
+   "until_exclusive": 1796298421.406802,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 48492,
+      "ts": 1796298301.406815,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 48509,
+      "ts": 1796298301.7737868,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 367ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 48493,
+      "ts": 1796298301.4073331,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 48511,
+      "ts": 1796298301.9025111,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 495ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 48514,
+    "ts": 1796298301.93279,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.183R (EV -0.054R, P target 0.18); strict gates would block: best EV -0.054R < min edge 0.15R; setup_quality 1.42 < 1.5; not validated: only 11 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.054R, short=-0.2373R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796298301933
+  },
+  {
+   "id": 10362,
+   "symbol": "US2000.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796298304.001143,
+   "mirror_id": 10363,
+   "until_exclusive": 1796298424.001143,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 48590,
+      "ts": 1796298304.001154,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 48600,
+      "ts": 1796298304.29133,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 290ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 48591,
+      "ts": 1796298304.001694,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 48599,
+      "ts": 1796298304.291157,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 289ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 48601,
+    "ts": 1796298304.292195,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.116R (EV -0.054R, P target 0.14); strict gates would block: best EV -0.054R < min edge 0.15R; setup_quality 1.24 < 1.5; direction P(up) 0.66 > 0.47 for a short; return distribution mean (+0.22d) disagrees with short bracket; not validated: only 9 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1697R, short=-0.0535R"
+   },
+   "refusal": {
+    "id": 48608,
+    "ts": 1796298304.328713,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796298304293
+  },
+  {
+   "id": 10366,
+   "symbol": "CADJPY.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796298304.089896,
+   "mirror_id": 10367,
+   "until_exclusive": 1796298424.089896,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 48593,
+      "ts": 1796298304.089907,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 48609,
+      "ts": 1796298304.3323689,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 242ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 48594,
+      "ts": 1796298304.0907881,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 48602,
+      "ts": 1796298304.292415,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 201ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 48610,
+    "ts": 1796298304.333514,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.160R (EV -0.236R, P target 0.14); strict gates would block: best EV -0.236R < min edge 0.15R; direction P(up) 0.48 < 0.53 for a long; not validated: only 4 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.2357R, short=-0.3962R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796298304334
+  },
+  {
+   "id": 10423,
+   "symbol": "US2000.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796299202.887142,
+   "mirror_id": 10424,
+   "until_exclusive": 1796299322.887142,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 48832,
+      "ts": 1796299202.887153,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 48843,
+      "ts": 1796299203.099324,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 212ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 48833,
+      "ts": 1796299202.887661,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 48847,
+      "ts": 1796299203.281662,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 394ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 48852,
+    "ts": 1796299203.345278,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.067R (EV -0.068R, P target 0.11); strict gates would block: best EV -0.068R < min edge 0.15R; direction P(up) 0.54 > 0.47 for a short; return distribution mean (+0.13d) disagrees with short bracket; not validated: only 9 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1351R, short=-0.0678R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796299203346
+  },
+  {
+   "id": 10469,
+   "symbol": "US100.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796300102.853355,
+   "mirror_id": 10472,
+   "until_exclusive": 1796300222.853355,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49025,
+      "ts": 1796300102.8837771,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49039,
+      "ts": 1796300103.0965052,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 212ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49029,
+      "ts": 1796300102.920202,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49044,
+      "ts": 1796300103.1100008,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 190ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49046,
+    "ts": 1796300103.111264,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.074R (EV -0.042R, P target 0.07); strict gates would block: best EV -0.042R < min edge 0.15R; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1162R, short=-0.0422R"
+   },
+   "refusal": {
+    "id": 49061,
+    "ts": 1796300103.462085,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796300103112
+  },
+  {
+   "id": 10475,
+   "symbol": "US500.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796300103.018164,
+   "mirror_id": 10476,
+   "until_exclusive": 1796300223.018164,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49037,
+      "ts": 1796300103.047818,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49051,
+      "ts": 1796300103.246149,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 197ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49042,
+      "ts": 1796300103.098069,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49052,
+      "ts": 1796300103.298806,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 200ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49053,
+    "ts": 1796300103.300055,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.083R (EV -0.027R, P target 0.08); strict gates would block: best EV -0.027R < min edge 0.15R; direction P(up) 0.50 > 0.47 for a short; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1105R, short=-0.0272R"
+   },
+   "refusal": {
+    "id": 49062,
+    "ts": 1796300103.497372,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796300103301
+  },
+  {
+   "id": 10461,
+   "symbol": "DE30.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796300102.521468,
+   "mirror_id": 10462,
+   "until_exclusive": 1796300222.521468,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 48996,
+      "ts": 1796300102.521478,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49012,
+      "ts": 1796300102.693315,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 172ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 48998,
+      "ts": 1796300102.5228539,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49015,
+      "ts": 1796300102.7481542,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 225ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49017,
+    "ts": 1796300102.7495859,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.169R (EV -0.095R, P target 0.11); strict gates would block: best EV -0.095R < min edge 0.15R; setup_quality 1.09 < 1.5; direction P(up) 0.54 > 0.47 for a short; return distribution mean (+0.01d) disagrees with short bracket; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.2639R, short=-0.0945R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796300102750
+  },
+  {
+   "id": 10463,
+   "symbol": "EU50.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796300102.575464,
+   "mirror_id": 10464,
+   "until_exclusive": 1796300222.575464,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49003,
+      "ts": 1796300102.575476,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49020,
+      "ts": 1796300102.854147,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 278ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49004,
+      "ts": 1796300102.5760472,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49019,
+      "ts": 1796300102.853913,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 278ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49021,
+    "ts": 1796300102.855121,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.107R (EV -0.186R, P target 0.09); strict gates would block: best EV -0.186R < min edge 0.15R; setup_quality 1.07 < 1.5; direction P(up) 0.53 > 0.47 for a short; return distribution mean (+0.02d) disagrees with short bracket; not validated: no validation for this symbol yet; model drift detected (long_bracket, short_bracket); EV long=-0.2932R, short=-0.1858R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796300102856
+  },
+  {
+   "id": 10488,
+   "symbol": "GBPAUD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796300105.5318542,
+   "mirror_id": 10491,
+   "until_exclusive": 1796300225.5318542,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49081,
+      "ts": 1796300105.531869,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49093,
+      "ts": 1796300105.868481,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 336ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49083,
+      "ts": 1796300105.534314,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49094,
+      "ts": 1796300105.868979,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 334ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49098,
+    "ts": 1796300105.870671,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.153R (EV -0.156R, P target 0.10); strict gates would block: best EV -0.156R < min edge 0.15R; setup_quality 1.30 < 1.5; not validated: only 10 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3094R, short=-0.1563R"
+   },
+   "refusal": {
+    "id": 49100,
+    "ts": 1796300105.899828,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796300105871
+  },
+  {
+   "id": 10547,
+   "symbol": "GBPAUD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796301001.954061,
+   "mirror_id": 10548,
+   "until_exclusive": 1796301121.954061,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49299,
+      "ts": 1796301002.155552,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49313,
+      "ts": 1796301002.533022,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 377ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49305,
+      "ts": 1796301002.328785,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49314,
+      "ts": 1796301002.533494,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 205ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49319,
+    "ts": 1796301002.535837,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.179R (EV -0.151R, P target 0.11); strict gates would block: best EV -0.151R < min edge 0.15R; setup_quality 0.95 < 1.5; not validated: only 10 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3304R, short=-0.1514R"
+   },
+   "refusal": {
+    "id": 49320,
+    "ts": 1796301002.56455,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796301002536
+  },
+  {
+   "id": 10603,
+   "symbol": "GBPAUD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796301904.2107189,
+   "mirror_id": 10610,
+   "until_exclusive": 1796302024.2107189,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49533,
+      "ts": 1796301904.21073,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49539,
+      "ts": 1796301905.2238579,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 1013ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49543,
+      "ts": 1796301905.288696,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49549,
+      "ts": 1796301905.5857532,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 296ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49555,
+    "ts": 1796301905.614261,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.203R (EV -0.150R, P target 0.13); strict gates would block: best EV -0.150R < min edge 0.15R; setup_quality 1.05 < 1.5; not validated: only 10 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3527R, short=-0.1497R"
+   },
+   "refusal": {
+    "id": 49572,
+    "ts": 1796301905.955389,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796301905615
+  },
+  {
+   "id": 10614,
+   "symbol": "EURGBP.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796301905.6574001,
+   "mirror_id": 10615,
+   "until_exclusive": 1796302025.6574001,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49558,
+      "ts": 1796301905.657412,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49570,
+      "ts": 1796301905.9170098,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 259ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49559,
+      "ts": 1796301905.658068,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49566,
+      "ts": 1796301905.9154,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 257ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49571,
+    "ts": 1796301905.917824,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.085R (EV -0.281R, P target 0.10); strict gates would block: best EV -0.281R < min edge 0.15R; setup_quality 0.82 < 1.5; direction P(up) 0.45 < 0.53 for a long; return distribution mean (-0.05d) disagrees with long bracket; not validated: only 1 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.2808R, short=-0.366R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796301905918
+  },
+  {
+   "id": 10664,
+   "symbol": "GBPAUD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796302802.358542,
+   "mirror_id": 10667,
+   "until_exclusive": 1796302922.358542,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49765,
+      "ts": 1796302803.0109708,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49774,
+      "ts": 1796302803.3168309,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 306ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49766,
+      "ts": 1796302803.011307,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49775,
+      "ts": 1796302803.317356,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 306ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49779,
+    "ts": 1796302803.319774,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.216R (EV -0.141R, P target 0.13); strict gates would block: best EV -0.141R < min edge 0.15R; setup_quality 0.94 < 1.5; not validated: only 10 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3569R, short=-0.1411R"
+   },
+   "refusal": {
+    "id": 49781,
+    "ts": 1796302803.3460429,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796302803320
+  },
+  {
+   "id": 10675,
+   "symbol": "EURCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796302803.815014,
+   "mirror_id": 10676,
+   "until_exclusive": 1796302923.815014,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49798,
+      "ts": 1796302803.8150249,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49805,
+      "ts": 1796302804.041705,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 226ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49799,
+      "ts": 1796302803.815558,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49804,
+      "ts": 1796302804.0414872,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 226ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49806,
+    "ts": 1796302804.042631,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.274R (EV -0.117R, P target 0.13); strict gates would block: best EV -0.117R < min edge 0.15R; setup_quality 1.05 < 1.5; not validated: only 1 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3903R, short=-0.1165R"
+   },
+   "refusal": {
+    "id": 49810,
+    "ts": 1796302804.133812,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796302804043
+  },
+  {
+   "id": 10686,
+   "symbol": "GOLD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796303702.3874712,
+   "mirror_id": 10687,
+   "until_exclusive": 1796303822.3874712,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49880,
+      "ts": 1796303702.387488,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49899,
+      "ts": 1796303702.817543,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 430ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49881,
+      "ts": 1796303702.388127,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49892,
+      "ts": 1796303702.751136,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 363ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49900,
+    "ts": 1796303702.818754,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.074R (EV -0.066R, P target 0.07); strict gates would block: best EV -0.066R < min edge 0.15R; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0661R, short=-0.1406R"
+   },
+   "refusal": {
+    "id": 49908,
+    "ts": 1796303702.879318,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796303702819
+  },
+  {
+   "id": 10707,
+   "symbol": "US500.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796303703.6527581,
+   "mirror_id": 10708,
+   "until_exclusive": 1796303823.6527581,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 49949,
+      "ts": 1796303703.9916952,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 49959,
+      "ts": 1796303704.314359,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 322ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 49953,
+      "ts": 1796303703.992586,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 49956,
+      "ts": 1796303704.3138728,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 321ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 49960,
+    "ts": 1796303704.3154109,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.106R (EV -0.015R, P target 0.08); strict gates would block: best EV -0.015R < min edge 0.15R; setup_quality 1.23 < 1.5; direction P(up) 0.54 > 0.47 for a short; return distribution mean (+0.01d) disagrees with short bracket; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1206R, short=-0.0149R"
+   },
+   "refusal": {
+    "id": 49971,
+    "ts": 1796303704.4091341,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796303704316
+  },
+  {
+   "id": 11059,
+   "symbol": "US500.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796309101.4896152,
+   "mirror_id": 11060,
+   "until_exclusive": 1796309221.4896152,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 51322,
+      "ts": 1796309101.84079,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 51341,
+      "ts": 1796309102.105144,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 264ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 51326,
+      "ts": 1796309101.94321,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 51343,
+      "ts": 1796309102.116982,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 174ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 51345,
+    "ts": 1796309102.118285,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.159R (EV +0.009R, P target 0.11); strict gates would block: best EV +0.009R < min edge 0.15R; setup_quality 0.81 < 1.5; direction P(up) 0.55 > 0.47 for a short; return distribution mean (+0.02d) disagrees with short bracket; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1494R, short=0.0094R"
+   },
+   "refusal": {
+    "id": 51394,
+    "ts": 1796309103.032644,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796309102119
+  },
+  {
+   "id": 11051,
+   "symbol": "GB100.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796309101.285612,
+   "mirror_id": 11052,
+   "until_exclusive": 1796309221.285612,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 51300,
+      "ts": 1796309101.583638,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 51315,
+      "ts": 1796309101.785347,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 201ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 51303,
+      "ts": 1796309101.601521,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 51317,
+      "ts": 1796309101.792054,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 190ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 51319,
+    "ts": 1796309101.7932742,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.303R (EV -0.053R, P target 0.15); strict gates would block: best EV -0.053R < min edge 0.15R; setup_quality 1.02 < 1.5; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0525R, short=-0.3554R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796309101794
+  },
+  {
+   "id": 11076,
+   "symbol": "EURUSD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796309102.085106,
+   "mirror_id": 11077,
+   "until_exclusive": 1796309222.085106,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 51370,
+      "ts": 1796309102.691807,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 51388,
+      "ts": 1796309102.968696,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 277ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 51373,
+      "ts": 1796309102.7115672,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 51381,
+      "ts": 1796309102.88916,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 177ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 51389,
+    "ts": 1796309102.97296,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.228R (EV -0.120R, P target 0.17); strict gates would block: best EV -0.120R < min edge 0.15R; not validated: only 10 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3488R, short=-0.1204R"
+   },
+   "refusal": {
+    "id": 51395,
+    "ts": 1796309103.059912,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796309102973
+  },
+  {
+   "id": 11055,
+   "symbol": "US30.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796309101.448093,
+   "mirror_id": 11056,
+   "until_exclusive": 1796309221.448093,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 51316,
+      "ts": 1796309101.785724,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 51331,
+      "ts": 1796309102.001554,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 216ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 51318,
+      "ts": 1796309101.792192,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 51329,
+      "ts": 1796309102.001232,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 209ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 51332,
+    "ts": 1796309102.0024698,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.080R (EV -0.030R, P target 0.08); strict gates would block: best EV -0.030R < min edge 0.15R; setup_quality 0.81 < 1.5; direction P(up) 0.55 > 0.47 for a short; return distribution mean (+0.07d) disagrees with short bracket; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1093R, short=-0.0298R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796309102003
+  },
+  {
+   "id": 11057,
+   "symbol": "US100.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796309101.405644,
+   "mirror_id": 11058,
+   "until_exclusive": 1796309221.405644,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 51311,
+      "ts": 1796309101.7667909,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 51333,
+      "ts": 1796309102.0026429,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 236ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 51313,
+      "ts": 1796309101.775666,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 51330,
+      "ts": 1796309102.001441,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 226ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 51334,
+    "ts": 1796309102.0034292,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.061R (EV -0.047R, P target 0.06); strict gates would block: best EV -0.047R < min edge 0.15R; setup_quality 0.95 < 1.5; return distribution mean (+0.04d) disagrees with short bracket; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1085R, short=-0.0471R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796309102004
+  },
+  {
+   "id": 11087,
+   "symbol": "GBPJPY.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796309103.418663,
+   "mirror_id": 11088,
+   "until_exclusive": 1796309223.418663,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 51410,
+      "ts": 1796309103.418675,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 51418,
+      "ts": 1796309103.606171,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 187ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 51411,
+      "ts": 1796309103.419272,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 51419,
+      "ts": 1796309103.649378,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 230ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 51420,
+    "ts": 1796309103.650225,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.219R (EV -0.092R, P target 0.17); strict gates would block: best EV -0.092R < min edge 0.15R; setup_quality 1.46 < 1.5; not validated: only 4 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3112R, short=-0.0917R"
+   },
+   "refusal": {
+    "id": 51421,
+    "ts": 1796309103.665113,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796309103651
+  },
+  {
+   "id": 11096,
+   "symbol": "OILWTI.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796310001.1380851,
+   "mirror_id": 11097,
+   "until_exclusive": 1796310121.1380851,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 51540,
+      "ts": 1796310001.138096,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 51557,
+      "ts": 1796310001.594629,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 456ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 51541,
+      "ts": 1796310001.139647,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 51559,
+      "ts": 1796310001.616493,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 477ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 51561,
+    "ts": 1796310001.618216,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.116R (EV -0.084R, P target 0.16); strict gates would block: best EV -0.084R < min edge 0.15R; direction P(up) 0.49 < 0.53 for a long; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0838R, short=-0.1995R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796310001619
+  },
+  {
+   "id": 11098,
+   "symbol": "OILBRNT.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796310001.221833,
+   "mirror_id": 11099,
+   "until_exclusive": 1796310121.221833,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 51548,
+      "ts": 1796310001.43309,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 51562,
+      "ts": 1796310001.677987,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 245ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 51551,
+      "ts": 1796310001.465898,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 51564,
+      "ts": 1796310001.709377,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 243ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 51566,
+    "ts": 1796310001.7110279,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.207R (EV -0.070R, P target 0.14); strict gates would block: best EV -0.070R < min edge 0.15R; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0701R, short=-0.2776R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796310001712
+  },
+  {
+   "id": 11192,
+   "symbol": "EURUSD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796310903.932965,
+   "mirror_id": 11193,
+   "until_exclusive": 1796311023.932965,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 51878,
+      "ts": 1796310903.932977,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 51891,
+      "ts": 1796310904.232206,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 299ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 51879,
+      "ts": 1796310903.933629,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 51888,
+      "ts": 1796310904.200724,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 267ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 51892,
+    "ts": 1796310904.2332711,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.232R (EV -0.101R, P target 0.16); strict gates would block: best EV -0.101R < min edge 0.15R; not validated: only 10 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3331R, short=-0.1012R"
+   },
+   "refusal": {
+    "id": 51897,
+    "ts": 1796310904.258106,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796310904234
+  },
+  {
+   "id": 11259,
+   "symbol": "EURCHF.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796311805.218213,
+   "mirror_id": 11262,
+   "until_exclusive": 1796311925.218213,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 52124,
+      "ts": 1796311805.218224,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 52137,
+      "ts": 1796311805.544406,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 326ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 52125,
+      "ts": 1796311805.2187672,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 52138,
+      "ts": 1796311805.544888,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 326ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 52142,
+    "ts": 1796311805.5469272,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.135R (EV -0.163R, P target 0.12); strict gates would block: best EV -0.163R < min edge 0.15R; setup_quality 0.82 < 1.5; not validated: only 1 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1632R, short=-0.2979R"
+   },
+   "refusal": {
+    "id": 52144,
+    "ts": 1796311805.564401,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796311805547
+  },
+  {
+   "id": 11348,
+   "symbol": "US500.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796313601.759626,
+   "mirror_id": 11352,
+   "until_exclusive": 1796313721.759626,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 52498,
+      "ts": 1796313602.1492128,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 52513,
+      "ts": 1796313602.382512,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 233ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 52501,
+      "ts": 1796313602.218915,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 52523,
+      "ts": 1796313602.500095,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 281ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 52527,
+    "ts": 1796313602.5017521,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.165R (EV +0.003R, P target 0.10); strict gates would block: best EV +0.003R < min edge 0.15R; setup_quality 1.03 < 1.5; direction P(up) 0.56 > 0.47 for a short; return distribution mean (+0.04d) disagrees with short bracket; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.162R, short=0.0035R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796313602502
+  },
+  {
+   "id": 11357,
+   "symbol": "CADJPY.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796313602.146579,
+   "mirror_id": 11361,
+   "until_exclusive": 1796313722.146579,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 52526,
+      "ts": 1796313602.5009558,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 52542,
+      "ts": 1796313603.531444,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 1030ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 52530,
+      "ts": 1796313602.6031392,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 52544,
+      "ts": 1796313603.532274,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 929ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 52551,
+    "ts": 1796313604.062437,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.107R (EV -0.148R, P target 0.08); strict gates would block: best EV -0.148R < min edge 0.15R; setup_quality 1.04 < 1.5; not validated: only 5 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1479R, short=-0.255R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796313604063
+  },
+  {
+   "id": 11403,
+   "symbol": "US30.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796314503.76015,
+   "mirror_id": 11404,
+   "until_exclusive": 1796314623.76015,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 52703,
+      "ts": 1796314503.760162,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 52712,
+      "ts": 1796314504.030731,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 270ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 52704,
+      "ts": 1796314503.7607338,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 52708,
+      "ts": 1796314503.967458,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 206ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 52713,
+    "ts": 1796314504.031719,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.093R (EV -0.030R, P target 0.07); strict gates would block: best EV -0.030R < min edge 0.15R; setup_quality 0.86 < 1.5; direction P(up) 0.56 > 0.47 for a short; return distribution mean (+0.08d) disagrees with short bracket; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1225R, short=-0.0297R"
+   },
+   "refusal": {
+    "id": 52731,
+    "ts": 1796314505.04721,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: Portfolio changed while sizing; open risk unknown"
+   },
+   "event_ceil_ms": 1796314504032
+  },
+  {
+   "id": 11401,
+   "symbol": "US100.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796314503.645834,
+   "mirror_id": 11405,
+   "until_exclusive": 1796314623.645834,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 52696,
+      "ts": 1796314503.6458502,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 52706,
+      "ts": 1796314503.929625,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 284ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 52697,
+      "ts": 1796314503.6466508,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 52717,
+      "ts": 1796314504.143323,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 496ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 52718,
+    "ts": 1796314504.5622962,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.083R (EV -0.033R, P target 0.08); strict gates would block: best EV -0.033R < min edge 0.15R; direction P(up) 0.49 > 0.47 for a short; return distribution mean (+0.08d) disagrees with short bracket; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1166R, short=-0.0335R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796314504563
+  },
+  {
+   "id": 11517,
+   "symbol": "US30.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796316303.1981702,
+   "mirror_id": 11518,
+   "until_exclusive": 1796316423.1981702,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 53142,
+      "ts": 1796316303.3648078,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 53158,
+      "ts": 1796316303.618749,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 254ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 53144,
+      "ts": 1796316303.378897,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 53155,
+      "ts": 1796316303.61743,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 238ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 53159,
+    "ts": 1796316303.619636,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.117R (EV -0.028R, P target 0.09); strict gates would block: best EV -0.028R < min edge 0.15R; setup_quality 1.16 < 1.5; direction P(up) 0.57 > 0.47 for a short; return distribution mean (+0.08d) disagrees with short bracket; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1448R, short=-0.0277R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796316303620
+  },
+  {
+   "id": 11550,
+   "symbol": "OILWTI.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796317201.801363,
+   "mirror_id": 11554,
+   "until_exclusive": 1796317321.801363,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 53320,
+      "ts": 1796317201.801373,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 53331,
+      "ts": 1796317202.2159061,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 414ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 53321,
+      "ts": 1796317201.801784,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 53340,
+      "ts": 1796317202.258711,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 457ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 53342,
+    "ts": 1796317202.2599082,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.077R (EV -0.122R, P target 0.12); strict gates would block: best EV -0.122R < min edge 0.15R; setup_quality 0.92 < 1.5; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1221R, short=-0.1988R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796317202260
+  },
+  {
+   "id": 11556,
+   "symbol": "OILBRNT.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796317201.835258,
+   "mirror_id": 11557,
+   "until_exclusive": 1796317321.835258,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 53328,
+      "ts": 1796317202.183357,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 53348,
+      "ts": 1796317202.425639,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 242ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 53330,
+      "ts": 1796317202.191009,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 53352,
+      "ts": 1796317202.4997811,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 309ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 53354,
+    "ts": 1796317202.501109,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.178R (EV -0.079R, P target 0.13); strict gates would block: best EV -0.079R < min edge 0.15R; setup_quality 0.94 < 1.5; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0793R, short=-0.2577R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796317202502
+  },
+  {
+   "id": 11580,
+   "symbol": "USDCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796317203.232429,
+   "mirror_id": 11581,
+   "until_exclusive": 1796317323.232429,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 53409,
+      "ts": 1796317203.508162,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 53422,
+      "ts": 1796317203.833798,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 325ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 53412,
+      "ts": 1796317203.509084,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 53421,
+      "ts": 1796317203.833666,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 324ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 53423,
+    "ts": 1796317203.8347788,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.157R (EV -0.251R, P target 0.12); strict gates would block: best EV -0.251R < min edge 0.15R; setup_quality 0.87 < 1.5; direction P(up) 0.56 > 0.47 for a short; not validated: only 5 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.4079R, short=-0.2514R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796317203835
+  },
+  {
+   "id": 11853,
+   "symbol": "EURCHF.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796366700.477324,
+   "mirror_id": 11856,
+   "until_exclusive": 1796366820.477324,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 55568,
+      "ts": 1796366700.477333,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 55579,
+      "ts": 1796366701.17427,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 697ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 55569,
+      "ts": 1796366700.478063,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 55580,
+      "ts": 1796366701.1745842,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 697ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 55586,
+    "ts": 1796366701.176822,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.230R (EV -0.148R, P target 0.13); strict gates would block: best EV -0.148R < min edge 0.15R; setup_quality 0.76 < 1.5; not validated: only 2 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1476R, short=-0.378R"
+   },
+   "refusal": {
+    "id": 55587,
+    "ts": 1796366701.176855,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796366701177
+  },
+  {
+   "id": 11895,
+   "symbol": "CADCHF.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796366703.8374841,
+   "mirror_id": 11896,
+   "until_exclusive": 1796366823.8374841,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 55692,
+      "ts": 1796366703.9025788,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 55703,
+      "ts": 1796366704.0916789,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 189ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 55693,
+      "ts": 1796366703.903132,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 55701,
+      "ts": 1796366704.075124,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 172ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 55704,
+    "ts": 1796366704.093009,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.264R (EV -0.142R, P target 0.11); strict gates would block: best EV -0.142R < min edge 0.15R; setup_quality 0.92 < 1.5; not validated: only 4 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1417R, short=-0.4054R"
+   },
+   "refusal": {
+    "id": 55705,
+    "ts": 1796366704.093057,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796366704094
+  },
+  {
+   "id": 11902,
+   "symbol": "GOLD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796371203.0027719,
+   "mirror_id": 11903,
+   "until_exclusive": 1796371323.0027719,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 55914,
+      "ts": 1796371203.002784,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 55936,
+      "ts": 1796371203.863738,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 861ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 55915,
+      "ts": 1796371203.003364,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 55930,
+      "ts": 1796371203.424562,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 421ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 55937,
+    "ts": 1796371203.864625,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.108R (EV -0.018R, P target 0.17); strict gates would block: best EV -0.018R < min edge 0.15R; direction P(up) 0.50 < 0.53 for a long; not validated: only 16 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0184R, short=-0.126R"
+   },
+   "refusal": {
+    "id": 55938,
+    "ts": 1796371203.864682,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796371203865
+  },
+  {
+   "id": 11930,
+   "symbol": "CH20.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796371204.465487,
+   "mirror_id": 11931,
+   "until_exclusive": 1796371324.465487,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 55999,
+      "ts": 1796371204.956317,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 56021,
+      "ts": 1796371205.194307,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 238ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 56004,
+      "ts": 1796371204.958806,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 56011,
+      "ts": 1796371205.153384,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 194ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 56022,
+    "ts": 1796371205.19547,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.098R (EV -0.138R, P target 0.13); strict gates would block: best EV -0.138R < min edge 0.15R; not validated: only 8 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1385R, short=-0.2368R"
+   },
+   "refusal": {
+    "id": 56023,
+    "ts": 1796371205.195513,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796371205196
+  },
+  {
+   "id": 11979,
+   "symbol": "GB100.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796376601.6843462,
+   "mirror_id": 11981,
+   "until_exclusive": 1796376721.6843462,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 56314,
+      "ts": 1796376601.9556322,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 56331,
+      "ts": 1796376602.188863,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 233ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 56327,
+      "ts": 1796376602.152822,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 56340,
+      "ts": 1796376602.351858,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 199ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 56344,
+    "ts": 1796376602.3564758,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.315R (EV -0.035R, P target 0.14); strict gates would block: best EV -0.035R < min edge 0.15R; not validated: only 14 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0345R, short=-0.3496R"
+   },
+   "refusal": {
+    "id": 56345,
+    "ts": 1796376602.356513,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796376602357
+  },
+  {
+   "id": 11997,
+   "symbol": "CADJPY.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796376602.309165,
+   "mirror_id": 11998,
+   "until_exclusive": 1796376722.309165,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 56378,
+      "ts": 1796376603.7017689,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 56387,
+      "ts": 1796376603.881609,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 180ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 56379,
+      "ts": 1796376603.702003,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 56389,
+      "ts": 1796376603.902498,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 200ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 56391,
+    "ts": 1796376603.903739,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.111R (EV -0.161R, P target 0.08); strict gates would block: best EV -0.161R < min edge 0.15R; setup_quality 1.05 < 1.5; not validated: only 6 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1608R, short=-0.2721R"
+   },
+   "refusal": {
+    "id": 56392,
+    "ts": 1796376603.903776,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796376603904
+  },
+  {
+   "id": 12014,
+   "symbol": "EURCHF.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796376604.1130712,
+   "mirror_id": 12018,
+   "until_exclusive": 1796376724.1130712,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 56421,
+      "ts": 1796376604.2266932,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 56436,
+      "ts": 1796376604.437279,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 210ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 56427,
+      "ts": 1796376604.3916001,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 56437,
+      "ts": 1796376604.7156858,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 324ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 56443,
+    "ts": 1796376604.717974,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.219R (EV -0.182R, P target 0.15); strict gates would block: best EV -0.182R < min edge 0.15R; not validated: only 2 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1816R, short=-0.4002R"
+   },
+   "refusal": {
+    "id": 56444,
+    "ts": 1796376604.718003,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796376604718
+  },
+  {
+   "id": 12025,
+   "symbol": "OILBRNT.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796381101.32072,
+   "mirror_id": 12026,
+   "until_exclusive": 1796381221.32072,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 56695,
+      "ts": 1796381101.560645,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 56706,
+      "ts": 1796381102.0699441,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 509ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 56697,
+      "ts": 1796381101.576758,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 56705,
+      "ts": 1796381102.0698261,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 493ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 56707,
+    "ts": 1796381102.0708008,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.143R (EV -0.114R, P target 0.12); strict gates would block: best EV -0.114R < min edge 0.15R; direction P(up) 0.49 < 0.53 for a long; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1141R, short=-0.2571R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796381102071
+  },
+  {
+   "id": 12061,
+   "symbol": "EURUSD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796381106.063499,
+   "mirror_id": 12062,
+   "until_exclusive": 1796381226.063499,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 56801,
+      "ts": 1796381106.063509,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 56815,
+      "ts": 1796381106.2904708,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 227ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 56802,
+      "ts": 1796381106.064137,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 56811,
+      "ts": 1796381106.275122,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 211ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 56816,
+    "ts": 1796381106.291501,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.228R (EV -0.105R, P target 0.08); strict gates would block: best EV -0.105R < min edge 0.15R; not validated: only 12 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3331R, short=-0.1049R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796381106292
+  },
+  {
+   "id": 12117,
+   "symbol": "CADJPY.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796382003.123229,
+   "mirror_id": 12118,
+   "until_exclusive": 1796382123.123229,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 57037,
+      "ts": 1796382003.2395551,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 57066,
+      "ts": 1796382003.614978,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 375ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 57039,
+      "ts": 1796382003.240337,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 57059,
+      "ts": 1796382003.4641879,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 224ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 57067,
+    "ts": 1796382003.6160371,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.150R (EV -0.204R, P target 0.13); strict gates would block: best EV -0.204R < min edge 0.15R; setup_quality 1.03 < 1.5; not validated: only 7 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.2044R, short=-0.3543R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796382003617
+  },
+  {
+   "id": 12153,
+   "symbol": "GB100.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796382903.272425,
+   "mirror_id": 12164,
+   "until_exclusive": 1796383023.272425,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 57224,
+      "ts": 1796382903.6115441,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 57245,
+      "ts": 1796382903.8619452,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 250ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 57240,
+      "ts": 1796382903.81235,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 57275,
+      "ts": 1796382904.918869,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 1106ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 57282,
+    "ts": 1796382905.069427,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.318R (EV -0.038R, P target 0.14); strict gates would block: best EV -0.038R < min edge 0.15R; not validated: only 15 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0381R, short=-0.3559R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796382905070
+  },
+  {
+   "id": 12257,
+   "symbol": "OILWTI.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796384700.975765,
+   "mirror_id": 12258,
+   "until_exclusive": 1796384820.975765,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 57709,
+      "ts": 1796384700.975774,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 57728,
+      "ts": 1796384701.36919,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 393ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 57710,
+      "ts": 1796384700.976137,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 57726,
+      "ts": 1796384701.3306181,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 354ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 57729,
+    "ts": 1796384701.3702452,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.072R (EV -0.131R, P target 0.16); strict gates would block: best EV -0.131R < min edge 0.15R; not validated: only 15 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.2029R, short=-0.1311R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796384701371
+  },
+  {
+   "id": 12265,
+   "symbol": "DE30.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796384701.1592078,
+   "mirror_id": 12266,
+   "until_exclusive": 1796384821.1592078,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 57733,
+      "ts": 1796384701.4663339,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 57752,
+      "ts": 1796384701.6801999,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 214ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 57737,
+      "ts": 1796384701.5091991,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 57754,
+      "ts": 1796384701.704001,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 195ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 57756,
+    "ts": 1796384701.7070699,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.107R (EV -0.135R, P target 0.08); strict gates would block: best EV -0.135R < min edge 0.15R; direction P(up) 0.60 > 0.47 for a short; return distribution mean (+0.12d) disagrees with short bracket; not validated: only 16 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.2412R, short=-0.1346R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796384701708
+  },
+  {
+   "id": 12282,
+   "symbol": "US2000.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796384702.42357,
+   "mirror_id": 12287,
+   "until_exclusive": 1796384822.42357,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 57791,
+      "ts": 1796384702.42358,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 57801,
+      "ts": 1796384702.726272,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 302ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 57795,
+      "ts": 1796384702.456767,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 57813,
+      "ts": 1796384702.785641,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 329ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 57814,
+    "ts": 1796384702.7865899,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.172R (EV -0.020R, P target 0.15); strict gates would block: best EV -0.020R < min edge 0.15R; setup_quality 0.88 < 1.5; direction P(up) 0.59 > 0.47 for a short; return distribution mean (+0.17d) disagrees with short bracket; not validated: only 13 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.1925R, short=-0.0201R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796384702787
+  },
+  {
+   "id": 12299,
+   "symbol": "EURCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796384703.326287,
+   "mirror_id": 12300,
+   "until_exclusive": 1796384823.326287,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 57837,
+      "ts": 1796384703.326296,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 57847,
+      "ts": 1796384704.679868,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 1353ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 57840,
+      "ts": 1796384703.3282182,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 57846,
+      "ts": 1796384704.679669,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 1351ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 57848,
+    "ts": 1796384704.6808262,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.216R (EV -0.161R, P target 0.11); strict gates would block: best EV -0.161R < min edge 0.15R; setup_quality 0.94 < 1.5; not validated: only 4 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3763R, short=-0.1607R"
+   },
+   "refusal": {
+    "id": 57860,
+    "ts": 1796384705.1690161,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796384704681
+  },
+  {
+   "id": 12297,
+   "symbol": "GBPCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796384703.1037812,
+   "mirror_id": 12298,
+   "until_exclusive": 1796384823.1037812,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 57831,
+      "ts": 1796384703.103803,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 57844,
+      "ts": 1796384704.102657,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 999ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 57832,
+      "ts": 1796384703.1043441,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 57841,
+      "ts": 1796384703.328959,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 224ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 57845,
+    "ts": 1796384704.560829,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.172R (EV -0.198R, P target 0.09); strict gates would block: best EV -0.198R < min edge 0.15R; setup_quality 0.94 < 1.5; not validated: only 6 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.3699R, short=-0.1979R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796384704561
+  },
+  {
+   "id": 12320,
+   "symbol": "FR40.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796385602.837575,
+   "mirror_id": 12321,
+   "until_exclusive": 1796385722.837575,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 57982,
+      "ts": 1796385603.156864,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 57989,
+      "ts": 1796385603.475544,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 319ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 57984,
+      "ts": 1796385603.157294,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 57988,
+      "ts": 1796385603.475161,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 318ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 57990,
+    "ts": 1796385603.476515,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.164R (EV -0.039R, P target 0.26); strict gates would block: best EV -0.039R < min edge 0.15R; not validated: only 8 independent windows (need 30); model drift detected (long_bracket, short_bracket); EV long=-0.0387R, short=-0.2026R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796385603477
+  },
+  {
+   "id": 12750,
+   "symbol": "US2000.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796391904.215654,
+   "mirror_id": 12752,
+   "until_exclusive": 1796392024.215654,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 59872,
+      "ts": 1796391904.216259,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 59889,
+      "ts": 1796391904.456676,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 240ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 59875,
+      "ts": 1796391904.221597,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 59890,
+      "ts": 1796391904.4569752,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 235ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 59896,
+    "ts": 1796391904.4917262,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.066R (EV -0.001R, P target 0.02); strict gates would block: best EV -0.001R < min edge 0.15R; setup_quality 1.30 < 1.5; not validated: only 13 independent windows (need 30); EV long=-0.0011R, short=-0.0671R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796391904492
+  },
+  {
+   "id": 12768,
+   "symbol": "EURCHF.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796391905.429326,
+   "mirror_id": 12770,
+   "until_exclusive": 1796392025.429326,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 59928,
+      "ts": 1796391905.429337,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 59939,
+      "ts": 1796391905.7827399,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 353ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 59937,
+      "ts": 1796391905.5834801,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 59941,
+      "ts": 1796391905.786761,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 203ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 59945,
+    "ts": 1796391905.7885299,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.222R (EV -0.215R, P target 0.21); strict gates would block: best EV -0.215R < min edge 0.15R; setup_quality 1.39 < 1.5; not validated: only 3 independent windows (need 30); EV long=-0.2149R, short=-0.437R"
+   },
+   "refusal": {
+    "id": 59952,
+    "ts": 1796391906.590983,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: same-direction cap"
+   },
+   "event_ceil_ms": 1796391905789
+  },
+  {
+   "id": 12760,
+   "symbol": "CADCHF.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796391904.488956,
+   "mirror_id": 12764,
+   "until_exclusive": 1796392024.488956,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 59904,
+      "ts": 1796391904.700592,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 59918,
+      "ts": 1796391904.936459,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 236ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 59906,
+      "ts": 1796391904.701213,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 59921,
+      "ts": 1796391905.3206348,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 619ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 59933,
+    "ts": 1796391905.581852,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.239R (EV -0.153R, P target 0.09); strict gates would block: best EV -0.153R < min edge 0.15R; not validated: only 5 independent windows (need 30); EV long=-0.1527R, short=-0.3918R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796391905582
+  },
+  {
+   "id": 12763,
+   "symbol": "GBPCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796391904.9058728,
+   "mirror_id": 12766,
+   "until_exclusive": 1796392024.9058728,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 59915,
+      "ts": 1796391904.905887,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 59923,
+      "ts": 1796391905.3209221,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 415ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 59917,
+      "ts": 1796391904.906728,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 59924,
+      "ts": 1796391905.321239,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 414ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 59935,
+    "ts": 1796391905.583101,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.131R (EV -0.119R, P target 0.05); strict gates would block: best EV -0.119R < min edge 0.15R; setup_quality 1.46 < 1.5; direction P(up) 0.53 > 0.47 for a short; not validated: only 6 independent windows (need 30); EV long=-0.2506R, short=-0.1194R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796391905584
+  },
+  {
+   "id": 12767,
+   "symbol": "EURCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796391905.3519082,
+   "mirror_id": 12771,
+   "until_exclusive": 1796392025.3519082,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 59926,
+      "ts": 1796391905.351924,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 59938,
+      "ts": 1796391905.782302,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 430ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 59936,
+      "ts": 1796391905.5832,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 59942,
+      "ts": 1796391905.7869,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 204ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 59946,
+    "ts": 1796391905.789121,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.158R (EV -0.129R, P target 0.05); strict gates would block: best EV -0.129R < min edge 0.15R; setup_quality 1.49 < 1.5; not validated: only 4 independent windows (need 30); EV long=-0.2874R, short=-0.1292R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796391905790
+  },
+  {
+   "id": 12769,
+   "symbol": "GBPJPY.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796391905.505501,
+   "mirror_id": 12773,
+   "until_exclusive": 1796392025.505501,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 59930,
+      "ts": 1796391905.5055099,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 59940,
+      "ts": 1796391905.7862358,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 281ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 59943,
+      "ts": 1796391905.7872288,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 59948,
+      "ts": 1796391905.98309,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 196ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 59949,
+    "ts": 1796391905.983974,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.142R (EV -0.138R, P target 0.12); strict gates would block: best EV -0.138R < min edge 0.15R; setup_quality 0.94 < 1.5; direction P(up) 0.55 > 0.47 for a short; return distribution mean (+0.01d) disagrees with short bracket; not validated: only 7 independent windows (need 30); EV long=-0.2808R, short=-0.1384R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796391905984
+  },
+  {
+   "id": 12828,
+   "symbol": "EURCHF.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796392802.340808,
+   "mirror_id": 12829,
+   "until_exclusive": 1796392922.340808,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 60159,
+      "ts": 1796392803.521421,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 60173,
+      "ts": 1796392803.764919,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 243ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 60161,
+      "ts": 1796392803.688742,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 60174,
+      "ts": 1796392803.893356,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 204ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 60175,
+    "ts": 1796392803.8941498,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.227R (EV -0.215R, P target 0.21); strict gates would block: best EV -0.215R < min edge 0.15R; setup_quality 1.10 < 1.5; not validated: only 3 independent windows (need 30); EV long=-0.2151R, short=-0.4422R"
+   },
+   "refusal": {
+    "id": 60176,
+    "ts": 1796392803.9092531,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796392803895
+  },
+  {
+   "id": 12856,
+   "symbol": "US30.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796393701.612673,
+   "mirror_id": 12857,
+   "until_exclusive": 1796393821.612673,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 60311,
+      "ts": 1796393704.0886972,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 60322,
+      "ts": 1796393704.279097,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 190ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 60313,
+      "ts": 1796393704.1175401,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 60324,
+      "ts": 1796393704.309236,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 192ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 60326,
+    "ts": 1796393704.310477,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.054R (EV -0.030R, P target 0.03); strict gates would block: best EV -0.030R < min edge 0.15R; not validated: only 16 independent windows (need 30); EV long=-0.0303R, short=-0.0846R"
+   },
+   "refusal": {
+    "id": 60327,
+    "ts": 1796393704.326875,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796393704311
+  },
+  {
+   "id": 12871,
+   "symbol": "GBPAUD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796393702.1434271,
+   "mirror_id": 12877,
+   "until_exclusive": 1796393822.1434271,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 60347,
+      "ts": 1796393704.601772,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 60358,
+      "ts": 1796393704.7967339,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 195ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 60349,
+      "ts": 1796393704.672745,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 60372,
+      "ts": 1796393705.016337,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 343ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 60374,
+    "ts": 1796393705.0191848,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.054R (EV -0.217R, P target 0.05); strict gates would block: best EV -0.217R < min edge 0.15R; setup_quality 1.04 < 1.5; direction P(up) 0.46 < 0.53 for a long; return distribution mean (-0.03d) disagrees with long bracket; not validated: only 14 independent windows (need 30); EV long=-0.2171R, short=-0.2712R"
+   },
+   "refusal": {
+    "id": 60375,
+    "ts": 1796393705.033717,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796393705020
+  },
+  {
+   "id": 12876,
+   "symbol": "EURGBP.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796393702.289137,
+   "mirror_id": 12883,
+   "until_exclusive": 1796393822.289137,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 60361,
+      "ts": 1796393704.809489,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 60370,
+      "ts": 1796393705.0141282,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 204ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 60364,
+      "ts": 1796393704.9486341,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 60379,
+      "ts": 1796393705.473001,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 524ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 60387,
+    "ts": 1796393705.479784,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.057R (EV -0.265R, P target 0.03); strict gates would block: best EV -0.265R < min edge 0.15R; setup_quality 0.81 < 1.5; not validated: only 3 independent windows (need 30); EV long=-0.3218R, short=-0.2651R"
+   },
+   "refusal": {
+    "id": 60393,
+    "ts": 1796393705.495373,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796393705480
+  },
+  {
+   "id": 12882,
+   "symbol": "EURCHF.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796393702.8446898,
+   "mirror_id": 12888,
+   "until_exclusive": 1796393822.8446898,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 60377,
+      "ts": 1796393705.069602,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 60385,
+      "ts": 1796393705.478271,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 408ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 60389,
+      "ts": 1796393705.480122,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 60397,
+      "ts": 1796393705.919508,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 439ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 60399,
+    "ts": 1796393705.921986,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.247R (EV -0.186R, P target 0.17); strict gates would block: best EV -0.186R < min edge 0.15R; setup_quality 1.02 < 1.5; not validated: only 3 independent windows (need 30); EV long=-0.186R, short=-0.4329R"
+   },
+   "refusal": {
+    "id": 60402,
+    "ts": 1796393705.937014,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796393705922
+  },
+  {
+   "id": 12891,
+   "symbol": "GOLD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796394602.154491,
+   "mirror_id": 12895,
+   "until_exclusive": 1796394722.154491,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 60466,
+      "ts": 1796394602.1545029,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 60483,
+      "ts": 1796394603.319459,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 1165ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 60467,
+      "ts": 1796394602.155018,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 60487,
+      "ts": 1796394603.7869282,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 1632ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 60495,
+    "ts": 1796394603.790199,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.068R (EV -0.021R, P target 0.02); strict gates would block: best EV -0.021R < min edge 0.15R; setup_quality 0.88 < 1.5; not validated: only 17 independent windows (need 30); EV long=-0.0208R, short=-0.0889R"
+   },
+   "refusal": {
+    "id": 60517,
+    "ts": 1796394604.1775239,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796394603791
+  },
+  {
+   "id": 12925,
+   "symbol": "CADJPY.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796394605.3495412,
+   "mirror_id": 12926,
+   "until_exclusive": 1796394725.3495412,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 60564,
+      "ts": 1796394605.386166,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 60584,
+      "ts": 1796394605.664263,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 278ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 60568,
+      "ts": 1796394605.4068842,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 60579,
+      "ts": 1796394605.6060338,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 199ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 60585,
+    "ts": 1796394605.66522,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.051R (EV -0.147R, P target 0.01); strict gates would block: best EV -0.147R < min edge 0.15R; setup_quality 1.03 < 1.5; not validated: only 7 independent windows (need 30); EV long=-0.1473R, short=-0.1983R"
+   },
+   "refusal": {
+    "id": 60587,
+    "ts": 1796394605.684968,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796394605666
+  },
+  {
+   "id": 12934,
+   "symbol": "EURGBP.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796394605.735549,
+   "mirror_id": 12936,
+   "until_exclusive": 1796394725.735549,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 60596,
+      "ts": 1796394605.80054,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 60612,
+      "ts": 1796394605.991148,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 190ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 60600,
+      "ts": 1796394605.83516,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 60616,
+      "ts": 1796394606.043832,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 209ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 60618,
+    "ts": 1796394606.044907,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.058R (EV -0.254R, P target 0.03); strict gates would block: best EV -0.254R < min edge 0.15R; setup_quality 1.03 < 1.5; not validated: only 3 independent windows (need 30); EV long=-0.3125R, short=-0.2542R"
+   },
+   "refusal": {
+    "id": 60619,
+    "ts": 1796394606.057649,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796394606045
+  },
+  {
+   "id": 12947,
+   "symbol": "GOLD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796395500.650988,
+   "mirror_id": 12949,
+   "until_exclusive": 1796395620.650988,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 60684,
+      "ts": 1796395500.6510022,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 60698,
+      "ts": 1796395501.103242,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 452ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 60685,
+      "ts": 1796395500.651538,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 60703,
+      "ts": 1796395501.139551,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 488ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 60707,
+    "ts": 1796395501.14139,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.073R (EV -0.026R, P target 0.03); strict gates would block: best EV -0.026R < min edge 0.15R; setup_quality 0.97 < 1.5; not validated: only 17 independent windows (need 30); EV long=-0.026R, short=-0.0991R"
+   },
+   "refusal": {
+    "id": 60708,
+    "ts": 1796395501.1611378,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796395501142
+  },
+  {
+   "id": 12977,
+   "symbol": "CH20.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796395501.470318,
+   "mirror_id": 12978,
+   "until_exclusive": 1796395621.470318,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 60765,
+      "ts": 1796395502.680305,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 60787,
+      "ts": 1796395502.957228,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 277ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 60767,
+      "ts": 1796395502.685472,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 60779,
+      "ts": 1796395502.867527,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 182ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 60788,
+    "ts": 1796395502.958247,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.170R (EV -0.090R, P target 0.14); strict gates would block: best EV -0.090R < min edge 0.15R; not validated: only 9 independent windows (need 30); EV long=-0.0902R, short=-0.2598R"
+   },
+   "refusal": null,
+   "event_ceil_ms": 1796395502959
+  },
+  {
+   "id": 13112,
+   "symbol": "EURGBP.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796397302.9658082,
+   "mirror_id": 13113,
+   "until_exclusive": 1796397422.9658082,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 61257,
+      "ts": 1796397303.490145,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 61274,
+      "ts": 1796397303.7169,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 226ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 61260,
+      "ts": 1796397303.5289228,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 61272,
+      "ts": 1796397303.714081,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 185ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 61275,
+    "ts": 1796397303.719358,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.060R (EV -0.302R, P target 0.07); strict gates would block: best EV -0.302R < min edge 0.15R; not validated: only 3 independent windows (need 30); EV long=-0.362R, short=-0.3019R"
+   },
+   "refusal": {
+    "id": 61277,
+    "ts": 1796397303.73361,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: maximum positions"
+   },
+   "event_ceil_ms": 1796397303720
+  },
+  {
+   "id": 13285,
+   "symbol": "EURGBP.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796400005.145484,
+   "mirror_id": 13287,
+   "until_exclusive": 1796400125.145484,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 62003,
+      "ts": 1796400005.145494,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 62012,
+      "ts": 1796400005.3686998,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 223ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 62006,
+      "ts": 1796400005.199581,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 62018,
+      "ts": 1796400005.412023,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 212ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 62019,
+    "ts": 1796400005.412957,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.084R (EV -0.274R, P target 0.05); strict gates would block: best EV -0.274R < min edge 0.15R; setup_quality 0.88 < 1.5; not validated: only 3 independent windows (need 30); EV long=-0.3577R, short=-0.274R"
+   },
+   "refusal": {
+    "id": 62020,
+    "ts": 1796400005.412992,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796400005413
+  },
+  {
+   "id": 13301,
+   "symbol": "GOLD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796400901.224401,
+   "mirror_id": 13302,
+   "until_exclusive": 1796401021.224401,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 62090,
+      "ts": 1796400901.224412,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 62102,
+      "ts": 1796400901.627109,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 402ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 62091,
+      "ts": 1796400901.224969,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 62104,
+      "ts": 1796400901.656203,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 431ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 62106,
+    "ts": 1796400902.0608,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.120R (EV -0.018R, P target 0.07); strict gates would block: best EV -0.018R < min edge 0.15R; not validated: only 18 independent windows (need 30); EV long=-0.0176R, short=-0.1378R"
+   },
+   "refusal": {
+    "id": 62107,
+    "ts": 1796400902.0608718,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796400902061
+  },
+  {
+   "id": 13338,
+   "symbol": "USDCAD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796400903.501827,
+   "mirror_id": 13339,
+   "until_exclusive": 1796401023.501827,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 62202,
+      "ts": 1796400904.5547462,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 62212,
+      "ts": 1796400904.888768,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 334ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 62204,
+      "ts": 1796400904.555983,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 62211,
+      "ts": 1796400904.8886662,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 333ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 62213,
+    "ts": 1796400904.893449,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.052R (EV -0.096R, P target 0.02); strict gates would block: best EV -0.096R < min edge 0.15R; setup_quality 1.31 < 1.5; direction P(up) 0.54 > 0.47 for a short; not validated: only 8 independent windows (need 30); EV long=-0.1481R, short=-0.0961R"
+   },
+   "refusal": {
+    "id": 62214,
+    "ts": 1796400904.893558,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796400904894
+  },
+  {
+   "id": 13347,
+   "symbol": "EURGBP.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796400905.241792,
+   "mirror_id": 13348,
+   "until_exclusive": 1796401025.241792,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 62226,
+      "ts": 1796400905.241806,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 62239,
+      "ts": 1796400905.436694,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 195ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 62227,
+      "ts": 1796400905.242409,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 62237,
+      "ts": 1796400905.4171588,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 175ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 62240,
+    "ts": 1796400905.43804,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.056R (EV -0.249R, P target 0.02); strict gates would block: best EV -0.249R < min edge 0.15R; setup_quality 0.98 < 1.5; not validated: only 3 independent windows (need 30); EV long=-0.305R, short=-0.2492R"
+   },
+   "refusal": {
+    "id": 62241,
+    "ts": 1796400905.43808,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796400905439
+  },
+  {
+   "id": 13472,
+   "symbol": "GOLD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796403601.851142,
+   "mirror_id": 13473,
+   "until_exclusive": 1796403721.851142,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 62869,
+      "ts": 1796403601.851155,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 62883,
+      "ts": 1796403603.0742888,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 1223ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 62870,
+      "ts": 1796403601.8517299,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 62885,
+      "ts": 1796403603.075399,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 1223ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 62887,
+    "ts": 1796403603.076805,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.131R (EV -0.029R, P target 0.08); strict gates would block: best EV -0.029R < min edge 0.15R; not validated: only 18 independent windows (need 30); EV long=-0.0287R, short=-0.1598R"
+   },
+   "refusal": {
+    "id": 62888,
+    "ts": 1796403603.076896,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796403603077
+  },
+  {
+   "id": 13742,
+   "symbol": "EURUSD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796407201.928492,
+   "mirror_id": 13743,
+   "until_exclusive": 1796407321.928492,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 63918,
+      "ts": 1796407203.5863838,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 63937,
+      "ts": 1796407203.932377,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 346ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 63919,
+      "ts": 1796407203.587229,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 63932,
+      "ts": 1796407203.8041549,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 217ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 63938,
+    "ts": 1796407203.9333801,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.097R (EV -0.121R, P target 0.04); strict gates would block: best EV -0.121R < min edge 0.15R; setup_quality 0.74 < 1.5; not validated: only 14 independent windows (need 30); EV long=-0.2185R, short=-0.1212R"
+   },
+   "refusal": {
+    "id": 63939,
+    "ts": 1796407203.933481,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796407203934
+  },
+  {
+   "id": 13781,
+   "symbol": "US500.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796408102.9644952,
+   "mirror_id": 13782,
+   "until_exclusive": 1796408222.9644952,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 64086,
+      "ts": 1796408103.204385,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 64102,
+      "ts": 1796408103.419861,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 215ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 64088,
+      "ts": 1796408103.2127092,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 64105,
+      "ts": 1796408103.451628,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 239ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 64107,
+    "ts": 1796408103.878794,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.071R (EV -0.048R, P target 0.10); strict gates would block: best EV -0.048R < min edge 0.15R; direction P(up) 0.54 > 0.47 for a short; return distribution mean (+0.02d) disagrees with short bracket; not validated: only 17 independent windows (need 30); EV long=-0.1187R, short=-0.0482R"
+   },
+   "refusal": {
+    "id": 64108,
+    "ts": 1796408103.878845,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796408103879
+  },
+  {
+   "id": 13955,
+   "symbol": "US2000.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796410802.789265,
+   "mirror_id": 13961,
+   "until_exclusive": 1796410922.789265,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 64788,
+      "ts": 1796410802.852963,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 64790,
+      "ts": 1796410803.035604,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 182ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 64793,
+      "ts": 1796410803.048776,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 64802,
+      "ts": 1796410803.2333179,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 184ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 64803,
+    "ts": 1796410803.234169,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.052R (EV -0.080R, P target 0.11); strict gates would block: best EV -0.080R < min edge 0.15R; setup_quality 0.71 < 1.5; direction P(up) 0.58 > 0.47 for a short; return distribution mean (+0.12d) disagrees with short bracket; not validated: only 14 independent windows (need 30); EV long=-0.1312R, short=-0.0795R"
+   },
+   "refusal": {
+    "id": 64804,
+    "ts": 1796410803.234208,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796410803235
+  },
+  {
+   "id": 13967,
+   "symbol": "EURUSD.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796410803.37923,
+   "mirror_id": 13968,
+   "until_exclusive": 1796410923.37923,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 64814,
+      "ts": 1796410803.379241,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 64829,
+      "ts": 1796410803.610812,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 231ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 64815,
+      "ts": 1796410803.379746,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 64828,
+      "ts": 1796410803.610641,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 231ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 64830,
+    "ts": 1796410803.611613,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.174R (EV -0.114R, P target 0.08); strict gates would block: best EV -0.114R < min edge 0.15R; setup_quality 0.85 < 1.5; not validated: only 14 independent windows (need 30); EV long=-0.2882R, short=-0.1143R"
+   },
+   "refusal": {
+    "id": 64831,
+    "ts": 1796410803.611646,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796410803612
+  },
+  {
+   "id": 14038,
+   "symbol": "GOLD.pro",
+   "side": "long",
+   "run_id": 7,
+   "primary_ts": 1796411700.567093,
+   "mirror_id": 14039,
+   "until_exclusive": 1796411820.567093,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 64916,
+      "ts": 1796411700.567105,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 65081,
+      "ts": 1796411705.18617,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 4619ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 64917,
+      "ts": 1796411700.567599,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 64933,
+      "ts": 1796411701.1659782,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 598ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 65082,
+    "ts": 1796411705.187087,
+    "kind": "model_decision",
+    "message": "Jev 1.14 LONG: EXPLORE long: model prefers long by 0.175R (EV -0.018R, P target 0.10); strict gates would block: best EV -0.018R < min edge 0.15R; not validated: only 19 independent windows (need 30); model drift detected (direction); EV long=-0.0183R, short=-0.1931R"
+   },
+   "refusal": {
+    "id": 65083,
+    "ts": 1796411705.187126,
+    "kind": "signal_not_traded",
+    "message": "long signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796411705188
+  },
+  {
+   "id": 14230,
+   "symbol": "US500.pro",
+   "side": "short",
+   "run_id": 7,
+   "primary_ts": 1796416202.5186958,
+   "mirror_id": 14231,
+   "until_exclusive": 1796416322.5186958,
+   "roles": {
+    "primary": {
+     "request": {
+      "id": 65991,
+      "ts": 1796416202.851861,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending primary analysis (7 questions)"
+     },
+     "response": {
+      "id": 65998,
+      "ts": 1796416203.138612,
+      "kind": "model_response",
+      "message": "Jev 1.14: primary response in 287ms; validation issues=0"
+     }
+    },
+    "mirror": {
+     "request": {
+      "id": 65992,
+      "ts": 1796416202.852559,
+      "kind": "model_request",
+      "message": "Jev 1.14: sending mirror analysis (7 questions)"
+     },
+     "response": {
+      "id": 65997,
+      "ts": 1796416203.138349,
+      "kind": "model_response",
+      "message": "Jev 1.14: mirror response in 286ms; validation issues=0"
+     }
+    }
+   },
+   "model_decision": {
+    "id": 65999,
+    "ts": 1796416203.139692,
+    "kind": "model_decision",
+    "message": "Jev 1.14 SHORT: EXPLORE short: model prefers short by 0.111R (EV -0.023R, P target 0.10); strict gates would block: best EV -0.023R < min edge 0.15R; direction P(up) 0.55 > 0.47 for a short; return distribution mean (+0.01d) disagrees with short bracket; not validated: only 18 independent windows (need 30); model drift detected (direction); EV long=-0.1344R, short=-0.0231R"
+   },
+   "refusal": {
+    "id": 66000,
+    "ts": 1796416203.139738,
+    "kind": "signal_not_traded",
+    "message": "short signal not traded: observe-only"
+   },
+   "event_ceil_ms": 1796416203140
+  }
+ ]
+}

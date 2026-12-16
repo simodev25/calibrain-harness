@@ -1,0 +1,23 @@
+{
+  "complete_seds": {
+    "url": "https://www.eia.gov/state/seds/CDF/Complete_SEDS.csv",
+    "retrieved": "2026-12-06",
+    "sha256": "f541facb1d1ab1cdb1ca564700c1a27fa09e0a153f5be16341582198d143e654",
+    "bytes": 86526567,
+    "notes": "EIA State Energy Data System, complete dataset (long form). MSN NGRCB = natural gas delivered to residential sector; MSN NGCCB = natural gas delivered to commercial sector; units billion Btu (BBtu). Single vintage, Data_Status 2024F."
+  },
+  "census_states": {
+    "url": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_state_20m.zip",
+    "retrieved": "2026-12-06",
+    "sha256": "0fd2d6562708ff8182c00d5d25b5556d049ecf2794d97b89ed2dac4d5e9e2c8d",
+    "bytes": 186432,
+    "notes": "US Census Bureau 2023 cartographic boundary shapefile of states, 1:20,000,000. Used only for point-in-polygon / nearest-boundary state assignment."
+  },
+  "msn_descriptions": {
+    "url": "https://www.eia.gov/state/seds/CDF/Codes_and_Descriptions.xlsx",
+    "retrieved": "2026-12-06",
+    "sha256": "c34324b0ae9c793b45261a1377a2d4fb1ad002d27b54195329bed6514897169f",
+    "bytes": 68741,
+    "notes": "SEDS code dictionary; documents the NGRCB / NGCCB meanings and BBtu units. Cited for interpretation, not parsed by build.py."
+  }
+}

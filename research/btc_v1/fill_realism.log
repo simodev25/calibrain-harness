@@ -1,0 +1,37 @@
+{
+  "model": "scraper-btc",
+  "days": 475,
+  "trades": 2080,
+  "skipped_no_quote": 0,
+  "days_without_warmup": 1,
+  "unmeasurable_gap_fills": 19,
+  "net_r_b0": 194.735,
+  "net_r_b1": -50.416,
+  "net_r_b1_measured_only": -29.231,
+  "unmeasured_trades": 27,
+  "unmeasured_net_r": -21.185,
+  "mean_r_b0": 0.0936,
+  "mean_r_b1": -0.0242,
+  "win_pct_b0": 57.5,
+  "win_pct_b1": 45.4,
+  "mean_r_b1_after_1bp": -0.0502,
+  "entry_slippage": {
+    "n": 2053,
+    "mean_r": -0.0722,
+    "median_r": -0.0323,
+    "p90_r": -0.0038,
+    "p99_r": -0.0003,
+    "share_over_0p1r_pct": 0.0
+  },
+  "exit_slippage": {
+    "n": 2053,
+    "mean_r": -0.03,
+    "median_r": -0.018,
+    "p90_r": 0.0235,
+    "p99_r": 0.182,
+    "share_over_0p1r_pct": 3.4
+  },
+  "b1_positive_days": "179/475",
+  "b0_positive_days": "252/475"
+}
+wrote research/btc_v1/fill_realism.json

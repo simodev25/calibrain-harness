@@ -1,0 +1,14 @@
+{
+  "days": 48,
+  "gaps": 5670642,
+  "median_gap_ms": 748.0,
+  "p90_gap_ms": 1012,
+  "p95_gap_ms": 1603,
+  "p99_gap_ms": 3416,
+  "share_gap_over_1s_pct": 18.3,
+  "share_gap_over_10s_pct": 0.05,
+  "share_gap_over_30s_pct": 0.0,
+  "mean_quotes_per_day": 118140.0,
+  "median_p95_per_day_ms": 1637.0
+}
+wrote research/btc_v1/tick_density.json

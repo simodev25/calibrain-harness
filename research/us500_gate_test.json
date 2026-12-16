@@ -1,0 +1,86 @@
+{
+  "model": "scraper-us500",
+  "days": 22,
+  "configs": [
+    {
+      "config": "baseline (79/79/80)",
+      "trades": 16,
+      "net_r": 3.347,
+      "mean_r": 0.2092,
+      "by_engine": {
+        "A": {
+          "trades": 10,
+          "net_r": 3.84
+        },
+        "B": {
+          "trades": 3,
+          "net_r": -0.5
+        },
+        "C": {
+          "trades": 3,
+          "net_r": 0.0
+        }
+      }
+    },
+    {
+      "config": "gates x1.5",
+      "trades": 16,
+      "net_r": 0.553,
+      "mean_r": 0.0345,
+      "by_engine": {
+        "A": {
+          "trades": 8,
+          "net_r": 1.13
+        },
+        "B": {
+          "trades": 4,
+          "net_r": -0.54
+        },
+        "C": {
+          "trades": 4,
+          "net_r": -0.04
+        }
+      }
+    },
+    {
+      "config": "gates x2.0",
+      "trades": 16,
+      "net_r": 0.553,
+      "mean_r": 0.0345,
+      "by_engine": {
+        "A": {
+          "trades": 8,
+          "net_r": 1.13
+        },
+        "B": {
+          "trades": 4,
+          "net_r": -0.54
+        },
+        "C": {
+          "trades": 4,
+          "net_r": -0.04
+        }
+      }
+    },
+    {
+      "config": "gates x3.0",
+      "trades": 16,
+      "net_r": 0.553,
+      "mean_r": 0.0345,
+      "by_engine": {
+        "A": {
+          "trades": 8,
+          "net_r": 1.13
+        },
+        "B": {
+          "trades": 4,
+          "net_r": -0.54
+        },
+        "C": {
+          "trades": 4,
+          "net_r": -0.04
+        }
+      }
+    }
+  ]
+}

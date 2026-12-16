@@ -1,0 +1,31 @@
+{
+  "trades": 2080,
+  "days": 415,
+  "overall": {
+    "trades": 2080,
+    "net_r": 194.735,
+    "mean_r": 0.0936,
+    "win_pct": 57.5,
+    "signed_edge_pct": 0.0238,
+    "final_r": 194.735,
+    "max_drawdown_r": -12.108,
+    "longest_loss_streak": 11
+  },
+  "concentration": {
+    "net_r": 194.735,
+    "net_without_top5": 176.401,
+    "top5_share_pct": 9.4,
+    "largest_win_r": 3.67,
+    "top5_share_of_gross_wins_pct": 3.4
+  },
+  "deciles_positive": "9/10",
+  "months_positive": "19/23"
+}
+
+deciles (net R): [-3.591, 8.584, 10.855, 26.393, 15.107, 32.844, 23.198, 38.471, 6.568, 36.305]
+by_engine: {"A": {"trades": 418, "net_r": 70.3, "mean_r": 0.1682, "win_pct": 51.7, "signed_edge_pct": 0.0269}, "B": {"trades": 539, "net_r": 38.5, "mean_r": 0.0714, "win_pct": 60.1, "signed_edge_pct": 0.0194}, "C": {"trades": 972, "net_r": 56.535, "mean_r": 0.0582, "win_pct": 54.6, "signed_edge_pct": 0.0201}, "D": {"trades": 151, "net_r": 29.4, "mean_r": 0.1947, "win_pct": 83.4, "signed_edge_pct": 0.055}}
+by_hour_utc net R: {10: 18.071, 12: 20.578, 13: 24.018, 14: 7.569, 15: 39.81, 16: -2.754, 17: -1.022, 18: 24.495, 19: 10.361, 2: 0.327, 3: 10.759, 4: -4.69, 5: 1.486, 6: 19.421, 7: 6.54, 8: 11.384, 9: 8.379}
+by_weekday net R: {'Wed': 194.735}
+by_exit_reason: {'market_close': {'n': 89, 'net_r': 42.648}, 'sl_trigger': {'n': 1956, 'net_r': 75.074}, 'tp_trigger': {'n': 35, 'net_r': 77.012}}
+
+wrote research/btc_v1/stability.json

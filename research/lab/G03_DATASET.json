@@ -1,0 +1,6 @@
+{
+  "sha256": "4ffc1a72daa11c1431127941a9acb1253848dae7d8b260dedadaa209034f5abe",
+  "generation": "G03",
+  "scope": "OANDATMS-MT5 demo; G03 held-out window 2026-01-01..2026-11-30 only (never 2026-12-06+)",
+  "note": "Populated by the single registered read-only capture before scoring."
+}

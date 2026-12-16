@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from time import monotonic
 
 from ..policy import risk_pct_for
-from .mt5_bridge import MAGIC
+from .mt5_bridge import MAGIC, owned_comment
 
 #: MT5 order type -> readable side/kind (2=buy limit, 4=buy stop, ...).
 _ORDER_SIDE = {2: "buy", 3: "sell", 4: "buy", 5: "sell", 6: "buy", 7: "sell"}
@@ -41,6 +41,7 @@ class Mt5Executor:
         self.run_id_fn = lambda: None
         self.corr_fn = lambda *args: []
         self.entry_guard = None  # must be explicitly wired; never assume missing calendar means clear
+        self.eth_v1_portfolio = None  # risk-only; never appended to active() or position management
         self._calendar_block_states = {}
         self._entry_lock, self._sync_lock = asyncio.Lock(), asyncio.Lock()
         self._managed = {}  # native broker SL/TP; no synthetic mainnet stop watcher
@@ -259,7 +260,8 @@ class Mt5Executor:
         total = 0.
         for trade in rows:
             p = self._owned_position(trade, positions)
-            if not p or not p.get("tp") or not p.get("sl") or p["volume"] != trade["qty"]:
+            if (not p or not p.get("tp") or not p.get("sl") or p["volume"] != trade["qty"]
+                    or (trade.get("eth_v1") and p.get("comment") != trade["entry_link_id"])):
                 raise ValueError("Position protection or ownership changed; open risk unknown")
             risk = p.get("stop_risk_amount")
             if (not self.account.get("currency") or p.get("stop_risk_currency") != self.account["currency"]
@@ -267,6 +269,25 @@ class Mt5Executor:
                 raise ValueError("Unknown open risk in account currency")
             total += risk
         return total
+
+    def _eth_v1_risk_rows(self, tracked: set) -> list[dict]:
+        if self.eth_v1_portfolio is None:
+            return []
+        claims = self.eth_v1_portfolio.portfolio_owners(self.s.market_id)
+        rows = []
+        for p in self.positions:
+            if p.get("ticket") in tracked or p.get("symbol") != "ETHUSD" or not p.get("owned"):
+                continue
+            matches = [c for c in claims if c["currency"] == self.account.get("currency")
+                       and c["ticket"] == p["ticket"] and c["position_id"] == p.get("identifier")
+                       and c["position_type"] == p["type"] and c["position_volume"] == p["volume"]
+                       and p.get("comment") == owned_comment(c["ref"]) and c["ref"].startswith("scraper-eth:")]
+            if len(matches) == 1 and p.get("sl") and p.get("tp"):
+                c = matches[0]
+                rows.append({"broker_ticket": c["ticket"], "broker_position_id": c["position_id"],
+                             "symbol": "ETHUSD", "side": "long" if p["type"] == 0 else "short",
+                             "qty": c["position_volume"], "entry_link_id": p["comment"], "eth_v1": True})
+        return rows
 
     async def open(self, *, symbol, side, sl_bp, tp_bp, decision_id, ev_r, exploration,
                    decision_price, horizon_min, vol_state=None, regime=None, events=None, signal_expires_at=None):
@@ -288,16 +309,20 @@ class Mt5Executor:
             if self.daily_pnl()+min(0., self.wallet["unrealized_pnl"]) <= -equity*self.s.daily_loss_limit_pct/100:
                 return {"ok": False, "reason": "daily loss limit"}
             rows = self.active()
+            if self.eth_v1_portfolio is not None and self.eth_v1_portfolio.unresolved(self.s.market_id):
+                return {"ok": False, "reason": "ETH V1 write unresolved; reconcile before new entries"}
             if any(not p["owned"] for p in self.positions):
                 return {"ok": False, "reason": "manual exposure exists; aggregate risk cannot be safely sized"}
             tracked = {t["broker_ticket"] for t in rows}
-            if any(p["ticket"] not in tracked for p in self.positions):
+            eth_rows = self._eth_v1_risk_rows(tracked)
+            portfolio_rows = rows + eth_rows
+            if any(p["ticket"] not in (tracked | {t["broker_ticket"] for t in eth_rows}) for p in self.positions):
                 return {"ok": False, "reason": "untracked broker position"}
-            if len(rows) >= self.s.max_positions:
+            if len(portfolio_rows) >= self.s.max_positions:
                 return {"ok": False, "reason": "maximum positions"}
-            if any(t["symbol"] == symbol for t in rows):
+            if any(t["symbol"] == symbol for t in portfolio_rows):
                 return {"ok": False, "reason": "existing position"}
-            if sum(t["side"] == side for t in rows) >= self.s.max_same_side:
+            if sum(t["side"] == side for t in portfolio_rows) >= self.s.max_same_side:
                 return {"ok": False, "reason": "same-direction cap"}
             if side not in ("long", "short") or (side == "short" and not self.s.allow_short):
                 return {"ok": False, "reason": "direction unavailable"}
@@ -311,7 +336,7 @@ class Mt5Executor:
                 entry = quote["ask"] if side == "long" else quote["bid"]
                 sign = 1 if side == "long" else -1
                 sl, tp = entry*(1-sign*sl_bp/10000), entry*(1+sign*tp_bp/10000)
-                correlations = self.corr_fn(symbol, [r["symbol"] for r in rows if r["side"] == side])
+                correlations = self.corr_fn(symbol, [r["symbol"] for r in portfolio_rows if r["side"] == side])
                 values = correlations.values() if isinstance(correlations, dict) else correlations
                 if any(not isinstance(c, (int, float)) or not math.isfinite(c) or not -1 <= c <= 1 for c in values):
                     raise ValueError("Invalid correlation data")
@@ -322,7 +347,7 @@ class Mt5Executor:
                 sized = await self.client.call("size_order", {"symbol": symbol, "side": side, "stop_loss": sl, "risk_amount": budget*.8})
                 if sized["risk_amount"] > budget or sized["risk_amount"] <= 0:
                     return {"ok": False, "reason": "unsafe broker risk calculation"}
-                open_risk = await self._portfolio_stop_risk(rows)
+                open_risk = await self._portfolio_stop_risk(portfolio_rows)
                 if open_risk + budget > equity*self.s.max_open_risk_pct/100:
                     return {"ok": False, "reason": "portfolio risk cap"}
                 if self.wallet["margin"]+sized["margin"] > equity*self.s.mt5_max_margin_pct/100:
@@ -354,7 +379,10 @@ class Mt5Executor:
                 result = await self.client.call("place_protected_order", {"symbol": symbol, "side": side,
                     "volume": sized["volume"], "stop_loss": sl, "take_profit": tp, "request_id": request_id,
                     "max_risk_amount": budget, "max_open_risk_pct": self.s.max_open_risk_pct,
-                    "expected_lots": {str(t["broker_ticket"]): t["qty"] for t in rows},
+                    "expected_lots": {str(t["broker_ticket"]): t["qty"] for t in portfolio_rows},
+                    **({"expected_eth_owners": {str(t["broker_ticket"]): {
+                        "comment": t["entry_link_id"], "identifier": t["broker_position_id"]}
+                        for t in eth_rows}} if eth_rows else {}),
                     "risk_currency": self.account["currency"], "executor_manages_emergency_close": True})
                 if result.get("status") == "not_submitted":
                     reason = result.get("reason") or "Broker portfolio risk check refused the entry"

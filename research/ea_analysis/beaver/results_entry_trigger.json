@@ -1,0 +1,34 @@
+{
+  "branch": "stop 3.00/10.00",
+  "code_sha256": "96c28390fece7a359f02ec4b4a13cd4d527e3a5643089881713d15baf6676e3a",
+  "evaluation": {
+    "days": 1045,
+    "m5_opens": 279718,
+    "native_per_day": 2.1311004784688996,
+    "native_placement_minutes": 1305,
+    "native_placements": 2227,
+    "placement_minutes_per_day": 1.2488038277511961,
+    "trigger": {
+      "changed_opens": 19964,
+      "enrichment": 0.727352301026023,
+      "native_share_when_changed": 0.0016529753556401522,
+      "native_share_when_unchanged": 0.002272592460776463,
+      "unchanged_opens": 539472
+    }
+  },
+  "train": {
+    "days": 1043,
+    "m5_opens": 278362,
+    "native_per_day": 1.610738255033557,
+    "native_placement_minutes": 833,
+    "native_placements": 1680,
+    "placement_minutes_per_day": 0.7986577181208053,
+    "trigger": {
+      "changed_opens": 18271,
+      "enrichment": 0.7034383097139686,
+      "native_share_when_changed": 0.001039899293963111,
+      "native_share_when_unchanged": 0.0014783091560451886,
+      "unchanged_opens": 538453
+    }
+  }
+}

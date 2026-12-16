@@ -1,0 +1,351 @@
+{
+  "days": 48,
+  "gaps": 5670642,
+  "median_gap_ms": 748.0,
+  "p90_gap_ms": 1012,
+  "p95_gap_ms": 1603,
+  "p99_gap_ms": 3416,
+  "share_gap_over_1s_pct": 18.3,
+  "share_gap_over_10s_pct": 0.05,
+  "share_gap_over_30s_pct": 0.0,
+  "mean_quotes_per_day": 118140.0,
+  "median_p95_per_day_ms": 1637.0,
+  "per_day": [
+    {
+      "day": "2025-01-02",
+      "quotes": 281399,
+      "unique_ms": 281377,
+      "median_gap_ms": 200.0,
+      "p95_gap_ms": 801
+    },
+    {
+      "day": "2025-01-16",
+      "quotes": 294562,
+      "unique_ms": 294562,
+      "median_gap_ms": 200,
+      "p95_gap_ms": 799
+    },
+    {
+      "day": "2025-01-30",
+      "quotes": 241665,
+      "unique_ms": 241665,
+      "median_gap_ms": 200.0,
+      "p95_gap_ms": 1100
+    },
+    {
+      "day": "2025-02-13",
+      "quotes": 172000,
+      "unique_ms": 172000,
+      "median_gap_ms": 312,
+      "p95_gap_ms": 1282
+    },
+    {
+      "day": "2025-02-27",
+      "quotes": 150776,
+      "unique_ms": 150776,
+      "median_gap_ms": 307,
+      "p95_gap_ms": 1613
+    },
+    {
+      "day": "2025-03-13",
+      "quotes": 165819,
+      "unique_ms": 165819,
+      "median_gap_ms": 306.0,
+      "p95_gap_ms": 1399
+    },
+    {
+      "day": "2025-03-27",
+      "quotes": 160642,
+      "unique_ms": 160642,
+      "median_gap_ms": 367,
+      "p95_gap_ms": 1219
+    },
+    {
+      "day": "2025-04-10",
+      "quotes": 90942,
+      "unique_ms": 90942,
+      "median_gap_ms": 999,
+      "p95_gap_ms": 1041
+    },
+    {
+      "day": "2025-04-24",
+      "quotes": 81897,
+      "unique_ms": 81897,
+      "median_gap_ms": 998.0,
+      "p95_gap_ms": 2122
+    },
+    {
+      "day": "2025-05-08",
+      "quotes": 88057,
+      "unique_ms": 88057,
+      "median_gap_ms": 999.0,
+      "p95_gap_ms": 1115
+    },
+    {
+      "day": "2025-05-22",
+      "quotes": 89281,
+      "unique_ms": 89281,
+      "median_gap_ms": 999.0,
+      "p95_gap_ms": 1044
+    },
+    {
+      "day": "2025-06-05",
+      "quotes": 86814,
+      "unique_ms": 86814,
+      "median_gap_ms": 999,
+      "p95_gap_ms": 1615
+    },
+    {
+      "day": "2025-06-19",
+      "quotes": 87422,
+      "unique_ms": 87422,
+      "median_gap_ms": 997,
+      "p95_gap_ms": 1646
+    },
+    {
+      "day": "2025-07-03",
+      "quotes": 82324,
+      "unique_ms": 82324,
+      "median_gap_ms": 997,
+      "p95_gap_ms": 2204
+    },
+    {
+      "day": "2025-07-17",
+      "quotes": 90577,
+      "unique_ms": 90577,
+      "median_gap_ms": 998.0,
+      "p95_gap_ms": 1504
+    },
+    {
+      "day": "2025-07-31",
+      "quotes": 85918,
+      "unique_ms": 85918,
+      "median_gap_ms": 998,
+      "p95_gap_ms": 1961
+    },
+    {
+      "day": "2025-08-14",
+      "quotes": 86949,
+      "unique_ms": 86949,
+      "median_gap_ms": 999.0,
+      "p95_gap_ms": 1650
+    },
+    {
+      "day": "2025-08-28",
+      "quotes": 85472,
+      "unique_ms": 85472,
+      "median_gap_ms": 997,
+      "p95_gap_ms": 1999
+    },
+    {
+      "day": "2025-09-11",
+      "quotes": 80487,
+      "unique_ms": 80487,
+      "median_gap_ms": 996.0,
+      "p95_gap_ms": 2421
+    },
+    {
+      "day": "2025-09-25",
+      "quotes": 82256,
+      "unique_ms": 82256,
+      "median_gap_ms": 999,
+      "p95_gap_ms": 2001
+    },
+    {
+      "day": "2025-10-09",
+      "quotes": 79021,
+      "unique_ms": 79021,
+      "median_gap_ms": 1000.0,
+      "p95_gap_ms": 2003
+    },
+    {
+      "day": "2025-10-23",
+      "quotes": 109355,
+      "unique_ms": 109355,
+      "median_gap_ms": 919.0,
+      "p95_gap_ms": 1225
+    },
+    {
+      "day": "2025-11-06",
+      "quotes": 108713,
+      "unique_ms": 108713,
+      "median_gap_ms": 989.0,
+      "p95_gap_ms": 1012
+    },
+    {
+      "day": "2025-11-20",
+      "quotes": 102187,
+      "unique_ms": 102187,
+      "median_gap_ms": 995.0,
+      "p95_gap_ms": 1092
+    },
+    {
+      "day": "2025-12-04",
+      "quotes": 97849,
+      "unique_ms": 97849,
+      "median_gap_ms": 984.0,
+      "p95_gap_ms": 1936
+    },
+    {
+      "day": "2025-12-18",
+      "quotes": 94473,
+      "unique_ms": 94473,
+      "median_gap_ms": 946.0,
+      "p95_gap_ms": 1999
+    },
+    {
+      "day": "2026-02-16",
+      "quotes": 90563,
+      "unique_ms": 90563,
+      "median_gap_ms": 983.0,
+      "p95_gap_ms": 2007
+    },
+    {
+      "day": "2026-03-02",
+      "quotes": 100272,
+      "unique_ms": 100272,
+      "median_gap_ms": 994,
+      "p95_gap_ms": 1628
+    },
+    {
+      "day": "2026-03-16",
+      "quotes": 98623,
+      "unique_ms": 98623,
+      "median_gap_ms": 934.0,
+      "p95_gap_ms": 1989
+    },
+    {
+      "day": "2026-03-30",
+      "quotes": 107130,
+      "unique_ms": 107130,
+      "median_gap_ms": 854,
+      "p95_gap_ms": 2001
+    },
+    {
+      "day": "2026-04-13",
+      "quotes": 87511,
+      "unique_ms": 87511,
+      "median_gap_ms": 940.0,
+      "p95_gap_ms": 2999
+    },
+    {
+      "day": "2026-04-27",
+      "quotes": 119971,
+      "unique_ms": 119971,
+      "median_gap_ms": 907.0,
+      "p95_gap_ms": 1537
+    },
+    {
+      "day": "2026-05-11",
+      "quotes": 107779,
+      "unique_ms": 107779,
+      "median_gap_ms": 894.0,
+      "p95_gap_ms": 1998
+    },
+    {
+      "day": "2026-05-25",
+      "quotes": 84723,
+      "unique_ms": 84723,
+      "median_gap_ms": 886.0,
+      "p95_gap_ms": 3000
+    },
+    {
+      "day": "2026-06-08",
+      "quotes": 131670,
+      "unique_ms": 131669,
+      "median_gap_ms": 909.0,
+      "p95_gap_ms": 1052
+    },
+    {
+      "day": "2026-06-22",
+      "quotes": 106912,
+      "unique_ms": 106912,
+      "median_gap_ms": 927,
+      "p95_gap_ms": 2000
+    },
+    {
+      "day": "2026-07-06",
+      "quotes": 113447,
+      "unique_ms": 113445,
+      "median_gap_ms": 926.0,
+      "p95_gap_ms": 1918
+    },
+    {
+      "day": "2026-07-20",
+      "quotes": 104007,
+      "unique_ms": 104007,
+      "median_gap_ms": 905.0,
+      "p95_gap_ms": 1999
+    },
+    {
+      "day": "2026-08-03",
+      "quotes": 101815,
+      "unique_ms": 101810,
+      "median_gap_ms": 926,
+      "p95_gap_ms": 2001
+    },
+    {
+      "day": "2026-08-17",
+      "quotes": 86492,
+      "unique_ms": 86492,
+      "median_gap_ms": 943,
+      "p95_gap_ms": 2894
+    },
+    {
+      "day": "2026-08-31",
+      "quotes": 115090,
+      "unique_ms": 115090,
+      "median_gap_ms": 896,
+      "p95_gap_ms": 1946
+    },
+    {
+      "day": "2026-09-14",
+      "quotes": 111537,
+      "unique_ms": 111537,
+      "median_gap_ms": 785.0,
+      "p95_gap_ms": 2000
+    },
+    {
+      "day": "2026-09-28",
+      "quotes": 140510,
+      "unique_ms": 140510,
+      "median_gap_ms": 771,
+      "p95_gap_ms": 1005
+    },
+    {
+      "day": "2026-10-12",
+      "quotes": 137644,
+      "unique_ms": 137643,
+      "median_gap_ms": 700.0,
+      "p95_gap_ms": 1148
+    },
+    {
+      "day": "2026-10-26",
+      "quotes": 137279,
+      "unique_ms": 137279,
+      "median_gap_ms": 754.0,
+      "p95_gap_ms": 1147
+    },
+    {
+      "day": "2026-11-09",
+      "quotes": 134328,
+      "unique_ms": 134328,
+      "median_gap_ms": 920,
+      "p95_gap_ms": 1029
+    },
+    {
+      "day": "2026-11-23",
+      "quotes": 129430,
+      "unique_ms": 129430,
+      "median_gap_ms": 945,
+      "p95_gap_ms": 1050
+    },
+    {
+      "day": "2026-12-07",
+      "quotes": 147131,
+      "unique_ms": 147131,
+      "median_gap_ms": 924.0,
+      "p95_gap_ms": 1001
+    }
+  ]
+}

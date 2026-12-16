@@ -1,0 +1,279 @@
+{
+  "symbols": 29,
+  "routes": {
+    "BTCUSD": "scraper-btc",
+    "ETHUSD": "scraper-eth",
+    "GOLD.pro": "scraper-gold",
+    "SOLUSD": "scraper-sol",
+    "US100.pro": "scraper-us100",
+    "US500.pro": "scraper-us500"
+  },
+  "rows": [
+    {
+      "symbol": "US100.pro",
+      "route": "scraper-us100",
+      "live_spread_bp": 0.54,
+      "spread_min_bp": 0.42,
+      "median_r_bp": 103.22,
+      "r_trades": 4,
+      "spread_pct_of_r": 0.5,
+      "viable": true
+    },
+    {
+      "symbol": "US500.pro",
+      "route": "scraper-us500",
+      "live_spread_bp": 1.01,
+      "spread_min_bp": 1.01,
+      "median_r_bp": 58.85,
+      "r_trades": 3,
+      "spread_pct_of_r": 1.7,
+      "viable": true
+    },
+    {
+      "symbol": "EURJPY.pro",
+      "route": "jev",
+      "live_spread_bp": 0.86,
+      "spread_min_bp": 0.86,
+      "median_r_bp": 28.21,
+      "r_trades": 1,
+      "spread_pct_of_r": 3.0,
+      "viable": true
+    },
+    {
+      "symbol": "EURUSD.pro",
+      "route": "jev",
+      "live_spread_bp": 0.74,
+      "spread_min_bp": 0.74,
+      "median_r_bp": 17.25,
+      "r_trades": 4,
+      "spread_pct_of_r": 4.3,
+      "viable": true
+    },
+    {
+      "symbol": "AUDCHF.pro",
+      "route": "jev",
+      "live_spread_bp": 1.79,
+      "spread_min_bp": 1.79,
+      "median_r_bp": 36.79,
+      "r_trades": 1,
+      "spread_pct_of_r": 4.9,
+      "viable": true
+    },
+    {
+      "symbol": "USDCHF.pro",
+      "route": "jev",
+      "live_spread_bp": 1.73,
+      "spread_min_bp": 1.61,
+      "median_r_bp": 32.91,
+      "r_trades": 1,
+      "spread_pct_of_r": 5.3,
+      "viable": true
+    },
+    {
+      "symbol": "OILWTI.pro",
+      "route": "jev",
+      "live_spread_bp": 5.3,
+      "spread_min_bp": 5.3,
+      "median_r_bp": 98.38,
+      "r_trades": 7,
+      "spread_pct_of_r": 5.4,
+      "viable": true
+    },
+    {
+      "symbol": "AUDCAD.pro",
+      "route": "jev",
+      "live_spread_bp": 1.94,
+      "spread_min_bp": 1.94,
+      "median_r_bp": 35.24,
+      "r_trades": 2,
+      "spread_pct_of_r": 5.5,
+      "viable": true
+    },
+    {
+      "symbol": "USDCAD.pro",
+      "route": "jev",
+      "live_spread_bp": 1.11,
+      "spread_min_bp": 1.11,
+      "median_r_bp": 20.09,
+      "r_trades": 2,
+      "spread_pct_of_r": 5.5,
+      "viable": true
+    },
+    {
+      "symbol": "USDJPY.pro",
+      "route": "jev",
+      "live_spread_bp": 0.93,
+      "spread_min_bp": 0.8,
+      "median_r_bp": 13.6,
+      "r_trades": 2,
+      "spread_pct_of_r": 6.8,
+      "viable": true
+    },
+    {
+      "symbol": "CHFJPY.pro",
+      "route": "jev",
+      "live_spread_bp": 2.04,
+      "spread_min_bp": 2.04,
+      "median_r_bp": 29.72,
+      "r_trades": 1,
+      "spread_pct_of_r": 6.9,
+      "viable": true
+    },
+    {
+      "symbol": "EURAUD.pro",
+      "route": "jev",
+      "live_spread_bp": 1.2,
+      "spread_min_bp": 1.14,
+      "median_r_bp": 16.82,
+      "r_trades": 2,
+      "spread_pct_of_r": 7.1,
+      "viable": true
+    },
+    {
+      "symbol": "GBPCAD.pro",
+      "route": "jev",
+      "live_spread_bp": 1.41,
+      "spread_min_bp": 1.41,
+      "median_r_bp": 15.09,
+      "r_trades": 3,
+      "spread_pct_of_r": 9.3,
+      "viable": true
+    },
+    {
+      "symbol": "EURCAD.pro",
+      "route": "jev",
+      "live_spread_bp": 1.61,
+      "spread_min_bp": 1.48,
+      "median_r_bp": 16.39,
+      "r_trades": 4,
+      "spread_pct_of_r": 9.8,
+      "viable": true
+    },
+    {
+      "symbol": "EURGBP.pro",
+      "route": "jev",
+      "live_spread_bp": 1.07,
+      "spread_min_bp": 1.07,
+      "median_r_bp": 10.12,
+      "r_trades": 4,
+      "spread_pct_of_r": 10.6,
+      "viable": false
+    },
+    {
+      "symbol": "EURCHF.pro",
+      "route": "jev",
+      "live_spread_bp": 1.87,
+      "spread_min_bp": 1.82,
+      "median_r_bp": 17.05,
+      "r_trades": 2,
+      "spread_pct_of_r": 11.0,
+      "viable": false
+    },
+    {
+      "symbol": "CADCHF.pro",
+      "route": "jev",
+      "live_spread_bp": 3.15,
+      "spread_min_bp": 3.15,
+      "median_r_bp": 26.99,
+      "r_trades": 4,
+      "spread_pct_of_r": 11.7,
+      "viable": false
+    },
+    {
+      "symbol": "LINKUSD",
+      "route": "jev",
+      "live_spread_bp": 267.97,
+      "spread_min_bp": 267.97,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "BNBUSD",
+      "route": "jev",
+      "live_spread_bp": 81.54,
+      "spread_min_bp": 81.54,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "LTCUSD",
+      "route": "jev",
+      "live_spread_bp": 238.06,
+      "spread_min_bp": 238.06,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "GBPUSD.pro",
+      "route": "jev",
+      "live_spread_bp": 1.25,
+      "spread_min_bp": 1.09,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "GBPCHF.pro",
+      "route": "jev",
+      "live_spread_bp": 1.79,
+      "spread_min_bp": 1.79,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "ADAUSD",
+      "route": "jev",
+      "live_spread_bp": 269.36,
+      "spread_min_bp": 269.36,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "DOGEUSD",
+      "route": "jev",
+      "live_spread_bp": 292.1,
+      "spread_min_bp": 291.97,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "AUDUSD.pro",
+      "route": "jev",
+      "live_spread_bp": 1.71,
+      "spread_min_bp": 1.71,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "GOLD.pro",
+      "route": "scraper-gold",
+      "live_spread_bp": 1.34,
+      "spread_min_bp": 1.19,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "ETHUSD",
+      "route": "scraper-eth",
+      "live_spread_bp": 34.83,
+      "spread_min_bp": 34.1,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "BTCUSD",
+      "route": "scraper-btc",
+      "live_spread_bp": 20.07,
+      "spread_min_bp": 20.07,
+      "median_r_bp": null,
+      "r_trades": 0
+    },
+    {
+      "symbol": "SOLUSD",
+      "route": "scraper-sol",
+      "live_spread_bp": 43.54,
+      "spread_min_bp": 43.54,
+      "median_r_bp": null,
+      "r_trades": 0
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "cache": "data/tick-cache/BTCUSD",
+  "cached_days": 475,
+  "windows": [
+    {
+      "window": [
+        "2025-02-16",
+        "2025-12-31"
+      ],
+      "days": 228,
+      "trades": 906,
+      "net_r": 70.958,
+      "mean_r": 0.0783,
+      "ci95_mean_r": [
+        0.0376,
+        0.12
+      ],
+      "win_pct": 56.7,
+      "stop_pct": 94.7,
+      "signed_edge_pct": 0.0217,
+      "ci95_signed_pct": [
+        0.0114,
+        0.0322
+      ],
+      "net_r_after_1bp": 47.402,
+      "net_r_after_2bp": 23.846,
+      "by_engine": {
+        "A": {
+          "trades": 189,
+          "net_r": 7.85
+        },
+        "B": {
+          "trades": 236,
+          "net_r": 24.18
+        },
+        "C": {
+          "trades": 422,
+          "net_r": 28.76
+        },
+        "D": {
+          "trades": 59,
+          "net_r": 10.17
+        }
+      },
+      "first_half_r": 16.58,
+      "second_half_r": 54.38
+    },
+    {
+      "window": [
+        "2026-02-16",
+        "2026-12-11"
+      ],
+      "days": 215,
+      "trades": 1001,
+      "net_r": 123.056,
+      "mean_r": 0.1229,
+      "ci95_mean_r": [
+        0.0801,
+        0.1655
+      ],
+      "win_pct": 58.9,
+      "stop_pct": 92.8,
+      "signed_edge_pct": 0.0292,
+      "ci95_signed_pct": [
+        0.0192,
+        0.0388
+      ],
+      "net_r_after_1bp": 97.03,
+      "net_r_after_2bp": 71.004,
+      "by_engine": {
+        "A": {
+          "trades": 194,
+          "net_r": 57.7
+        },
+        "B": {
+          "trades": 254,
+          "net_r": 21.59
+        },
+        "C": {
+          "trades": 474,
+          "net_r": 22.86
+        },
+        "D": {
+          "trades": 79,
+          "net_r": 20.9
+        }
+      },
+      "first_half_r": 53.29,
+      "second_half_r": 69.76
+    },
+    {
+      "window": [
+        "2025-02-16",
+        "2025-07-31"
+      ],
+      "days": 119,
+      "trades": 522,
+      "net_r": 29.881,
+      "mean_r": 0.0572,
+      "ci95_mean_r": [
+        0.0064,
+        0.1082
+      ],
+      "win_pct": 55.0,
+      "stop_pct": 94.1,
+      "signed_edge_pct": 0.0188,
+      "ci95_signed_pct": [
+        0.0051,
+        0.0324
+      ],
+      "net_r_after_1bp": 16.309,
+      "net_r_after_2bp": 2.737,
+      "by_engine": {
+        "A": {
+          "trades": 108,
+          "net_r": -6.21
+        },
+        "B": {
+          "trades": 132,
+          "net_r": 7.66
+        },
+        "C": {
+          "trades": 244,
+          "net_r": 16.38
+        },
+        "D": {
+          "trades": 38,
+          "net_r": 12.05
+        }
+      },
+      "first_half_r": 6.82,
+      "second_half_r": 23.06
+    },
+    {
+      "window": [
+        "2025-08-01",
+        "2025-12-31"
+      ],
+      "days": 109,
+      "trades": 384,
+      "net_r": 41.077,
+      "mean_r": 0.107,
+      "ci95_mean_r": [
+        0.04,
+        0.1779
+      ],
+      "win_pct": 59.1,
+      "stop_pct": 95.6,
+      "signed_edge_pct": 0.0257,
+      "ci95_signed_pct": [
+        0.0101,
+        0.0421
+      ],
+      "net_r_after_1bp": 31.093,
+      "net_r_after_2bp": 21.109,
+      "by_engine": {
+        "A": {
+          "trades": 81,
+          "net_r": 14.05
+        },
+        "B": {
+          "trades": 104,
+          "net_r": 16.52
+        },
+        "C": {
+          "trades": 178,
+          "net_r": 12.38
+        },
+        "D": {
+          "trades": 21,
+          "net_r": -1.88
+        }
+      },
+      "first_half_r": 18.0,
+      "second_half_r": 23.08
+    },
+    {
+      "window": [
+        "2026-02-16",
+        "2026-07-31"
+      ],
+      "days": 120,
+      "trades": 627,
+      "net_r": 91.976,
+      "mean_r": 0.1467,
+      "ci95_mean_r": [
+        0.0942,
+        0.2
+      ],
+      "win_pct": 60.4,
+      "stop_pct": 93.3,
+      "signed_edge_pct": 0.0342,
+      "ci95_signed_pct": [
+        0.0219,
+        0.0464
+      ],
+      "net_r_after_1bp": 75.674,
+      "net_r_after_2bp": 59.372,
+      "by_engine": {
+        "A": {
+          "trades": 115,
+          "net_r": 37.72
+        },
+        "B": {
+          "trades": 162,
+          "net_r": 10.3
+        },
+        "C": {
+          "trades": 298,
+          "net_r": 28.01
+        },
+        "D": {
+          "trades": 52,
+          "net_r": 15.94
+        }
+      },
+      "first_half_r": 37.35,
+      "second_half_r": 54.63
+    },
+    {
+      "window": [
+        "2026-08-01",
+        "2026-12-11"
+      ],
+      "days": 95,
+      "trades": 374,
+      "net_r": 31.081,
+      "mean_r": 0.0831,
+      "ci95_mean_r": [
+        0.012,
+        0.1566
+      ],
+      "win_pct": 56.4,
+      "stop_pct": 92.0,
+      "signed_edge_pct": 0.0207,
+      "ci95_signed_pct": [
+        0.0044,
+        0.0371
+      ],
+      "net_r_after_1bp": 21.357,
+      "net_r_after_2bp": 11.633,
+      "by_engine": {
+        "A": {
+          "trades": 79,
+          "net_r": 19.98
+        },
+        "B": {
+          "trades": 92,
+          "net_r": 11.29
+        },
+        "C": {
+          "trades": 176,
+          "net_r": -5.15
+        },
+        "D": {
+          "trades": 27,
+          "net_r": 4.96
+        }
+      },
+      "first_half_r": -3.32,
+      "second_half_r": 34.4
+    }
+  ]
+}

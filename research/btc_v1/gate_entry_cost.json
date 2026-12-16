@@ -1,0 +1,143 @@
+{
+  "days": 24,
+  "placements": 315,
+  "confirmed": 11,
+  "confirmation_rate_pct": 3.5,
+  "entry_penalty_bp_mean": 1.612,
+  "entry_penalty_bp_median": 1.142,
+  "entry_penalty_bp_p90": 3.051,
+  "entry_penalty_bp_p99": 3.051,
+  "delay_after_engine_fill_s_median": 3.06,
+  "delay_after_engine_fill_s_p90": 11.377,
+  "cost_break_even_bp": 2.513,
+  "penalty_over_break_even_pct_of_confirmed": 36.4,
+  "gate_severities": {
+    "expired": 154,
+    "not_confirmed": 5,
+    "quote_gap": 65,
+    "ready": 11,
+    "requote_rejected": 7
+  },
+  "per_day": [
+    {
+      "day": "2025-01-02",
+      "placements": 0,
+      "confirmed": 0
+    },
+    {
+      "day": "2025-01-30",
+      "placements": 21,
+      "confirmed": 1
+    },
+    {
+      "day": "2025-02-27",
+      "placements": 12,
+      "confirmed": 0
+    },
+    {
+      "day": "2025-03-27",
+      "placements": 18,
+      "confirmed": 0
+    },
+    {
+      "day": "2025-04-24",
+      "placements": 15,
+      "confirmed": 1
+    },
+    {
+      "day": "2025-05-22",
+      "placements": 11,
+      "confirmed": 0
+    },
+    {
+      "day": "2025-06-19",
+      "placements": 10,
+      "confirmed": 0
+    },
+    {
+      "day": "2025-07-17",
+      "placements": 12,
+      "confirmed": 1
+    },
+    {
+      "day": "2025-08-14",
+      "placements": 9,
+      "confirmed": 0
+    },
+    {
+      "day": "2025-09-11",
+      "placements": 17,
+      "confirmed": 4
+    },
+    {
+      "day": "2025-10-09",
+      "placements": 10,
+      "confirmed": 0
+    },
+    {
+      "day": "2025-11-06",
+      "placements": 14,
+      "confirmed": 0
+    },
+    {
+      "day": "2025-12-04",
+      "placements": 12,
+      "confirmed": 0
+    },
+    {
+      "day": "2026-02-16",
+      "placements": 19,
+      "confirmed": 0
+    },
+    {
+      "day": "2026-03-16",
+      "placements": 16,
+      "confirmed": 1
+    },
+    {
+      "day": "2026-04-13",
+      "placements": 14,
+      "confirmed": 0
+    },
+    {
+      "day": "2026-05-11",
+      "placements": 13,
+      "confirmed": 0
+    },
+    {
+      "day": "2026-06-08",
+      "placements": 12,
+      "confirmed": 0
+    },
+    {
+      "day": "2026-07-06",
+      "placements": 19,
+      "confirmed": 1
+    },
+    {
+      "day": "2026-08-03",
+      "placements": 14,
+      "confirmed": 1
+    },
+    {
+      "day": "2026-08-31",
+      "placements": 4,
+      "confirmed": 0
+    },
+    {
+      "day": "2026-09-28",
+      "placements": 13,
+      "confirmed": 0
+    },
+    {
+      "day": "2026-10-26",
+      "placements": 9,
+      "confirmed": 0
+    },
+    {
+      "day": "2026-11-23",
+      "placements": 21,
+      "confirmed": 1
+    }
+  ]
+}

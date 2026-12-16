@@ -1,0 +1,98 @@
+{
+  "branch": "stop 3.00/10.00",
+  "code_sha256": {
+    "exits.py": "b94278aa3a6be59f8294dcffcaeca3cf39b3e03d78fb95279bca341a452d5310",
+    "exits_pnl.py": "26bb576f305e8dabdec9f91fbf6e98b4d1f72fca35bfd2d884ad9c4441c104ae"
+  },
+  "report_sha256": "418b1817aa7d28a96edaad5ebcd556c456ea0c94b46ea13b00da112cd17a9fe1",
+  "rules": {
+    "old_210": {
+      "2018-21": {
+        "native_net": 337.78,
+        "native_pf": 1.7126595159382043,
+        "positions": 636,
+        "simulated_net": 338.08,
+        "simulated_pf": 1.7125874715454008
+      },
+      "2022-25": {
+        "native_net": 643.9,
+        "native_pf": 1.8181802351567,
+        "positions": 1046,
+        "simulated_net": 574.38,
+        "simulated_pf": 1.7085337872844348
+      },
+      "params": {
+        "act": 210,
+        "distance": 210,
+        "initial": 210,
+        "step": 10
+      }
+    },
+    "trail_100": {
+      "2018-21": {
+        "native_net": 337.78,
+        "native_pf": 1.7126595159382043,
+        "positions": 636,
+        "simulated_net": 368.73,
+        "simulated_pf": 2.1113354832876214
+      },
+      "2022-25": {
+        "native_net": 643.9,
+        "native_pf": 1.8181802351567,
+        "positions": 1046,
+        "simulated_net": 519.54,
+        "simulated_pf": 1.7913303073689342
+      },
+      "params": {
+        "act": 0,
+        "distance": 100,
+        "initial": 240,
+        "step": 0
+      }
+    },
+    "trail_60": {
+      "2018-21": {
+        "native_net": 337.78,
+        "native_pf": 1.7126595159382043,
+        "positions": 636,
+        "simulated_net": 364.73,
+        "simulated_pf": 2.2721660272061386
+      },
+      "2022-25": {
+        "native_net": 643.9,
+        "native_pf": 1.8181802351567,
+        "positions": 1046,
+        "simulated_net": 527.35,
+        "simulated_pf": 1.9132234267308557
+      },
+      "params": {
+        "act": 0,
+        "distance": 60,
+        "initial": 240,
+        "step": 0
+      }
+    },
+    "trail_80": {
+      "2018-21": {
+        "native_net": 337.78,
+        "native_pf": 1.7126595159382043,
+        "positions": 636,
+        "simulated_net": 360.09,
+        "simulated_pf": 2.151735167119783
+      },
+      "2022-25": {
+        "native_net": 643.9,
+        "native_pf": 1.8181802351567,
+        "positions": 1046,
+        "simulated_net": 505.72,
+        "simulated_pf": 1.8165466464300706
+      },
+      "params": {
+        "act": 0,
+        "distance": 80,
+        "initial": 240,
+        "step": 0
+      }
+    }
+  }
+}

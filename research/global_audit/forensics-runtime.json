@@ -1,0 +1,8 @@
+{
+  "source": "GET http://127.0.0.1:{port}/api/overview, public fields only, application cache",
+  "captured_utc": "2026-12-06T14:38:09Z",
+  "instances": [
+    {"port":8800,"run":7,"symbols":19,"model":"typesafe/jev-1.14","tf":"15","auto":true,"explore":true,"mode":"demo","transport_connected":true,"currency":"EUR","read_only":false,"can_trade":true,"positions_cached":0,"intents":0,"last_sync_utc":"2026-12-06T14:38:05Z","sync_age_s":3.8,"sync_error_class":null},
+    {"port":8801,"run":9,"symbols":30,"model":"typesafe/jev-1.13","tf":"5","auto":false,"explore":true,"mode":"demo","transport_connected":true,"currency":"EUR","read_only":true,"can_trade":false,"positions_cached":7,"intents":0,"last_sync_utc":"2026-12-04T15:46:21Z","sync_age_s":168708.1,"sync_error_class":"account_disconnected"}
+  ]
+}

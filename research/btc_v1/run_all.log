@@ -1,0 +1,13 @@
+[14:19:01] analyze -> research/btc_v1/analyze.log
+[14:19:02] analyze exit=0
+[14:19:02] regimes -> research/btc_v1/regimes.log
+[14:22:17] regimes exit=1
+[14:22:17] fill_realism -> research/btc_v1/fill_realism.log
+[14:22:18] fill_realism exit=1
+[14:22:18] gate_replay_2026h2 -> research/btc_v1/gate_replay_2026h2.log
+[14:37:35] gate_replay_2026h2 exit=0
+[14:37:35] gate_replay_2025 -> research/btc_v1/gate_replay_2025.log
+[14:55:27] gate_replay_2025 exit=0
+[14:55:27] sensitivity -> research/btc_v1/sensitivity.log
+[15:18:23] sensitivity exit=0
+all phases done

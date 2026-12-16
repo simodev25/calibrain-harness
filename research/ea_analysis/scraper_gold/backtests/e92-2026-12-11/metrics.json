@@ -1,0 +1,110 @@
+{
+  "b-lite": {
+    "report": {
+      "Period:": "M15 (2025.01.02 - 2025.01.22)",
+      "History Quality:": "100%",
+      "Total Net Profit:": "-389.82",
+      "Equity Drawdown Relative:": "4.47% (448.78)",
+      "Profit Factor:": "0.44",
+      "Total Trades:": "71"
+    },
+    "placements": 133,
+    "sha256": "f26d05cf07b72db2634634cbb790472a01f3d77e728c41d36e9524a104167e7b"
+  },
+  "june-warm": {
+    "report": {
+      "Period:": "M15 (2026.06.01 - 2026.07.11)",
+      "History Quality:": "100%",
+      "Total Net Profit:": "2 752.54",
+      "Equity Drawdown Relative:": "1.52% (187.56)",
+      "Profit Factor:": "18.94",
+      "Total Trades:": "55"
+    },
+    "placements": 183,
+    "sha256": "55a97e53d45a80f9da32ca4faa2bd145da061cf2569dcdf30cf582b4bff82fb3"
+  },
+  "june-repeat": {
+    "report": {
+      "Period:": "M15 (2026.06.01 - 2026.07.11)",
+      "History Quality:": "100%",
+      "Total Net Profit:": "2 752.54",
+      "Equity Drawdown Relative:": "1.52% (187.56)",
+      "Profit Factor:": "18.94",
+      "Total Trades:": "55"
+    },
+    "placements": 183,
+    "sha256": "6f25fa8e72f49c5d0cd4fc8e558b6e5e754d476c3ce6a14044e6c6e0fabbf0c2"
+  },
+  "june-cold": {
+    "report": {
+      "Period:": "M15 (2026.06.08 - 2026.07.11)",
+      "History Quality:": "100%",
+      "Total Net Profit:": "2 220.95",
+      "Equity Drawdown Relative:": "1.53% (179.83)",
+      "Profit Factor:": "15.42",
+      "Total Trades:": "48"
+    },
+    "placements": 155,
+    "sha256": "9591e7ddb023e2e811814140c9bd2fdc3bc4e2d0b92aafb13b96354742087926"
+  },
+  "holiday-off": {
+    "report": {
+      "Period:": "M15 (2026.06.01 - 2026.07.11)",
+      "History Quality:": "100%",
+      "Total Net Profit:": "2 706.43",
+      "Equity Drawdown Relative:": "1.23% (144.28)",
+      "Profit Factor:": "18.64",
+      "Total Trades:": "54"
+    },
+    "placements": 180,
+    "sha256": "e155b87c21d501c94fe7f2a0153d15a4c04fcd4f33dad8269253ed4a236ce6d1"
+  },
+  "b-2500": {
+    "report": {
+      "Period:": "M15 (2025.01.02 - 2025.01.22)",
+      "History Quality:": "100%",
+      "Total Net Profit:": "-374.22",
+      "Equity Drawdown Relative:": "4.68% (469.39)",
+      "Profit Factor:": "0.44",
+      "Total Trades:": "69"
+    },
+    "placements": 134,
+    "sha256": "cff838cdd41aa4d003eb7a6b4c8d5fc1de83966d53fcfdc554562d406f7e994a"
+  },
+  "june-m5": {
+    "report": {
+      "Period:": "M5 (2026.06.01 - 2026.07.11)",
+      "History Quality:": "100%",
+      "Total Net Profit:": "2 752.54",
+      "Equity Drawdown Relative:": "1.52% (187.56)",
+      "Profit Factor:": "18.94",
+      "Total Trades:": "55"
+    },
+    "placements": 183,
+    "sha256": "e63c1cddf8fffefe2b8eb3c43e1d2570155c6eeddadb5b42a8486e05ec9cc51a"
+  },
+  "long-normal": {
+    "report": {
+      "Period:": "M15 (2025.01.02 - 2026.12.01)",
+      "History Quality:": "99%",
+      "Total Net Profit:": "22 880.27",
+      "Equity Drawdown Relative:": "5.06% (508.91)",
+      "Profit Factor:": "4.11",
+      "Total Trades:": "717"
+    },
+    "placements": 1999,
+    "sha256": "e187f0684e9b3ccac2686a9f542d8c83ff735d89913d8dc01fa1e0b1d09f365c"
+  },
+  "long-paused": {
+    "report": {
+      "Period:": "M15 (2025.01.02 - 2026.12.01)",
+      "History Quality:": "99%",
+      "Total Net Profit:": "26 257.04",
+      "Equity Drawdown Relative:": "8.57% (1 048.96)",
+      "Profit Factor:": "4.69",
+      "Total Trades:": "696"
+    },
+    "placements": 1951,
+    "sha256": "20367ae3a519fc6a84201c1ba0ba86928d08db473cc96f6210cd3ae88d236c20"
+  }
+}

@@ -216,7 +216,7 @@ class Engine:
             McpGuard(self.mcp, on_event=reconnect_events(self._emit_event, self._ensure_executor_after_reconnect)).run(),
             name="mcp-guard"))
         self.tasks.append(asyncio.create_task(self._gold_loop(), name="scraper-gold"))
-        if self.s.eth_pilot_execution:
+        if self.s.eth_pilot_execution or self.s.eth_pilot_shadow:
             self.tasks.append(asyncio.create_task(self._eth_pilot_loop(), name="eth-pilot-v1"))
         if self.s.news_mode != 'legacy':
             news = WorldNews(self.store, self.s.db_path.with_suffix('.world-news.db'), self.s.world_news_command,
@@ -233,7 +233,9 @@ class Engine:
         """M1 history for one routed symbol, refreshed at most once a minute."""
         cache = getattr(self, "_gold_rows_cache", {})
         stamp, cached = cache.get(symbol, (0, {}))
-        if now_ms - stamp < 60_000 and cached:
+        eth_pilot = symbol == "ETHUSD" and (self.s.eth_pilot_execution or self.s.eth_pilot_shadow)
+        fresh = stamp // 60_000 == now_ms // 60_000 if eth_pilot else now_ms - stamp < 60_000
+        if fresh and cached:
             return cached
         start = now_ms - 45 * 86400 * 1000
         info = await self.mcp.call("symbol_info", {"symbol": symbol})
@@ -282,21 +284,26 @@ class Engine:
         never ``scraper_gold``) and its own failure must not be masked by another
         route's positive startup event."""
         routed = [sym for sym in self.s.symbols if self.s.model_for(sym) in symbol_routing.LIVE_MODELS]
-        if not (self.mcp and self.mcp.connected):
-            routed = []
         warm_seen = getattr(self, "_scraper_warm_seen", None)
         if warm_seen is None:
             warm_seen = self._scraper_warm_seen = {}
         for sym in list(services):
             if sym not in routed:
                 services.pop(sym)
+        # A transient bridge drop must not tear the service down: the tick cursor, the
+        # once-ever intent set and the replay window are exactly what keeps the live
+        # engine in step with the broker. Destroying the service on every reconnect
+        # restarts the replay from "now" and re-emits intents it had already placed
+        # (198 reconnects between 08/12 and 16/12). Skip the pass and resume on the next.
+        if not (self.mcp and self.mcp.connected):
+            return
         for sym in routed:
             model = self.s.model_for(sym)
             kind = model.replace('-', '_')  # scraper_eth, scraper_us500, ...
             label = symbol_routing.MODEL_LABELS.get(model, "Scraper")
             try:
                 now_ms = int(time.time() * 1000)
-                if model == "scraper-eth" and self.s.eth_pilot_execution:
+                if model == "scraper-eth" and (self.s.eth_pilot_execution or self.s.eth_pilot_shadow):
                     continue        # the V1 pilot loop owns this symbol at its own cadence
                 rows = await self._gold_rows(sym, now_ms)
                 service = services.get(sym)
@@ -334,27 +341,45 @@ class Engine:
         It reads a fresh quote each pass and can only submit after both sides
         have crossed the level and the spread is inside the gate's cap."""
         from .backtest import scraper_gold as base
+        from .eth_pilot_journal import EthPilotJournal
         from .eth_pilot_planner import PilotPlanner
         from .eth_pilot_service import EthPilotService
+        from .eth_pilot_shadow import EthV1Shadow
         from .eth_pilot_signal import EntryGate
 
         pilots = getattr(self, "_eth_pilots", None)
         if pilots is None:
             pilots = self._eth_pilots = {}
-        rows = await self._gold_rows(sym, now_ms)
         pilot = pilots.get(sym)
+        try:
+            rows = await self._gold_rows(sym, now_ms)
+        except Exception:
+            # A data gap must never strand a confirmed ETH position: reconcile the
+            # journal even when the M1 history this pass needs is unavailable.
+            if pilot is not None:
+                try:
+                    for event in await pilot.executor.reconcile(now_ms):
+                        self.emit("event", self.db.event("warn", "scraper_eth",
+                            f"ETH V1 reconcile on data gap for {sym}: {event}", sym))
+                except Exception as exc:  # noqa: BLE001
+                    self.store.record_error("scraper_eth", f"{sym}: reconcile on gap {exc!r}")
+            raise
         if pilot is None:
             clock = self._scraper_clock()
             pilot = pilots[sym] = EthPilotService(
-                self.mcp, GoldJournal(self.db), self.s,
+                self.mcp, EthPilotJournal(self.db), self.s,
                 gate=EntryGate(now_ms),
                 planner=PilotPlanner(model=model, symbol=sym, params=self._gold_params(model),
                                      session_time=clock.session_second,
                                      factor=base.scale_factor(rows, sym), start_s=now_ms // 1000),
                 rows_fn=lambda: self._gold_rows_cache.get(sym, (0, {}))[1],
-                symbol=sym, model=model, execution=True)
+                symbol=sym, model=model, execution=self.s.eth_pilot_execution,
+                clock_ms=lambda: time.time_ns() // 1_000_000,
+                shadow=EthV1Shadow(now_ms) if self.s.eth_pilot_shadow else None,
+                halted=lambda: self.model_recovery or self.symbol_routes_frozen or not self.s.eth_pilot_execution)
+            mode = "protected demo orders" if pilot.execution else "shadow only; no orders"
             self.emit("event", self.db.event("info", model.replace("-", "_"),
-                f"Scraper ETH V1 pilot started for {sym} (protected demo orders)", sym))
+                f"Scraper ETH V1 pilot started for {sym} ({mode})", sym))
         try:
             return await pilot.cycle(now_ms)
         except ValueError as exc:      # a decision slot whose M1 bar is not closed yet
@@ -373,9 +398,11 @@ class Engine:
                 if self.mcp and self.mcp.connected:
                     now_ms = int(time.time() * 1000)
                     for sym in list(self.s.symbols):
-                        if self.s.model_for(sym) != "scraper-eth":
+                        if sym != "ETHUSD" or self.s.model_for(sym) != "scraper-eth":
                             continue
                         result = await self._eth_pilot_cycle(sym, "scraper-eth", now_ms)
+                        if result.get("shadow_error"):
+                            self.store.record_error("eth_v1_shadow", result["shadow_error"])
                         if result.get("applied"):
                             self.emit("event", self.db.event("info", "scraper_eth",
                                 f"Scraper ETH V1 orders on {sym}: {result['applied']}", sym))
@@ -393,7 +420,7 @@ class Engine:
             return {"state": "data_unavailable", "message": f"{label}: MT5 disconnected; no quotes and no orders."}
         if self.model_recovery:
             return {"state": "risk_block", "message": f"{label}: paused while the account recovers."}
-        if model == "scraper-eth" and self.s.eth_pilot_execution:
+        if model == "scraper-eth" and (self.s.eth_pilot_execution or self.s.eth_pilot_shadow):
             pilot = getattr(self, "_eth_pilots", {}).get(symbol)
             if pilot is None:
                 return {"state": "starting", "message": f"{label} V1: warming up on {symbol}."}
@@ -401,6 +428,8 @@ class Engine:
                 return {"state": "data_unavailable", "message": f"{label} V1: no fresh {symbol} quote."}
             if pilot.last_mode == "warming":
                 return {"state": "warming", "message": f"{label} V1: waiting for the {symbol} decision bar."}
+            if not self.s.eth_pilot_execution:
+                return {"state": "observation", "message": f"{label} V1: range/pivot shadow, no orders."}
             return {"state": "ready", "message": f"{label} V1: confirmation gate armed on {symbol}."}
         if service is None:
             return {"state": "starting", "message": f"{label}: warming up on {symbol}."}
@@ -435,14 +464,17 @@ class Engine:
             self._scraper_clock_cache = BrokerClock(self.s.mt5_timezone, self.s.mt5_timezone_server)
         return self._scraper_clock_cache
 
-    def _scraper_executors(self):
+    def _scraper_executors(self, *, skip_eth=False):
         """One executor per routed symbol: reuse a live service, else build a temporary one
-        so OFF / Stop all still sweep the broker after a restart or a dropped route."""
+        so OFF / Stop all still sweep the broker after a restart or a dropped route.
+
+        The ETH V1 pilot owns ETHUSD positions through its own journal, so the generic
+        close sweep skips it; only its pending orders are still cancelled here."""
         services = getattr(self, "_gold_services", {})
         out = []
         for sym in self.s.symbols:
             model = self.s.model_for(sym)
-            if model not in symbol_routing.LIVE_MODELS:
+            if model not in symbol_routing.LIVE_MODELS or (skip_eth and model == "scraper-eth"):
                 continue
             service = services.get(sym)
             out.append(service.executor if service else
@@ -456,13 +488,22 @@ class Engine:
             cancelled += await executor.cancel_pending_all()
         return cancelled
 
+    async def _eth_v1_kill(self) -> list[int]:
+        """Close only ETH positions the V1 journal recorded, never a foreign ticket."""
+        if not any(self.s.model_for(s) == "scraper-eth" for s in self.s.symbols):
+            return []
+        from .eth_pilot_execution import EthPilotExecutor
+        from .eth_pilot_journal import EthPilotJournal
+        return await EthPilotExecutor(self.mcp, EthPilotJournal(self.db), self.s).kill(int(time.time() * 1000))
+
     async def gold_kill(self) -> dict:
         """KILL coverage: cancel owned pending orders and close owned positions on every routed symbol."""
         result = {"cancelled": [], "closed": []}
-        for executor in self._scraper_executors():
+        for executor in self._scraper_executors(skip_eth=True):
             part = await executor.kill()
             result["cancelled"] += part["cancelled"]
             result["closed"] += part["closed"]
+        result["closed"] += await self._eth_v1_kill()
         return result
 
     def _ensure_executor_after_reconnect(self) -> None:
@@ -490,6 +531,9 @@ class Engine:
 
     async def _start_executor(self) -> None:
         self.executor = Mt5Executor(self.s, self.db, self.mcp, self.emit)
+        if self.s.eth_pilot_execution:
+            from .eth_pilot_journal import EthPilotJournal
+            self.executor.eth_v1_portfolio = EthPilotJournal(self.db)
         self.executor.entry_guard = self.calendar_risk
         self.executor.run_id_fn = lambda: self.run["id"]
         self.executor.corr_fn = self.models.corr_with
@@ -665,6 +709,9 @@ class Engine:
             return overrides
         active = {r["symbol"] for r in self.db.query(
             "SELECT symbol FROM trades WHERE status IN ('open','opening')")}
+        from .eth_pilot_journal import EthPilotJournal
+        if "ETHUSD" in changed and EthPilotJournal(self.db).active(self.s.market_id, "scraper-eth:ETHUSD"):
+            raise SymbolModelConflict("Wait until the ETH V1 pilot has no open request")
         if (changed & (self.inflight | active) or self.model_recovery or any(
                 not task.done() and (task not in self._probe_symbols or self._probe_symbols[task] in changed)
                 for task in self.probe_tasks)):

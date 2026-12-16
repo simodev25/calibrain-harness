@@ -1,0 +1,6810 @@
+{
+  "method": {
+    "arms": "Strict selects greatest tick time < timer; inclusive selects <= timer. Both always use book, positions and cash strictly BEFORE the timer second. last_print is the unchanged journal-only baseline.",
+    "budget": "5 USD * lots * requested price per pending on its own side; 5 * lots * entry margin for each open position. Free=cash+floating at bid (buy) or ask (sell) less open margin. Remove highest (price,ID) per side until reserve <= 95% of free.",
+    "scope": "Same sealed native history and quarter opportunities as margin_sweep_clock; November then December unchanged. Previous JSON only checked after scoring. No new tester run.",
+    "score": "All quarter boundaries with preexisting pending on native-active dates; first_after_change is subset with native non-margin book/position mutation 1..15 seconds earlier. Native prior history is given; repeated negatives are not independent. Printed margin is only a post-score diagnostic.",
+    "sequence": "Exact directional lists include multiplicity and within-side order. Also score chronological buy-first and sell-first conventions against the actual interleaved removal lines; empty-negative exact matches are separately identifiable. Ticket overlap uses ID and timer second.",
+    "tape": "PINNED positive-volume M1 bars, bull_low_first: bullish/equal O,L,H,C; bearish O,H,L,C at 0,20,40,59 s. Ask=bid+bar spread. Cents. Carry last tick over gaps; completed-bar synthesis, not tick history or a live feed."
+  },
+  "periods": {
+    "dec": {
+      "free_vs_printed_per_positive_episode": {
+        "inclusive": {
+          "flat": {
+            "max_abs_usd": null,
+            "median_abs_usd": null,
+            "n": 0,
+            "within_10c": 0
+          },
+          "open": {
+            "max_abs_usd": "0.0040",
+            "median_abs_usd": "0.0020",
+            "n": 7,
+            "within_10c": 7
+          }
+        },
+        "last_print": {
+          "flat": {
+            "max_abs_usd": null,
+            "median_abs_usd": null,
+            "n": 0,
+            "within_10c": 0
+          },
+          "open": {
+            "max_abs_usd": "955.4400",
+            "median_abs_usd": "668.1640",
+            "n": 7,
+            "within_10c": 0
+          }
+        },
+        "strict": {
+          "flat": {
+            "max_abs_usd": null,
+            "median_abs_usd": null,
+            "n": 0,
+            "within_10c": 0
+          },
+          "open": {
+            "max_abs_usd": "0.0040",
+            "median_abs_usd": "0.0020",
+            "n": 7,
+            "within_10c": 7
+          }
+        }
+      },
+      "positive_episodes": [
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "1648.6920",
+            "last_print": "1087.0920",
+            "strict": "1648.6920"
+          },
+          "inclusive_tick": [
+            1796175460,
+            358323,
+            358324
+          ],
+          "native_order": [
+            15,
+            13,
+            14
+          ],
+          "observed": [
+            [
+              15,
+              13,
+              14
+            ],
+            []
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [
+                15,
+                13,
+                14
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                15,
+                13,
+                14
+              ],
+              []
+            ],
+            "strict": [
+              [
+                15,
+                13,
+                14
+              ],
+              []
+            ]
+          },
+          "printed_free": "1648.69",
+          "reserves": [
+            "6617.1900",
+            "0"
+          ],
+          "strict_tick": [
+            1796175460,
+            358323,
+            358324
+          ],
+          "t": "2026.12.02 01:37:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "1525.9500",
+            "last_print": "1062.2700",
+            "strict": "1525.9500"
+          },
+          "inclusive_tick": [
+            1796222680,
+            367994,
+            367995
+          ],
+          "native_order": [
+            28,
+            29,
+            27
+          ],
+          "observed": [
+            [],
+            [
+              28,
+              29,
+              27
+            ]
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                28,
+                29,
+                27
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                28,
+                29,
+                27
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                28,
+                29,
+                27
+              ]
+            ]
+          },
+          "printed_free": "1525.95",
+          "reserves": [
+            "0",
+            "6430.1820"
+          ],
+          "strict_tick": [
+            1796222680,
+            367994,
+            367995
+          ],
+          "t": "2026.12.02 14:44:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "3673.2480",
+            "last_print": "2939.9280",
+            "strict": "3673.2480"
+          },
+          "inclusive_tick": [
+            1796283700,
+            367790,
+            367800
+          ],
+          "native_order": [
+            35,
+            37
+          ],
+          "observed": [
+            [],
+            [
+              35,
+              37
+            ]
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                35,
+                37
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                35,
+                37
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                35,
+                37
+              ]
+            ]
+          },
+          "printed_free": "3673.25",
+          "reserves": [
+            "2207.3640",
+            "6430.1820"
+          ],
+          "strict_tick": [
+            1796283700,
+            367790,
+            367800
+          ],
+          "t": "2026.12.03 07:41:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "3680.7600",
+            "last_print": "2725.3200",
+            "strict": "3680.7600"
+          },
+          "inclusive_tick": [
+            1796295280,
+            369104,
+            369111
+          ],
+          "native_order": [
+            51,
+            52
+          ],
+          "observed": [
+            [],
+            [
+              51,
+              52
+            ]
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                51,
+                52
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                51,
+                52
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                51,
+                52
+              ]
+            ]
+          },
+          "printed_free": "3680.76",
+          "reserves": [
+            "0",
+            "6430.1820"
+          ],
+          "strict_tick": [
+            1796295280,
+            369104,
+            369111
+          ],
+          "t": "2026.12.03 10:54:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "1898.3760",
+            "last_print": "1035.3360",
+            "strict": "1898.3760"
+          },
+          "inclusive_tick": [
+            1796295640,
+            371439,
+            371440
+          ],
+          "native_order": [
+            59,
+            60,
+            36
+          ],
+          "observed": [
+            [],
+            [
+              59,
+              60,
+              36
+            ]
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                59,
+                60,
+                36
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                59,
+                60,
+                36
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                59,
+                60,
+                36
+              ]
+            ]
+          },
+          "printed_free": "1898.38",
+          "reserves": [
+            "0",
+            "6430.1820"
+          ],
+          "strict_tick": [
+            1796295640,
+            371439,
+            371440
+          ],
+          "t": "2026.12.03 11:00:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "6380.4540",
+            "last_print": "6277.0140",
+            "strict": "6380.4540"
+          },
+          "inclusive_tick": [
+            1796393620,
+            363115,
+            363125
+          ],
+          "native_order": [
+            76
+          ],
+          "observed": [
+            [
+              76
+            ],
+            []
+          ],
+          "open_positions": 2,
+          "predicted": {
+            "inclusive": [
+              [
+                76
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                76
+              ],
+              []
+            ],
+            "strict": [
+              [
+                76
+              ],
+              []
+            ]
+          },
+          "printed_free": "6380.45",
+          "reserves": [
+            "6798.0900",
+            "0"
+          ],
+          "strict_tick": [
+            1796393620,
+            363115,
+            363125
+          ],
+          "t": "2026.12.04 14:13:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "1947.7260",
+            "last_print": "1279.5660",
+            "strict": "1947.7260"
+          },
+          "inclusive_tick": [
+            1796414980,
+            378364,
+            378365
+          ],
+          "native_order": [
+            91,
+            95,
+            93
+          ],
+          "observed": [
+            [],
+            [
+              91,
+              95,
+              93
+            ]
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                91,
+                95,
+                93
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                91,
+                95,
+                93
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                91,
+                95,
+                93
+              ]
+            ]
+          },
+          "printed_free": "1947.73",
+          "reserves": [
+            "0",
+            "6537.8040"
+          ],
+          "strict_tick": [
+            1796414980,
+            378364,
+            378365
+          ],
+          "t": "2026.12.04 20:09:45"
+        }
+      ],
+      "quote_crosscheck": {
+        "bid_ask_both_exact": 45,
+        "timestamp_exact": 45,
+        "total": 45
+      },
+      "quote_order_examples": [
+        {
+          "inclusive": [
+            [],
+            []
+          ],
+          "inclusive_free": "7816.7880",
+          "observed": [
+            [],
+            []
+          ],
+          "prior_tick": [
+            1796087399,
+            360987,
+            361004
+          ],
+          "same_second_tick": [
+            1796087400,
+            360988,
+            360989
+          ],
+          "strict": [
+            [],
+            []
+          ],
+          "strict_free": "7814.9880",
+          "t": "2026.12.01 01:10:00"
+        },
+        {
+          "inclusive": [
+            [],
+            []
+          ],
+          "inclusive_free": "7842.2340",
+          "observed": [
+            [],
+            []
+          ],
+          "prior_tick": [
+            1796172599,
+            359794,
+            359804
+          ],
+          "same_second_tick": [
+            1796172600,
+            359781,
+            359786
+          ],
+          "strict": [
+            [],
+            []
+          ],
+          "strict_free": "7840.0740",
+          "t": "2026.12.02 00:50:00"
+        },
+        {
+          "inclusive": [
+            [],
+            []
+          ],
+          "inclusive_free": "7838.0340",
+          "observed": [
+            [],
+            []
+          ],
+          "prior_tick": [
+            1796172659,
+            359802,
+            359807
+          ],
+          "same_second_tick": [
+            1796172660,
+            359802,
+            359821
+          ],
+          "strict": [
+            [],
+            []
+          ],
+          "strict_free": "7839.7140",
+          "t": "2026.12.02 00:51:00"
+        }
+      ],
+      "scores": {
+        "inclusive": {
+          "all_quarters": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 7,
+              "chronological_sell_first_exact_positive": 7,
+              "directional_exact_all": 22421,
+              "directional_exact_positive": 7,
+              "positive_episodes": 7,
+              "quarters": 22421,
+              "ticket_ids_in_both_at_same_quarter": 17,
+              "ticket_ids_observed": 17,
+              "ticket_ids_predicted": 17
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 22414,
+              "tp": 7
+            }
+          },
+          "first_after_change": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 7,
+              "chronological_sell_first_exact_positive": 7,
+              "directional_exact_all": 60,
+              "directional_exact_positive": 7,
+              "positive_episodes": 7,
+              "quarters": 60,
+              "ticket_ids_in_both_at_same_quarter": 17,
+              "ticket_ids_observed": 17,
+              "ticket_ids_predicted": 17
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 53,
+              "tp": 7
+            }
+          }
+        },
+        "last_print": {
+          "all_quarters": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 7,
+              "chronological_sell_first_exact_positive": 7,
+              "directional_exact_all": 22421,
+              "directional_exact_positive": 7,
+              "positive_episodes": 7,
+              "quarters": 22421,
+              "ticket_ids_in_both_at_same_quarter": 17,
+              "ticket_ids_observed": 17,
+              "ticket_ids_predicted": 17
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 22414,
+              "tp": 7
+            }
+          },
+          "first_after_change": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 7,
+              "chronological_sell_first_exact_positive": 7,
+              "directional_exact_all": 60,
+              "directional_exact_positive": 7,
+              "positive_episodes": 7,
+              "quarters": 60,
+              "ticket_ids_in_both_at_same_quarter": 17,
+              "ticket_ids_observed": 17,
+              "ticket_ids_predicted": 17
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 53,
+              "tp": 7
+            }
+          }
+        },
+        "strict": {
+          "all_quarters": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 7,
+              "chronological_sell_first_exact_positive": 7,
+              "directional_exact_all": 22421,
+              "directional_exact_positive": 7,
+              "positive_episodes": 7,
+              "quarters": 22421,
+              "ticket_ids_in_both_at_same_quarter": 17,
+              "ticket_ids_observed": 17,
+              "ticket_ids_predicted": 17
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 22414,
+              "tp": 7
+            }
+          },
+          "first_after_change": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 7,
+              "chronological_sell_first_exact_positive": 7,
+              "directional_exact_all": 60,
+              "directional_exact_positive": 7,
+              "positive_episodes": 7,
+              "quarters": 60,
+              "ticket_ids_in_both_at_same_quarter": 17,
+              "ticket_ids_observed": 17,
+              "ticket_ids_predicted": 17
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 53,
+              "tp": 7
+            }
+          }
+        }
+      },
+      "source": {
+        "agent": 3001,
+        "bounds": [
+          2352,
+          2912
+        ],
+        "log": "20261207.log",
+        "placements": 65,
+        "run_sha256": "e76b769defd79217aed2d6c960f3347f921e2a30c822150bf4ed1789b0e9a120",
+        "scored_end_exclusive": "2026.12.04 23:59:45"
+      },
+      "stale_print_corrected_examples": [],
+      "strict_vs_inclusive": {
+        "different_free": 14,
+        "different_sequence": 0,
+        "different_trigger": 0,
+        "simultaneous_tick_positive": 0,
+        "simultaneous_tick_positive_with_position": 0,
+        "simultaneous_tick_quarters": 5340,
+        "simultaneous_tick_with_position": 16
+      },
+      "synthetic_sequence_errors": []
+    },
+    "nov": {
+      "free_vs_printed_per_positive_episode": {
+        "inclusive": {
+          "flat": {
+            "max_abs_usd": "0.00",
+            "median_abs_usd": "0.00",
+            "n": 67,
+            "within_10c": 67
+          },
+          "open": {
+            "max_abs_usd": "0.0050",
+            "median_abs_usd": "0.0030",
+            "n": 36,
+            "within_10c": 36
+          }
+        },
+        "last_print": {
+          "flat": {
+            "max_abs_usd": "0.00",
+            "median_abs_usd": "0.00",
+            "n": 67,
+            "within_10c": 67
+          },
+          "open": {
+            "max_abs_usd": "1808.9975",
+            "median_abs_usd": "623.95975",
+            "n": 36,
+            "within_10c": 5
+          }
+        },
+        "strict": {
+          "flat": {
+            "max_abs_usd": "0.00",
+            "median_abs_usd": "0.00",
+            "n": 67,
+            "within_10c": 67
+          },
+          "open": {
+            "max_abs_usd": "0.0050",
+            "median_abs_usd": "0.0030",
+            "n": 36,
+            "within_10c": 36
+          }
+        }
+      },
+      "positive_episodes": [
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "9999.92",
+            "last_print": "9999.92",
+            "strict": "9999.92"
+          },
+          "inclusive_tick": [
+            1793716240,
+            396551,
+            396567
+          ],
+          "native_order": [
+            8
+          ],
+          "observed": [
+            [
+              8
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                8
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                8
+              ],
+              []
+            ],
+            "strict": [
+              [
+                8
+              ],
+              []
+            ]
+          },
+          "printed_free": "9999.92",
+          "reserves": [
+            "9524.7600",
+            "7014.4260"
+          ],
+          "strict_tick": [
+            1793716240,
+            396551,
+            396567
+          ],
+          "t": "2026.11.03 14:30:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "2865.1160",
+            "last_print": "2847.4760",
+            "strict": "2865.1160"
+          },
+          "inclusive_tick": [
+            1793716340,
+            396833,
+            396834
+          ],
+          "native_order": [
+            10,
+            12
+          ],
+          "observed": [
+            [],
+            [
+              10,
+              12
+            ]
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                10,
+                12
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                10,
+                12
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                10,
+                12
+              ]
+            ]
+          },
+          "printed_free": "2865.12",
+          "reserves": [
+            "2381.5620",
+            "7014.4260"
+          ],
+          "strict_tick": [
+            1793716340,
+            396833,
+            396834
+          ],
+          "t": "2026.11.03 14:32:30"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "9917.12",
+            "last_print": "9917.12",
+            "strict": "9917.12"
+          },
+          "inclusive_tick": [
+            1793716380,
+            396264,
+            396267
+          ],
+          "native_order": [
+            6
+          ],
+          "observed": [
+            [
+              6
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                6
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                6
+              ],
+              []
+            ],
+            "strict": [
+              [
+                6
+              ],
+              []
+            ]
+          },
+          "printed_free": "9917.12",
+          "reserves": [
+            "9524.3220",
+            "2337.9420"
+          ],
+          "strict_tick": [
+            1793716379,
+            396276,
+            396277
+          ],
+          "t": "2026.11.03 14:33:00"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "9917.12",
+            "last_print": "9917.12",
+            "strict": "9917.12"
+          },
+          "inclusive_tick": [
+            1793716780,
+            396224,
+            396229
+          ],
+          "native_order": [
+            19
+          ],
+          "observed": [
+            [
+              19
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                19
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                19
+              ],
+              []
+            ],
+            "strict": [
+              [
+                19
+              ],
+              []
+            ]
+          },
+          "printed_free": "9917.12",
+          "reserves": [
+            "9523.7280",
+            "7014.4260"
+          ],
+          "strict_tick": [
+            1793716780,
+            396224,
+            396229
+          ],
+          "t": "2026.11.03 14:39:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "9917.12",
+            "last_print": "9917.12",
+            "strict": "9917.12"
+          },
+          "inclusive_tick": [
+            1793717100,
+            396408,
+            396409
+          ],
+          "native_order": [
+            23
+          ],
+          "observed": [
+            [
+              23
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                23
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                23
+              ],
+              []
+            ],
+            "strict": [
+              [
+                23
+              ],
+              []
+            ]
+          },
+          "printed_free": "9917.12",
+          "reserves": [
+            "9523.3320",
+            "7014.4260"
+          ],
+          "strict_tick": [
+            1793717100,
+            396408,
+            396409
+          ],
+          "t": "2026.11.03 14:45:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "2790.5960",
+            "last_print": "2634.3560",
+            "strict": "2790.5960"
+          },
+          "inclusive_tick": [
+            1793717140,
+            396842,
+            396843
+          ],
+          "native_order": [
+            21,
+            22
+          ],
+          "observed": [
+            [],
+            [
+              21,
+              22
+            ]
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                21,
+                22
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                21,
+                22
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                21,
+                22
+              ]
+            ]
+          },
+          "printed_free": "2790.60",
+          "reserves": [
+            "0",
+            "7014.4260"
+          ],
+          "strict_tick": [
+            1793717140,
+            396842,
+            396843
+          ],
+          "t": "2026.11.03 14:45:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "510.3080",
+            "last_print": "510.3080",
+            "strict": "510.3080"
+          },
+          "inclusive_tick": [
+            1793717180,
+            397127,
+            397128
+          ],
+          "native_order": [
+            11
+          ],
+          "observed": [
+            [],
+            [
+              11
+            ]
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                11
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                11
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                11
+              ]
+            ]
+          },
+          "printed_free": "510.31",
+          "reserves": [
+            "0",
+            "2337.9420"
+          ],
+          "strict_tick": [
+            1793717180,
+            397127,
+            397128
+          ],
+          "t": "2026.11.03 14:46:30"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "2876.5280",
+            "last_print": "2587.0880",
+            "strict": "2876.5280"
+          },
+          "inclusive_tick": [
+            1793774080,
+            397250,
+            397251
+          ],
+          "native_order": [
+            30,
+            32
+          ],
+          "observed": [
+            [],
+            [
+              30,
+              32
+            ]
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                30,
+                32
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                30,
+                32
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                30,
+                32
+              ]
+            ]
+          },
+          "printed_free": "2876.53",
+          "reserves": [
+            "0",
+            "7014.4260"
+          ],
+          "strict_tick": [
+            1793774080,
+            397250,
+            397251
+          ],
+          "t": "2026.11.04 06:34:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10281.56",
+            "last_print": "10281.56",
+            "strict": "10281.56"
+          },
+          "inclusive_tick": [
+            1793841580,
+            407417,
+            407418
+          ],
+          "native_order": [
+            47
+          ],
+          "observed": [
+            [
+              47
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                47
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                47
+              ],
+              []
+            ],
+            "strict": [
+              [
+                47
+              ],
+              []
+            ]
+          },
+          "printed_free": "10281.56",
+          "reserves": [
+            "9793.3020",
+            "7014.4260"
+          ],
+          "strict_tick": [
+            1793841580,
+            407417,
+            407418
+          ],
+          "t": "2026.11.05 01:19:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10281.56",
+            "last_print": "10281.56",
+            "strict": "10281.56"
+          },
+          "inclusive_tick": [
+            1793841600,
+            407442,
+            407443
+          ],
+          "native_order": [
+            50
+          ],
+          "observed": [
+            [
+              50
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                50
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                50
+              ],
+              []
+            ],
+            "strict": [
+              [
+                50
+              ],
+              []
+            ]
+          },
+          "printed_free": "10281.56",
+          "reserves": [
+            "9793.3020",
+            "7014.4260"
+          ],
+          "strict_tick": [
+            1793841600,
+            407442,
+            407443
+          ],
+          "t": "2026.11.05 01:20:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10258.76",
+            "last_print": "10258.76",
+            "strict": "10258.76"
+          },
+          "inclusive_tick": [
+            1793842200,
+            408018,
+            408019
+          ],
+          "native_order": [
+            52
+          ],
+          "observed": [
+            [
+              52
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                52
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                52
+              ],
+              []
+            ],
+            "strict": [
+              [
+                52
+              ],
+              []
+            ]
+          },
+          "printed_free": "10258.76",
+          "reserves": [
+            "9793.3020",
+            "7014.4260"
+          ],
+          "strict_tick": [
+            1793842200,
+            408018,
+            408019
+          ],
+          "t": "2026.11.05 01:30:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "3437.6060",
+            "last_print": "2903.7260",
+            "strict": "3437.6060"
+          },
+          "inclusive_tick": [
+            1793842240,
+            409501,
+            409502
+          ],
+          "native_order": [
+            42,
+            43
+          ],
+          "observed": [
+            [],
+            [
+              42,
+              43
+            ]
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                42,
+                43
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                42,
+                43
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                42,
+                43
+              ]
+            ]
+          },
+          "printed_free": "3437.61",
+          "reserves": [
+            "0",
+            "7014.4260"
+          ],
+          "strict_tick": [
+            1793842240,
+            409501,
+            409502
+          ],
+          "t": "2026.11.05 01:30:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "3581.5160",
+            "last_print": "2674.6760",
+            "strict": "3581.5160"
+          },
+          "inclusive_tick": [
+            1793932060,
+            406704,
+            406705
+          ],
+          "native_order": [
+            63,
+            62
+          ],
+          "observed": [
+            [
+              63,
+              62
+            ],
+            []
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [
+                63,
+                62
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                63,
+                62
+              ],
+              []
+            ],
+            "strict": [
+              [
+                63,
+                62
+              ],
+              []
+            ]
+          },
+          "printed_free": "3581.52",
+          "reserves": [
+            "7462.0560",
+            "0"
+          ],
+          "strict_tick": [
+            1793932060,
+            406704,
+            406705
+          ],
+          "t": "2026.11.06 02:27:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "3161.2705",
+            "last_print": "2244.3805",
+            "strict": "3161.2705"
+          },
+          "inclusive_tick": [
+            1793975440,
+            403322,
+            403323
+          ],
+          "native_order": [
+            73,
+            72
+          ],
+          "observed": [
+            [
+              73,
+              72
+            ],
+            []
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [
+                73,
+                72
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                73,
+                72,
+                61
+              ],
+              []
+            ],
+            "strict": [
+              [
+                73,
+                72
+              ],
+              []
+            ]
+          },
+          "printed_free": "3161.27",
+          "reserves": [
+            "7876.6480",
+            "0"
+          ],
+          "strict_tick": [
+            1793975440,
+            403322,
+            403323
+          ],
+          "t": "2026.11.06 14:30:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "8247.1435",
+            "last_print": "8247.1435",
+            "strict": "8247.1435"
+          },
+          "inclusive_tick": [
+            1794189580,
+            410638,
+            410641
+          ],
+          "native_order": [
+            84,
+            86
+          ],
+          "observed": [
+            [
+              84
+            ],
+            [
+              86
+            ]
+          ],
+          "open_positions": 1,
+          "predicted": {
+            "inclusive": [
+              [
+                84
+              ],
+              [
+                86
+              ]
+            ],
+            "last_print": [
+              [
+                84
+              ],
+              [
+                86
+              ]
+            ],
+            "strict": [
+              [
+                84
+              ],
+              [
+                86
+              ]
+            ]
+          },
+          "printed_free": "8247.14",
+          "reserves": [
+            "8083.8940",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794189580,
+            410638,
+            410641
+          ],
+          "t": "2026.11.09 01:59:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "8228.9435",
+            "last_print": "8228.9435",
+            "strict": "8228.9435"
+          },
+          "inclusive_tick": [
+            1794189600,
+            410498,
+            410511
+          ],
+          "native_order": [
+            90,
+            89
+          ],
+          "observed": [
+            [
+              90
+            ],
+            [
+              89
+            ]
+          ],
+          "open_positions": 1,
+          "predicted": {
+            "inclusive": [
+              [
+                90
+              ],
+              [
+                89
+              ]
+            ],
+            "last_print": [
+              [
+                90
+              ],
+              [
+                89
+              ]
+            ],
+            "strict": [
+              [
+                90
+              ],
+              [
+                89
+              ]
+            ]
+          },
+          "printed_free": "8228.94",
+          "reserves": [
+            "8083.8940",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794189600,
+            410498,
+            410511
+          ],
+          "t": "2026.11.09 02:00:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794243760,
+            412484,
+            412498
+          ],
+          "native_order": [
+            96
+          ],
+          "observed": [
+            [
+              96
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                96
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                96
+              ],
+              []
+            ],
+            "strict": [
+              [
+                96
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10744.4805",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794243760,
+            412484,
+            412498
+          ],
+          "t": "2026.11.09 17:02:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794246600,
+            410946,
+            410954
+          ],
+          "native_order": [
+            98
+          ],
+          "observed": [
+            [
+              98
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                98
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                98
+              ],
+              []
+            ],
+            "strict": [
+              [
+                98
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10744.4805",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794246600,
+            410946,
+            410954
+          ],
+          "t": "2026.11.09 17:50:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794246900,
+            410632,
+            410633
+          ],
+          "native_order": [
+            99
+          ],
+          "observed": [
+            [
+              99
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                99
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                99
+              ],
+              []
+            ],
+            "strict": [
+              [
+                99
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10744.4805",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794246900,
+            410632,
+            410633
+          ],
+          "t": "2026.11.09 17:55:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794247200,
+            411042,
+            411043
+          ],
+          "native_order": [
+            95
+          ],
+          "observed": [
+            [
+              95
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                95
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                95
+              ],
+              []
+            ],
+            "strict": [
+              [
+                95
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794247200,
+            411042,
+            411043
+          ],
+          "t": "2026.11.09 18:00:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794247500,
+            411113,
+            411121
+          ],
+          "native_order": [
+            101
+          ],
+          "observed": [
+            [
+              101
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                101
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                101
+              ],
+              []
+            ],
+            "strict": [
+              [
+                101
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794247500,
+            411113,
+            411121
+          ],
+          "t": "2026.11.09 18:05:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794247800,
+            410856,
+            410866
+          ],
+          "native_order": [
+            102
+          ],
+          "observed": [
+            [
+              102
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                102
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                102
+              ],
+              []
+            ],
+            "strict": [
+              [
+                102
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794247800,
+            410856,
+            410866
+          ],
+          "t": "2026.11.09 18:10:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794248100,
+            410619,
+            410623
+          ],
+          "native_order": [
+            103
+          ],
+          "observed": [
+            [
+              103
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                103
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                103
+              ],
+              []
+            ],
+            "strict": [
+              [
+                103
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794248100,
+            410619,
+            410623
+          ],
+          "t": "2026.11.09 18:15:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794248400,
+            410446,
+            410459
+          ],
+          "native_order": [
+            104
+          ],
+          "observed": [
+            [
+              104
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                104
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                104
+              ],
+              []
+            ],
+            "strict": [
+              [
+                104
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794248400,
+            410446,
+            410459
+          ],
+          "t": "2026.11.09 18:20:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794248700,
+            410567,
+            410568
+          ],
+          "native_order": [
+            105
+          ],
+          "observed": [
+            [
+              105
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                105
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                105
+              ],
+              []
+            ],
+            "strict": [
+              [
+                105
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794248700,
+            410567,
+            410568
+          ],
+          "t": "2026.11.09 18:25:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794249000,
+            410568,
+            410578
+          ],
+          "native_order": [
+            106
+          ],
+          "observed": [
+            [
+              106
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                106
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                106
+              ],
+              []
+            ],
+            "strict": [
+              [
+                106
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794249000,
+            410568,
+            410578
+          ],
+          "t": "2026.11.09 18:30:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794249300,
+            410594,
+            410606
+          ],
+          "native_order": [
+            107
+          ],
+          "observed": [
+            [
+              107
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                107
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                107
+              ],
+              []
+            ],
+            "strict": [
+              [
+                107
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794249300,
+            410594,
+            410606
+          ],
+          "t": "2026.11.09 18:35:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794249600,
+            410437,
+            410438
+          ],
+          "native_order": [
+            108
+          ],
+          "observed": [
+            [
+              108
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                108
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                108
+              ],
+              []
+            ],
+            "strict": [
+              [
+                108
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794249600,
+            410437,
+            410438
+          ],
+          "t": "2026.11.09 18:40:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794249900,
+            410358,
+            410362
+          ],
+          "native_order": [
+            109
+          ],
+          "observed": [
+            [
+              109
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                109
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                109
+              ],
+              []
+            ],
+            "strict": [
+              [
+                109
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794249900,
+            410358,
+            410362
+          ],
+          "t": "2026.11.09 18:45:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794250200,
+            410345,
+            410358
+          ],
+          "native_order": [
+            110
+          ],
+          "observed": [
+            [
+              110
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                110
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                110
+              ],
+              []
+            ],
+            "strict": [
+              [
+                110
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794250200,
+            410345,
+            410358
+          ],
+          "t": "2026.11.09 18:50:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794250500,
+            410210,
+            410213
+          ],
+          "native_order": [
+            111
+          ],
+          "observed": [
+            [
+              111
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                111
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                111
+              ],
+              []
+            ],
+            "strict": [
+              [
+                111
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794250500,
+            410210,
+            410213
+          ],
+          "t": "2026.11.09 18:55:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794250800,
+            410215,
+            410221
+          ],
+          "native_order": [
+            112
+          ],
+          "observed": [
+            [
+              112
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                112
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                112
+              ],
+              []
+            ],
+            "strict": [
+              [
+                112
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794250800,
+            410215,
+            410221
+          ],
+          "t": "2026.11.09 19:00:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794251100,
+            410332,
+            410336
+          ],
+          "native_order": [
+            113
+          ],
+          "observed": [
+            [
+              113
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                113
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                113
+              ],
+              []
+            ],
+            "strict": [
+              [
+                113
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794251100,
+            410332,
+            410336
+          ],
+          "t": "2026.11.09 19:05:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794251400,
+            410514,
+            410515
+          ],
+          "native_order": [
+            114
+          ],
+          "observed": [
+            [
+              114
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                114
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                114
+              ],
+              []
+            ],
+            "strict": [
+              [
+                114
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794251400,
+            410514,
+            410515
+          ],
+          "t": "2026.11.09 19:10:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794251700,
+            410425,
+            410431
+          ],
+          "native_order": [
+            115
+          ],
+          "observed": [
+            [
+              115
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                115
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                115
+              ],
+              []
+            ],
+            "strict": [
+              [
+                115
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794251700,
+            410425,
+            410431
+          ],
+          "t": "2026.11.09 19:15:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794252000,
+            410158,
+            410172
+          ],
+          "native_order": [
+            116
+          ],
+          "observed": [
+            [
+              116
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                116
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                116
+              ],
+              []
+            ],
+            "strict": [
+              [
+                116
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794252000,
+            410158,
+            410172
+          ],
+          "t": "2026.11.09 19:20:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794252300,
+            410347,
+            410353
+          ],
+          "native_order": [
+            117
+          ],
+          "observed": [
+            [
+              117
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                117
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                117
+              ],
+              []
+            ],
+            "strict": [
+              [
+                117
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794252300,
+            410347,
+            410353
+          ],
+          "t": "2026.11.09 19:25:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794252600,
+            410644,
+            410646
+          ],
+          "native_order": [
+            118
+          ],
+          "observed": [
+            [
+              118
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                118
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                118
+              ],
+              []
+            ],
+            "strict": [
+              [
+                118
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794252600,
+            410644,
+            410646
+          ],
+          "t": "2026.11.09 19:30:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794252900,
+            410815,
+            410822
+          ],
+          "native_order": [
+            119
+          ],
+          "observed": [
+            [
+              119
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                119
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                119
+              ],
+              []
+            ],
+            "strict": [
+              [
+                119
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794252900,
+            410815,
+            410822
+          ],
+          "t": "2026.11.09 19:35:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794253200,
+            410640,
+            410643
+          ],
+          "native_order": [
+            120
+          ],
+          "observed": [
+            [
+              120
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                120
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                120
+              ],
+              []
+            ],
+            "strict": [
+              [
+                120
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794253200,
+            410640,
+            410643
+          ],
+          "t": "2026.11.09 19:40:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794253500,
+            410434,
+            410436
+          ],
+          "native_order": [
+            121
+          ],
+          "observed": [
+            [
+              121
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                121
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                121
+              ],
+              []
+            ],
+            "strict": [
+              [
+                121
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794253500,
+            410434,
+            410436
+          ],
+          "t": "2026.11.09 19:45:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794253800,
+            410557,
+            410564
+          ],
+          "native_order": [
+            122
+          ],
+          "observed": [
+            [
+              122
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                122
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                122
+              ],
+              []
+            ],
+            "strict": [
+              [
+                122
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794253800,
+            410557,
+            410564
+          ],
+          "t": "2026.11.09 19:50:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794254100,
+            410680,
+            410690
+          ],
+          "native_order": [
+            123
+          ],
+          "observed": [
+            [
+              123
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                123
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                123
+              ],
+              []
+            ],
+            "strict": [
+              [
+                123
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794254100,
+            410680,
+            410690
+          ],
+          "t": "2026.11.09 19:55:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794254400,
+            410443,
+            410453
+          ],
+          "native_order": [
+            124
+          ],
+          "observed": [
+            [
+              124
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                124
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                124
+              ],
+              []
+            ],
+            "strict": [
+              [
+                124
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794254400,
+            410443,
+            410453
+          ],
+          "t": "2026.11.09 20:00:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794254700,
+            410367,
+            410370
+          ],
+          "native_order": [
+            125
+          ],
+          "observed": [
+            [
+              125
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                125
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                125
+              ],
+              []
+            ],
+            "strict": [
+              [
+                125
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794254700,
+            410367,
+            410370
+          ],
+          "t": "2026.11.09 20:05:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794255000,
+            410268,
+            410277
+          ],
+          "native_order": [
+            126
+          ],
+          "observed": [
+            [
+              126
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                126
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                126
+              ],
+              []
+            ],
+            "strict": [
+              [
+                126
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794255000,
+            410268,
+            410277
+          ],
+          "t": "2026.11.09 20:10:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794255300,
+            410310,
+            410320
+          ],
+          "native_order": [
+            127
+          ],
+          "observed": [
+            [
+              127
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                127
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                127
+              ],
+              []
+            ],
+            "strict": [
+              [
+                127
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794255300,
+            410310,
+            410320
+          ],
+          "t": "2026.11.09 20:15:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794255600,
+            410483,
+            410499
+          ],
+          "native_order": [
+            128
+          ],
+          "observed": [
+            [
+              128
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                128
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                128
+              ],
+              []
+            ],
+            "strict": [
+              [
+                128
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794255600,
+            410483,
+            410499
+          ],
+          "t": "2026.11.09 20:20:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794255900,
+            410647,
+            410650
+          ],
+          "native_order": [
+            129
+          ],
+          "observed": [
+            [
+              129
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                129
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                129
+              ],
+              []
+            ],
+            "strict": [
+              [
+                129
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794255900,
+            410647,
+            410650
+          ],
+          "t": "2026.11.09 20:25:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794256200,
+            411045,
+            411051
+          ],
+          "native_order": [
+            130
+          ],
+          "observed": [
+            [
+              130
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                130
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                130
+              ],
+              []
+            ],
+            "strict": [
+              [
+                130
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794256200,
+            411045,
+            411051
+          ],
+          "t": "2026.11.09 20:30:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10954.79",
+            "last_print": "10954.79",
+            "strict": "10954.79"
+          },
+          "inclusive_tick": [
+            1794256500,
+            411367,
+            411371
+          ],
+          "native_order": [
+            131
+          ],
+          "observed": [
+            [
+              131
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                131
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                131
+              ],
+              []
+            ],
+            "strict": [
+              [
+                131
+              ],
+              []
+            ]
+          },
+          "printed_free": "10954.79",
+          "reserves": [
+            "10742.4200",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794256500,
+            411367,
+            411371
+          ],
+          "t": "2026.11.09 20:35:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "8273.1695",
+            "last_print": "8058.4095",
+            "strict": "8273.1695"
+          },
+          "inclusive_tick": [
+            1794256720,
+            413019,
+            413020
+          ],
+          "native_order": [
+            92
+          ],
+          "observed": [
+            [],
+            [
+              92
+            ]
+          ],
+          "open_positions": 1,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                92
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                92
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                92
+              ]
+            ]
+          },
+          "printed_free": "8273.17",
+          "reserves": [
+            "5371.3985",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794256720,
+            413019,
+            413020
+          ],
+          "t": "2026.11.09 20:38:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "5602.5015",
+            "last_print": "5495.9015",
+            "strict": "5602.5015"
+          },
+          "inclusive_tick": [
+            1794256840,
+            413408,
+            413422
+          ],
+          "native_order": [
+            133
+          ],
+          "observed": [
+            [],
+            [
+              133
+            ]
+          ],
+          "open_positions": 2,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                133
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                133,
+                87
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                133
+              ]
+            ]
+          },
+          "printed_free": "5602.50",
+          "reserves": [
+            "0",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794256840,
+            413408,
+            413422
+          ],
+          "t": "2026.11.09 20:40:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10919.69",
+            "last_print": "10919.69",
+            "strict": "10919.69"
+          },
+          "inclusive_tick": [
+            1794256960,
+            413936,
+            413937
+          ],
+          "native_order": [
+            139
+          ],
+          "observed": [
+            [
+              139
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                139
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                139
+              ],
+              []
+            ],
+            "strict": [
+              [
+                139
+              ],
+              []
+            ]
+          },
+          "printed_free": "10919.69",
+          "reserves": [
+            "10776.1875",
+            "5240.4300"
+          ],
+          "strict_tick": [
+            1794256960,
+            413936,
+            413937
+          ],
+          "t": "2026.11.09 20:42:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10919.69",
+            "last_print": "10919.69",
+            "strict": "10919.69"
+          },
+          "inclusive_tick": [
+            1794257000,
+            413813,
+            413814
+          ],
+          "native_order": [
+            137
+          ],
+          "observed": [
+            [
+              137
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                137
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                137
+              ],
+              []
+            ],
+            "strict": [
+              [
+                137
+              ],
+              []
+            ]
+          },
+          "printed_free": "10919.69",
+          "reserves": [
+            "10775.9730",
+            "5240.4300"
+          ],
+          "strict_tick": [
+            1794257000,
+            413813,
+            413814
+          ],
+          "t": "2026.11.09 20:43:30"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10919.69",
+            "last_print": "10919.69",
+            "strict": "10919.69"
+          },
+          "inclusive_tick": [
+            1794258040,
+            413949,
+            413970
+          ],
+          "native_order": [
+            142
+          ],
+          "observed": [
+            [
+              142
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                142
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                142
+              ],
+              []
+            ],
+            "strict": [
+              [
+                142
+              ],
+              []
+            ]
+          },
+          "printed_free": "10919.69",
+          "reserves": [
+            "10775.9730",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794258040,
+            413949,
+            413970
+          ],
+          "t": "2026.11.09 21:00:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10919.69",
+            "last_print": "10919.69",
+            "strict": "10919.69"
+          },
+          "inclusive_tick": [
+            1794258100,
+            413968,
+            413987
+          ],
+          "native_order": [
+            143
+          ],
+          "observed": [
+            [
+              143
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                143
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                143
+              ],
+              []
+            ],
+            "strict": [
+              [
+                143
+              ],
+              []
+            ]
+          },
+          "printed_free": "10919.69",
+          "reserves": [
+            "10776.0900",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794258100,
+            413968,
+            413987
+          ],
+          "t": "2026.11.09 21:01:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10919.69",
+            "last_print": "10919.69",
+            "strict": "10919.69"
+          },
+          "inclusive_tick": [
+            1794258340,
+            413808,
+            413815
+          ],
+          "native_order": [
+            144
+          ],
+          "observed": [
+            [
+              144
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                144
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                144
+              ],
+              []
+            ],
+            "strict": [
+              [
+                144
+              ],
+              []
+            ]
+          },
+          "printed_free": "10919.69",
+          "reserves": [
+            "10775.9730",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794258340,
+            413808,
+            413815
+          ],
+          "t": "2026.11.09 21:05:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10919.69",
+            "last_print": "10919.69",
+            "strict": "10919.69"
+          },
+          "inclusive_tick": [
+            1794258600,
+            413886,
+            413905
+          ],
+          "native_order": [
+            145
+          ],
+          "observed": [
+            [
+              145
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                145
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                145
+              ],
+              []
+            ],
+            "strict": [
+              [
+                145
+              ],
+              []
+            ]
+          },
+          "printed_free": "10919.69",
+          "reserves": [
+            "10775.9730",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794258600,
+            413886,
+            413905
+          ],
+          "t": "2026.11.09 21:10:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10919.69",
+            "last_print": "10919.69",
+            "strict": "10919.69"
+          },
+          "inclusive_tick": [
+            1794258900,
+            414246,
+            414247
+          ],
+          "native_order": [
+            146
+          ],
+          "observed": [
+            [
+              146
+            ],
+            []
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [
+                146
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                146
+              ],
+              []
+            ],
+            "strict": [
+              [
+                146
+              ],
+              []
+            ]
+          },
+          "printed_free": "10919.69",
+          "reserves": [
+            "10775.9730",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794258900,
+            414246,
+            414247
+          ],
+          "t": "2026.11.09 21:15:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "2966.6930",
+            "last_print": "2757.2630",
+            "strict": "2966.6930"
+          },
+          "inclusive_tick": [
+            1794258940,
+            414783,
+            414784
+          ],
+          "native_order": [
+            141,
+            87
+          ],
+          "observed": [
+            [],
+            [
+              141,
+              87
+            ]
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                141,
+                87
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                141,
+                87,
+                85
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                141,
+                87
+              ]
+            ]
+          },
+          "printed_free": "2966.69",
+          "reserves": [
+            "0",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794258940,
+            414783,
+            414784
+          ],
+          "t": "2026.11.09 21:15:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "8364.2495",
+            "last_print": "8364.2495",
+            "strict": "8364.2495"
+          },
+          "inclusive_tick": [
+            1794321040,
+            403977,
+            403978
+          ],
+          "native_order": [
+            156
+          ],
+          "observed": [
+            [
+              156
+            ],
+            []
+          ],
+          "open_positions": 1,
+          "predicted": {
+            "inclusive": [
+              [
+                156
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                156
+              ],
+              []
+            ],
+            "strict": [
+              [
+                156
+              ],
+              []
+            ]
+          },
+          "printed_free": "8364.25",
+          "reserves": [
+            "8087.2480",
+            "7861.2950"
+          ],
+          "strict_tick": [
+            1794321040,
+            403977,
+            403978
+          ],
+          "t": "2026.11.10 14:30:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794325360,
+            403393,
+            403394
+          ],
+          "native_order": [
+            160
+          ],
+          "observed": [
+            [],
+            [
+              160
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                160
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                160
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                160
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "strict_tick": [
+            1794325360,
+            403393,
+            403394
+          ],
+          "t": "2026.11.10 15:42:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794325440,
+            403922,
+            403927
+          ],
+          "native_order": [
+            161
+          ],
+          "observed": [
+            [],
+            [
+              161
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                161
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                161
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                161
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "strict_tick": [
+            1794325439,
+            403922,
+            403923
+          ],
+          "t": "2026.11.10 15:44:00"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794325600,
+            403909,
+            403910
+          ],
+          "native_order": [
+            162
+          ],
+          "observed": [
+            [],
+            [
+              162
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                162
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                162
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                162
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "strict_tick": [
+            1794325600,
+            403909,
+            403910
+          ],
+          "t": "2026.11.10 15:46:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794325660,
+            403679,
+            403688
+          ],
+          "native_order": [
+            163
+          ],
+          "observed": [
+            [],
+            [
+              163
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                163
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                163
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                163
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "strict_tick": [
+            1794325660,
+            403679,
+            403688
+          ],
+          "t": "2026.11.10 15:47:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794325720,
+            403657,
+            403667
+          ],
+          "native_order": [
+            164
+          ],
+          "observed": [
+            [],
+            [
+              164
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                164
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                164
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                164
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.2120"
+          ],
+          "strict_tick": [
+            1794325720,
+            403657,
+            403667
+          ],
+          "t": "2026.11.10 15:48:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794325800,
+            403461,
+            403462
+          ],
+          "native_order": [
+            165
+          ],
+          "observed": [
+            [],
+            [
+              165
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                165
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                165
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                165
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "strict_tick": [
+            1794325800,
+            403461,
+            403462
+          ],
+          "t": "2026.11.10 15:50:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794326120,
+            403876,
+            403891
+          ],
+          "native_order": [
+            166
+          ],
+          "observed": [
+            [],
+            [
+              166
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                166
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                166
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                166
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "strict_tick": [
+            1794326120,
+            403876,
+            403891
+          ],
+          "t": "2026.11.10 15:55:30"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794326260,
+            403886,
+            403891
+          ],
+          "native_order": [
+            167
+          ],
+          "observed": [
+            [],
+            [
+              167
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                167
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                167
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                167
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.2120"
+          ],
+          "strict_tick": [
+            1794326260,
+            403886,
+            403891
+          ],
+          "t": "2026.11.10 15:57:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794326320,
+            403652,
+            403653
+          ],
+          "native_order": [
+            168
+          ],
+          "observed": [
+            [],
+            [
+              168
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                168
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                168
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                168
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.5240"
+          ],
+          "strict_tick": [
+            1794326320,
+            403652,
+            403653
+          ],
+          "t": "2026.11.10 15:58:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794326400,
+            403921,
+            403925
+          ],
+          "native_order": [
+            169
+          ],
+          "observed": [
+            [],
+            [
+              169
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                169
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                169
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                169
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "strict_tick": [
+            1794326400,
+            403921,
+            403925
+          ],
+          "t": "2026.11.10 16:00:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794326420,
+            403886,
+            403890
+          ],
+          "native_order": [
+            170
+          ],
+          "observed": [
+            [],
+            [
+              170
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                170
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                170
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                170
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "strict_tick": [
+            1794326420,
+            403886,
+            403890
+          ],
+          "t": "2026.11.10 16:00:30"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794329440,
+            403417,
+            403418
+          ],
+          "native_order": [
+            171
+          ],
+          "observed": [
+            [],
+            [
+              171
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                171
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                171
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                171
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "strict_tick": [
+            1794329440,
+            403417,
+            403418
+          ],
+          "t": "2026.11.10 16:50:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794330760,
+            403890,
+            403893
+          ],
+          "native_order": [
+            172
+          ],
+          "observed": [
+            [],
+            [
+              172
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                172
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                172
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                172
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "strict_tick": [
+            1794330760,
+            403890,
+            403893
+          ],
+          "t": "2026.11.10 17:12:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794330820,
+            403757,
+            403769
+          ],
+          "native_order": [
+            173
+          ],
+          "observed": [
+            [],
+            [
+              173
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                173
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                173
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                173
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "strict_tick": [
+            1794330820,
+            403757,
+            403769
+          ],
+          "t": "2026.11.10 17:13:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794330900,
+            403699,
+            403700
+          ],
+          "native_order": [
+            174
+          ],
+          "observed": [
+            [],
+            [
+              174
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                174
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                174
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                174
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.2640"
+          ],
+          "strict_tick": [
+            1794330900,
+            403699,
+            403700
+          ],
+          "t": "2026.11.10 17:15:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794330960,
+            403850,
+            403851
+          ],
+          "native_order": [
+            175
+          ],
+          "observed": [
+            [],
+            [
+              175
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                175
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                175
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                175
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "strict_tick": [
+            1794330959,
+            403860,
+            403861
+          ],
+          "t": "2026.11.10 17:16:00"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794331000,
+            403724,
+            403725
+          ],
+          "native_order": [
+            176
+          ],
+          "observed": [
+            [],
+            [
+              176
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                176
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                176
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                176
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.2120"
+          ],
+          "strict_tick": [
+            1794331000,
+            403724,
+            403725
+          ],
+          "t": "2026.11.10 17:16:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "10938.10",
+            "last_print": "10938.10",
+            "strict": "10938.10"
+          },
+          "inclusive_tick": [
+            1794331200,
+            403435,
+            403445
+          ],
+          "native_order": [
+            177
+          ],
+          "observed": [
+            [],
+            [
+              177
+            ]
+          ],
+          "open_positions": 0,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                177
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                177
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                177
+              ]
+            ]
+          },
+          "printed_free": "10938.10",
+          "reserves": [
+            "8087.2480",
+            "10482.5370"
+          ],
+          "strict_tick": [
+            1794331200,
+            403435,
+            403445
+          ],
+          "t": "2026.11.10 17:20:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "3129.9750",
+            "last_print": "2959.1550",
+            "strict": "3129.9750"
+          },
+          "inclusive_tick": [
+            1794331240,
+            402997,
+            403007
+          ],
+          "native_order": [
+            159,
+            155
+          ],
+          "observed": [
+            [
+              159,
+              155
+            ],
+            []
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [
+                159,
+                155
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                159,
+                155
+              ],
+              []
+            ],
+            "strict": [
+              [
+                159,
+                155
+              ],
+              []
+            ]
+          },
+          "printed_free": "3129.97",
+          "reserves": [
+            "8087.2480",
+            "0"
+          ],
+          "strict_tick": [
+            1794331240,
+            402997,
+            403007
+          ],
+          "t": "2026.11.10 17:20:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "1920.6060",
+            "last_print": "1920.6060",
+            "strict": "1920.6060"
+          },
+          "inclusive_tick": [
+            1794331260,
+            402993,
+            403006
+          ],
+          "native_order": [
+            154
+          ],
+          "observed": [
+            [
+              154
+            ],
+            []
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [
+                154
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                154
+              ],
+              []
+            ],
+            "strict": [
+              [
+                154
+              ],
+              []
+            ]
+          },
+          "printed_free": "1920.61",
+          "reserves": [
+            "2695.3160",
+            "0"
+          ],
+          "strict_tick": [
+            1794331260,
+            402993,
+            403006
+          ],
+          "t": "2026.11.10 17:21:15"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "990.2465",
+            "last_print": "432.8065",
+            "strict": "990.2465"
+          },
+          "inclusive_tick": [
+            1794411460,
+            401080,
+            401082
+          ],
+          "native_order": [
+            183,
+            182,
+            189
+          ],
+          "observed": [
+            [
+              183,
+              182,
+              189
+            ],
+            []
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [
+                183,
+                182,
+                189
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                183,
+                182,
+                189
+              ],
+              []
+            ],
+            "strict": [
+              [
+                183,
+                182,
+                189
+              ],
+              []
+            ]
+          },
+          "printed_free": "990.25",
+          "reserves": [
+            "8034.2470",
+            "0"
+          ],
+          "strict_tick": [
+            1794411460,
+            401080,
+            401082
+          ],
+          "t": "2026.11.11 15:37:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "6141.7630",
+            "last_print": "5637.8830",
+            "strict": "6141.7630"
+          },
+          "inclusive_tick": [
+            1794469600,
+            396961,
+            396962
+          ],
+          "native_order": [
+            196
+          ],
+          "observed": [
+            [
+              196
+            ],
+            []
+          ],
+          "open_positions": 2,
+          "predicted": {
+            "inclusive": [
+              [
+                196
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                196
+              ],
+              []
+            ],
+            "strict": [
+              [
+                196
+              ],
+              []
+            ]
+          },
+          "printed_free": "6141.76",
+          "reserves": [
+            "8034.2470",
+            "0"
+          ],
+          "strict_tick": [
+            1794469600,
+            396961,
+            396962
+          ],
+          "t": "2026.11.12 07:46:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "3845.6445",
+            "last_print": "2616.7545",
+            "strict": "3845.6445"
+          },
+          "inclusive_tick": [
+            1794492880,
+            392251,
+            392252
+          ],
+          "native_order": [
+            195
+          ],
+          "observed": [
+            [
+              195
+            ],
+            []
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [
+                195
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                195,
+                197
+              ],
+              []
+            ],
+            "strict": [
+              [
+                195
+              ],
+              []
+            ]
+          },
+          "printed_free": "3845.64",
+          "reserves": [
+            "5338.2810",
+            "0"
+          ],
+          "strict_tick": [
+            1794492880,
+            392251,
+            392252
+          ],
+          "t": "2026.11.12 14:14:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "1694.0015",
+            "last_print": "491.4315",
+            "strict": "1694.0015"
+          },
+          "inclusive_tick": [
+            1794811600,
+            385003,
+            385013
+          ],
+          "native_order": [
+            223
+          ],
+          "observed": [
+            [
+              223
+            ],
+            []
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [
+                223
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                223
+              ],
+              []
+            ],
+            "strict": [
+              [
+                223
+              ],
+              []
+            ]
+          },
+          "printed_free": "1694.00",
+          "reserves": [
+            "2549.3585",
+            "0"
+          ],
+          "strict_tick": [
+            1794811600,
+            385003,
+            385013
+          ],
+          "t": "2026.11.16 06:46:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "6462.6240",
+            "last_print": "6243.1040",
+            "strict": "6462.6240"
+          },
+          "inclusive_tick": [
+            1794933760,
+            388854,
+            388855
+          ],
+          "native_order": [
+            258,
+            259
+          ],
+          "observed": [
+            [],
+            [
+              258,
+              259
+            ]
+          ],
+          "open_positions": 2,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                258,
+                259
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                258,
+                259
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                258,
+                259
+              ]
+            ]
+          },
+          "printed_free": "6462.62",
+          "reserves": [
+            "0",
+            "10742.4940"
+          ],
+          "strict_tick": [
+            1794933760,
+            388854,
+            388855
+          ],
+          "t": "2026.11.17 16:42:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "1538.1170",
+            "last_print": "815.7170",
+            "strict": "1538.1170"
+          },
+          "inclusive_tick": [
+            1794965020,
+            382893,
+            382894
+          ],
+          "native_order": [
+            267,
+            265,
+            266
+          ],
+          "observed": [
+            [
+              267,
+              265,
+              266
+            ],
+            []
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [
+                267,
+                265,
+                266
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                267,
+                265,
+                266
+              ],
+              []
+            ],
+            "strict": [
+              [
+                267,
+                265,
+                266
+              ],
+              []
+            ]
+          },
+          "printed_free": "1538.12",
+          "reserves": [
+            "8168.4680",
+            "0"
+          ],
+          "strict_tick": [
+            1794965020,
+            382893,
+            382894
+          ],
+          "t": "2026.11.18 01:23:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "6980.4840",
+            "last_print": "6290.0040",
+            "strict": "6980.4840"
+          },
+          "inclusive_tick": [
+            1795009060,
+            375422,
+            375423
+          ],
+          "native_order": [
+            277
+          ],
+          "observed": [
+            [
+              277
+            ],
+            []
+          ],
+          "open_positions": 2,
+          "predicted": {
+            "inclusive": [
+              [
+                277
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                277
+              ],
+              []
+            ],
+            "strict": [
+              [
+                277
+              ],
+              []
+            ]
+          },
+          "printed_free": "6980.48",
+          "reserves": [
+            "8168.4680",
+            "0"
+          ],
+          "strict_tick": [
+            1795009060,
+            375422,
+            375423
+          ],
+          "t": "2026.11.18 13:37:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "4396.6020",
+            "last_print": "2747.6820",
+            "strict": "4396.6020"
+          },
+          "inclusive_tick": [
+            1795022440,
+            374304,
+            374312
+          ],
+          "native_order": [
+            285,
+            276
+          ],
+          "observed": [
+            [
+              285,
+              276
+            ],
+            []
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [
+                285,
+                276
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                285,
+                276,
+                275
+              ],
+              []
+            ],
+            "strict": [
+              [
+                285,
+                276
+              ],
+              []
+            ]
+          },
+          "printed_free": "4396.60",
+          "reserves": [
+            "8168.4680",
+            "0"
+          ],
+          "strict_tick": [
+            1795022440,
+            374304,
+            374312
+          ],
+          "t": "2026.11.18 17:20:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "5083.9460",
+            "last_print": "3450.5660",
+            "strict": "5083.9460"
+          },
+          "inclusive_tick": [
+            1795105780,
+            368577,
+            368578
+          ],
+          "native_order": [
+            293,
+            292
+          ],
+          "observed": [
+            [
+              293,
+              292
+            ],
+            []
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [
+                293,
+                292
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                293,
+                292
+              ],
+              []
+            ],
+            "strict": [
+              [
+                293,
+                292
+              ],
+              []
+            ]
+          },
+          "printed_free": "5083.95",
+          "reserves": [
+            "8168.4680",
+            "0"
+          ],
+          "strict_tick": [
+            1795105780,
+            368577,
+            368578
+          ],
+          "t": "2026.11.19 16:29:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "2221.6000",
+            "last_print": "1752.4000",
+            "strict": "2221.6000"
+          },
+          "inclusive_tick": [
+            1795202860,
+            351537,
+            351538
+          ],
+          "native_order": [
+            303,
+            302,
+            275
+          ],
+          "observed": [
+            [
+              303,
+              302,
+              275
+            ],
+            []
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [
+                303,
+                302,
+                275
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                303,
+                302,
+                275
+              ],
+              []
+            ],
+            "strict": [
+              [
+                303,
+                302,
+                275
+              ],
+              []
+            ]
+          },
+          "printed_free": "2221.60",
+          "reserves": [
+            "8557.4760",
+            "0"
+          ],
+          "strict_tick": [
+            1795202860,
+            351537,
+            351538
+          ],
+          "t": "2026.11.20 19:27:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "4904.1025",
+            "last_print": "3095.1025",
+            "strict": "4904.1025"
+          },
+          "inclusive_tick": [
+            1795421000,
+            363190,
+            363191
+          ],
+          "native_order": [
+            324,
+            326
+          ],
+          "observed": [
+            [],
+            [
+              324,
+              326
+            ]
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                324,
+                326
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                324,
+                326
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                324,
+                326
+              ]
+            ]
+          },
+          "printed_free": "4904.10",
+          "reserves": [
+            "0",
+            "7884.7275"
+          ],
+          "strict_tick": [
+            1795421000,
+            363190,
+            363191
+          ],
+          "t": "2026.11.23 08:03:30"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "5542.1425",
+            "last_print": "3739.4425",
+            "strict": "5542.1425"
+          },
+          "inclusive_tick": [
+            1795445800,
+            365456,
+            365457
+          ],
+          "native_order": [
+            333
+          ],
+          "observed": [
+            [],
+            [
+              333
+            ]
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                333
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                333,
+                334
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                333
+              ]
+            ]
+          },
+          "printed_free": "5542.14",
+          "reserves": [
+            "0",
+            "7884.7275"
+          ],
+          "strict_tick": [
+            1795445800,
+            365456,
+            365457
+          ],
+          "t": "2026.11.23 14:56:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "5054.1660",
+            "last_print": "3933.3660",
+            "strict": "5054.1660"
+          },
+          "inclusive_tick": [
+            1795536460,
+            360617,
+            360618
+          ],
+          "native_order": [
+            346,
+            344
+          ],
+          "observed": [
+            [
+              346,
+              344
+            ],
+            []
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [
+                346,
+                344
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                346,
+                344
+              ],
+              []
+            ],
+            "strict": [
+              [
+                346,
+                344
+              ],
+              []
+            ]
+          },
+          "printed_free": "5054.17",
+          "reserves": [
+            "8852.4880",
+            "0"
+          ],
+          "strict_tick": [
+            1795536460,
+            360617,
+            360618
+          ],
+          "t": "2026.11.24 16:07:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "5137.7420",
+            "last_print": "3935.3420",
+            "strict": "5137.7420"
+          },
+          "inclusive_tick": [
+            1795588280,
+            353408,
+            353416
+          ],
+          "native_order": [
+            356,
+            354
+          ],
+          "observed": [
+            [
+              356,
+              354
+            ],
+            []
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [
+                356,
+                354
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                356,
+                354
+              ],
+              []
+            ],
+            "strict": [
+              [
+                356,
+                354
+              ],
+              []
+            ]
+          },
+          "printed_free": "5137.74",
+          "reserves": [
+            "8852.4880",
+            "0"
+          ],
+          "strict_tick": [
+            1795588280,
+            353408,
+            353416
+          ],
+          "t": "2026.11.25 06:31:30"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "5176.3980",
+            "last_print": "4066.1580",
+            "strict": "5176.3980"
+          },
+          "inclusive_tick": [
+            1795610200,
+            351148,
+            351172
+          ],
+          "native_order": [
+            369,
+            368
+          ],
+          "observed": [
+            [
+              369,
+              368
+            ],
+            []
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [
+                369,
+                368
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                369,
+                368
+              ],
+              []
+            ],
+            "strict": [
+              [
+                369,
+                368
+              ],
+              []
+            ]
+          },
+          "printed_free": "5176.40",
+          "reserves": [
+            "8852.4880",
+            "0"
+          ],
+          "strict_tick": [
+            1795610200,
+            351148,
+            351172
+          ],
+          "t": "2026.11.25 12:36:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "3307.6220",
+            "last_print": "2130.0220",
+            "strict": "3307.6220"
+          },
+          "inclusive_tick": [
+            1795611520,
+            349161,
+            349162
+          ],
+          "native_order": [
+            380,
+            379
+          ],
+          "observed": [
+            [
+              380,
+              379
+            ],
+            []
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [
+                380,
+                379
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                380,
+                379,
+                345
+              ],
+              []
+            ],
+            "strict": [
+              [
+                380,
+                379
+              ],
+              []
+            ]
+          },
+          "printed_free": "3307.62",
+          "reserves": [
+            "8852.4880",
+            "0"
+          ],
+          "strict_tick": [
+            1795611520,
+            349161,
+            349162
+          ],
+          "t": "2026.11.25 12:58:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "8643.7170",
+            "last_print": "7329.2770",
+            "strict": "8643.7170"
+          },
+          "inclusive_tick": [
+            1795617400,
+            348276,
+            348291
+          ],
+          "native_order": [
+            389
+          ],
+          "observed": [
+            [
+              389
+            ],
+            []
+          ],
+          "open_positions": 2,
+          "predicted": {
+            "inclusive": [
+              [
+                389
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                389
+              ],
+              []
+            ],
+            "strict": [
+              [
+                389
+              ],
+              []
+            ]
+          },
+          "printed_free": "8643.72",
+          "reserves": [
+            "9221.3750",
+            "0"
+          ],
+          "strict_tick": [
+            1795617400,
+            348276,
+            348291
+          ],
+          "t": "2026.11.25 14:36:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "5483.1365",
+            "last_print": "4173.9665",
+            "strict": "5483.1365"
+          },
+          "inclusive_tick": [
+            1795663240,
+            358953,
+            358973
+          ],
+          "native_order": [
+            398,
+            399
+          ],
+          "observed": [
+            [],
+            [
+              398,
+              399
+            ]
+          ],
+          "open_positions": 3,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                398,
+                399
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                398,
+                399
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                398,
+                399
+              ]
+            ]
+          },
+          "printed_free": "5483.14",
+          "reserves": [
+            "0",
+            "8741.8165"
+          ],
+          "strict_tick": [
+            1795663240,
+            358953,
+            358973
+          ],
+          "t": "2026.11.26 03:20:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "2936.5110",
+            "last_print": "2086.5110",
+            "strict": "2936.5110"
+          },
+          "inclusive_tick": [
+            1795748740,
+            361367,
+            361368
+          ],
+          "native_order": [
+            411,
+            406,
+            407
+          ],
+          "observed": [
+            [],
+            [
+              411,
+              406,
+              407
+            ]
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                411,
+                406,
+                407
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                411,
+                406,
+                407
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                411,
+                406,
+                407
+              ]
+            ]
+          },
+          "printed_free": "2936.51",
+          "reserves": [
+            "0",
+            "8853.0475"
+          ],
+          "strict_tick": [
+            1795748740,
+            361367,
+            361368
+          ],
+          "t": "2026.11.27 03:05:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "3601.3045",
+            "last_print": "2422.8645",
+            "strict": "3601.3045"
+          },
+          "inclusive_tick": [
+            1795998340,
+            370339,
+            370340
+          ],
+          "native_order": [
+            428,
+            417
+          ],
+          "observed": [
+            [],
+            [
+              428,
+              417
+            ]
+          ],
+          "open_positions": 4,
+          "predicted": {
+            "inclusive": [
+              [],
+              [
+                428,
+                417
+              ]
+            ],
+            "last_print": [
+              [],
+              [
+                428,
+                417,
+                418
+              ]
+            ],
+            "strict": [
+              [],
+              [
+                428,
+                417
+              ]
+            ]
+          },
+          "printed_free": "3601.30",
+          "reserves": [
+            "0",
+            "8902.7385"
+          ],
+          "strict_tick": [
+            1795998340,
+            370339,
+            370340
+          ],
+          "t": "2026.11.30 00:25:45"
+        },
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "9191.6720",
+            "last_print": "8958.7320",
+            "strict": "9191.6720"
+          },
+          "inclusive_tick": [
+            1796051060,
+            361705,
+            361706
+          ],
+          "native_order": [
+            445
+          ],
+          "observed": [
+            [
+              445
+            ],
+            []
+          ],
+          "open_positions": 2,
+          "predicted": {
+            "inclusive": [
+              [
+                445
+              ],
+              []
+            ],
+            "last_print": [
+              [
+                445
+              ],
+              []
+            ],
+            "strict": [
+              [
+                445
+              ],
+              []
+            ]
+          },
+          "printed_free": "9191.67",
+          "reserves": [
+            "10553.9965",
+            "6171.0440"
+          ],
+          "strict_tick": [
+            1796051060,
+            361705,
+            361706
+          ],
+          "t": "2026.11.30 15:04:30"
+        }
+      ],
+      "quote_crosscheck": {
+        "bid_ask_both_exact": 227,
+        "timestamp_exact": 227,
+        "total": 227
+      },
+      "quote_order_examples": [
+        {
+          "inclusive": [
+            [],
+            []
+          ],
+          "inclusive_free": "7618.8860",
+          "observed": [
+            [],
+            []
+          ],
+          "prior_tick": [
+            1793716319,
+            396745,
+            396746
+          ],
+          "same_second_tick": [
+            1793716320,
+            396776,
+            396777
+          ],
+          "strict": [
+            [],
+            []
+          ],
+          "strict_free": "7615.1660",
+          "t": "2026.11.03 14:32:00"
+        },
+        {
+          "inclusive": [
+            [],
+            []
+          ],
+          "inclusive_free": "2752.7960",
+          "observed": [
+            [],
+            []
+          ],
+          "prior_tick": [
+            1793717159,
+            396738,
+            396739
+          ],
+          "same_second_tick": [
+            1793717160,
+            396737,
+            396738
+          ],
+          "strict": [
+            [],
+            []
+          ],
+          "strict_free": "2753.1560",
+          "t": "2026.11.03 14:46:00"
+        },
+        {
+          "inclusive": [
+            [],
+            []
+          ],
+          "inclusive_free": "7558.6700",
+          "observed": [
+            [],
+            []
+          ],
+          "prior_tick": [
+            1793773859,
+            396374,
+            396375
+          ],
+          "same_second_tick": [
+            1793773860,
+            396359,
+            396370
+          ],
+          "strict": [
+            [],
+            []
+          ],
+          "strict_free": "7560.4700",
+          "t": "2026.11.04 06:31:00"
+        }
+      ],
+      "scores": {
+        "inclusive": {
+          "all_quarters": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 103,
+              "chronological_sell_first_exact_positive": 101,
+              "directional_exact_all": 114197,
+              "directional_exact_positive": 103,
+              "positive_episodes": 103,
+              "quarters": 114197,
+              "ticket_ids_in_both_at_same_quarter": 131,
+              "ticket_ids_observed": 131,
+              "ticket_ids_predicted": 131
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 114094,
+              "tp": 103
+            }
+          },
+          "first_after_change": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 103,
+              "chronological_sell_first_exact_positive": 101,
+              "directional_exact_all": 324,
+              "directional_exact_positive": 103,
+              "positive_episodes": 103,
+              "quarters": 324,
+              "ticket_ids_in_both_at_same_quarter": 131,
+              "ticket_ids_observed": 131,
+              "ticket_ids_predicted": 131
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 221,
+              "tp": 103
+            }
+          }
+        },
+        "last_print": {
+          "all_quarters": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 95,
+              "chronological_sell_first_exact_positive": 93,
+              "directional_exact_all": 114162,
+              "directional_exact_positive": 95,
+              "positive_episodes": 103,
+              "quarters": 114197,
+              "ticket_ids_in_both_at_same_quarter": 131,
+              "ticket_ids_observed": 131,
+              "ticket_ids_predicted": 166
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 27,
+              "tn": 114067,
+              "tp": 103
+            }
+          },
+          "first_after_change": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 95,
+              "chronological_sell_first_exact_positive": 93,
+              "directional_exact_all": 315,
+              "directional_exact_positive": 95,
+              "positive_episodes": 103,
+              "quarters": 324,
+              "ticket_ids_in_both_at_same_quarter": 131,
+              "ticket_ids_observed": 131,
+              "ticket_ids_predicted": 140
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 1,
+              "tn": 220,
+              "tp": 103
+            }
+          }
+        },
+        "strict": {
+          "all_quarters": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 103,
+              "chronological_sell_first_exact_positive": 101,
+              "directional_exact_all": 114197,
+              "directional_exact_positive": 103,
+              "positive_episodes": 103,
+              "quarters": 114197,
+              "ticket_ids_in_both_at_same_quarter": 131,
+              "ticket_ids_observed": 131,
+              "ticket_ids_predicted": 131
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 114094,
+              "tp": 103
+            }
+          },
+          "first_after_change": {
+            "sequences": {
+              "chronological_buy_first_exact_positive": 103,
+              "chronological_sell_first_exact_positive": 101,
+              "directional_exact_all": 324,
+              "directional_exact_positive": 103,
+              "positive_episodes": 103,
+              "quarters": 324,
+              "ticket_ids_in_both_at_same_quarter": 131,
+              "ticket_ids_observed": 131,
+              "ticket_ids_predicted": 131
+            },
+            "trigger": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 221,
+              "tp": 103
+            }
+          }
+        }
+      },
+      "source": {
+        "agent": 3000,
+        "bounds": [
+          25,
+          2396
+        ],
+        "log": "20261207.log",
+        "placements": 296,
+        "run_sha256": "b22ffbfd45246ad3c0cec56041b94402fa8a38442b09c85453ae7c5da46a4332",
+        "scored_end_exclusive": "2026.11.30 23:59:45"
+      },
+      "stale_print_corrected_examples": [
+        {
+          "first_after_change": true,
+          "free": {
+            "inclusive": "8310.0320",
+            "last_print": "7845.7520",
+            "strict": "8310.0320"
+          },
+          "observed": [
+            [],
+            []
+          ],
+          "old": [
+            [
+              63
+            ],
+            []
+          ],
+          "printed_quote_age_s": 24405,
+          "reserves": [
+            "7462.0560",
+            "4676.4840"
+          ],
+          "strict": [
+            [],
+            []
+          ],
+          "t": "2026.11.06 00:16:45"
+        },
+        {
+          "first_after_change": false,
+          "free": {
+            "inclusive": "8309.7920",
+            "last_print": "7845.7520",
+            "strict": "8309.3120"
+          },
+          "observed": [
+            [],
+            []
+          ],
+          "old": [
+            [
+              63
+            ],
+            []
+          ],
+          "printed_quote_age_s": 24420,
+          "reserves": [
+            "7462.0560",
+            "4676.4840"
+          ],
+          "strict": [
+            [],
+            []
+          ],
+          "t": "2026.11.06 00:17:00"
+        },
+        {
+          "first_after_change": false,
+          "free": {
+            "inclusive": "8309.7920",
+            "last_print": "7845.7520",
+            "strict": "8309.7920"
+          },
+          "observed": [
+            [],
+            []
+          ],
+          "old": [
+            [
+              63
+            ],
+            []
+          ],
+          "printed_quote_age_s": 24435,
+          "reserves": [
+            "7462.0560",
+            "4676.4840"
+          ],
+          "strict": [
+            [],
+            []
+          ],
+          "t": "2026.11.06 00:17:15"
+        }
+      ],
+      "strict_vs_inclusive": {
+        "different_free": 105,
+        "different_sequence": 0,
+        "different_trigger": 0,
+        "simultaneous_tick_positive": 3,
+        "simultaneous_tick_positive_with_position": 0,
+        "simultaneous_tick_quarters": 26944,
+        "simultaneous_tick_with_position": 113
+      },
+      "synthetic_sequence_errors": []
+    }
+  },
+  "sources": {
+    "clock_code_sha256": "322bec9f651aa130ba19d6147ebfe57fae52c9b6ea1065821e3f56c990855aab",
+    "code_sha256": "65d96cffabaacce9ecc02d847f48c2e686d5b5067aceb2b71cc6c9d45ece7d39",
+    "pinned_sha256": "06c3a52f384ca0725e3add0aa7a7379d74b3a4fbfb91f36d823d95f027309eba",
+    "previous_artifact_sha256": "462a91ec06e0c43ac42070ce52fd5abc3287c04c31429782b9f3d08c78293f5a",
+    "tape_code_sha256": "3183c8d9c1ed245160819e05a9f50c10c8dcaccdbb197ce7900b3524fed4f229"
+  }
+}

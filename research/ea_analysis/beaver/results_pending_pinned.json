@@ -1,0 +1,365 @@
+{
+  "code_sha256": {
+    "beaver_reference.py": "0294c3b36e265f14e5b2cb19e0a4e0a8ed85ff7d0086d85985e9abe231045637",
+    "data.py": "4edd334fad7744e9e0e2e04b77f2ec521a3cd0df2ada1df1dbc5c00e44717474",
+    "levels.py": "2c537d759e91079c5d6295089c71b8c464199631c51b24e999a835ac8fe5e009",
+    "pending.py": "1909fd2719c7749d0d47ed8d5220abd43c4b8d08833174e10cb077787f0c0e59",
+    "timing.py": "e8bb70bcb9bede93390523125e8e3de6da33160a1213a06fefdaf9d98e823925"
+  },
+  "history_sha256": {
+    "2018.hcc": "fecb46b331ef48a2169e46056b9262491218685c56936d7ab4e79e6025ba7561",
+    "2019.hcc": "f8d7d3acb081e910be96adcffd7e061b14f1c37916715860e14769f2e69a7b35",
+    "2020.hcc": "1286a0e51d7c8deb4e236a86d0241981de664945af37ae4a29219f0d3e17c022",
+    "2021.hcc": "51afdbbbfed6eb23f1ba85767c1051c401609b0334d3aae6158e98d7bdaaae7c",
+    "2022.hcc": "e34a92dbf0c42f503a768fd3ee03165a81d507e0a5b30c9f6b07284dde28dc54",
+    "2023.hcc": "f2fcee81340a465badf23d17cc141e69620a0763b6e7d6759d6e228b094c4a86",
+    "2024.hcc": "dd1cd8396ab40e63c93d23b03fa3b03ea00eb98648db91c90550afcb28c91cca",
+    "2025.hcc": "7fff5ec8eee78577193b9e35cc17bf105999efb98ba6ea98b8e6d8d0d465f405",
+    "2026.hcc": "06c3a52f384ca0725e3add0aa7a7379d74b3a4fbfb91f36d823d95f027309eba"
+  },
+  "protocol_sha256": "d65f15fe45fdea87c1bb1a15af17c456bbfb55c78066fd706417642c37e649da",
+  "report_sha256": "418b1817aa7d28a96edaad5ebcd556c456ea0c94b46ea13b00da112cd17a9fe1",
+  "segments": {
+    "2018-21": {
+      "book": {
+        "memory205": {
+          "at_end": 20,
+          "expired": 3597,
+          "filled_proxy": 3755,
+          "occupied_skips": 4440,
+          "placed": 7372
+        },
+        "slots205": {
+          "at_end": 3,
+          "expired": 386,
+          "filled_proxy": 467,
+          "occupied_skips": 222302,
+          "placed": 856
+        },
+        "slots240": {
+          "at_end": 3,
+          "expired": 341,
+          "filled_proxy": 456,
+          "occupied_skips": 222358,
+          "placed": 800
+        },
+        "slots72": {
+          "at_end": 3,
+          "expired": 870,
+          "filled_proxy": 498,
+          "occupied_skips": 221787,
+          "placed": 1371
+        }
+      },
+      "m5_opportunities": 278362,
+      "native_context_not_an_input": {
+        "false": {
+          "n": 11092,
+          "same_price": 2939,
+          "same_price_or_side_at_least_three": 9995,
+          "same_side_resolution_in_minute": 74,
+          "side_at_least_three": 9901
+        },
+        "true": {
+          "n": 720,
+          "same_price": 16,
+          "same_price_or_side_at_least_three": 194,
+          "same_side_resolution_in_minute": 288,
+          "side_at_least_three": 185
+        }
+      },
+      "native_placements_sha256": "63565f53a47a15b73fc5727c52ee518db3e964f5c61146b908663bfe556fb58a",
+      "scores": {
+        "memory205": {
+          "f1": 0.14803358373840036,
+          "false_proposals": 6702,
+          "false_removed": 4390,
+          "lost_matches": 50,
+          "matched": 670,
+          "missed_native": 1010,
+          "native": 1680,
+          "new_matches": 0,
+          "precision": 0.09088442756375474,
+          "predicted": 7372,
+          "recall": 0.39880952380952384
+        },
+        "slots205": {
+          "f1": 0.39274447949526814,
+          "false_proposals": 358,
+          "false_removed": 10734,
+          "lost_matches": 366,
+          "matched": 498,
+          "missed_native": 1182,
+          "native": 1680,
+          "new_matches": 144,
+          "precision": 0.5817757009345794,
+          "predicted": 856,
+          "recall": 0.29642857142857143
+        },
+        "slots240": {
+          "f1": 0.38064516129032255,
+          "false_proposals": 328,
+          "false_removed": 10764,
+          "lost_matches": 382,
+          "matched": 472,
+          "missed_native": 1208,
+          "native": 1680,
+          "new_matches": 134,
+          "precision": 0.59,
+          "predicted": 800,
+          "recall": 0.28095238095238095
+        },
+        "slots72": {
+          "f1": 0.4673877417240249,
+          "false_proposals": 658,
+          "false_removed": 10434,
+          "lost_matches": 212,
+          "matched": 713,
+          "missed_native": 967,
+          "native": 1680,
+          "new_matches": 205,
+          "precision": 0.5200583515681984,
+          "predicted": 1371,
+          "recall": 0.4244047619047619
+        },
+        "v3": {
+          "f1": 0.10672991402312482,
+          "false_proposals": 11092,
+          "false_removed": 0,
+          "lost_matches": 0,
+          "matched": 720,
+          "missed_native": 960,
+          "native": 1680,
+          "new_matches": 0,
+          "precision": 0.06095496105655266,
+          "predicted": 11812,
+          "recall": 0.42857142857142855
+        }
+      }
+    },
+    "2022-25": {
+      "book": {
+        "memory205": {
+          "at_end": 64,
+          "expired": 6547,
+          "filled_proxy": 8020,
+          "occupied_skips": 8407,
+          "placed": 14631
+        },
+        "slots205": {
+          "at_end": 6,
+          "expired": 490,
+          "filled_proxy": 1008,
+          "occupied_skips": 519317,
+          "placed": 1504
+        },
+        "slots240": {
+          "at_end": 6,
+          "expired": 435,
+          "filled_proxy": 948,
+          "occupied_skips": 519432,
+          "placed": 1389
+        },
+        "slots72": {
+          "at_end": 6,
+          "expired": 1365,
+          "filled_proxy": 1128,
+          "occupied_skips": 518322,
+          "placed": 2499
+        }
+      },
+      "m5_opportunities": 279718,
+      "native_context_not_an_input": {
+        "false": {
+          "n": 21881,
+          "same_price": 5153,
+          "same_price_or_side_at_least_three": 10076,
+          "same_side_resolution_in_minute": 109,
+          "side_at_least_three": 6614
+        },
+        "true": {
+          "n": 1157,
+          "same_price": 7,
+          "same_price_or_side_at_least_three": 177,
+          "same_side_resolution_in_minute": 515,
+          "side_at_least_three": 172
+        }
+      },
+      "native_placements_sha256": "f000399e3a2979c35d0482d7ee5dc053005af0419678782613c42834a46232b1",
+      "scores": {
+        "memory205": {
+          "f1": 0.12421402301577886,
+          "false_proposals": 13584,
+          "false_removed": 8297,
+          "lost_matches": 110,
+          "matched": 1047,
+          "missed_native": 1180,
+          "native": 2227,
+          "new_matches": 0,
+          "precision": 0.07156038548287882,
+          "predicted": 14631,
+          "recall": 0.47013920071845533
+        },
+        "slots205": {
+          "f1": 0.33663897078531224,
+          "false_proposals": 876,
+          "false_removed": 21005,
+          "lost_matches": 634,
+          "matched": 628,
+          "missed_native": 1599,
+          "native": 2227,
+          "new_matches": 105,
+          "precision": 0.4175531914893617,
+          "predicted": 1504,
+          "recall": 0.2819937135159407
+        },
+        "slots240": {
+          "f1": 0.32466814159292035,
+          "false_proposals": 802,
+          "false_removed": 21079,
+          "lost_matches": 669,
+          "matched": 587,
+          "missed_native": 1640,
+          "native": 2227,
+          "new_matches": 99,
+          "precision": 0.42260619150467965,
+          "predicted": 1389,
+          "recall": 0.2635832959137854
+        },
+        "slots72": {
+          "f1": 0.3685992382564537,
+          "false_proposals": 1628,
+          "false_removed": 20253,
+          "lost_matches": 435,
+          "matched": 871,
+          "missed_native": 1356,
+          "native": 2227,
+          "new_matches": 149,
+          "precision": 0.34853941576630654,
+          "predicted": 2499,
+          "recall": 0.3911091154018859
+        },
+        "v3": {
+          "f1": 0.09158915495745101,
+          "false_proposals": 21881,
+          "false_removed": 0,
+          "lost_matches": 0,
+          "matched": 1157,
+          "missed_native": 1070,
+          "native": 2227,
+          "new_matches": 0,
+          "precision": 0.05022137338310617,
+          "predicted": 23038,
+          "recall": 0.5195330040413112
+        }
+      }
+    },
+    "2026": {
+      "book": {
+        "memory205": {
+          "at_end": 78,
+          "expired": 2158,
+          "filled_proxy": 4549,
+          "occupied_skips": 3457,
+          "placed": 6785
+        },
+        "slots205": {
+          "at_end": 3,
+          "expired": 126,
+          "filled_proxy": 833,
+          "occupied_skips": 303838,
+          "placed": 962
+        },
+        "slots240": {
+          "at_end": 3,
+          "expired": 108,
+          "filled_proxy": 689,
+          "occupied_skips": 304000,
+          "placed": 800
+        },
+        "slots72": {
+          "at_end": 3,
+          "expired": 396,
+          "filled_proxy": 1112,
+          "occupied_skips": 303289,
+          "placed": 1511
+        }
+      },
+      "m5_opportunities": 65284,
+      "native_placements_sha256": "cbe4145b1d2567c301abceb94daa66f2a41128300628840d59fa31d7b91f7109",
+      "scores": {
+        "memory205": {
+          "f1": 0.05844618674269423,
+          "false_proposals": 6498,
+          "false_removed": 3288,
+          "lost_matches": 169,
+          "matched": 287,
+          "missed_native": 2749,
+          "native": 3036,
+          "new_matches": 0,
+          "precision": 0.04229918938835667,
+          "predicted": 6785,
+          "recall": 0.09453227931488802
+        },
+        "slots205": {
+          "f1": 0.0670335167583792,
+          "false_proposals": 828,
+          "false_removed": 8958,
+          "lost_matches": 348,
+          "matched": 134,
+          "missed_native": 2902,
+          "native": 3036,
+          "new_matches": 26,
+          "precision": 0.1392931392931393,
+          "predicted": 962,
+          "recall": 0.04413702239789196
+        },
+        "slots240": {
+          "f1": 0.06308654848800835,
+          "false_proposals": 679,
+          "false_removed": 9107,
+          "lost_matches": 360,
+          "matched": 121,
+          "missed_native": 2915,
+          "native": 3036,
+          "new_matches": 25,
+          "precision": 0.15125,
+          "predicted": 800,
+          "recall": 0.03985507246376811
+        },
+        "slots72": {
+          "f1": 0.0945678469320431,
+          "false_proposals": 1296,
+          "false_removed": 8490,
+          "lost_matches": 283,
+          "matched": 215,
+          "missed_native": 2821,
+          "native": 3036,
+          "new_matches": 42,
+          "precision": 0.14228987425545997,
+          "predicted": 1511,
+          "recall": 0.07081686429512517
+        },
+        "v3": {
+          "f1": 0.06868504292815183,
+          "false_proposals": 9786,
+          "false_removed": 0,
+          "lost_matches": 0,
+          "matched": 456,
+          "missed_native": 2580,
+          "native": 3036,
+          "new_matches": 0,
+          "precision": 0.04452255418863503,
+          "predicted": 10242,
+          "recall": 0.15019762845849802
+        }
+      }
+    }
+  },
+  "v3_changed_hashes": {
+    "2026.hcc": [
+      "c63a7c262f9b2962c29e89fac76bcb6cbbddf7bcae65c39c397511677fd29afc",
+      "06c3a52f384ca0725e3add0aa7a7379d74b3a4fbfb91f36d823d95f027309eba"
+    ]
+  }
+}

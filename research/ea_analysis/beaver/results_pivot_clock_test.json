@@ -1,0 +1,622 @@
+{
+  "code_sha256": "ed54ecd4064dc20651f6c75a53a8b352e224e94343daf5cfaf4da8f35951c2f4",
+  "periods": {
+    "dec": {
+      "after_local_withdrawal": {
+        "days_with_positive": 0,
+        "episodes_with_ticks": 0,
+        "error_examples": [],
+        "positive_levels": 0,
+        "scores": {},
+        "seeds": 0,
+        "unmatched_new_with_same_side_skip": 0
+      },
+      "volume": {
+        "days_with_positive": 3,
+        "episodes_with_ticks": 31,
+        "error_examples": [
+          [
+            "unmatched_proposal",
+            "2026.12.02 01:32:40",
+            "2026.12.02 01:35:00",
+            [
+              -1,
+              200,
+              1400
+            ],
+            358928,
+            623,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.12.02 14:39:40",
+            "2026.12.02 14:40:00",
+            [
+              1,
+              190,
+              1500
+            ],
+            367525,
+            577,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.12.02 14:39:40",
+            "2026.12.02 14:40:00",
+            [
+              1,
+              220,
+              1400
+            ],
+            367547,
+            599,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.12.02 14:39:40",
+            "2026.12.02 14:40:00",
+            [
+              1,
+              220,
+              2100
+            ],
+            367587,
+            639,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.12.02 14:39:40",
+            "2026.12.02 14:40:00",
+            [
+              1,
+              230,
+              1400
+            ],
+            367557,
+            609,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.12.04 18:18:40",
+            "2026.12.04 18:25:00",
+            [
+              1,
+              190,
+              1500
+            ],
+            377569,
+            311,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.12.04 19:56:20",
+            "2026.12.04 20:05:00",
+            [
+              1,
+              190,
+              1500
+            ],
+            377569,
+            437,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.12.04 18:18:40",
+            "2026.12.04 18:25:00",
+            [
+              1,
+              220,
+              1400
+            ],
+            377591,
+            333,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.12.04 20:02:40",
+            "2026.12.04 20:05:00",
+            [
+              1,
+              220,
+              1400
+            ],
+            377591,
+            459,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.12.04 18:20:40",
+            "2026.12.04 18:25:00",
+            [
+              1,
+              220,
+              2100
+            ],
+            377632,
+            374,
+            false
+          ]
+        ],
+        "positive_levels": 16,
+        "scores": {
+          "M5_only": {
+            "f1": 0.21052631578947367,
+            "false_proposals": 13,
+            "matched": 12,
+            "missed_native": 77,
+            "native": 89,
+            "precision": 0.48,
+            "predicted": 25,
+            "recall": 0.1348314606741573
+          },
+          "cross": {
+            "f1": 0.927710843373494,
+            "false_proposals": 0,
+            "matched": 77,
+            "missed_native": 12,
+            "native": 89,
+            "precision": 1.0,
+            "predicted": 77,
+            "recall": 0.8651685393258427
+          },
+          "cross_or_M1": {
+            "f1": 0.6742424242424242,
+            "false_proposals": 86,
+            "matched": 89,
+            "missed_native": 0,
+            "native": 89,
+            "precision": 0.5085714285714286,
+            "predicted": 175,
+            "recall": 1.0
+          },
+          "cross_or_M15": {
+            "f1": 0.9770114942528736,
+            "false_proposals": 0,
+            "matched": 85,
+            "missed_native": 4,
+            "native": 89,
+            "precision": 1.0,
+            "predicted": 85,
+            "recall": 0.9550561797752809
+          },
+          "cross_or_M5": {
+            "f1": 0.9319371727748691,
+            "false_proposals": 13,
+            "matched": 89,
+            "missed_native": 0,
+            "native": 89,
+            "precision": 0.8725490196078431,
+            "predicted": 102,
+            "recall": 1.0
+          },
+          "cross_or_lagged": {
+            "f1": 0.8415300546448088,
+            "false_proposals": 17,
+            "matched": 77,
+            "missed_native": 12,
+            "native": 89,
+            "precision": 0.8191489361702128,
+            "predicted": 94,
+            "recall": 0.8651685393258427
+          }
+        },
+        "seeds": 31,
+        "unmatched_new_with_same_side_skip": 0
+      }
+    },
+    "nov": {
+      "after_local_withdrawal": {
+        "days_with_positive": 3,
+        "episodes_with_ticks": 30,
+        "error_examples": [
+          [
+            "unmatched_proposal",
+            "2026.11.03 14:39:45",
+            "2026.11.03 14:40:40",
+            [
+              1,
+              220,
+              2100
+            ],
+            396845,
+            487,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.03 14:39:45",
+            "2026.11.03 14:42:40",
+            [
+              1,
+              220,
+              2100
+            ],
+            396845,
+            298,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.03 14:39:45",
+            "2026.11.03 14:45:00",
+            [
+              1,
+              220,
+              2100
+            ],
+            396845,
+            436,
+            true
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 21:00:45",
+            "2026.11.09 21:01:40",
+            [
+              1,
+              200,
+              1500
+            ],
+            414484,
+            497,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 21:05:45",
+            "2026.11.09 21:06:40",
+            [
+              1,
+              200,
+              1500
+            ],
+            414484,
+            675,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 21:05:45",
+            "2026.11.09 21:07:40",
+            [
+              1,
+              200,
+              1500
+            ],
+            414484,
+            608,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 21:05:45",
+            "2026.11.09 21:08:00",
+            [
+              1,
+              200,
+              1500
+            ],
+            414484,
+            674,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 21:05:45",
+            "2026.11.09 21:08:40",
+            [
+              1,
+              200,
+              1500
+            ],
+            414484,
+            436,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 21:10:15",
+            "2026.11.09 21:11:59",
+            [
+              1,
+              200,
+              1500
+            ],
+            414484,
+            658,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 21:10:15",
+            "2026.11.09 21:13:40",
+            [
+              1,
+              200,
+              1500
+            ],
+            414484,
+            536,
+            false
+          ]
+        ],
+        "positive_levels": 5,
+        "scores": {
+          "M5_only": {
+            "f1": 0.5,
+            "false_proposals": 9,
+            "matched": 8,
+            "missed_native": 7,
+            "native": 15,
+            "precision": 0.47058823529411764,
+            "predicted": 17,
+            "recall": 0.5333333333333333
+          },
+          "cross": {
+            "f1": 0.25925925925925924,
+            "false_proposals": 32,
+            "matched": 7,
+            "missed_native": 8,
+            "native": 15,
+            "precision": 0.1794871794871795,
+            "predicted": 39,
+            "recall": 0.4666666666666667
+          },
+          "cross_or_M1": {
+            "f1": 0.234375,
+            "false_proposals": 98,
+            "matched": 15,
+            "missed_native": 0,
+            "native": 15,
+            "precision": 0.13274336283185842,
+            "predicted": 113,
+            "recall": 1.0
+          },
+          "cross_or_M15": {
+            "f1": 0.32786885245901637,
+            "false_proposals": 36,
+            "matched": 10,
+            "missed_native": 5,
+            "native": 15,
+            "precision": 0.21739130434782608,
+            "predicted": 46,
+            "recall": 0.6666666666666666
+          },
+          "cross_or_M5": {
+            "f1": 0.4225352112676056,
+            "false_proposals": 41,
+            "matched": 15,
+            "missed_native": 0,
+            "native": 15,
+            "precision": 0.26785714285714285,
+            "predicted": 56,
+            "recall": 1.0
+          },
+          "cross_or_lagged": {
+            "f1": 0.2153846153846154,
+            "false_proposals": 43,
+            "matched": 7,
+            "missed_native": 8,
+            "native": 15,
+            "precision": 0.14,
+            "predicted": 50,
+            "recall": 0.4666666666666667
+          }
+        },
+        "seeds": 30,
+        "unmatched_new_with_same_side_skip": 15
+      },
+      "volume": {
+        "days_with_positive": 13,
+        "episodes_with_ticks": 85,
+        "error_examples": [
+          [
+            "unmatched_proposal",
+            "2026.11.03 14:32:59",
+            "2026.11.03 14:40:00",
+            [
+              1,
+              220,
+              1400
+            ],
+            396802,
+            636,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.03 14:32:59",
+            "2026.11.03 14:40:00",
+            [
+              1,
+              230,
+              1400
+            ],
+            396813,
+            647,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.05 01:19:40",
+            "2026.11.05 01:20:00",
+            [
+              1,
+              220,
+              1400
+            ],
+            408051,
+            608,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.05 01:19:40",
+            "2026.11.05 01:25:00",
+            [
+              1,
+              220,
+              1400
+            ],
+            408051,
+            171,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.05 01:19:40",
+            "2026.11.05 01:20:00",
+            [
+              1,
+              230,
+              1400
+            ],
+            408062,
+            619,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.05 01:19:40",
+            "2026.11.05 01:25:00",
+            [
+              1,
+              230,
+              1400
+            ],
+            408062,
+            182,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 17:02:40",
+            "2026.11.09 17:05:00",
+            [
+              1,
+              190,
+              1500
+            ],
+            413155,
+            642,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 17:02:40",
+            "2026.11.09 17:10:00",
+            [
+              1,
+              190,
+              1500
+            ],
+            413155,
+            581,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 20:38:40",
+            "2026.11.09 20:40:00",
+            [
+              1,
+              190,
+              1500
+            ],
+            413155,
+            143,
+            false
+          ],
+          [
+            "unmatched_proposal",
+            "2026.11.09 21:00:40",
+            "2026.11.09 21:10:00",
+            [
+              1,
+              220,
+              1400
+            ],
+            414457,
+            552,
+            false
+          ]
+        ],
+        "positive_levels": 39,
+        "scores": {
+          "M5_only": {
+            "f1": 0.25165562913907286,
+            "false_proposals": 38,
+            "matched": 38,
+            "missed_native": 188,
+            "native": 226,
+            "precision": 0.5,
+            "predicted": 76,
+            "recall": 0.168141592920354
+          },
+          "cross": {
+            "f1": 0.9134615384615384,
+            "false_proposals": 0,
+            "matched": 190,
+            "missed_native": 36,
+            "native": 226,
+            "precision": 1.0,
+            "predicted": 190,
+            "recall": 0.8407079646017699
+          },
+          "cross_or_M1": {
+            "f1": 0.5923984272608126,
+            "false_proposals": 311,
+            "matched": 226,
+            "missed_native": 0,
+            "native": 226,
+            "precision": 0.4208566108007449,
+            "predicted": 537,
+            "recall": 1.0
+          },
+          "cross_or_M15": {
+            "f1": 0.9750566893424036,
+            "false_proposals": 0,
+            "matched": 215,
+            "missed_native": 11,
+            "native": 226,
+            "precision": 1.0,
+            "predicted": 215,
+            "recall": 0.9513274336283186
+          },
+          "cross_or_M5": {
+            "f1": 0.9224489795918367,
+            "false_proposals": 38,
+            "matched": 226,
+            "missed_native": 0,
+            "native": 226,
+            "precision": 0.8560606060606061,
+            "predicted": 264,
+            "recall": 1.0
+          },
+          "cross_or_lagged": {
+            "f1": 0.7933194154488518,
+            "false_proposals": 63,
+            "matched": 190,
+            "missed_native": 36,
+            "native": 226,
+            "precision": 0.7509881422924901,
+            "predicted": 253,
+            "recall": 0.8407079646017699
+          }
+        },
+        "seeds": 85,
+        "unmatched_new_with_same_side_skip": 0
+      }
+    }
+  },
+  "protocol_sha256": "647737347e36c81a33cddedf16313d461dd5890bc9a4cbaf6b82d1c91ae4898f"
+}

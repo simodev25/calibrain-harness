@@ -1,0 +1,43 @@
+"""Boundary cases that can change the sign of a tick-based comparison."""
+from decimal import Decimal
+import unittest
+from replay import side_run, select
+
+def sim(side, qs, *, h=1, stop=1, target=1, covered=True):
+    row=dict(id=1,trigger=100_000,h=h,stop_pct=stop,target_pct=target)
+    block=dict(lo=100_000,hi=100_000+h*60_000+60_001,ticks=qs,covered=covered,error=None)
+    return side_run(row,side,[block],[block['lo']],Decimal('.01'))
+
+class NativeQuotes(unittest.TestCase):
+    def test_widening_ask_triggers_short_stop_gap_not_bid(self):
+        s=sim('short',[(100_000,99.9,100.1),(102_000,99.5,102.1)])
+        self.assertEqual((s['reason'],s['entry'],s['exit']),('stop',99.9,102.1))
+        self.assertAlmostEqual(s['r'],-2.2);self.assertAlmostEqual(s['stop_gap_r'],1.2)
+
+    def test_gap_at_limit_has_no_price_improvement(self):
+        q=[(100_000,99.9,100.1),(101_000,102,102.4)]
+        s=sim('long',q);self.assertAlmostEqual(s['r'],1); self.assertAlmostEqual(s['target_cap_r'],.9)
+        self.assertAlmostEqual(s['r'],s['mid_r']-s['spread_r']-s['target_cap_r'])
+        self.assertAlmostEqual(s['r']-s['severe_r'],2*(s['r']-s['moderate_r']))
+
+    def test_flat_market_both_lose_spread_not_negated_pnl(self):
+        q=[(100_000,99.9,100.1),(160_000,99.9,100.1)]
+        for s in ('long','short'):
+            z=sim(s,q);self.assertEqual(z['reason'],'time');self.assertAlmostEqual(z['r'],-.2)
+
+    def test_same_timestamp_order_and_immediate_stop(self):
+        q=[(100_000,99.9,100.1),(100_000,103,103.2),(100_000,97,97.2)]
+        self.assertEqual(sim('long',q)['reason'],'target');self.assertEqual(sim('short',q)['reason'],'stop')
+        self.assertEqual(sim('long',q,stop=.1)['exit_ms'],100_000)
+
+    def test_late_entry_or_exit_uncovered_and_gap_are_unknown(self):
+        self.assertFalse(sim('long',[(130_001,99,99.01)])['known'])
+        self.assertFalse(sim('long',[(100_000,99,99.01),(190_001,103,104)])['known'])
+        self.assertFalse(sim('long',[(100_000,99,99.01),(221_000,90,90.01)],h=4)['known'])
+        self.assertFalse(sim('long',[],covered=False)['known'])
+
+    def test_reserve_full_window_even_for_an_eventual_missing_trade(self):
+        r=[dict(id=i,trigger=t,h=1,symbol='FX') for i,t in enumerate([0,89_999,90_000])]
+        self.assertEqual([x['id'] for x in select(r,lambda x:x['symbol'])],[0,2])
+
+if __name__=='__main__':unittest.main()

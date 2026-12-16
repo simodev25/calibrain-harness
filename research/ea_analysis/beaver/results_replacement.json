@@ -1,0 +1,299 @@
+{
+  "code_sha256": "d5f37f3a8c1a7ff79f934b15e170542a3e3ef2a15fe1c9d7f900951648ee95f2",
+  "ledger_sha256": "0b42bc76b9bdec1ce4786d0747e8f85d1ad1e72cc69ae5b77443c953ecd1387a",
+  "native_replacement": {
+    "2018-21": {
+      "all_placements_after_terminal_line": {
+        "all_inward": 240,
+        "mixed_or_equal": 1
+      },
+      "at_same_second": {
+        "all_inward": 478,
+        "all_outward": 2,
+        "mixed_or_equal": 2
+      },
+      "example": [
+        {
+          "closed_ticket": 235,
+          "new": [
+            "1356.10"
+          ],
+          "old": "1363.77",
+          "side": "buy",
+          "time": "2018.01.30 03:35:00"
+        }
+      ]
+    },
+    "2022-25": {
+      "all_placements_after_terminal_line": {
+        "all_inward": 482
+      },
+      "at_same_second": {
+        "all_inward": 852
+      },
+      "example": [
+        {
+          "closed_ticket": 19543,
+          "new": [
+            "1827.64",
+            "1828.64",
+            "1828.64"
+          ],
+          "old": "1829.80",
+          "side": "buy",
+          "time": "2022.01.05 21:35:00"
+        }
+      ]
+    }
+  },
+  "previous_sha256": "be3e72142ed6f7ba6d81acac38ef57f54a095c793c7e28a82f4c6076bb51b3d1",
+  "protocol_sha256": "904396294edb5f950f81a6b65c3319c871cbed6a9a54d7ee40c35231369cc53f",
+  "segments": {
+    "2018-21": {
+      "book": {
+        "either": {
+          "at_end": 3,
+          "filled_proxy": 922,
+          "placed": 11102,
+          "replaced": 10177
+        },
+        "hold": {
+          "at_end": 6,
+          "filled_proxy": 91,
+          "placed": 97
+        },
+        "inward": {
+          "at_end": 3,
+          "filled_proxy": 922,
+          "placed": 11102,
+          "replaced": 10177
+        },
+        "slots205": {
+          "at_end": 3,
+          "expired": 386,
+          "filled_proxy": 467,
+          "occupied_skips": 222302,
+          "placed": 856
+        }
+      },
+      "scores": {
+        "either": {
+          "f1": 0.14551713346894068,
+          "false_proposals": 10172,
+          "false_removed": -9814,
+          "lost_matches": 0,
+          "matched": 930,
+          "missed_native": 750,
+          "native": 1680,
+          "new_matches": 432,
+          "precision": 0.08376869032606737,
+          "predicted": 11102,
+          "recall": 0.5535714285714286
+        },
+        "hold": {
+          "f1": 0.08666291502532358,
+          "false_proposals": 20,
+          "false_removed": 338,
+          "lost_matches": 421,
+          "matched": 77,
+          "missed_native": 1603,
+          "native": 1680,
+          "new_matches": 0,
+          "precision": 0.7938144329896907,
+          "predicted": 97,
+          "recall": 0.04583333333333333
+        },
+        "inward": {
+          "f1": 0.14551713346894068,
+          "false_proposals": 10172,
+          "false_removed": -9814,
+          "lost_matches": 0,
+          "matched": 930,
+          "missed_native": 750,
+          "native": 1680,
+          "new_matches": 432,
+          "precision": 0.08376869032606737,
+          "predicted": 11102,
+          "recall": 0.5535714285714286
+        },
+        "slots205": {
+          "f1": 0.39274447949526814,
+          "false_proposals": 358,
+          "false_removed": 0,
+          "lost_matches": 0,
+          "matched": 498,
+          "missed_native": 1182,
+          "native": 1680,
+          "new_matches": 0,
+          "precision": 0.5817757009345794,
+          "predicted": 856,
+          "recall": 0.29642857142857143
+        }
+      }
+    },
+    "2022-25": {
+      "book": {
+        "either": {
+          "at_end": 6,
+          "filled_proxy": 1929,
+          "placed": 22012,
+          "replaced": 20077
+        },
+        "hold": {
+          "at_end": 6,
+          "filled_proxy": 311,
+          "placed": 317
+        },
+        "inward": {
+          "at_end": 6,
+          "filled_proxy": 1932,
+          "placed": 21994,
+          "replaced": 20056
+        },
+        "slots205": {
+          "at_end": 6,
+          "expired": 490,
+          "filled_proxy": 1008,
+          "occupied_skips": 519317,
+          "placed": 1504
+        }
+      },
+      "scores": {
+        "either": {
+          "f1": 0.10239696357110442,
+          "false_proposals": 20771,
+          "false_removed": -19895,
+          "lost_matches": 1,
+          "matched": 1241,
+          "missed_native": 986,
+          "native": 2227,
+          "new_matches": 614,
+          "precision": 0.056378339087770304,
+          "predicted": 22012,
+          "recall": 0.5572519083969466
+        },
+        "hold": {
+          "f1": 0.11477987421383648,
+          "false_proposals": 171,
+          "false_removed": 705,
+          "lost_matches": 482,
+          "matched": 146,
+          "missed_native": 2081,
+          "native": 2227,
+          "new_matches": 0,
+          "precision": 0.4605678233438486,
+          "predicted": 317,
+          "recall": 0.0655590480466996
+        },
+        "inward": {
+          "f1": 0.10247306056727633,
+          "false_proposals": 20753,
+          "false_removed": -19877,
+          "lost_matches": 1,
+          "matched": 1241,
+          "missed_native": 986,
+          "native": 2227,
+          "new_matches": 614,
+          "precision": 0.05642447940347368,
+          "predicted": 21994,
+          "recall": 0.5572519083969466
+        },
+        "slots205": {
+          "f1": 0.33663897078531224,
+          "false_proposals": 876,
+          "false_removed": 0,
+          "lost_matches": 0,
+          "matched": 628,
+          "missed_native": 1599,
+          "native": 2227,
+          "new_matches": 0,
+          "precision": 0.4175531914893617,
+          "predicted": 1504,
+          "recall": 0.2819937135159407
+        }
+      }
+    },
+    "2026": {
+      "book": {
+        "either": {
+          "at_end": 3,
+          "filled_proxy": 1631,
+          "placed": 10189,
+          "replaced": 8555
+        },
+        "hold": {
+          "at_end": 6,
+          "filled_proxy": 178,
+          "placed": 184
+        },
+        "inward": {
+          "at_end": 3,
+          "filled_proxy": 1649,
+          "placed": 10132,
+          "replaced": 8480
+        },
+        "slots205": {
+          "at_end": 3,
+          "expired": 126,
+          "filled_proxy": 833,
+          "occupied_skips": 303838,
+          "placed": 962
+        }
+      },
+      "scores": {
+        "either": {
+          "f1": 0.053232514177693764,
+          "false_proposals": 9837,
+          "false_removed": -9009,
+          "lost_matches": 0,
+          "matched": 352,
+          "missed_native": 2684,
+          "native": 3036,
+          "new_matches": 218,
+          "precision": 0.03454706055550103,
+          "predicted": 10189,
+          "recall": 0.11594202898550725
+        },
+        "hold": {
+          "f1": 0.019254658385093167,
+          "false_proposals": 153,
+          "false_removed": 675,
+          "lost_matches": 103,
+          "matched": 31,
+          "missed_native": 3005,
+          "native": 3036,
+          "new_matches": 0,
+          "precision": 0.16847826086956522,
+          "predicted": 184,
+          "recall": 0.010210803689064558
+        },
+        "inward": {
+          "f1": 0.053462940461725394,
+          "false_proposals": 9780,
+          "false_removed": -8952,
+          "lost_matches": 0,
+          "matched": 352,
+          "missed_native": 2684,
+          "native": 3036,
+          "new_matches": 218,
+          "precision": 0.034741413343861036,
+          "predicted": 10132,
+          "recall": 0.11594202898550725
+        },
+        "slots205": {
+          "f1": 0.0670335167583792,
+          "false_proposals": 828,
+          "false_removed": 0,
+          "lost_matches": 0,
+          "matched": 134,
+          "missed_native": 2902,
+          "native": 3036,
+          "new_matches": 0,
+          "precision": 0.1392931392931393,
+          "predicted": 962,
+          "recall": 0.04413702239789196
+        }
+      }
+    }
+  }
+}

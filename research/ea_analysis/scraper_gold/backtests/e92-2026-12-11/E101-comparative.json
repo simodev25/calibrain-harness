@@ -1,0 +1,30 @@
+{
+  "balances": {
+    "june-warm": "10193.32",
+    "matched-cold": "10193.00"
+  },
+  "lengths": {
+    "june-warm": 520,
+    "matched-cold": 521
+  },
+  "first": {
+    "index": 4,
+    "warm": [
+      "cancel",
+      "2026.06.08 08:00:00",
+      "buy",
+      4471.99,
+      0.101,
+      2
+    ],
+    "cold": [
+      "margin_refused",
+      "2026.06.08 07:00:00",
+      "B",
+      "sell",
+      10019,
+      0,
+      10193.0
+    ]
+  }
+}

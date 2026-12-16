@@ -1,0 +1,43 @@
+{
+  "window": [
+    "2025-06-01",
+    "2025-09-30"
+  ],
+  "days": 87,
+  "sampled_quotes": 6238668,
+  "counts": {
+    "armed": 1286,
+    "expired": 1021,
+    "unmeasured_signal": 166,
+    "requote_rejected": 29,
+    "entry": 45,
+    "time_exit": 34,
+    "not_confirmed": 19,
+    "busy": 5,
+    "stop": 8,
+    "unmeasured_exit": 3,
+    "confirmation_stale": 1
+  },
+  "closed": 42,
+  "net_r": 9.029,
+  "mean_r": 0.215,
+  "win_pct": 47.6,
+  "by_session": {
+    "00\u201308": {
+      "closed": 13,
+      "net_r": -0.89
+    },
+    "08\u201313": {
+      "closed": 7,
+      "net_r": -0.81
+    },
+    "13\u201321": {
+      "closed": 18,
+      "net_r": 6.58
+    },
+    "21\u201324": {
+      "closed": 4,
+      "net_r": 4.15
+    }
+  }
+}

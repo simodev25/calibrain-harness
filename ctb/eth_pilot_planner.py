@@ -7,9 +7,11 @@ the entry gate can arm. No broker client here, and no order can be sent from it.
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 from .backtest import scraper_gold as base
 from .backtest.scraper_gold import engine_module
-from .eth_pilot_signal import Intent
+from .eth_pilot_signal import Intent, Quote
 from .instrument import volume_for
 from .scraper_gold_driver import _PARAM_KEYS, _decision_slot_second
 
@@ -25,6 +27,27 @@ class PilotPlanner:
         self.engine = engine or engine_module()
         self.sizer = sizer
         self.seen: set[tuple[int, int]] = set()
+        self.last_live_slot = start_s - 1
+
+    def live_intents(self, rows, ticks, quote: Quote) -> list[Intent]:
+        """Publish a just-closed decision once, without replaying a crossing."""
+        minute_ms = quote.ms - quote.ms % 60_000
+        slot = minute_ms // 1000 - 60
+        if (quote.ms - minute_ms > 15_000 or slot <= self.last_live_slot or slot < self.start_s
+                or slot not in rows or _decision_slot_second(slot * 1000, self.session_time) is None):
+            return []
+        prior = [(b / 100, a / 100) for ms, b, a in ticks if slot * 1000 <= ms < quote.ms]
+        if not any(slot * 1000 <= ms < minute_ms for ms, _, _ in ticks):
+            return []
+        intents = self.intents(rows, ticks, quote.ms // 1000)
+        self.last_live_slot = slot
+        prior.append((quote.bid, quote.ask))
+        return [
+            replace(intent, armed_ms=quote.ms)
+            for intent in intents
+            if slot <= intent.armed_ms // 1000 < slot + 60
+            and all(ask < intent.level if intent.side == 1 else bid > intent.level for bid, ask in prior)
+        ]
 
     def _replayable(self, rows, ticks):
         """Drop ticks whose decision minute has no closed M1 row.

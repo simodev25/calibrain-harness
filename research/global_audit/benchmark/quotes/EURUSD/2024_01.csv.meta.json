@@ -1,0 +1,15 @@
+{
+  "pair": "EURUSD",
+  "month": "2024_01",
+  "url": "https://huggingface.co/datasets/expected-value/dukascopy-ticks/resolve/2c91278a85c3479b0c3453eb8f3f3402f3b2ecf3/eur_usd/2024_01.parquet",
+  "sha256": "0310606f2f53283e68142337f9bfe7dc283b851f89a4d6ac0bbce08399911df2",
+  "bytes": 23381673,
+  "local": "quotes/EURUSD/2024_01.csv.gz",
+  "rows": 2173021,
+  "invalid_quote": 0,
+  "out_of_month": 0,
+  "reversals": 0,
+  "valid_ticks": 2173021,
+  "hours": 530,
+  "snapshot_sha256": "2c2e291f4d8aad1562ccb43ac9a4be14aab9f40784f39808e2be250eddbbb573"
+}

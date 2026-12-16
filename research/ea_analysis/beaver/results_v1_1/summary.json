@@ -1,0 +1,747 @@
+{
+  "base_trades_csv_sha256": "3dda91e4aea4d69d0909159ba2a26569373b40949368936ef13fce2dbd12006e",
+  "calibration": {
+    "fit_period": "2018-01-01..2021-12-31",
+    "nonpositive_distances": 0,
+    "offset_cents": 611,
+    "q25_cents": 380,
+    "q75_cents": 667,
+    "source_run": "GOLD.pro,M15: testing of Experts\\Market\\Gold Beaver.ex5 from 2018.01.01 00:00 to 2025.12.31 00:00 started with inputs:",
+    "training_journal_rows_sha256": "b1db4d32f643d71905f0204714bb8bdff45b3441d5bdc14390a34f32977dd118",
+    "training_placements": 11704
+  },
+  "code_sha256": {
+    "beaver_reference.py": "0294c3b36e265f14e5b2cb19e0a4e0a8ed85ff7d0086d85985e9abe231045637",
+    "data.py": "4edd334fad7744e9e0e2e04b77f2ec521a3cd0df2ada1df1dbc5c00e44717474",
+    "model.py": "be72aee5ea7404f963b67754f415f9d79ee8e4f54e0093169e905cec5b45cd9b",
+    "run.py": "6421f3981d3b33357d0b8bf60932e51078046789a7943aca8c8e34eeafb10632"
+  },
+  "fidelity_gates": {
+    "pf_distance_at_most_0.20": false,
+    "precision_at_least_half": false,
+    "recall_at_least_half": false
+  },
+  "native": {
+    "by_year": {
+      "2018": {
+        "buys": 840,
+        "entries": 1562,
+        "entry_lot_max": 0.19,
+        "entry_lot_median": 0.15,
+        "entry_lot_min": 0.001,
+        "exits": 1562,
+        "net_fixed_lot_usd": 254.00537560672043,
+        "net_usd": 2852.2,
+        "pf_fixed_lot": 1.217727127736133,
+        "sells": 722
+      },
+      "2019": {
+        "buys": 830,
+        "entries": 1562,
+        "entry_lot_max": 0.29,
+        "entry_lot_median": 0.2,
+        "entry_lot_min": 0.07,
+        "exits": 1562,
+        "net_fixed_lot_usd": 622.4891550714892,
+        "net_usd": 12439.73,
+        "pf_fixed_lot": 1.5831620992151156,
+        "sells": 732
+      },
+      "2020": {
+        "buys": 885,
+        "entries": 1583,
+        "entry_lot_max": 0.51,
+        "entry_lot_median": 0.36,
+        "entry_lot_min": 0.15,
+        "exits": 1582,
+        "net_fixed_lot_usd": 473.17997170412883,
+        "net_usd": 17605.76,
+        "pf_fixed_lot": 1.3494392232826697,
+        "sells": 698
+      },
+      "2021": {
+        "buys": 806,
+        "entries": 1674,
+        "entry_lot_max": 1.65,
+        "entry_lot_median": 0.88,
+        "entry_lot_min": 0.3,
+        "exits": 1675,
+        "net_fixed_lot_usd": 1089.3632198531393,
+        "net_usd": 97059.89,
+        "pf_fixed_lot": 1.90054911859649,
+        "sells": 868
+      },
+      "2022": {
+        "buys": 713,
+        "entries": 1580,
+        "entry_lot_max": 5.77,
+        "entry_lot_median": 3.05,
+        "entry_lot_min": 0.79,
+        "exits": 1580,
+        "net_fixed_lot_usd": 1176.14584343445,
+        "net_usd": 358807.27,
+        "pf_fixed_lot": 2.065067567956017,
+        "sells": 867
+      },
+      "2023": {
+        "buys": 533,
+        "entries": 1037,
+        "entry_lot_max": 9.27,
+        "entry_lot_median": 7.17,
+        "entry_lot_min": 2.98,
+        "exits": 1037,
+        "net_fixed_lot_usd": 429.8260463695868,
+        "net_usd": 289465.94,
+        "pf_fixed_lot": 1.5552324818083603,
+        "sells": 504
+      },
+      "2024": {
+        "buys": 344,
+        "entries": 666,
+        "entry_lot_max": 12.95,
+        "entry_lot_median": 11.36,
+        "entry_lot_min": 4.9,
+        "exits": 666,
+        "net_fixed_lot_usd": 330.4476458343094,
+        "net_usd": 319070.22,
+        "pf_fixed_lot": 1.6092028697175909,
+        "sells": 322
+      },
+      "2025": {
+        "buys": 474,
+        "entries": 808,
+        "entry_lot_max": 15.0,
+        "entry_lot_median": 15.0,
+        "entry_lot_min": 6.37,
+        "exits": 808,
+        "net_fixed_lot_usd": 639.6759772113429,
+        "net_usd": 904995.14,
+        "pf_fixed_lot": 1.9346467231518214,
+        "sells": 334
+      }
+    },
+    "distinct_entry_minute_sides": 5789,
+    "entry_commission_usd": 0.0,
+    "entry_order_types": {
+      "buy": 1190,
+      "buy stop": 4235,
+      "sell": 1065,
+      "sell stop": 3982
+    },
+    "entry_protections": {
+      "buy": {
+        "sl_count": 1190,
+        "sl_distance_median": 4.11,
+        "tp_count": 722,
+        "tp_distance_median": 50.94
+      },
+      "buy stop": {
+        "sl_count": 4235,
+        "sl_distance_median": 2.2,
+        "tp_count": 4235,
+        "tp_distance_median": 15.0
+      },
+      "sell": {
+        "sl_count": 1065,
+        "sl_distance_median": 4.12,
+        "tp_count": 598,
+        "tp_distance_median": 50.95
+      },
+      "sell stop": {
+        "sl_count": 3982,
+        "sl_distance_median": 2.05,
+        "tp_count": 3982,
+        "tp_distance_median": 13.5
+      }
+    },
+    "entry_swap_usd": 0.0,
+    "exit_commission_usd": 0.0,
+    "exit_profit_usd": 2011444.96,
+    "exit_reasons": {
+      "sl": 9089,
+      "tp": 33,
+      "unlabeled": 1350
+    },
+    "exit_swap_usd": -9148.81,
+    "expert": "Gold Beaver",
+    "final_balance_usd": 2012296.15,
+    "fixed_lot": 0.01,
+    "fixed_lot_method": "Each observed exit (profit + swap + commission) times 0.01 / exit lots; each entry cash component verified zero. Linear normalization of rounded cash flows, not a rerun with different margin, fills, sizing or equity drawdown.",
+    "gross_loss_fixed_lot_usd": -7903.097637971663,
+    "gross_profit_fixed_lot_usd": 12918.23087305683,
+    "initial_deposit_usd": 10000.0,
+    "native_deals": 20944,
+    "native_equity_dd_relative_pct": 32.89,
+    "native_net_fixed_lot_usd": 5015.133235085167,
+    "native_net_usd": 2002296.15,
+    "native_pf": 1.78,
+    "native_pf_fixed_lot": 1.634578169829154,
+    "native_trades": 10472,
+    "order_states": {
+      "canceled": 9023,
+      "filled": 20944
+    },
+    "orders": 29967,
+    "period": "M15 (2018.01.01 - 2025.12.31)",
+    "periods": {
+      "2018-2021": {
+        "pf_fixed_lot": 1.5083618299364876,
+        "pf_native": 1.6288490502876665,
+        "trades": 6381
+      },
+      "2018-2025": {
+        "pf_fixed_lot": 1.634578169829154,
+        "pf_native": 1.7799641065460674,
+        "trades": 10472
+      },
+      "2022-2025": {
+        "pf_fixed_lot": 1.8295910296168771,
+        "pf_native": 1.7931940505986461,
+        "trades": 4091
+      }
+    },
+    "pf_from_deals": 1.7799641065460674,
+    "profitable_sl_exits": 6194,
+    "protection_method": "Entry order S/L and T/P relative to actual entry deal price, signed in protective/target direction, in GOLD.pro price units. Exit reasons from comments; no position ID or history of stop revisions is available.",
+    "stop_entry_fills": {
+      "exact_two_price_gap_median": 0.11,
+      "exact_two_price_gap_one": 91,
+      "opposite_side_seconds": 0,
+      "orders": 8217,
+      "same_side_exactly_two_groups": 652,
+      "same_side_group_sizes": {
+        "1": 2388,
+        "10": 4,
+        "11": 1,
+        "2": 652,
+        "3": 319,
+        "4": 227,
+        "5": 275,
+        "6": 62,
+        "7": 73,
+        "8": 36,
+        "9": 7
+      },
+      "same_side_nonoverlapping_pairs": 2577,
+      "seconds": 4044
+    },
+    "stop_placements": {
+      "exact_two_price_gap_median": 0.44,
+      "exact_two_price_gap_one": 571,
+      "opposite_side_seconds": 169,
+      "orders": 17240,
+      "same_side_exactly_two_groups": 1325,
+      "same_side_group_sizes": {
+        "1": 8324,
+        "2": 1325,
+        "3": 1177,
+        "4": 399,
+        "5": 206,
+        "6": 12,
+        "7": 3,
+        "8": 2
+      },
+      "same_side_nonoverlapping_pairs": 3765,
+      "seconds": 11279
+    },
+    "symbol": "GOLD.pro"
+  },
+  "protocol_sha256": "d46fa15c71fa0096d1d924c8e2c4fa97db18615e39edceb23d7569e63370919e",
+  "quality": {
+    "2018": {
+      "days": 259,
+      "hours": 5828,
+      "minutes": 348358,
+      "sdk_h1_checked": 0,
+      "sdk_h1_ohlc_differences": 0,
+      "zero_spreads": 198261,
+      "zero_volume_excluded": 2518
+    },
+    "2019": {
+      "days": 262,
+      "hours": 5849,
+      "minutes": 348676,
+      "sdk_h1_checked": 0,
+      "sdk_h1_ohlc_differences": 0,
+      "zero_spreads": 170245
+    },
+    "2020": {
+      "days": 263,
+      "hours": 5879,
+      "minutes": 350705,
+      "sdk_h1_checked": 5879,
+      "sdk_h1_ohlc_differences": 0,
+      "zero_spreads": 44800
+    },
+    "2021": {
+      "days": 261,
+      "hours": 5864,
+      "minutes": 350798,
+      "sdk_h1_checked": 5864,
+      "sdk_h1_ohlc_differences": 0,
+      "zero_spreads": 36921
+    },
+    "2022": {
+      "days": 261,
+      "hours": 5917,
+      "minutes": 352785,
+      "sdk_h1_checked": 5917,
+      "sdk_h1_ohlc_differences": 0,
+      "zero_spreads": 5
+    },
+    "2023": {
+      "days": 260,
+      "hours": 5863,
+      "minutes": 349539,
+      "sdk_h1_checked": 5863,
+      "sdk_h1_ohlc_differences": 0,
+      "zero_spreads": 0
+    },
+    "2024": {
+      "days": 263,
+      "hours": 5890,
+      "minutes": 351458,
+      "sdk_h1_checked": 5890,
+      "sdk_h1_ohlc_differences": 0,
+      "zero_spreads": 0
+    },
+    "2025": {
+      "days": 261,
+      "hours": 5845,
+      "minutes": 348691,
+      "sdk_h1_checked": 5845,
+      "sdk_h1_ohlc_differences": 0,
+      "zero_spreads": 0
+    }
+  },
+  "scenarios": {
+    "base_OHLC": {
+      "2018-2021": {
+        "ambiguous_oco_pairs_excluded": 0,
+        "carried_over_date": 1,
+        "entry_match": {
+          "matches": 152,
+          "model_entries": 1734,
+          "native_entries": 6381,
+          "precision": 0.08765859284890427,
+          "recall": 0.023820717755837644
+        },
+        "equity_dd_pct": 13.694754343220655,
+        "exits": {
+          "session": 3,
+          "stop": 1131,
+          "target": 13,
+          "trailing": 587
+        },
+        "gap_events": 2228,
+        "gap_exposed_trades": 3,
+        "gross_losses_usd": 2677.64,
+        "gross_wins_usd": 1313.39,
+        "hold_mean_minutes": 5.93194925028835,
+        "margin_skips": 0,
+        "net_usd": -1364.25,
+        "order_pairs": 88885,
+        "profit_factor": 0.49050283085104796,
+        "trades": 1734,
+        "win_rate": 0.3344867358708189
+      },
+      "2018-2025": {
+        "entry_match": {
+          "matches": 362,
+          "model_entries": 8037,
+          "native_entries": 10472,
+          "precision": 0.04504168221973373,
+          "recall": 0.034568372803666925
+        },
+        "exits": {
+          "session": 9,
+          "stop": 4980,
+          "target": 33,
+          "trailing": 3015
+        },
+        "gap_exposed_trades": 9,
+        "gross_losses_usd": 11188.72,
+        "gross_wins_usd": 6477.03,
+        "hold_mean_minutes": 4.152420057235287,
+        "net_usd": -4711.69,
+        "profit_factor": 0.5788892741975847,
+        "trades": 8037,
+        "win_rate": 0.3665546845837999
+      },
+      "2022-2025": {
+        "ambiguous_oco_pairs_excluded": 0,
+        "carried_over_date": 1,
+        "entry_match": {
+          "matches": 210,
+          "model_entries": 6303,
+          "native_entries": 4091,
+          "precision": 0.03331746787244169,
+          "recall": 0.05133219261794182
+        },
+        "equity_dd_pct": 33.79295937532173,
+        "exits": {
+          "session": 6,
+          "stop": 3849,
+          "target": 20,
+          "trailing": 2428
+        },
+        "gap_events": 1148,
+        "gap_exposed_trades": 6,
+        "gross_losses_usd": 8511.08,
+        "gross_wins_usd": 5163.64,
+        "hold_mean_minutes": 3.6628589560526734,
+        "margin_skips": 0,
+        "net_usd": -3347.44,
+        "order_pairs": 87879,
+        "profit_factor": 0.606696212466573,
+        "trades": 6303,
+        "win_rate": 0.3753768046961764
+      }
+    },
+    "base_OLHC": {
+      "2018-2021": {
+        "ambiguous_oco_pairs_excluded": 0,
+        "carried_over_date": 0,
+        "entry_match": {
+          "matches": 151,
+          "model_entries": 1750,
+          "native_entries": 6381,
+          "precision": 0.08628571428571429,
+          "recall": 0.023664002507443976
+        },
+        "equity_dd_pct": 17.21861918725262,
+        "exits": {
+          "session": 3,
+          "stop": 1179,
+          "target": 4,
+          "trailing": 564
+        },
+        "gap_events": 2228,
+        "gap_exposed_trades": 3,
+        "gross_losses_usd": 2782.25,
+        "gross_wins_usd": 1063.68,
+        "hold_mean_minutes": 4.781714285714286,
+        "margin_skips": 0,
+        "net_usd": -1718.57,
+        "order_pairs": 88811,
+        "profit_factor": 0.38230928205589004,
+        "trades": 1750,
+        "win_rate": 0.31257142857142856
+      },
+      "2018-2025": {
+        "entry_match": {
+          "matches": 366,
+          "model_entries": 8055,
+          "native_entries": 10472,
+          "precision": 0.04543761638733706,
+          "recall": 0.03495034377387318
+        },
+        "exits": {
+          "session": 9,
+          "stop": 5134,
+          "target": 26,
+          "trailing": 2886
+        },
+        "gap_exposed_trades": 6,
+        "gross_losses_usd": 11518.42,
+        "gross_wins_usd": 6128.64,
+        "hold_mean_minutes": 3.96772191185599,
+        "net_usd": -5389.78,
+        "profit_factor": 0.5320729752865411,
+        "trades": 8055,
+        "win_rate": 0.3502172563625078
+      },
+      "2022-2025": {
+        "ambiguous_oco_pairs_excluded": 0,
+        "carried_over_date": 1,
+        "entry_match": {
+          "matches": 215,
+          "model_entries": 6305,
+          "native_entries": 4091,
+          "precision": 0.03409992069785884,
+          "recall": 0.05255438768027377
+        },
+        "equity_dd_pct": 36.80496124899024,
+        "exits": {
+          "session": 6,
+          "stop": 3955,
+          "target": 22,
+          "trailing": 2322
+        },
+        "gap_events": 1148,
+        "gap_exposed_trades": 3,
+        "gross_losses_usd": 8736.17,
+        "gross_wins_usd": 5064.96,
+        "hold_mean_minutes": 3.7417922283901666,
+        "margin_skips": 0,
+        "net_usd": -3671.21,
+        "order_pairs": 87823,
+        "profit_factor": 0.5797689376465889,
+        "trades": 6305,
+        "win_rate": 0.3606661379857256
+      }
+    },
+    "stress_OHLC": {
+      "2018-2021": {
+        "ambiguous_oco_pairs_excluded": 0,
+        "carried_over_date": 1,
+        "entry_match": {
+          "matches": 152,
+          "model_entries": 1770,
+          "native_entries": 6381,
+          "precision": 0.08587570621468926,
+          "recall": 0.023820717755837644
+        },
+        "equity_dd_pct": 24.415246044068876,
+        "exits": {
+          "session": 6,
+          "stop": 1254,
+          "target": 12,
+          "trailing": 498
+        },
+        "gap_events": 2228,
+        "gap_exposed_trades": 5,
+        "gross_losses_usd": 3577.77,
+        "gross_wins_usd": 1137.81,
+        "hold_mean_minutes": 5.56045197740113,
+        "margin_skips": 0,
+        "net_usd": -2439.96,
+        "order_pairs": 88926,
+        "profit_factor": 0.3180221199238632,
+        "trades": 1770,
+        "win_rate": 0.2706214689265537
+      },
+      "2018-2025": {
+        "entry_match": {
+          "matches": 363,
+          "model_entries": 8085,
+          "native_entries": 10472,
+          "precision": 0.044897959183673466,
+          "recall": 0.03466386554621849
+        },
+        "exits": {
+          "session": 12,
+          "stop": 5449,
+          "target": 31,
+          "trailing": 2593
+        },
+        "gap_exposed_trades": 11,
+        "gross_losses_usd": 13735.64,
+        "gross_wins_usd": 5550.65,
+        "hold_mean_minutes": 3.94582560296846,
+        "net_usd": -8184.99,
+        "profit_factor": 0.4041056696302466,
+        "trades": 8085,
+        "win_rate": 0.30092764378478665
+      },
+      "2022-2025": {
+        "ambiguous_oco_pairs_excluded": 0,
+        "carried_over_date": 1,
+        "entry_match": {
+          "matches": 211,
+          "model_entries": 6315,
+          "native_entries": 4091,
+          "precision": 0.033412509897070466,
+          "recall": 0.051576631630408216
+        },
+        "equity_dd_pct": 57.4839992363215,
+        "exits": {
+          "session": 6,
+          "stop": 4195,
+          "target": 19,
+          "trailing": 2095
+        },
+        "gap_events": 1148,
+        "gap_exposed_trades": 6,
+        "gross_losses_usd": 10157.87,
+        "gross_wins_usd": 4412.84,
+        "hold_mean_minutes": 3.4932699920823436,
+        "margin_skips": 0,
+        "net_usd": -5745.03,
+        "order_pairs": 87958,
+        "profit_factor": 0.43442572114035716,
+        "trades": 6315,
+        "win_rate": 0.30942201108471895
+      }
+    },
+    "stress_OLHC": {
+      "2018-2021": {
+        "ambiguous_oco_pairs_excluded": 0,
+        "carried_over_date": 0,
+        "entry_match": {
+          "matches": 151,
+          "model_entries": 1784,
+          "native_entries": 6381,
+          "precision": 0.08464125560538116,
+          "recall": 0.023664002507443976
+        },
+        "equity_dd_pct": 28.535493152917347,
+        "exits": {
+          "session": 7,
+          "stop": 1311,
+          "target": 4,
+          "trailing": 462
+        },
+        "gap_events": 2228,
+        "gap_exposed_trades": 6,
+        "gross_losses_usd": 3704.43,
+        "gross_wins_usd": 852.36,
+        "hold_mean_minutes": 4.540919282511211,
+        "margin_skips": 0,
+        "net_usd": -2852.07,
+        "order_pairs": 88848,
+        "profit_factor": 0.2300920789433192,
+        "trades": 1784,
+        "win_rate": 0.24551569506726456
+      },
+      "2018-2025": {
+        "entry_match": {
+          "matches": 366,
+          "model_entries": 8124,
+          "native_entries": 10472,
+          "precision": 0.045051698670605614,
+          "recall": 0.03495034377387318
+        },
+        "exits": {
+          "session": 11,
+          "stop": 5614,
+          "target": 25,
+          "trailing": 2474
+        },
+        "gap_exposed_trades": 9,
+        "gross_losses_usd": 14116.24,
+        "gross_wins_usd": 5126.81,
+        "hold_mean_minutes": 3.792959133431807,
+        "net_usd": -8989.43,
+        "profit_factor": 0.36318523912883316,
+        "trades": 8124,
+        "win_rate": 0.2860659773510586
+      },
+      "2022-2025": {
+        "ambiguous_oco_pairs_excluded": 0,
+        "carried_over_date": 1,
+        "entry_match": {
+          "matches": 215,
+          "model_entries": 6340,
+          "native_entries": 4091,
+          "precision": 0.03391167192429022,
+          "recall": 0.05255438768027377
+        },
+        "equity_dd_pct": 61.38985487109927,
+        "exits": {
+          "session": 4,
+          "stop": 4303,
+          "target": 21,
+          "trailing": 2012
+        },
+        "gap_events": 1148,
+        "gap_exposed_trades": 3,
+        "gross_losses_usd": 10411.81,
+        "gross_wins_usd": 4274.45,
+        "hold_mean_minutes": 3.5824921135646686,
+        "margin_skips": 0,
+        "net_usd": -6137.36,
+        "order_pairs": 87914,
+        "profit_factor": 0.4105386095213032,
+        "trades": 6340,
+        "win_rate": 0.2974763406940063
+      }
+    },
+    "variable_OLHC": {
+      "2018-2021": {
+        "ambiguous_oco_pairs_excluded": 0,
+        "carried_over_date": 0,
+        "entry_match": {
+          "matches": 151,
+          "model_entries": 1750,
+          "native_entries": 6381,
+          "precision": 0.08628571428571429,
+          "recall": 0.023664002507443976
+        },
+        "equity_dd_pct": 83.80455983183825,
+        "exits": {
+          "session": 3,
+          "stop": 1179,
+          "target": 4,
+          "trailing": 564
+        },
+        "gap_events": 2228,
+        "gap_exposed_trades": 3,
+        "gross_losses_usd": 12986.62,
+        "gross_wins_usd": 4612.1,
+        "hold_mean_minutes": 4.781714285714286,
+        "margin_skips": 0,
+        "net_usd": -8374.52,
+        "order_pairs": 88811,
+        "profit_factor": 0.3551424466104344,
+        "trades": 1750,
+        "win_rate": 0.31257142857142856
+      },
+      "2018-2025": {
+        "entry_match": {
+          "matches": 332,
+          "model_entries": 5899,
+          "native_entries": 10472,
+          "precision": 0.05628072554670283,
+          "recall": 0.03170359052711994
+        },
+        "exits": {
+          "session": 7,
+          "stop": 3759,
+          "target": 16,
+          "trailing": 2117
+        },
+        "gap_exposed_trades": 6,
+        "gross_losses_usd": 35722.11,
+        "gross_wins_usd": 18180.16,
+        "hold_mean_minutes": 4.7309713510764535,
+        "net_usd": -17541.95,
+        "profit_factor": 0.5089329829620927,
+        "trades": 5899,
+        "win_rate": 0.3492117308018308
+      },
+      "2022-2025": {
+        "ambiguous_oco_pairs_excluded": 0,
+        "carried_over_date": 1,
+        "entry_match": {
+          "matches": 181,
+          "model_entries": 4149,
+          "native_entries": 4091,
+          "precision": 0.043624969872258376,
+          "recall": 0.044243461256416525
+        },
+        "equity_dd_pct": 91.69741439831509,
+        "exits": {
+          "session": 4,
+          "stop": 2580,
+          "target": 12,
+          "trailing": 1553
+        },
+        "gap_events": 1148,
+        "gap_exposed_trades": 3,
+        "gross_losses_usd": 22735.49,
+        "gross_wins_usd": 13568.06,
+        "hold_mean_minutes": 4.709568570739937,
+        "margin_skips": 2257,
+        "net_usd": -9167.43,
+        "order_pairs": 88092,
+        "profit_factor": 0.5967788686322574,
+        "trades": 4149,
+        "win_rate": 0.36466618462280065
+      }
+    }
+  },
+  "source_sha256": {
+    "2018.hcc": "fecb46b331ef48a2169e46056b9262491218685c56936d7ab4e79e6025ba7561",
+    "2019.hcc": "f8d7d3acb081e910be96adcffd7e061b14f1c37916715860e14769f2e69a7b35",
+    "2020.hcc": "1286a0e51d7c8deb4e236a86d0241981de664945af37ae4a29219f0d3e17c022",
+    "2021.hcc": "51afdbbbfed6eb23f1ba85767c1051c401609b0334d3aae6158e98d7bdaaae7c",
+    "2022.hcc": "e34a92dbf0c42f503a768fd3ee03165a81d507e0a5b30c9f6b07284dde28dc54",
+    "2023.hcc": "f2fcee81340a465badf23d17cc141e69620a0763b6e7d6759d6e228b094c4a86",
+    "2024.hcc": "dd1cd8396ab40e63c93d23b03fa3b03ea00eb98648db91c90550afcb28c91cca",
+    "2025.hcc": "7fff5ec8eee78577193b9e35cc17bf105999efb98ba6ea98b8e6d8d0d465f405",
+    "h1_export": "0241d1e9fbb19da2401325b7054697670a4f66957052dc90679c32571d9590a7",
+    "report_htm": "418b1817aa7d28a96edaad5ebcd556c456ea0c94b46ea13b00da112cd17a9fe1"
+  },
+  "verdict": "not_reproduced"
+}

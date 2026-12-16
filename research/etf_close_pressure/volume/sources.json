@@ -1,0 +1,23 @@
+{
+  "raw_prices": {
+    "repo_id": "syncster-data/historical-market-data",
+    "revision": "eff0dac55d843b3b83caec819efa213021a3e3e5",
+    "filename": "data/stocks/1m/S/SPY.parquet",
+    "bytes": 16801053,
+    "sha256": "267e48ab348dcf71003d73247e7ac692c5c73fab176db9bd2248cdd16f0a2f2a"
+  },
+  "sip_bars": {
+    "repo_id": "Liangzhi-Li/quant-papers-vs-baselines-data",
+    "revision": "79458172fb5190d72ab539e658e428c6810772f7",
+    "filename": "r3_data/us_min/1m/SPY.parquet",
+    "bytes": 28168624,
+    "sha256": "0e097b20f8f6730c636103f664046dad1fee3d70ca7d1609eb8ee4863e248a99"
+  },
+  "daily_audit_only": {
+    "repo_id": "Liangzhi-Li/quant-papers-vs-baselines-data",
+    "revision": "79458172fb5190d72ab539e658e428c6810772f7",
+    "filename": "r3_data/us/build_alpaca/alpaca_daily.parquet",
+    "bytes": 93414062,
+    "sha256": "bbb6452640c27c92e7eaedb6227d39ea2777b6f2d8a97e20113a8e71600f52e9"
+  }
+}

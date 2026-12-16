@@ -1,0 +1,15 @@
+{
+  "pair": "AUDUSD",
+  "month": "2025_11",
+  "url": "https://huggingface.co/datasets/expected-value/dukascopy-ticks/resolve/2c91278a85c3479b0c3453eb8f3f3402f3b2ecf3/aud_usd/2025_11.parquet",
+  "sha256": "3d56cee4ada175f9c5a99721e4691c7973a6d2ac5988bfad0af67301787ee93d",
+  "bytes": 12003471,
+  "local": "quotes/AUDUSD/2025_11.csv.gz",
+  "rows": 1145391,
+  "invalid_quote": 0,
+  "out_of_month": 0,
+  "reversals": 0,
+  "valid_ticks": 1145391,
+  "hours": 482,
+  "snapshot_sha256": "645fe13117fccdff139d5fa756ca6119fec3e64d4f3111d6c345a5a9d05b0798"
+}

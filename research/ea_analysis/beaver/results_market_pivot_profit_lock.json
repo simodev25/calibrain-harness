@@ -1,0 +1,1611 @@
+{
+  "local_models": {
+    "dec": {
+      "next_open/cash/cash_500": {
+        "counts": {
+          "edits_match": 1,
+          "edits_native": 1,
+          "edits_proposed": 1,
+          "exit_exact": 1,
+          "positions": 1
+        },
+        "differences": []
+      },
+      "next_open/cash/cash_530": {
+        "counts": {
+          "edits_match": 1,
+          "edits_native": 1,
+          "edits_proposed": 1,
+          "exit_exact": 1,
+          "positions": 1
+        },
+        "differences": []
+      },
+      "next_open/cash/relative": {
+        "counts": {
+          "edits_match": 1,
+          "edits_native": 1,
+          "edits_proposed": 1,
+          "exit_exact": 1,
+          "positions": 1
+        },
+        "differences": []
+      }
+    },
+    "nov": {
+      "next_open/cash/cash_500": {
+        "counts": {
+          "edits_match": 5,
+          "edits_native": 5,
+          "edits_proposed": 5,
+          "exit_exact": 7,
+          "positions": 7
+        },
+        "differences": []
+      },
+      "next_open/cash/cash_530": {
+        "counts": {
+          "edits_match": 5,
+          "edits_native": 5,
+          "edits_proposed": 5,
+          "exit_exact": 7,
+          "positions": 7
+        },
+        "differences": []
+      },
+      "next_open/cash/relative": {
+        "counts": {
+          "edits_match": 5,
+          "edits_native": 5,
+          "edits_proposed": 5,
+          "exit_exact": 7,
+          "positions": 7
+        },
+        "differences": []
+      }
+    }
+  },
+  "lot_size_using_native_balance": {
+    "dec": {
+      "match962": 2,
+      "match963": 1,
+      "n962": 2,
+      "n963": 1
+    },
+    "nov": {
+      "match962": 12,
+      "match963": 7,
+      "n962": 12,
+      "n963": 7
+    }
+  },
+  "models": {
+    "elapsed/cash/lock": {
+      "counts": {
+        "edits_match": 3,
+        "edits_native": 6,
+        "edits_proposed": 6,
+        "exit_exact": 4,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1360,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051020,
+              434119
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": [
+            1791529540,
+            418319,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1791529380,
+              418319
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655420,
+            407350,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407350
+            ]
+          ]
+        }
+      ]
+    },
+    "elapsed/cash/without_lock": {
+      "counts": {
+        "edits_match": 3,
+        "edits_native": 6,
+        "edits_proposed": 3,
+        "exit_exact": 4,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1360,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789050960,
+              435759
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": null,
+          "proposed_edits": []
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655980,
+            408990,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655160,
+              408990
+            ]
+          ]
+        }
+      ]
+    },
+    "elapsed/pct/lock": {
+      "counts": {
+        "edits_match": 3,
+        "edits_native": 6,
+        "edits_proposed": 6,
+        "exit_exact": 3,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1235,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051060,
+            433146,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051020,
+              434119
+            ]
+          ]
+        },
+        {
+          "distance": 1190,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": [
+            1791529540,
+            418319,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1791529380,
+              418319
+            ]
+          ]
+        },
+        {
+          "distance": 1159,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655420,
+            407350,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407350
+            ]
+          ]
+        }
+      ]
+    },
+    "elapsed/pct/without_lock": {
+      "counts": {
+        "edits_match": 3,
+        "edits_native": 6,
+        "edits_proposed": 3,
+        "exit_exact": 3,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1235,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051060,
+            433146,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789050960,
+              435759
+            ]
+          ]
+        },
+        {
+          "distance": 1190,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": null,
+          "proposed_edits": []
+        },
+        {
+          "distance": 1159,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655980,
+            408990,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655160,
+              408990
+            ]
+          ]
+        }
+      ]
+    },
+    "next_open/cash/cash_500": {
+      "counts": {
+        "edits_match": 5,
+        "edits_native": 6,
+        "edits_proposed": 6,
+        "exit_exact": 6,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1360,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051020,
+              434109
+            ]
+          ]
+        }
+      ]
+    },
+    "next_open/cash/cash_530": {
+      "counts": {
+        "edits_match": 6,
+        "edits_native": 6,
+        "edits_proposed": 6,
+        "exit_exact": 6,
+        "positions": 6
+      },
+      "differences": []
+    },
+    "next_open/cash/lock": {
+      "counts": {
+        "edits_match": 3,
+        "edits_native": 6,
+        "edits_proposed": 6,
+        "exit_exact": 4,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1360,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051020,
+              434119
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": [
+            1791529540,
+            418319,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1791529380,
+              418319
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655420,
+            407350,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407350
+            ]
+          ]
+        }
+      ]
+    },
+    "next_open/cash/relative": {
+      "counts": {
+        "edits_match": 6,
+        "edits_native": 6,
+        "edits_proposed": 6,
+        "exit_exact": 6,
+        "positions": 6
+      },
+      "differences": []
+    },
+    "next_open/cash/without_lock": {
+      "counts": {
+        "edits_match": 3,
+        "edits_native": 6,
+        "edits_proposed": 3,
+        "exit_exact": 4,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1360,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789050960,
+              435759
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": null,
+          "proposed_edits": []
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655980,
+            408990,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655160,
+              408990
+            ]
+          ]
+        }
+      ]
+    },
+    "next_open/pct/lock": {
+      "counts": {
+        "edits_match": 3,
+        "edits_native": 6,
+        "edits_proposed": 6,
+        "exit_exact": 3,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1235,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051060,
+            433146,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051020,
+              434119
+            ]
+          ]
+        },
+        {
+          "distance": 1190,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": [
+            1791529540,
+            418319,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1791529380,
+              418319
+            ]
+          ]
+        },
+        {
+          "distance": 1159,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655420,
+            407350,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407350
+            ]
+          ]
+        }
+      ]
+    },
+    "next_open/pct/without_lock": {
+      "counts": {
+        "edits_match": 3,
+        "edits_native": 6,
+        "edits_proposed": 3,
+        "exit_exact": 3,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1235,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051060,
+            433146,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789050960,
+              435759
+            ]
+          ]
+        },
+        {
+          "distance": 1190,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": null,
+          "proposed_edits": []
+        },
+        {
+          "distance": 1159,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655980,
+            408990,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655160,
+              408990
+            ]
+          ]
+        }
+      ]
+    },
+    "second_open/cash/lock": {
+      "counts": {
+        "edits_match": 0,
+        "edits_native": 6,
+        "edits_proposed": 6,
+        "exit_exact": 2,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1360,
+          "fill": "2026.09.08 20:50:00",
+          "id": 343689,
+          "native_edits": [
+            [
+              1788900660,
+              437890
+            ]
+          ],
+          "observed": [
+            1788900660,
+            436706,
+            "market"
+          ],
+          "prediction": null,
+          "proposed_edits": [
+            [
+              1788900720,
+              437890
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789051020,
+              435759
+            ],
+            [
+              1789051020,
+              434119
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.06 04:36:00",
+          "id": 352120,
+          "native_edits": [],
+          "observed": [
+            1791262180,
+            412842,
+            "sl"
+          ],
+          "prediction": [
+            1791261480,
+            412270,
+            "market"
+          ],
+          "proposed_edits": []
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": [
+            1791529540,
+            418319,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1791529380,
+              418319
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655420,
+            407350,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655220,
+              408990
+            ],
+            [
+              1792655280,
+              407350
+            ]
+          ]
+        }
+      ]
+    },
+    "second_open/cash/without_lock": {
+      "counts": {
+        "edits_match": 0,
+        "edits_native": 6,
+        "edits_proposed": 3,
+        "exit_exact": 2,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1360,
+          "fill": "2026.09.08 20:50:00",
+          "id": 343689,
+          "native_edits": [
+            [
+              1788900660,
+              437890
+            ]
+          ],
+          "observed": [
+            1788900660,
+            436706,
+            "market"
+          ],
+          "prediction": null,
+          "proposed_edits": [
+            [
+              1788900720,
+              437890
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789051020,
+              435759
+            ]
+          ]
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.06 04:36:00",
+          "id": 352120,
+          "native_edits": [],
+          "observed": [
+            1791262180,
+            412842,
+            "sl"
+          ],
+          "prediction": [
+            1791261480,
+            412270,
+            "market"
+          ],
+          "proposed_edits": []
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": null,
+          "proposed_edits": []
+        },
+        {
+          "distance": 1360,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655980,
+            408990,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655220,
+              408990
+            ]
+          ]
+        }
+      ]
+    },
+    "second_open/pct/lock": {
+      "counts": {
+        "edits_match": 0,
+        "edits_native": 6,
+        "edits_proposed": 6,
+        "exit_exact": 1,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1242,
+          "fill": "2026.09.08 20:50:00",
+          "id": 343689,
+          "native_edits": [
+            [
+              1788900660,
+              437890
+            ]
+          ],
+          "observed": [
+            1788900660,
+            436706,
+            "market"
+          ],
+          "prediction": null,
+          "proposed_edits": [
+            [
+              1788900720,
+              437890
+            ]
+          ]
+        },
+        {
+          "distance": 1235,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051060,
+            433146,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789051020,
+              435759
+            ],
+            [
+              1789051020,
+              434119
+            ]
+          ]
+        },
+        {
+          "distance": 1170,
+          "fill": "2026.10.06 04:36:00",
+          "id": 352120,
+          "native_edits": [],
+          "observed": [
+            1791262180,
+            412842,
+            "sl"
+          ],
+          "prediction": [
+            1791261480,
+            412270,
+            "market"
+          ],
+          "proposed_edits": []
+        },
+        {
+          "distance": 1190,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": [
+            1791529540,
+            418319,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1791529380,
+              418319
+            ]
+          ]
+        },
+        {
+          "distance": 1159,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655420,
+            407350,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655220,
+              408990
+            ],
+            [
+              1792655280,
+              407350
+            ]
+          ]
+        }
+      ]
+    },
+    "second_open/pct/without_lock": {
+      "counts": {
+        "edits_match": 0,
+        "edits_native": 6,
+        "edits_proposed": 3,
+        "exit_exact": 1,
+        "positions": 6
+      },
+      "differences": [
+        {
+          "distance": 1242,
+          "fill": "2026.09.08 20:50:00",
+          "id": 343689,
+          "native_edits": [
+            [
+              1788900660,
+              437890
+            ]
+          ],
+          "observed": [
+            1788900660,
+            436706,
+            "market"
+          ],
+          "prediction": null,
+          "proposed_edits": [
+            [
+              1788900720,
+              437890
+            ]
+          ]
+        },
+        {
+          "distance": 1235,
+          "fill": "2026.09.10 14:35:00",
+          "id": 344490,
+          "native_edits": [
+            [
+              1789050960,
+              435759
+            ],
+            [
+              1789051080,
+              434109
+            ]
+          ],
+          "observed": [
+            1789051120,
+            432750,
+            "market"
+          ],
+          "prediction": [
+            1789051060,
+            433146,
+            "market"
+          ],
+          "proposed_edits": [
+            [
+              1789051020,
+              435759
+            ]
+          ]
+        },
+        {
+          "distance": 1170,
+          "fill": "2026.10.06 04:36:00",
+          "id": 352120,
+          "native_edits": [],
+          "observed": [
+            1791262180,
+            412842,
+            "sl"
+          ],
+          "prediction": [
+            1791261480,
+            412270,
+            "market"
+          ],
+          "proposed_edits": []
+        },
+        {
+          "distance": 1190,
+          "fill": "2026.10.09 06:29:20",
+          "id": 353572,
+          "native_edits": [
+            [
+              1791529380,
+              418324
+            ]
+          ],
+          "observed": [
+            1791529480,
+            418324,
+            "sl"
+          ],
+          "prediction": null,
+          "proposed_edits": []
+        },
+        {
+          "distance": 1159,
+          "fill": "2026.10.22 07:45:00",
+          "id": 356813,
+          "native_edits": [
+            [
+              1792655160,
+              408990
+            ],
+            [
+              1792655280,
+              407348
+            ]
+          ],
+          "observed": [
+            1792655420,
+            407348,
+            "sl"
+          ],
+          "prediction": [
+            1792655980,
+            408990,
+            "sl"
+          ],
+          "proposed_edits": [
+            [
+              1792655220,
+              408990
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "positions": {
+    "343689": {
+      "edits": [
+        [
+          1788900660,
+          437890
+        ]
+      ],
+      "exit": [
+        1788900660,
+        436706,
+        "market"
+      ],
+      "fill": 436385,
+      "side": -1,
+      "sl": 438323,
+      "t": 1788900600
+    },
+    "344490": {
+      "edits": [
+        [
+          1789050960,
+          435759
+        ],
+        [
+          1789051080,
+          434109
+        ]
+      ],
+      "exit": [
+        1789051120,
+        432750,
+        "market"
+      ],
+      "fill": 434254,
+      "side": -1,
+      "sl": 435900,
+      "t": 1789050900
+    },
+    "349872": {
+      "edits": [],
+      "exit": [
+        1790562740,
+        422957,
+        "market"
+      ],
+      "fill": 423923,
+      "side": -1,
+      "sl": 426187,
+      "t": 1790562720
+    },
+    "352120": {
+      "edits": [],
+      "exit": [
+        1791262180,
+        412842,
+        "sl"
+      ],
+      "fill": 411531,
+      "side": -1,
+      "sl": 412842,
+      "t": 1791261360
+    },
+    "353572": {
+      "edits": [
+        [
+          1791529380,
+          418324
+        ]
+      ],
+      "exit": [
+        1791529480,
+        418324,
+        "sl"
+      ],
+      "fill": 418184,
+      "side": 1,
+      "sl": 416740,
+      "t": 1791527360
+    },
+    "356813": {
+      "edits": [
+        [
+          1792655160,
+          408990
+        ],
+        [
+          1792655280,
+          407348
+        ]
+      ],
+      "exit": [
+        1792655420,
+        407348,
+        "sl"
+      ],
+      "fill": 407485,
+      "side": -1,
+      "sl": 409103,
+      "t": 1792655100
+    }
+  },
+  "sources": {
+    "code": "e9fb6ea048529f5b6fa0496170372d2a1b5079a57e0a10499c54cb95275a6257",
+    "history": "06c3a52f384ca0725e3add0aa7a7379d74b3a4fbfb91f36d823d95f027309eba",
+    "protocol": "d9a179c7274d077969ec82fa7ce8106d83261ced36b77285500d42033f565c0f"
+  }
+}

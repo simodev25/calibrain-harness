@@ -1,0 +1,3174 @@
+{
+  "code_sha256": "8b3bd78d786ce0bb464a0ac411a7ac4226bec4e28f3544a17fec0753eb45d80d",
+  "learned_gaps": {
+    "987": 134,
+    "988": 134
+  },
+  "learned_ppm": {
+    "945": 416,
+    "946": 331,
+    "947": 306,
+    "948": 307,
+    "949": 299,
+    "950": 337,
+    "951": 306,
+    "952": 426,
+    "953": 300
+  },
+  "parent_sha256": "20d4f08151f8e44f9ea95287766ebbf0e77d7880cafb45b7fbf1ee0fd0fdf114",
+  "protocol_sha256": "0fb5095bbc1638e70cd4ef873754f5431f9e020dda208bb1b104b0aa8ff29059",
+  "results": {
+    "dec": {
+      "clocks": {
+        "H1_M30": {
+          "exact_placement": {
+            "f1": 0.12162162162162163,
+            "false_proposals": 83,
+            "matched": 9,
+            "missed_native": 47,
+            "native": 56,
+            "precision": 0.09782608695652174,
+            "predicted": 92,
+            "recall": 0.16071428571428573
+          },
+          "price_given_time_magic_on_filled": {
+            "987": {
+              "exact": 6,
+              "n": 7
+            },
+            "988": {
+              "exact": 5,
+              "n": 6
+            },
+            "989": {
+              "exact": 3,
+              "n": 7
+            }
+          }
+        },
+        "M15": {
+          "exact_placement": {
+            "f1": 0.08333333333333333,
+            "false_proposals": 128,
+            "matched": 8,
+            "missed_native": 48,
+            "native": 56,
+            "precision": 0.058823529411764705,
+            "predicted": 136,
+            "recall": 0.14285714285714285
+          },
+          "price_given_time_magic_on_filled": {
+            "987": {
+              "exact": 6,
+              "n": 7
+            },
+            "988": {
+              "exact": 5,
+              "n": 6
+            },
+            "989": {
+              "exact": 3,
+              "n": 7
+            }
+          }
+        }
+      },
+      "edit_evidence": {
+        "945": {
+          "fill": 3,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "946": {
+          "fill": 1,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "947": {
+          "fill": 1,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "948": {
+          "fill": 1,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "950": {
+          "fill": 1,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "952": {
+          "fill": 1,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "962": {
+          "after": 2,
+          "after_gap_300": 0,
+          "after_gap_80": 2
+        },
+        "963": {
+          "after": 1,
+          "after_gap_300": 0,
+          "after_gap_80": 0
+        },
+        "987": {
+          "after": 2,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 5,
+          "fill_gap_300": 5,
+          "fill_gap_80": 0
+        },
+        "988": {
+          "after": 2,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 6,
+          "fill_gap_300": 6,
+          "fill_gap_80": 0
+        },
+        "989": {
+          "after": 2,
+          "after_gap_300": 0,
+          "after_gap_80": 2,
+          "fill": 4,
+          "fill_gap_300": 4,
+          "fill_gap_80": 0
+        }
+      },
+      "sizing": {
+        "actual_lots": {
+          "0.12": 63,
+          "0.13": 2
+        },
+        "fixed": 63,
+        "formula": 65,
+        "total": 65
+      },
+      "staged": {
+        "by_magic": {
+          "909": {
+            "n": 1,
+            "strict": 1
+          },
+          "945": {
+            "n": 4,
+            "strict": 4
+          },
+          "946": {
+            "n": 1,
+            "strict": 1
+          },
+          "947": {
+            "n": 1,
+            "strict": 1
+          },
+          "948": {
+            "n": 1,
+            "strict": 0
+          },
+          "950": {
+            "n": 1,
+            "strict": 1
+          },
+          "952": {
+            "n": 1,
+            "strict": 1
+          },
+          "962": {
+            "n": 2,
+            "strict": 2
+          },
+          "963": {
+            "n": 1,
+            "strict": 0
+          },
+          "987": {
+            "n": 7,
+            "strict": 3
+          },
+          "988": {
+            "n": 6,
+            "strict": 3
+          },
+          "989": {
+            "n": 7,
+            "strict": 5
+          }
+        },
+        "counts": {
+          "closed": 33,
+          "exact_price": 22,
+          "exact_time": 27,
+          "strict": 22
+        },
+        "edits": {
+          "actual": 32,
+          "exact": 26,
+          "proposed": 35
+        },
+        "gross_price_pnl_closed": "889.25",
+        "native_price_pnl_closed_subset": "945.71",
+        "sum_abs_errors": "258.54",
+        "tickets": [
+          {
+            "actual": [
+              1796083540,
+              362919,
+              "tp"
+            ],
+            "actual_price_pnl": "0.05",
+            "id": 2,
+            "magic": 909,
+            "pred": [
+              1796083540,
+              362919,
+              "tp"
+            ],
+            "pred_price_pnl": "0.05"
+          },
+          {
+            "actual": [
+              1796087459,
+              360744,
+              "sl"
+            ],
+            "actual_price_pnl": "11.16",
+            "id": 7,
+            "magic": 962,
+            "pred": [
+              1796087459,
+              360744,
+              "sl"
+            ],
+            "pred_price_pnl": "11.16"
+          },
+          {
+            "actual": [
+              1796175479,
+              358624,
+              "sl"
+            ],
+            "actual_price_pnl": "38.28",
+            "id": 11,
+            "magic": 987,
+            "pred": [
+              1796175479,
+              358624,
+              "sl"
+            ],
+            "pred_price_pnl": "38.28"
+          },
+          {
+            "actual": [
+              1796175479,
+              358624,
+              "sl"
+            ],
+            "actual_price_pnl": "26.28",
+            "id": 12,
+            "magic": 988,
+            "pred": [
+              1796175479,
+              358624,
+              "sl"
+            ],
+            "pred_price_pnl": "26.28"
+          },
+          {
+            "actual": [
+              1796175479,
+              358477,
+              "sl"
+            ],
+            "actual_price_pnl": "54.96",
+            "id": 16,
+            "magic": 952,
+            "pred": [
+              1796175479,
+              358477,
+              "sl"
+            ],
+            "pred_price_pnl": "54.96"
+          },
+          {
+            "actual": [
+              1796173240,
+              359996,
+              "sl"
+            ],
+            "actual_price_pnl": "-36.00",
+            "id": 17,
+            "magic": 989,
+            "pred": [
+              1796173199,
+              359536,
+              "sl"
+            ],
+            "pred_price_pnl": "19.20"
+          },
+          {
+            "actual": [
+              1796175479,
+              358445,
+              "sl"
+            ],
+            "actual_price_pnl": "63.24",
+            "id": 19,
+            "magic": 950,
+            "pred": [
+              1796175479,
+              358445,
+              "sl"
+            ],
+            "pred_price_pnl": "63.24"
+          },
+          {
+            "actual": [
+              1796222740,
+              367902,
+              "sl"
+            ],
+            "actual_price_pnl": "41.64",
+            "id": 24,
+            "magic": 987,
+            "pred": [
+              1796222740,
+              367860,
+              "sl"
+            ],
+            "pred_price_pnl": "36.60"
+          },
+          {
+            "actual": [
+              1796222740,
+              367902,
+              "sl"
+            ],
+            "actual_price_pnl": "29.64",
+            "id": 25,
+            "magic": 988,
+            "pred": [
+              1796222740,
+              367860,
+              "sl"
+            ],
+            "pred_price_pnl": "24.60"
+          },
+          {
+            "actual": [
+              1796222740,
+              367914,
+              "sl"
+            ],
+            "actual_price_pnl": "31.08",
+            "id": 26,
+            "magic": 989,
+            "pred": [
+              1796222740,
+              367914,
+              "sl"
+            ],
+            "pred_price_pnl": "31.08"
+          },
+          {
+            "actual": [
+              1796222740,
+              367841,
+              "sl"
+            ],
+            "actual_price_pnl": "37.92",
+            "id": 30,
+            "magic": 945,
+            "pred": [
+              1796222740,
+              367841,
+              "sl"
+            ],
+            "pred_price_pnl": "37.92"
+          },
+          {
+            "actual": [
+              1796270039,
+              367730,
+              "market"
+            ],
+            "actual_price_pnl": "-7.68",
+            "id": 39,
+            "magic": 987,
+            "pred": [
+              1796270080,
+              367589,
+              "sl"
+            ],
+            "pred_price_pnl": "-24.60"
+          },
+          {
+            "actual": [
+              1796283779,
+              368342,
+              "market"
+            ],
+            "actual_price_pnl": "53.76",
+            "id": 40,
+            "magic": 988,
+            "pred": [
+              1796283839,
+              368550,
+              "sl"
+            ],
+            "pred_price_pnl": "78.72"
+          },
+          {
+            "actual": [
+              1796283740,
+              367574,
+              "sl"
+            ],
+            "actual_price_pnl": "-22.80",
+            "id": 42,
+            "magic": 945,
+            "pred": [
+              1796283740,
+              367574,
+              "sl"
+            ],
+            "pred_price_pnl": "-22.80"
+          },
+          {
+            "actual": [
+              1796283740,
+              367494,
+              "sl"
+            ],
+            "actual_price_pnl": "-36.00",
+            "id": 43,
+            "magic": 987,
+            "pred": [
+              1796283740,
+              367494,
+              "sl"
+            ],
+            "pred_price_pnl": "-36.00"
+          },
+          {
+            "actual": [
+              1796283740,
+              367489,
+              "sl"
+            ],
+            "actual_price_pnl": "-36.00",
+            "id": 44,
+            "magic": 989,
+            "pred": [
+              1796283740,
+              367489,
+              "sl"
+            ],
+            "pred_price_pnl": "-36.00"
+          },
+          {
+            "actual": [
+              1796283839,
+              368604,
+              "sl"
+            ],
+            "actual_price_pnl": "9.96",
+            "id": 48,
+            "magic": 962,
+            "pred": [
+              1796283839,
+              368604,
+              "sl"
+            ],
+            "pred_price_pnl": "9.96"
+          },
+          {
+            "actual": [
+              1796295299,
+              368804,
+              "sl"
+            ],
+            "actual_price_pnl": "-19.32",
+            "id": 53,
+            "magic": 989,
+            "pred": [
+              1796295299,
+              368804,
+              "sl"
+            ],
+            "pred_price_pnl": "-19.32"
+          },
+          {
+            "actual": [
+              1796295299,
+              368804,
+              "sl"
+            ],
+            "actual_price_pnl": "-7.32",
+            "id": 54,
+            "magic": 987,
+            "pred": [
+              1796295299,
+              368804,
+              "sl"
+            ],
+            "pred_price_pnl": "-7.32"
+          },
+          {
+            "actual": [
+              1796295299,
+              368804,
+              "sl"
+            ],
+            "actual_price_pnl": "-19.32",
+            "id": 55,
+            "magic": 988,
+            "pred": [
+              1796295299,
+              368804,
+              "sl"
+            ],
+            "pred_price_pnl": "-19.32"
+          },
+          {
+            "actual": [
+              1796295659,
+              371285,
+              "sl"
+            ],
+            "actual_price_pnl": "128.16",
+            "id": 61,
+            "magic": 945,
+            "pred": [
+              1796295659,
+              371285,
+              "sl"
+            ],
+            "pred_price_pnl": "128.16"
+          },
+          {
+            "actual": [
+              1796295659,
+              371316,
+              "sl"
+            ],
+            "actual_price_pnl": "126.24",
+            "id": 62,
+            "magic": 946,
+            "pred": [
+              1796295659,
+              371316,
+              "sl"
+            ],
+            "pred_price_pnl": "126.24"
+          },
+          {
+            "actual": [
+              1796295659,
+              371326,
+              "sl"
+            ],
+            "actual_price_pnl": "130.44",
+            "id": 63,
+            "magic": 947,
+            "pred": [
+              1796295659,
+              371326,
+              "sl"
+            ],
+            "pred_price_pnl": "130.44"
+          },
+          {
+            "actual": [
+              1796295659,
+              371326,
+              "sl"
+            ],
+            "actual_price_pnl": "125.64",
+            "id": 64,
+            "magic": 948,
+            "pred": [
+              1796295659,
+              371325,
+              "sl"
+            ],
+            "pred_price_pnl": "125.52"
+          },
+          {
+            "actual": [
+              1796295720,
+              370902,
+              "market"
+            ],
+            "actual_price_pnl": "-1.86",
+            "id": 69,
+            "magic": 963,
+            "pred": [
+              1796361520,
+              368773,
+              "sl"
+            ],
+            "pred_price_pnl": "-129.60"
+          },
+          {
+            "actual": [
+              1796353619,
+              372439,
+              "sl"
+            ],
+            "actual_price_pnl": "37.08",
+            "id": 77,
+            "magic": 989,
+            "pred": [
+              1796353619,
+              372439,
+              "sl"
+            ],
+            "pred_price_pnl": "37.08"
+          },
+          {
+            "actual": [
+              1796393459,
+              363556,
+              "market"
+            ],
+            "actual_price_pnl": "-33.36",
+            "id": 80,
+            "magic": 987,
+            "pred": [
+              1796393500,
+              363578,
+              "sl"
+            ],
+            "pred_price_pnl": "-36.00"
+          },
+          {
+            "actual": [
+              1796393680,
+              363425,
+              "sl"
+            ],
+            "actual_price_pnl": "-29.64",
+            "id": 81,
+            "magic": 988,
+            "pred": [
+              1796393680,
+              363425,
+              "sl"
+            ],
+            "pred_price_pnl": "-29.64"
+          },
+          {
+            "actual": [
+              1796393680,
+              363425,
+              "sl"
+            ],
+            "actual_price_pnl": "-29.64",
+            "id": 82,
+            "magic": 989,
+            "pred": [
+              1796393680,
+              363425,
+              "sl"
+            ],
+            "pred_price_pnl": "-29.64"
+          },
+          {
+            "actual": [
+              1796415020,
+              378221,
+              "sl"
+            ],
+            "actual_price_pnl": "73.92",
+            "id": 90,
+            "magic": 987,
+            "pred": [
+              1796415020,
+              378230,
+              "sl"
+            ],
+            "pred_price_pnl": "75.00"
+          },
+          {
+            "actual": [
+              1796415020,
+              378221,
+              "sl"
+            ],
+            "actual_price_pnl": "61.92",
+            "id": 92,
+            "magic": 988,
+            "pred": [
+              1796415020,
+              378230,
+              "sl"
+            ],
+            "pred_price_pnl": "63.00"
+          },
+          {
+            "actual": [
+              1796414999,
+              378261,
+              "market"
+            ],
+            "actual_price_pnl": "66.72",
+            "id": 94,
+            "magic": 989,
+            "pred": [
+              1796415059,
+              378417,
+              "sl"
+            ],
+            "pred_price_pnl": "85.44"
+          },
+          {
+            "actual": [
+              1796415020,
+              378207,
+              "sl"
+            ],
+            "actual_price_pnl": "76.56",
+            "id": 96,
+            "magic": 945,
+            "pred": [
+              1796415020,
+              378207,
+              "sl"
+            ],
+            "pred_price_pnl": "76.56"
+          }
+        ]
+      }
+    },
+    "nov": {
+      "clocks": {
+        "H1_M30": {
+          "exact_placement": {
+            "f1": 0.0951219512195122,
+            "false_proposals": 559,
+            "matched": 39,
+            "missed_native": 183,
+            "native": 222,
+            "precision": 0.06521739130434782,
+            "predicted": 598,
+            "recall": 0.17567567567567569
+          },
+          "price_given_time_magic_on_filled": {
+            "987": {
+              "exact": 22,
+              "n": 25
+            },
+            "988": {
+              "exact": 20,
+              "n": 22
+            },
+            "989": {
+              "exact": 21,
+              "n": 30
+            }
+          }
+        },
+        "M15": {
+          "exact_placement": {
+            "f1": 0.06040268456375839,
+            "false_proposals": 934,
+            "matched": 36,
+            "missed_native": 186,
+            "native": 222,
+            "precision": 0.03711340206185567,
+            "predicted": 970,
+            "recall": 0.16216216216216217
+          },
+          "price_given_time_magic_on_filled": {
+            "987": {
+              "exact": 22,
+              "n": 25
+            },
+            "988": {
+              "exact": 20,
+              "n": 22
+            },
+            "989": {
+              "exact": 22,
+              "n": 30
+            }
+          }
+        }
+      },
+      "edit_evidence": {
+        "945": {
+          "after": 3,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 5,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "946": {
+          "fill": 1,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "947": {
+          "after": 1,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 3,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "948": {
+          "after": 2,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 2,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "949": {
+          "after": 1,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 2,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "950": {
+          "after": 1,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 4,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "951": {
+          "fill": 2,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "952": {
+          "after": 3,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 9,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "953": {
+          "after": 1,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 3,
+          "fill_gap_300": 0,
+          "fill_gap_80": 0
+        },
+        "962": {
+          "after": 6,
+          "after_gap_300": 0,
+          "after_gap_80": 6
+        },
+        "963": {
+          "after": 5,
+          "after_gap_300": 0,
+          "after_gap_80": 0
+        },
+        "987": {
+          "after": 20,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 19,
+          "fill_gap_300": 19,
+          "fill_gap_80": 0
+        },
+        "988": {
+          "after": 17,
+          "after_gap_300": 0,
+          "after_gap_80": 0,
+          "fill": 19,
+          "fill_gap_300": 19,
+          "fill_gap_80": 0
+        },
+        "989": {
+          "after": 19,
+          "after_gap_300": 0,
+          "after_gap_80": 19,
+          "fill": 24,
+          "fill_gap_300": 24,
+          "fill_gap_80": 0
+        }
+      },
+      "sizing": {
+        "actual_lots": {
+          "0.12": 44,
+          "0.13": 124,
+          "0.14": 36,
+          "0.15": 22,
+          "0.16": 26,
+          "0.17": 32,
+          "0.19": 12
+        },
+        "fixed": 44,
+        "formula": 296,
+        "total": 296
+      },
+      "staged": {
+        "by_magic": {
+          "909": {
+            "n": 1,
+            "strict": 1
+          },
+          "945": {
+            "n": 9,
+            "strict": 8
+          },
+          "946": {
+            "n": 2,
+            "strict": 2
+          },
+          "947": {
+            "n": 4,
+            "strict": 4
+          },
+          "948": {
+            "n": 3,
+            "strict": 3
+          },
+          "949": {
+            "n": 3,
+            "strict": 3
+          },
+          "950": {
+            "n": 4,
+            "strict": 4
+          },
+          "951": {
+            "n": 2,
+            "strict": 2
+          },
+          "952": {
+            "n": 9,
+            "strict": 6
+          },
+          "953": {
+            "n": 3,
+            "strict": 3
+          },
+          "962": {
+            "n": 12,
+            "strict": 12
+          },
+          "963": {
+            "n": 7,
+            "strict": 0
+          },
+          "987": {
+            "n": 25,
+            "strict": 12
+          },
+          "988": {
+            "n": 22,
+            "strict": 9
+          },
+          "989": {
+            "n": 30,
+            "strict": 24
+          }
+        },
+        "counts": {
+          "closed": 135,
+          "exact_price": 93,
+          "exact_time": 114,
+          "open_at_end": 1,
+          "strict": 93
+        },
+        "edits": {
+          "actual": 172,
+          "exact": 127,
+          "proposed": 168
+        },
+        "gross_price_pnl_closed": "4885.57",
+        "native_price_pnl_closed_subset": "6017.21",
+        "sum_abs_errors": "1409.78",
+        "tickets": [
+          {
+            "actual": [
+              1793664340,
+              394673,
+              "sl"
+            ],
+            "actual_price_pnl": "-0.08",
+            "id": 2,
+            "magic": 909,
+            "pred": [
+              1793664340,
+              394673,
+              "sl"
+            ],
+            "pred_price_pnl": "-0.08"
+          },
+          {
+            "actual": [
+              1793716360,
+              396527,
+              "sl"
+            ],
+            "actual_price_pnl": "-36.00",
+            "id": 4,
+            "magic": 987,
+            "pred": [
+              1793716360,
+              396527,
+              "sl"
+            ],
+            "pred_price_pnl": "-36.00"
+          },
+          {
+            "actual": [
+              1793716360,
+              396589,
+              "sl"
+            ],
+            "actual_price_pnl": "-22.80",
+            "id": 13,
+            "magic": 945,
+            "pred": [
+              1793716360,
+              396589,
+              "sl"
+            ],
+            "pred_price_pnl": "-22.80"
+          },
+          {
+            "actual": [
+              1793716360,
+              396628,
+              "sl"
+            ],
+            "actual_price_pnl": "-24.00",
+            "id": 14,
+            "magic": 946,
+            "pred": [
+              1793716360,
+              396628,
+              "sl"
+            ],
+            "pred_price_pnl": "-24.00"
+          },
+          {
+            "actual": [
+              1793717200,
+              397006,
+              "sl"
+            ],
+            "actual_price_pnl": "24.48",
+            "id": 18,
+            "magic": 947,
+            "pred": [
+              1793717200,
+              397006,
+              "sl"
+            ],
+            "pred_price_pnl": "24.48"
+          },
+          {
+            "actual": [
+              1793717200,
+              397008,
+              "sl"
+            ],
+            "actual_price_pnl": "23.40",
+            "id": 20,
+            "magic": 949,
+            "pred": [
+              1793717200,
+              397008,
+              "sl"
+            ],
+            "pred_price_pnl": "23.40"
+          },
+          {
+            "actual": [
+              1793717200,
+              396962,
+              "sl"
+            ],
+            "actual_price_pnl": "21.96",
+            "id": 24,
+            "magic": 945,
+            "pred": [
+              1793717200,
+              396962,
+              "sl"
+            ],
+            "pred_price_pnl": "21.96"
+          },
+          {
+            "actual": [
+              1793717200,
+              396727,
+              "sl"
+            ],
+            "actual_price_pnl": "-48.12",
+            "id": 25,
+            "magic": 962,
+            "pred": [
+              1793717200,
+              396727,
+              "sl"
+            ],
+            "pred_price_pnl": "-48.12"
+          },
+          {
+            "actual": [
+              1793774140,
+              397927,
+              "tp"
+            ],
+            "actual_price_pnl": "120.00",
+            "id": 34,
+            "magic": 987,
+            "pred": [
+              1793774140,
+              397927,
+              "tp"
+            ],
+            "pred_price_pnl": "120.00"
+          },
+          {
+            "actual": [
+              1793774140,
+              398027,
+              "tp"
+            ],
+            "actual_price_pnl": "120.00",
+            "id": 35,
+            "magic": 988,
+            "pred": [
+              1793774140,
+              398027,
+              "tp"
+            ],
+            "pred_price_pnl": "120.00"
+          },
+          {
+            "actual": [
+              1793773880,
+              396146,
+              "sl"
+            ],
+            "actual_price_pnl": "-27.48",
+            "id": 36,
+            "magic": 989,
+            "pred": [
+              1793773880,
+              396146,
+              "sl"
+            ],
+            "pred_price_pnl": "-27.48"
+          },
+          {
+            "actual": [
+              1793774180,
+              397935,
+              "sl"
+            ],
+            "actual_price_pnl": "126.84",
+            "id": 37,
+            "magic": 945,
+            "pred": [
+              1793774180,
+              397935,
+              "sl"
+            ],
+            "pred_price_pnl": "126.84"
+          },
+          {
+            "actual": [
+              1793839960,
+              407076,
+              "sl"
+            ],
+            "actual_price_pnl": "3.36",
+            "id": 44,
+            "magic": 962,
+            "pred": [
+              1793839960,
+              407076,
+              "sl"
+            ],
+            "pred_price_pnl": "3.36"
+          },
+          {
+            "actual": [
+              1793841880,
+              407836,
+              "sl"
+            ],
+            "actual_price_pnl": "-22.80",
+            "id": 46,
+            "magic": 945,
+            "pred": [
+              1793841880,
+              407836,
+              "sl"
+            ],
+            "pred_price_pnl": "-22.80"
+          },
+          {
+            "actual": [
+              1793842259,
+              409376,
+              "sl"
+            ],
+            "actual_price_pnl": "159.00",
+            "id": 48,
+            "magic": 947,
+            "pred": [
+              1793842259,
+              409376,
+              "sl"
+            ],
+            "pred_price_pnl": "159.00"
+          },
+          {
+            "actual": [
+              1793842259,
+              409379,
+              "sl"
+            ],
+            "actual_price_pnl": "158.04",
+            "id": 49,
+            "magic": 949,
+            "pred": [
+              1793842259,
+              409379,
+              "sl"
+            ],
+            "pred_price_pnl": "158.04"
+          },
+          {
+            "actual": [
+              1793842259,
+              409332,
+              "sl"
+            ],
+            "actual_price_pnl": "156.72",
+            "id": 53,
+            "magic": 945,
+            "pred": [
+              1793842259,
+              409331,
+              "sl"
+            ],
+            "pred_price_pnl": "156.60"
+          },
+          {
+            "actual": [
+              1793843320,
+              409460,
+              "market"
+            ],
+            "actual_price_pnl": "18.84",
+            "id": 57,
+            "magic": 963,
+            "pred": [
+              1793932120,
+              406588,
+              "sl"
+            ],
+            "pred_price_pnl": "-153.48"
+          },
+          {
+            "actual": [
+              1793924500,
+              408028,
+              "sl"
+            ],
+            "actual_price_pnl": "-36.00",
+            "id": 64,
+            "magic": 989,
+            "pred": [
+              1793924260,
+              407647,
+              "sl"
+            ],
+            "pred_price_pnl": "9.72"
+          },
+          {
+            "actual": [
+              1793932100,
+              406785,
+              "sl"
+            ],
+            "actual_price_pnl": "51.96",
+            "id": 66,
+            "magic": 989,
+            "pred": [
+              1793932100,
+              406785,
+              "sl"
+            ],
+            "pred_price_pnl": "51.96"
+          },
+          {
+            "actual": [
+              1793932100,
+              406794,
+              "sl"
+            ],
+            "actual_price_pnl": "62.88",
+            "id": 67,
+            "magic": 987,
+            "pred": [
+              1793932100,
+              406839,
+              "sl"
+            ],
+            "pred_price_pnl": "57.48"
+          },
+          {
+            "actual": [
+              1793932100,
+              406794,
+              "sl"
+            ],
+            "actual_price_pnl": "50.88",
+            "id": 68,
+            "magic": 988,
+            "pred": [
+              1793932100,
+              406839,
+              "sl"
+            ],
+            "pred_price_pnl": "45.48"
+          },
+          {
+            "actual": [
+              1793975459,
+              403623,
+              "sl"
+            ],
+            "actual_price_pnl": "20.54",
+            "id": 74,
+            "magic": 987,
+            "pred": [
+              1793975459,
+              403623,
+              "sl"
+            ],
+            "pred_price_pnl": "20.54"
+          },
+          {
+            "actual": [
+              1793975459,
+              403623,
+              "sl"
+            ],
+            "actual_price_pnl": "7.54",
+            "id": 75,
+            "magic": 988,
+            "pred": [
+              1793975459,
+              403623,
+              "sl"
+            ],
+            "pred_price_pnl": "7.54"
+          },
+          {
+            "actual": [
+              1793975459,
+              403623,
+              "sl"
+            ],
+            "actual_price_pnl": "7.54",
+            "id": 76,
+            "magic": 989,
+            "pred": [
+              1793975459,
+              403623,
+              "sl"
+            ],
+            "pred_price_pnl": "7.54"
+          },
+          {
+            "actual": [
+              1794331319,
+              402631,
+              "sl"
+            ],
+            "actual_price_pnl": "62.27",
+            "id": 85,
+            "magic": 989,
+            "pred": [
+              1794331319,
+              402631,
+              "sl"
+            ],
+            "pred_price_pnl": "62.27"
+          },
+          {
+            "actual": [
+              1794189640,
+              410934,
+              "sl"
+            ],
+            "actual_price_pnl": "38.09",
+            "id": 88,
+            "magic": 962,
+            "pred": [
+              1794189640,
+              410934,
+              "sl"
+            ],
+            "pred_price_pnl": "38.09"
+          },
+          {
+            "actual": [
+              1794256859,
+              413117,
+              "market"
+            ],
+            "actual_price_pnl": "-12.61",
+            "id": 94,
+            "magic": 987,
+            "pred": [
+              1794256880,
+              413108,
+              "sl"
+            ],
+            "pred_price_pnl": "-13.78"
+          },
+          {
+            "actual": [
+              1794256859,
+              413282,
+              "sl"
+            ],
+            "actual_price_pnl": "16.51",
+            "id": 97,
+            "magic": 945,
+            "pred": [
+              1794256859,
+              413282,
+              "sl"
+            ],
+            "pred_price_pnl": "16.51"
+          },
+          {
+            "actual": [
+              1794256760,
+              412697,
+              "sl"
+            ],
+            "actual_price_pnl": "-39.00",
+            "id": 100,
+            "magic": 989,
+            "pred": [
+              1794256760,
+              412697,
+              "sl"
+            ],
+            "pred_price_pnl": "-39.00"
+          },
+          {
+            "actual": [
+              1794258959,
+              414611,
+              "sl"
+            ],
+            "actual_price_pnl": "23.27",
+            "id": 136,
+            "magic": 945,
+            "pred": [
+              1794258959,
+              414611,
+              "sl"
+            ],
+            "pred_price_pnl": "23.27"
+          },
+          {
+            "actual": [
+              1794258959,
+              414656,
+              "sl"
+            ],
+            "actual_price_pnl": "25.87",
+            "id": 138,
+            "magic": 947,
+            "pred": [
+              1794258959,
+              414656,
+              "sl"
+            ],
+            "pred_price_pnl": "25.87"
+          },
+          {
+            "actual": [
+              1794258959,
+              414659,
+              "sl"
+            ],
+            "actual_price_pnl": "24.70",
+            "id": 140,
+            "magic": 949,
+            "pred": [
+              1794258959,
+              414659,
+              "sl"
+            ],
+            "pred_price_pnl": "24.70"
+          },
+          {
+            "actual": [
+              1794259020,
+              414411,
+              "market"
+            ],
+            "actual_price_pnl": "-3.30",
+            "id": 150,
+            "magic": 963,
+            "pred": [
+              1794273580,
+              412995,
+              "sl"
+            ],
+            "pred_price_pnl": "-88.26"
+          },
+          {
+            "actual": [
+              1794331340,
+              402645,
+              "sl"
+            ],
+            "actual_price_pnl": "73.45",
+            "id": 152,
+            "magic": 987,
+            "pred": [
+              1794331340,
+              402685,
+              "sl"
+            ],
+            "pred_price_pnl": "68.25"
+          },
+          {
+            "actual": [
+              1794331340,
+              402645,
+              "sl"
+            ],
+            "actual_price_pnl": "60.45",
+            "id": 153,
+            "magic": 988,
+            "pred": [
+              1794331340,
+              402685,
+              "sl"
+            ],
+            "pred_price_pnl": "55.25"
+          },
+          {
+            "actual": [
+              1794321059,
+              404378,
+              "sl"
+            ],
+            "actual_price_pnl": "-52.13",
+            "id": 157,
+            "magic": 962,
+            "pred": [
+              1794321059,
+              404378,
+              "sl"
+            ],
+            "pred_price_pnl": "-52.13"
+          },
+          {
+            "actual": [
+              1794332600,
+              401862,
+              "market"
+            ],
+            "actual_price_pnl": "67.86",
+            "id": 178,
+            "magic": 963,
+            "pred": [
+              1794364660,
+              404756,
+              "sl"
+            ],
+            "pred_price_pnl": "-105.78"
+          },
+          {
+            "actual": [
+              1794411479,
+              401382,
+              "sl"
+            ],
+            "actual_price_pnl": "23.92",
+            "id": 186,
+            "magic": 987,
+            "pred": [
+              1794411479,
+              401382,
+              "sl"
+            ],
+            "pred_price_pnl": "23.92"
+          },
+          {
+            "actual": [
+              1794411479,
+              401382,
+              "sl"
+            ],
+            "actual_price_pnl": "10.92",
+            "id": 187,
+            "magic": 988,
+            "pred": [
+              1794411479,
+              401382,
+              "sl"
+            ],
+            "pred_price_pnl": "10.92"
+          },
+          {
+            "actual": [
+              1794411479,
+              401382,
+              "sl"
+            ],
+            "actual_price_pnl": "10.92",
+            "id": 188,
+            "magic": 989,
+            "pred": [
+              1794411479,
+              401382,
+              "sl"
+            ],
+            "pred_price_pnl": "10.92"
+          },
+          {
+            "actual": [
+              1794411479,
+              401253,
+              "sl"
+            ],
+            "actual_price_pnl": "42.64",
+            "id": 190,
+            "magic": 952,
+            "pred": [
+              1794411479,
+              401253,
+              "sl"
+            ],
+            "pred_price_pnl": "42.64"
+          },
+          {
+            "actual": [
+              1794442640,
+              398305,
+              "sl"
+            ],
+            "actual_price_pnl": "7.02",
+            "id": 198,
+            "magic": 962,
+            "pred": [
+              1794442640,
+              398305,
+              "sl"
+            ],
+            "pred_price_pnl": "7.02"
+          },
+          {
+            "actual": [
+              1794469679,
+              396720,
+              "sl"
+            ],
+            "actual_price_pnl": "33.67",
+            "id": 200,
+            "magic": 989,
+            "pred": [
+              1794469679,
+              396720,
+              "sl"
+            ],
+            "pred_price_pnl": "33.67"
+          },
+          {
+            "actual": [
+              1794465040,
+              397075,
+              "sl"
+            ],
+            "actual_price_pnl": "0.52",
+            "id": 201,
+            "magic": 987,
+            "pred": [
+              1794465040,
+              397343,
+              "sl"
+            ],
+            "pred_price_pnl": "-34.32"
+          },
+          {
+            "actual": [
+              1794469679,
+              396725,
+              "sl"
+            ],
+            "actual_price_pnl": "33.02",
+            "id": 202,
+            "magic": 988,
+            "pred": [
+              1794469679,
+              396774,
+              "sl"
+            ],
+            "pred_price_pnl": "26.65"
+          },
+          {
+            "actual": [
+              1794492940,
+              392332,
+              "sl"
+            ],
+            "actual_price_pnl": "30.81",
+            "id": 206,
+            "magic": 989,
+            "pred": [
+              1794492940,
+              392332,
+              "sl"
+            ],
+            "pred_price_pnl": "30.81"
+          },
+          {
+            "actual": [
+              1794492940,
+              392337,
+              "sl"
+            ],
+            "actual_price_pnl": "43.16",
+            "id": 207,
+            "magic": 987,
+            "pred": [
+              1794492940,
+              392386,
+              "sl"
+            ],
+            "pred_price_pnl": "36.79"
+          },
+          {
+            "actual": [
+              1794492940,
+              392337,
+              "sl"
+            ],
+            "actual_price_pnl": "30.16",
+            "id": 208,
+            "magic": 988,
+            "pred": [
+              1794492940,
+              392386,
+              "sl"
+            ],
+            "pred_price_pnl": "23.79"
+          },
+          {
+            "actual": [
+              1794494860,
+              389539,
+              "sl"
+            ],
+            "actual_price_pnl": "29.51",
+            "id": 212,
+            "magic": 952,
+            "pred": [
+              1794494860,
+              389539,
+              "sl"
+            ],
+            "pred_price_pnl": "29.51"
+          },
+          {
+            "actual": [
+              1794494819,
+              389490,
+              "sl"
+            ],
+            "actual_price_pnl": "40.82",
+            "id": 213,
+            "magic": 953,
+            "pred": [
+              1794494819,
+              389490,
+              "sl"
+            ],
+            "pred_price_pnl": "40.82"
+          },
+          {
+            "actual": [
+              1794494860,
+              389504,
+              "sl"
+            ],
+            "actual_price_pnl": "39.26",
+            "id": 214,
+            "magic": 950,
+            "pred": [
+              1794494860,
+              389504,
+              "sl"
+            ],
+            "pred_price_pnl": "39.26"
+          },
+          {
+            "actual": [
+              1794499060,
+              386791,
+              "sl"
+            ],
+            "actual_price_pnl": "58.24",
+            "id": 218,
+            "magic": 952,
+            "pred": [
+              1794499060,
+              386791,
+              "sl"
+            ],
+            "pred_price_pnl": "58.24"
+          },
+          {
+            "actual": [
+              1794587939,
+              387459,
+              "market"
+            ],
+            "actual_price_pnl": "-10.01",
+            "id": 224,
+            "magic": 989,
+            "pred": [
+              1794587980,
+              387572,
+              "sl"
+            ],
+            "pred_price_pnl": "-24.70"
+          },
+          {
+            "actual": [
+              1794794579,
+              386946,
+              "market"
+            ],
+            "actual_price_pnl": "-9.62",
+            "id": 227,
+            "magic": 989,
+            "pred": [
+              1794794600,
+              387087,
+              "sl"
+            ],
+            "pred_price_pnl": "-27.95"
+          },
+          {
+            "actual": [
+              1794794519,
+              387188,
+              "sl"
+            ],
+            "actual_price_pnl": "-28.08",
+            "id": 228,
+            "magic": 987,
+            "pred": [
+              1794794519,
+              387188,
+              "sl"
+            ],
+            "pred_price_pnl": "-28.08"
+          },
+          {
+            "actual": [
+              1794794579,
+              386946,
+              "market"
+            ],
+            "actual_price_pnl": "-9.62",
+            "id": 229,
+            "magic": 988,
+            "pred": [
+              1794794600,
+              387087,
+              "sl"
+            ],
+            "pred_price_pnl": "-27.95"
+          },
+          {
+            "actual": [
+              1794794639,
+              386106,
+              "sl"
+            ],
+            "actual_price_pnl": "87.10",
+            "id": 231,
+            "magic": 962,
+            "pred": [
+              1794794639,
+              386106,
+              "sl"
+            ],
+            "pred_price_pnl": "87.10"
+          },
+          {
+            "actual": [
+              1794811619,
+              385177,
+              "sl"
+            ],
+            "actual_price_pnl": "37.31",
+            "id": 234,
+            "magic": 952,
+            "pred": [
+              1794811619,
+              385177,
+              "sl"
+            ],
+            "pred_price_pnl": "37.31"
+          },
+          {
+            "actual": [
+              1794811619,
+              385143,
+              "sl"
+            ],
+            "actual_price_pnl": "46.93",
+            "id": 235,
+            "magic": 950,
+            "pred": [
+              1794811619,
+              385143,
+              "sl"
+            ],
+            "pred_price_pnl": "46.93"
+          },
+          {
+            "actual": [
+              1794811619,
+              385131,
+              "sl"
+            ],
+            "actual_price_pnl": "42.38",
+            "id": 236,
+            "magic": 951,
+            "pred": [
+              1794811619,
+              385131,
+              "sl"
+            ],
+            "pred_price_pnl": "42.38"
+          },
+          {
+            "actual": [
+              1794811619,
+              385289,
+              "market"
+            ],
+            "actual_price_pnl": "23.66",
+            "id": 238,
+            "magic": 987,
+            "pred": [
+              1794811660,
+              385147,
+              "sl"
+            ],
+            "pred_price_pnl": "43.54"
+          },
+          {
+            "actual": [
+              1794811680,
+              385428,
+              "market"
+            ],
+            "actual_price_pnl": "-10.50",
+            "id": 243,
+            "magic": 963,
+            "pred": [
+              1794829880,
+              386993,
+              "sl"
+            ],
+            "pred_price_pnl": "-120.05"
+          },
+          {
+            "actual": [
+              1794926360,
+              384093,
+              "sl"
+            ],
+            "actual_price_pnl": "18.06",
+            "id": 251,
+            "magic": 989,
+            "pred": [
+              1794926360,
+              384093,
+              "sl"
+            ],
+            "pred_price_pnl": "18.06"
+          },
+          {
+            "actual": [
+              1794933820,
+              389028,
+              "sl"
+            ],
+            "actual_price_pnl": "62.58",
+            "id": 252,
+            "magic": 989,
+            "pred": [
+              1794933820,
+              389028,
+              "sl"
+            ],
+            "pred_price_pnl": "62.58"
+          },
+          {
+            "actual": [
+              1794926360,
+              384171,
+              "sl"
+            ],
+            "actual_price_pnl": "21.98",
+            "id": 253,
+            "magic": 952,
+            "pred": [
+              1794926360,
+              384170,
+              "sl"
+            ],
+            "pred_price_pnl": "22.12"
+          },
+          {
+            "actual": [
+              1794965039,
+              383057,
+              "sl"
+            ],
+            "actual_price_pnl": "55.72",
+            "id": 256,
+            "magic": 952,
+            "pred": [
+              1794965039,
+              383057,
+              "sl"
+            ],
+            "pred_price_pnl": "55.72"
+          },
+          {
+            "actual": [
+              1794965039,
+              383023,
+              "sl"
+            ],
+            "actual_price_pnl": "66.08",
+            "id": 257,
+            "magic": 950,
+            "pred": [
+              1794965039,
+              383023,
+              "sl"
+            ],
+            "pred_price_pnl": "66.08"
+          },
+          {
+            "actual": [
+              1794933820,
+              388989,
+              "sl"
+            ],
+            "actual_price_pnl": "38.08",
+            "id": 260,
+            "magic": 948,
+            "pred": [
+              1794933820,
+              388989,
+              "sl"
+            ],
+            "pred_price_pnl": "38.08"
+          },
+          {
+            "actual": [
+              1794964840,
+              384196,
+              "sl"
+            ],
+            "actual_price_pnl": "-42.00",
+            "id": 263,
+            "magic": 987,
+            "pred": [
+              1794964840,
+              384196,
+              "sl"
+            ],
+            "pred_price_pnl": "-42.00"
+          },
+          {
+            "actual": [
+              1794965039,
+              383165,
+              "market"
+            ],
+            "actual_price_pnl": "88.34",
+            "id": 264,
+            "magic": 988,
+            "pred": [
+              1794965080,
+              383194,
+              "sl"
+            ],
+            "pred_price_pnl": "84.28"
+          },
+          {
+            "actual": [
+              1794965039,
+              383009,
+              "sl"
+            ],
+            "actual_price_pnl": "67.76",
+            "id": 269,
+            "magic": 953,
+            "pred": [
+              1794965039,
+              383009,
+              "sl"
+            ],
+            "pred_price_pnl": "67.76"
+          },
+          {
+            "actual": [
+              1794965100,
+              383459,
+              "market"
+            ],
+            "actual_price_pnl": "-20.65",
+            "id": 274,
+            "magic": 963,
+            "pred": null,
+            "pred_price_pnl": null
+          },
+          {
+            "actual": [
+              1795009079,
+              375540,
+              "market"
+            ],
+            "actual_price_pnl": "42.56",
+            "id": 279,
+            "magic": 989,
+            "pred": [
+              1795009100,
+              375723,
+              "sl"
+            ],
+            "pred_price_pnl": "16.94"
+          },
+          {
+            "actual": [
+              1795006460,
+              376214,
+              "sl"
+            ],
+            "actual_price_pnl": "-37.80",
+            "id": 280,
+            "magic": 987,
+            "pred": [
+              1795006460,
+              376214,
+              "sl"
+            ],
+            "pred_price_pnl": "-37.80"
+          },
+          {
+            "actual": [
+              1795009079,
+              375540,
+              "market"
+            ],
+            "actual_price_pnl": "42.56",
+            "id": 281,
+            "magic": 988,
+            "pred": [
+              1795009100,
+              375557,
+              "sl"
+            ],
+            "pred_price_pnl": "40.18"
+          },
+          {
+            "actual": [
+              1795022519,
+              373944,
+              "sl"
+            ],
+            "actual_price_pnl": "63.56",
+            "id": 286,
+            "magic": 989,
+            "pred": [
+              1795022519,
+              373944,
+              "sl"
+            ],
+            "pred_price_pnl": "63.56"
+          },
+          {
+            "actual": [
+              1795022519,
+              373920,
+              "sl"
+            ],
+            "actual_price_pnl": "80.92",
+            "id": 287,
+            "magic": 987,
+            "pred": [
+              1795022519,
+              373998,
+              "sl"
+            ],
+            "pred_price_pnl": "70.00"
+          },
+          {
+            "actual": [
+              1795022519,
+              373920,
+              "sl"
+            ],
+            "actual_price_pnl": "66.92",
+            "id": 288,
+            "magic": 988,
+            "pred": [
+              1795022519,
+              373998,
+              "sl"
+            ],
+            "pred_price_pnl": "56.00"
+          },
+          {
+            "actual": [
+              1795060640,
+              371769,
+              "sl"
+            ],
+            "actual_price_pnl": "40.32",
+            "id": 294,
+            "magic": 962,
+            "pred": [
+              1795060640,
+              371769,
+              "sl"
+            ],
+            "pred_price_pnl": "40.32"
+          },
+          {
+            "actual": [
+              1795105799,
+              368719,
+              "market"
+            ],
+            "actual_price_pnl": "102.90",
+            "id": 296,
+            "magic": 989,
+            "pred": [
+              1795105840,
+              368629,
+              "sl"
+            ],
+            "pred_price_pnl": "115.50"
+          },
+          {
+            "actual": [
+              1795105800,
+              368721,
+              "sl"
+            ],
+            "actual_price_pnl": "116.62",
+            "id": 297,
+            "magic": 987,
+            "pred": [
+              1795105820,
+              368554,
+              "tp"
+            ],
+            "pred_price_pnl": "140.00"
+          },
+          {
+            "actual": [
+              1795105800,
+              368721,
+              "sl"
+            ],
+            "actual_price_pnl": "102.62",
+            "id": 298,
+            "magic": 988,
+            "pred": [
+              1795105840,
+              368683,
+              "sl"
+            ],
+            "pred_price_pnl": "107.94"
+          },
+          {
+            "actual": [
+              1795134880,
+              362435,
+              "sl"
+            ],
+            "actual_price_pnl": "-63.00",
+            "id": 304,
+            "magic": 962,
+            "pred": [
+              1795134880,
+              362435,
+              "sl"
+            ],
+            "pred_price_pnl": "-63.00"
+          },
+          {
+            "actual": [
+              1795139159,
+              359152,
+              "market"
+            ],
+            "actual_price_pnl": "-1.05",
+            "id": 306,
+            "magic": 989,
+            "pred": [
+              1795139200,
+              359033,
+              "sl"
+            ],
+            "pred_price_pnl": "16.80"
+          },
+          {
+            "actual": [
+              1795155280,
+              351771,
+              "sl"
+            ],
+            "actual_price_pnl": "10.20",
+            "id": 308,
+            "magic": 989,
+            "pred": [
+              1795155280,
+              351771,
+              "sl"
+            ],
+            "pred_price_pnl": "10.20"
+          },
+          {
+            "actual": [
+              1795202939,
+              351014,
+              "sl"
+            ],
+            "actual_price_pnl": "81.60",
+            "id": 310,
+            "magic": 989,
+            "pred": [
+              1795202939,
+              351014,
+              "sl"
+            ],
+            "pred_price_pnl": "81.60"
+          },
+          {
+            "actual": [
+              1795202939,
+              351078,
+              "sl"
+            ],
+            "actual_price_pnl": "87.00",
+            "id": 311,
+            "magic": 987,
+            "pred": [
+              1795202939,
+              351068,
+              "sl"
+            ],
+            "pred_price_pnl": "88.50"
+          },
+          {
+            "actual": [
+              1795202939,
+              351078,
+              "sl"
+            ],
+            "actual_price_pnl": "72.00",
+            "id": 312,
+            "magic": 988,
+            "pred": [
+              1795202939,
+              351068,
+              "sl"
+            ],
+            "pred_price_pnl": "73.50"
+          },
+          {
+            "actual": [
+              1795202939,
+              351083,
+              "sl"
+            ],
+            "actual_price_pnl": "84.45",
+            "id": 313,
+            "magic": 952,
+            "pred": [
+              1795202939,
+              351084,
+              "sl"
+            ],
+            "pred_price_pnl": "84.30"
+          },
+          {
+            "actual": [
+              1795210480,
+              350699,
+              "sl"
+            ],
+            "actual_price_pnl": "-45.00",
+            "id": 318,
+            "magic": 989,
+            "pred": [
+              1795210480,
+              350699,
+              "sl"
+            ],
+            "pred_price_pnl": "-45.00"
+          },
+          {
+            "actual": [
+              1795210420,
+              350489,
+              "sl"
+            ],
+            "actual_price_pnl": "1.50",
+            "id": 319,
+            "magic": 987,
+            "pred": [
+              1795210420,
+              350479,
+              "sl"
+            ],
+            "pred_price_pnl": "3.00"
+          },
+          {
+            "actual": [
+              1795210480,
+              350699,
+              "sl"
+            ],
+            "actual_price_pnl": "-45.00",
+            "id": 320,
+            "magic": 988,
+            "pred": [
+              1795210480,
+              350699,
+              "sl"
+            ],
+            "pred_price_pnl": "-45.00"
+          },
+          {
+            "actual": [
+              1795421020,
+              362890,
+              "sl"
+            ],
+            "actual_price_pnl": "-15.15",
+            "id": 327,
+            "magic": 989,
+            "pred": [
+              1795421020,
+              362890,
+              "sl"
+            ],
+            "pred_price_pnl": "-15.15"
+          },
+          {
+            "actual": [
+              1795421020,
+              362890,
+              "sl"
+            ],
+            "actual_price_pnl": "-0.15",
+            "id": 328,
+            "magic": 987,
+            "pred": [
+              1795421020,
+              362890,
+              "sl"
+            ],
+            "pred_price_pnl": "-0.15"
+          },
+          {
+            "actual": [
+              1795421020,
+              362890,
+              "sl"
+            ],
+            "actual_price_pnl": "-15.15",
+            "id": 329,
+            "magic": 988,
+            "pred": [
+              1795421020,
+              362890,
+              "sl"
+            ],
+            "pred_price_pnl": "-15.15"
+          },
+          {
+            "actual": [
+              1795422340,
+              363278,
+              "sl"
+            ],
+            "actual_price_pnl": "-60.15",
+            "id": 335,
+            "magic": 962,
+            "pred": [
+              1795422340,
+              363278,
+              "sl"
+            ],
+            "pred_price_pnl": "-60.15"
+          },
+          {
+            "actual": [
+              1795445819,
+              365156,
+              "sl"
+            ],
+            "actual_price_pnl": "232.35",
+            "id": 337,
+            "magic": 989,
+            "pred": [
+              1795445819,
+              365156,
+              "sl"
+            ],
+            "pred_price_pnl": "232.35"
+          },
+          {
+            "actual": [
+              1795445819,
+              365156,
+              "sl"
+            ],
+            "actual_price_pnl": "247.35",
+            "id": 338,
+            "magic": 987,
+            "pred": [
+              1795445819,
+              365156,
+              "sl"
+            ],
+            "pred_price_pnl": "247.35"
+          },
+          {
+            "actual": [
+              1795445819,
+              365156,
+              "sl"
+            ],
+            "actual_price_pnl": "232.35",
+            "id": 339,
+            "magic": 988,
+            "pred": [
+              1795445819,
+              365156,
+              "sl"
+            ],
+            "pred_price_pnl": "232.35"
+          },
+          {
+            "actual": [
+              1795536520,
+              360650,
+              "sl"
+            ],
+            "actual_price_pnl": "48.16",
+            "id": 347,
+            "magic": 987,
+            "pred": [
+              1795536520,
+              360650,
+              "sl"
+            ],
+            "pred_price_pnl": "48.16"
+          },
+          {
+            "actual": [
+              1795536520,
+              360650,
+              "sl"
+            ],
+            "actual_price_pnl": "32.16",
+            "id": 348,
+            "magic": 988,
+            "pred": [
+              1795536520,
+              360650,
+              "sl"
+            ],
+            "pred_price_pnl": "32.16"
+          },
+          {
+            "actual": [
+              1795536520,
+              360596,
+              "sl"
+            ],
+            "actual_price_pnl": "40.80",
+            "id": 349,
+            "magic": 989,
+            "pred": [
+              1795536520,
+              360596,
+              "sl"
+            ],
+            "pred_price_pnl": "40.80"
+          },
+          {
+            "actual": [
+              1795540840,
+              356304,
+              "sl"
+            ],
+            "actual_price_pnl": "-65.92",
+            "id": 358,
+            "magic": 962,
+            "pred": [
+              1795540840,
+              356304,
+              "sl"
+            ],
+            "pred_price_pnl": "-65.92"
+          },
+          {
+            "actual": [
+              1795568500,
+              355119,
+              "sl"
+            ],
+            "actual_price_pnl": "-68.32",
+            "id": 360,
+            "magic": 962,
+            "pred": [
+              1795568500,
+              355119,
+              "sl"
+            ],
+            "pred_price_pnl": "-68.32"
+          },
+          {
+            "actual": [
+              1795588300,
+              353716,
+              "sl"
+            ],
+            "actual_price_pnl": "-37.44",
+            "id": 362,
+            "magic": 989,
+            "pred": [
+              1795588300,
+              353716,
+              "sl"
+            ],
+            "pred_price_pnl": "-37.44"
+          },
+          {
+            "actual": [
+              1795588300,
+              353551,
+              "sl"
+            ],
+            "actual_price_pnl": "4.96",
+            "id": 363,
+            "magic": 987,
+            "pred": [
+              1795588300,
+              353550,
+              "sl"
+            ],
+            "pred_price_pnl": "5.12"
+          },
+          {
+            "actual": [
+              1795588300,
+              353716,
+              "sl"
+            ],
+            "actual_price_pnl": "-37.44",
+            "id": 364,
+            "magic": 988,
+            "pred": [
+              1795588300,
+              353716,
+              "sl"
+            ],
+            "pred_price_pnl": "-37.44"
+          },
+          {
+            "actual": [
+              1795610260,
+              351074,
+              "sl"
+            ],
+            "actual_price_pnl": "61.44",
+            "id": 370,
+            "magic": 987,
+            "pred": [
+              1795610260,
+              351073,
+              "sl"
+            ],
+            "pred_price_pnl": "61.60"
+          },
+          {
+            "actual": [
+              1795610260,
+              351074,
+              "sl"
+            ],
+            "actual_price_pnl": "45.44",
+            "id": 371,
+            "magic": 988,
+            "pred": [
+              1795610260,
+              351073,
+              "sl"
+            ],
+            "pred_price_pnl": "45.60"
+          },
+          {
+            "actual": [
+              1795610260,
+              351019,
+              "sl"
+            ],
+            "actual_price_pnl": "54.24",
+            "id": 372,
+            "magic": 989,
+            "pred": [
+              1795610260,
+              351019,
+              "sl"
+            ],
+            "pred_price_pnl": "54.24"
+          },
+          {
+            "actual": [
+              1795611539,
+              349311,
+              "sl"
+            ],
+            "actual_price_pnl": "188.16",
+            "id": 373,
+            "magic": 952,
+            "pred": [
+              1795611539,
+              349311,
+              "sl"
+            ],
+            "pred_price_pnl": "188.16"
+          },
+          {
+            "actual": [
+              1795611539,
+              349267,
+              "sl"
+            ],
+            "actual_price_pnl": "200.64",
+            "id": 377,
+            "magic": 953,
+            "pred": [
+              1795611539,
+              349267,
+              "sl"
+            ],
+            "pred_price_pnl": "200.64"
+          },
+          {
+            "actual": [
+              1795611539,
+              349280,
+              "sl"
+            ],
+            "actual_price_pnl": "198.88",
+            "id": 378,
+            "magic": 950,
+            "pred": [
+              1795611539,
+              349280,
+              "sl"
+            ],
+            "pred_price_pnl": "198.88"
+          },
+          {
+            "actual": [
+              1795611539,
+              349269,
+              "sl"
+            ],
+            "actual_price_pnl": "193.76",
+            "id": 381,
+            "magic": 951,
+            "pred": [
+              1795611539,
+              349269,
+              "sl"
+            ],
+            "pred_price_pnl": "193.76"
+          },
+          {
+            "actual": [
+              1795611580,
+              348470,
+              "market"
+            ],
+            "actual_price_pnl": "78.80",
+            "id": 386,
+            "magic": 963,
+            "pred": [
+              1795612580,
+              352013,
+              "sl"
+            ],
+            "pred_price_pnl": "-204.64"
+          },
+          {
+            "actual": [
+              1795617460,
+              348207,
+              "sl"
+            ],
+            "actual_price_pnl": "61.54",
+            "id": 390,
+            "magic": 989,
+            "pred": [
+              1795617460,
+              348207,
+              "sl"
+            ],
+            "pred_price_pnl": "61.54"
+          },
+          {
+            "actual": [
+              1795617059,
+              348969,
+              "sl"
+            ],
+            "actual_price_pnl": "-51.00",
+            "id": 391,
+            "magic": 987,
+            "pred": [
+              1795617059,
+              348969,
+              "sl"
+            ],
+            "pred_price_pnl": "-51.00"
+          },
+          {
+            "actual": [
+              1795617460,
+              348262,
+              "sl"
+            ],
+            "actual_price_pnl": "52.19",
+            "id": 392,
+            "magic": 988,
+            "pred": [
+              1795617460,
+              348261,
+              "sl"
+            ],
+            "pred_price_pnl": "52.36"
+          },
+          {
+            "actual": [
+              1795663320,
+              358963,
+              "sl"
+            ],
+            "actual_price_pnl": "28.22",
+            "id": 400,
+            "magic": 987,
+            "pred": [
+              1795663319,
+              358989,
+              "sl"
+            ],
+            "pred_price_pnl": "32.64"
+          },
+          {
+            "actual": [
+              1795663320,
+              358963,
+              "sl"
+            ],
+            "actual_price_pnl": "11.22",
+            "id": 401,
+            "magic": 988,
+            "pred": [
+              1795663319,
+              358989,
+              "sl"
+            ],
+            "pred_price_pnl": "15.64"
+          },
+          {
+            "actual": [
+              1795663319,
+              359043,
+              "sl"
+            ],
+            "actual_price_pnl": "24.82",
+            "id": 402,
+            "magic": 989,
+            "pred": [
+              1795663319,
+              359043,
+              "sl"
+            ],
+            "pred_price_pnl": "24.82"
+          },
+          {
+            "actual": [
+              1795748759,
+              361067,
+              "sl"
+            ],
+            "actual_price_pnl": "75.14",
+            "id": 408,
+            "magic": 989,
+            "pred": [
+              1795748759,
+              361067,
+              "sl"
+            ],
+            "pred_price_pnl": "75.14"
+          },
+          {
+            "actual": [
+              1795748759,
+              361067,
+              "sl"
+            ],
+            "actual_price_pnl": "92.14",
+            "id": 409,
+            "magic": 987,
+            "pred": [
+              1795748759,
+              361067,
+              "sl"
+            ],
+            "pred_price_pnl": "92.14"
+          },
+          {
+            "actual": [
+              1795748759,
+              361067,
+              "sl"
+            ],
+            "actual_price_pnl": "75.14",
+            "id": 410,
+            "magic": 988,
+            "pred": [
+              1795748759,
+              361067,
+              "sl"
+            ],
+            "pred_price_pnl": "75.14"
+          },
+          {
+            "actual": [
+              1795748759,
+              361217,
+              "sl"
+            ],
+            "actual_price_pnl": "122.06",
+            "id": 412,
+            "magic": 945,
+            "pred": [
+              1795748759,
+              361217,
+              "sl"
+            ],
+            "pred_price_pnl": "122.06"
+          },
+          {
+            "actual": [
+              1795760600,
+              364573,
+              "sl"
+            ],
+            "actual_price_pnl": "10.20",
+            "id": 420,
+            "magic": 948,
+            "pred": [
+              1795760600,
+              364573,
+              "sl"
+            ],
+            "pred_price_pnl": "10.20"
+          },
+          {
+            "actual": [
+              1795771300,
+              367797,
+              "sl"
+            ],
+            "actual_price_pnl": "20.57",
+            "id": 422,
+            "magic": 948,
+            "pred": [
+              1795771300,
+              367797,
+              "sl"
+            ],
+            "pred_price_pnl": "20.57"
+          },
+          {
+            "actual": [
+              1795998359,
+              370259,
+              "sl"
+            ],
+            "actual_price_pnl": "280.84",
+            "id": 429,
+            "magic": 962,
+            "pred": [
+              1795998359,
+              370259,
+              "sl"
+            ],
+            "pred_price_pnl": "280.84"
+          },
+          {
+            "actual": [
+              1795998400,
+              370217,
+              "sl"
+            ],
+            "actual_price_pnl": "240.55",
+            "id": 430,
+            "magic": 946,
+            "pred": [
+              1795998400,
+              370217,
+              "sl"
+            ],
+            "pred_price_pnl": "240.55"
+          },
+          {
+            "actual": [
+              1795998359,
+              370256,
+              "tp"
+            ],
+            "actual_price_pnl": "255.00",
+            "id": 431,
+            "magic": 945,
+            "pred": [
+              1795998359,
+              370256,
+              "tp"
+            ],
+            "pred_price_pnl": "255.00"
+          },
+          {
+            "actual": [
+              1795998359,
+              370178,
+              "tp"
+            ],
+            "actual_price_pnl": "238.00",
+            "id": 432,
+            "magic": 947,
+            "pred": [
+              1795998359,
+              370178,
+              "tp"
+            ],
+            "pred_price_pnl": "238.00"
+          },
+          {
+            "actual": [
+              1795998360,
+              370256,
+              "market"
+            ],
+            "actual_price_pnl": "-1.53",
+            "id": 436,
+            "magic": 963,
+            "pred": [
+              1796003020,
+              367312,
+              "sl"
+            ],
+            "pred_price_pnl": "-266.49"
+          },
+          {
+            "actual": [
+              1796051080,
+              362015,
+              "sl"
+            ],
+            "actual_price_pnl": "-57.00",
+            "id": 440,
+            "magic": 989,
+            "pred": [
+              1796051080,
+              362015,
+              "sl"
+            ],
+            "pred_price_pnl": "-57.00"
+          },
+          {
+            "actual": [
+              1796004040,
+              370149,
+              "sl"
+            ],
+            "actual_price_pnl": "-17.10",
+            "id": 441,
+            "magic": 989,
+            "pred": [
+              1796004040,
+              370149,
+              "sl"
+            ],
+            "pred_price_pnl": "-17.10"
+          },
+          {
+            "actual": [
+              1796051080,
+              361758,
+              "sl"
+            ],
+            "actual_price_pnl": "9.69",
+            "id": 446,
+            "magic": 952,
+            "pred": [
+              1796051080,
+              361757,
+              "sl"
+            ],
+            "pred_price_pnl": "9.88"
+          }
+        ]
+      }
+    }
+  }
+}

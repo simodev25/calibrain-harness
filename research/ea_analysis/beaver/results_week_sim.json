@@ -1,0 +1,1172 @@
+{
+  "by_order": {
+    "OHLC": {
+      "reasons": {
+        "None": 20,
+        "sl": 37
+      },
+      "rows": [
+        {
+          "net": -36.0,
+          "price": 3702.49,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.01 01:02:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3703.49,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.01 01:02:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3558.69,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.01 01:10:00",
+          "triggered": false
+        },
+        {
+          "net": -8.64,
+          "price": 3588.43,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.01 04:00:00",
+          "triggered": true
+        },
+        {
+          "net": -8.64,
+          "price": 3588.43,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.01 05:00:00",
+          "triggered": true
+        },
+        {
+          "net": 3.36,
+          "price": 3589.43,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.01 05:00:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3676.55,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.01 14:30:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3675.55,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.01 15:00:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3676.55,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.01 15:00:00",
+          "triggered": true
+        },
+        {
+          "net": 2.4,
+          "price": 3589.35,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.01 19:00:40",
+          "triggered": true
+        },
+        {
+          "net": -9.6,
+          "price": 3596.96,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.01 20:55:00",
+          "triggered": true
+        },
+        {
+          "net": 6.84,
+          "price": 3589.72,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.02 01:10:40",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3675.55,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 01:40:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3676.55,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 01:40:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.02 05:05:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.02 06:00:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3572.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.02 06:00:00",
+          "triggered": false
+        },
+        {
+          "net": -22.8,
+          "price": 3675.25,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 14:39:40",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.02 14:50:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3572.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.02 14:50:00",
+          "triggered": false
+        },
+        {
+          "net": -36.0,
+          "price": 3678.94,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 15:30:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3677.94,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 16:00:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3678.94,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 16:00:00",
+          "triggered": true
+        },
+        {
+          "net": -22.8,
+          "price": 3677.64,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 04:00:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3677.94,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 04:20:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3677.89,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 05:50:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 07:45:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3572.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 07:45:00",
+          "triggered": false
+        },
+        {
+          "net": -36.0,
+          "price": 3689.65,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 08:30:00",
+          "triggered": true
+        },
+        {
+          "net": -9.6,
+          "price": 3688.65,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 09:00:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3689.65,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 09:00:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 10:55:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3572.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 10:55:00",
+          "triggered": false
+        },
+        {
+          "net": -22.8,
+          "price": 3702.17,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 10:57:40",
+          "triggered": true
+        },
+        {
+          "net": -26.4,
+          "price": 3702.39,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 10:57:40",
+          "triggered": true
+        },
+        {
+          "net": -24.0,
+          "price": 3702.64,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 10:57:40",
+          "triggered": true
+        },
+        {
+          "net": -26.4,
+          "price": 3702.79,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 10:57:40",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 11:05:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3572.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 11:05:00",
+          "triggered": false
+        },
+        {
+          "net": -36.0,
+          "price": 3777.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 15:00:00",
+          "triggered": true
+        },
+        {
+          "net": 97.44,
+          "price": 3776.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 16:55:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3777.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 16:55:00",
+          "triggered": true
+        },
+        {
+          "net": 37.32,
+          "price": 3727.48,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.04 02:05:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 03:10:00",
+          "triggered": false
+        },
+        {
+          "net": -9.6,
+          "price": 3631.78,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.04 12:20:00",
+          "triggered": true
+        },
+        {
+          "net": -9.6,
+          "price": 3632.78,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.04 12:20:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3777.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.04 14:15:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3631.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 14:35:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3632.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 14:35:00",
+          "triggered": false
+        },
+        {
+          "net": 97.44,
+          "price": 3776.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.04 16:00:20",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3777.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.04 16:00:20",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3631.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 16:00:20",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3632.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 16:00:20",
+          "triggered": false
+        },
+        {
+          "net": -22.8,
+          "price": 3775.69,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.04 17:53:40",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3631.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 20:10:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3631.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 20:15:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3632.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 20:15:00",
+          "triggered": false
+        }
+      ],
+      "simulated_net": -626.88,
+      "triggered": 37
+    },
+    "OLHC": {
+      "reasons": {
+        "None": 20,
+        "sl": 37
+      },
+      "rows": [
+        {
+          "net": 71.4,
+          "price": 3702.49,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.01 01:02:00",
+          "triggered": true
+        },
+        {
+          "net": 59.4,
+          "price": 3703.49,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.01 01:02:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3558.69,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.01 01:10:00",
+          "triggered": false
+        },
+        {
+          "net": -36.0,
+          "price": 3588.43,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.01 04:00:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3588.43,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.01 05:00:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3589.43,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.01 05:00:00",
+          "triggered": true
+        },
+        {
+          "net": 22.68,
+          "price": 3676.55,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.01 14:30:00",
+          "triggered": true
+        },
+        {
+          "net": 34.68,
+          "price": 3675.55,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.01 15:00:00",
+          "triggered": true
+        },
+        {
+          "net": 22.68,
+          "price": 3676.55,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.01 15:00:00",
+          "triggered": true
+        },
+        {
+          "net": -25.2,
+          "price": 3589.35,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.01 19:00:40",
+          "triggered": true
+        },
+        {
+          "net": -9.6,
+          "price": 3596.96,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.01 20:55:00",
+          "triggered": true
+        },
+        {
+          "net": -21.6,
+          "price": 3589.72,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.02 01:10:40",
+          "triggered": true
+        },
+        {
+          "net": 34.68,
+          "price": 3675.55,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 01:40:00",
+          "triggered": true
+        },
+        {
+          "net": 22.68,
+          "price": 3676.55,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 01:40:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.02 05:05:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.02 06:00:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3572.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.02 06:00:00",
+          "triggered": false
+        },
+        {
+          "net": 38.28,
+          "price": 3675.25,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 14:39:40",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.02 14:50:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3572.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.02 14:50:00",
+          "triggered": false
+        },
+        {
+          "net": 85.2,
+          "price": 3678.94,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 15:30:00",
+          "triggered": true
+        },
+        {
+          "net": -9.6,
+          "price": 3677.94,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 16:00:00",
+          "triggered": true
+        },
+        {
+          "net": 85.2,
+          "price": 3678.94,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.02 16:00:00",
+          "triggered": true
+        },
+        {
+          "net": -9.6,
+          "price": 3677.64,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 04:00:00",
+          "triggered": true
+        },
+        {
+          "net": 97.2,
+          "price": 3677.94,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 04:20:00",
+          "triggered": true
+        },
+        {
+          "net": -9.6,
+          "price": 3677.89,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 05:50:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 07:45:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3572.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 07:45:00",
+          "triggered": false
+        },
+        {
+          "net": -9.6,
+          "price": 3689.65,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 08:30:00",
+          "triggered": true
+        },
+        {
+          "net": -9.6,
+          "price": 3688.65,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 09:00:00",
+          "triggered": true
+        },
+        {
+          "net": -9.6,
+          "price": 3689.65,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 09:00:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 10:55:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3572.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 10:55:00",
+          "triggered": false
+        },
+        {
+          "net": 75.24,
+          "price": 3702.17,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 10:57:40",
+          "triggered": true
+        },
+        {
+          "net": 72.6,
+          "price": 3702.39,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 10:57:40",
+          "triggered": true
+        },
+        {
+          "net": 69.6,
+          "price": 3702.64,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 10:57:40",
+          "triggered": true
+        },
+        {
+          "net": 67.8,
+          "price": 3702.79,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 10:57:40",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 11:05:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3572.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.03 11:05:00",
+          "triggered": false
+        },
+        {
+          "net": 57.48,
+          "price": 3777.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 15:00:00",
+          "triggered": true
+        },
+        {
+          "net": 69.48,
+          "price": 3776.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 16:55:00",
+          "triggered": true
+        },
+        {
+          "net": 57.48,
+          "price": 3777.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.03 16:55:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3727.48,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.04 02:05:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3571.99,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 03:10:00",
+          "triggered": false
+        },
+        {
+          "net": -9.6,
+          "price": 3631.78,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.04 12:20:00",
+          "triggered": true
+        },
+        {
+          "net": -36.0,
+          "price": 3632.78,
+          "reason": "sl",
+          "side": "sell",
+          "time": "2026.12.04 12:20:00",
+          "triggered": true
+        },
+        {
+          "net": 57.48,
+          "price": 3777.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.04 14:15:00",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3631.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 14:35:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3632.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 14:35:00",
+          "triggered": false
+        },
+        {
+          "net": 69.48,
+          "price": 3776.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.04 16:00:20",
+          "triggered": true
+        },
+        {
+          "net": 57.48,
+          "price": 3777.05,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.04 16:00:20",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3631.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 16:00:20",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3632.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 16:00:20",
+          "triggered": false
+        },
+        {
+          "net": 73.8,
+          "price": 3775.69,
+          "reason": "sl",
+          "side": "buy",
+          "time": "2026.12.04 17:53:40",
+          "triggered": true
+        },
+        {
+          "net": 0.0,
+          "price": 3631.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 20:10:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3631.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 20:15:00",
+          "triggered": false
+        },
+        {
+          "net": 0.0,
+          "price": 3632.78,
+          "reason": null,
+          "side": "sell",
+          "time": "2026.12.04 20:15:00",
+          "triggered": false
+        }
+      ],
+      "simulated_net": 998.4,
+      "triggered": 37
+    }
+  },
+  "native": [
+    {
+      "net": 0.04,
+      "open_price": 3628.69,
+      "open_time": "2026.12.01 00:05:00",
+      "reason": "5",
+      "side": "buy"
+    },
+    {
+      "net": 10.5,
+      "open_price": 3608.37,
+      "open_time": "2026.12.01 01:09:40",
+      "reason": "4",
+      "side": "sell"
+    },
+    {
+      "net": -36.66,
+      "open_price": 3596.96,
+      "open_time": "2026.12.02 00:49:20",
+      "reason": "4",
+      "side": "sell"
+    },
+    {
+      "net": 37.62,
+      "open_price": 3589.43,
+      "open_time": "2026.12.02 01:37:40",
+      "reason": "4",
+      "side": "sell"
+    },
+    {
+      "net": 25.62,
+      "open_price": 3588.43,
+      "open_time": "2026.12.02 01:37:40",
+      "reason": "4",
+      "side": "sell"
+    },
+    {
+      "net": 54.3,
+      "open_price": 3589.35,
+      "open_time": "2026.12.02 01:37:40",
+      "reason": "4",
+      "side": "sell"
+    },
+    {
+      "net": 62.58,
+      "open_price": 3589.72,
+      "open_time": "2026.12.02 01:37:40",
+      "reason": "4",
+      "side": "sell"
+    },
+    {
+      "net": 40.98,
+      "open_price": 3675.55,
+      "open_time": "2026.12.02 14:44:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": 28.98,
+      "open_price": 3676.55,
+      "open_time": "2026.12.02 14:44:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": 30.42,
+      "open_price": 3676.55,
+      "open_time": "2026.12.02 14:44:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": 37.26,
+      "open_price": 3675.25,
+      "open_time": "2026.12.02 14:44:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": -8.34,
+      "open_price": 3677.94,
+      "open_time": "2026.12.03 03:53:40",
+      "reason": "3",
+      "side": "buy"
+    },
+    {
+      "net": -23.46,
+      "open_price": 3677.64,
+      "open_time": "2026.12.03 07:41:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": -36.66,
+      "open_price": 3677.94,
+      "open_time": "2026.12.03 07:41:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": -36.66,
+      "open_price": 3677.89,
+      "open_time": "2026.12.03 07:41:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": 53.1,
+      "open_price": 3678.94,
+      "open_time": "2026.12.03 07:42:40",
+      "reason": "3",
+      "side": "buy"
+    },
+    {
+      "net": 9.3,
+      "open_price": 3685.21,
+      "open_time": "2026.12.03 07:42:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": -19.98,
+      "open_price": 3689.65,
+      "open_time": "2026.12.03 10:54:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": -7.98,
+      "open_price": 3688.65,
+      "open_time": "2026.12.03 10:54:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": -19.98,
+      "open_price": 3689.65,
+      "open_time": "2026.12.03 10:54:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": 127.5,
+      "open_price": 3702.17,
+      "open_time": "2026.12.03 11:00:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": 125.58,
+      "open_price": 3702.64,
+      "open_time": "2026.12.03 11:00:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": 129.78,
+      "open_price": 3702.39,
+      "open_time": "2026.12.03 11:00:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": 124.98,
+      "open_price": 3702.79,
+      "open_time": "2026.12.03 11:00:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": -2.19,
+      "open_price": 3709.33,
+      "open_time": "2026.12.03 11:01:00",
+      "reason": "3",
+      "side": "buy"
+    },
+    {
+      "net": 36.42,
+      "open_price": 3727.48,
+      "open_time": "2026.12.04 03:05:40",
+      "reason": "4",
+      "side": "sell"
+    },
+    {
+      "net": -34.02,
+      "open_price": 3632.78,
+      "open_time": "2026.12.04 14:10:40",
+      "reason": "3",
+      "side": "sell"
+    },
+    {
+      "net": -30.3,
+      "open_price": 3631.78,
+      "open_time": "2026.12.04 14:13:40",
+      "reason": "4",
+      "side": "sell"
+    },
+    {
+      "net": -30.3,
+      "open_price": 3631.78,
+      "open_time": "2026.12.04 14:13:40",
+      "reason": "4",
+      "side": "sell"
+    },
+    {
+      "net": 73.26,
+      "open_price": 3776.05,
+      "open_time": "2026.12.04 20:09:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": 61.26,
+      "open_price": 3777.05,
+      "open_time": "2026.12.04 20:09:40",
+      "reason": "4",
+      "side": "buy"
+    },
+    {
+      "net": 66.06,
+      "open_price": 3777.05,
+      "open_time": "2026.12.04 20:09:40",
+      "reason": "3",
+      "side": "buy"
+    },
+    {
+      "net": 75.9,
+      "open_price": 3775.69,
+      "open_time": "2026.12.04 20:09:40",
+      "reason": "4",
+      "side": "buy"
+    }
+  ],
+  "native_net": 924.91,
+  "native_trades": 33,
+  "placements": 57
+}

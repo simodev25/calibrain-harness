@@ -1,0 +1,190 @@
+{
+  "code_sha256": "d751618819c246345c9447da210d07c617e8bb0f0257810f7da600a738b01690",
+  "evaluation": {
+    "anchor_available": 834,
+    "direction": {
+      "inward": 852
+    },
+    "distinct_sweep_dates_fri_1440": 49,
+    "lands_on_current_anchor": 670,
+    "reanchor_age_hours": [
+      0.25,
+      32.21666666666667,
+      71.83333333333333,
+      116.08333333333333,
+      205.0
+    ],
+    "reanchor_magnitude_cents": [
+      51,
+      989,
+      1901,
+      3900,
+      27226
+    ],
+    "same_second_replacements": 852,
+    "top_minutes": [
+      [
+        "14:40",
+        162
+      ],
+      [
+        "01:02",
+        31
+      ],
+      [
+        "14:35",
+        24
+      ],
+      [
+        "17:00",
+        21
+      ],
+      [
+        "16:00",
+        20
+      ],
+      [
+        "16:10",
+        16
+      ],
+      [
+        "15:50",
+        13
+      ],
+      [
+        "18:00",
+        13
+      ]
+    ],
+    "top_weekday_minutes": [
+      [
+        "Fri 14:40",
+        150
+      ],
+      [
+        "Mon 01:02",
+        15
+      ],
+      [
+        "Tue 16:00",
+        12
+      ],
+      [
+        "Fri 14:35",
+        11
+      ],
+      [
+        "Wed 17:00",
+        10
+      ],
+      [
+        "Tue 14:40",
+        9
+      ],
+      [
+        "Tue 18:00",
+        7
+      ],
+      [
+        "Thu 16:10",
+        7
+      ]
+    ],
+    "unspecified_cancels": 1028
+  },
+  "ledger_sha256": "0b42bc76b9bdec1ce4786d0747e8f85d1ad1e72cc69ae5b77443c953ecd1387a",
+  "train": {
+    "anchor_available": 475,
+    "direction": {
+      "inward": 480,
+      "mixed": 2,
+      "outward": 2
+    },
+    "distinct_sweep_dates_fri_1440": 26,
+    "lands_on_current_anchor": 374,
+    "reanchor_age_hours": [
+      0.16666666666666666,
+      41.0,
+      70.83333333333333,
+      117.0,
+      252.36666666666667
+    ],
+    "reanchor_magnitude_cents": [
+      -2431,
+      700,
+      1424,
+      2676,
+      13876
+    ],
+    "same_second_replacements": 484,
+    "top_minutes": [
+      [
+        "14:40",
+        79
+      ],
+      [
+        "01:02",
+        66
+      ],
+      [
+        "14:35",
+        12
+      ],
+      [
+        "03:05",
+        11
+      ],
+      [
+        "17:35",
+        10
+      ],
+      [
+        "17:00",
+        9
+      ],
+      [
+        "18:00",
+        9
+      ],
+      [
+        "03:35",
+        8
+      ]
+    ],
+    "top_weekday_minutes": [
+      [
+        "Fri 14:40",
+        70
+      ],
+      [
+        "Mon 01:02",
+        56
+      ],
+      [
+        "Thu 03:35",
+        7
+      ],
+      [
+        "Thu 18:10",
+        7
+      ],
+      [
+        "Fri 14:35",
+        6
+      ],
+      [
+        "Wed 01:02",
+        6
+      ],
+      [
+        "Tue 18:00",
+        6
+      ],
+      [
+        "Thu 14:40",
+        6
+      ]
+    ],
+    "unspecified_cancels": 647
+  }
+}

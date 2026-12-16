@@ -1,0 +1,56 @@
+[12/15/26 23:02:23] INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+22:02:23 cancel refused Error executing tool cancel_pending: MT5 order refused/uncertain: 10018 Market c
+[12/15/26 23:02:53] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+22:02:53 cancel refused Error executing tool cancel_pending: MT5 order refused/uncertain: 10018 Market c
+[12/15/26 23:03:23] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+22:03:23 cancel refused Error executing tool cancel_pending: MT5 order refused/uncertain: 10018 Market c
+[12/15/26 23:03:53] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+22:03:53 cancel refused Error executing tool cancel_pending: MT5 order refused/uncertain: 10018 Market c
+[12/15/26 23:04:23] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+22:04:23 cancel refused Error executing tool cancel_pending: MT5 order refused/uncertain: 10018 Market c
+[12/15/26 23:04:53] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+22:04:53 cancel refused Error executing tool cancel_pending: MT5 order refused/uncertain: 10018 Market c
+[12/15/26 23:05:23] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+22:05:23 cancelled 159169602
+[12/15/26 23:05:53] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+CLEAN
