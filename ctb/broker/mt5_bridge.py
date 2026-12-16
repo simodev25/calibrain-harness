@@ -413,16 +413,16 @@ class Mt5Bridge:
                 "currency": account.currency, "entry": entry}
 
     def _checked_send(self, request: dict, *, before_send=None):
-        check = self.sdk.order_check(request)
         from .exunu_mt5 import has_exunu_exposure
 
+        check = self.sdk.order_check(request)
         if check is None or check.retcode != 0:
             raise ValueError(f"MT5 order_check refused: {getattr(check, 'comment', 'no result')}")
-        if before_send is not None:
         if ("position" not in request and request["action"] in
                 (self.sdk.TRADE_ACTION_DEAL, getattr(self.sdk, "TRADE_ACTION_PENDING", -1))
                 and has_exunu_exposure(self)):
             raise ValueError("Existing EXUNU exposure reserves Calibrain's portfolio risk")
+        if before_send is not None:
             before_send()
         try:
             result = self.sdk.order_send(request)
@@ -521,6 +521,22 @@ class Mt5Bridge:
 
     def _owned_comment(self, request_id: str) -> str:
         return owned_comment(request_id)
+
+    @locked
+    def place_exunu_pending(self, market_id: str, symbol: str, close_ms: int, direction: str,
+                            entry: float, stop_loss: float, take_profit: float, limits: dict) -> dict:
+        from .exunu_mt5 import place_pending
+        from ctb.smc.execution import ExunuIntent
+
+        return place_pending(self, ExunuIntent(market_id, symbol, close_ms, direction, entry, stop_loss, take_profit),
+                             limits)
+
+    @locked
+    def exunu_order_state(self, market_id: str, symbol: str, close_ms: int, direction: str, action: str) -> dict:
+        from .exunu_mt5 import order_state
+        from ctb.smc.execution import ExunuIntent
+
+        return order_state(self, ExunuIntent(market_id, symbol, close_ms, direction, 0., 0., 0.), action)
 
     @locked
     def place_pending(self, symbol: str, side: str, volume: float, price: float, stop_loss: float,
@@ -642,31 +658,6 @@ class Mt5Bridge:
     def close_position_result(self, ticket: int) -> dict:
         """Structured RPC boundary: only a proven pre-send refusal permits another attempt."""
         try:
-    @locked
-    def place_exunu_pending(self, market_id: str, symbol: str, close_ms: int, direction: str,
-                            entry: float, stop_loss: float, take_profit: float, limits: dict) -> dict:
-        from .exunu_mt5 import place_pending
-        from ctb.smc.execution import ExunuIntent
-
-        return place_pending(self, ExunuIntent(market_id, symbol, close_ms, direction, entry, stop_loss, take_profit),
-                             limits)
-
-    @locked
-    def exunu_order_state(self, market_id: str, symbol: str, close_ms: int, direction: str, action: str) -> dict:
-        from .exunu_mt5 import order_state
-        from ctb.smc.execution import ExunuIntent
-
-        return order_state(self, ExunuIntent(market_id, symbol, close_ms, direction, 0., 0., 0.), action)
-
-    @locked
-    def place_exunu_pending(self, market_id: str, symbol: str, close_ms: int, direction: str,
-                            entry: float, stop_loss: float, take_profit: float, limits: dict) -> dict:
-        from .exunu_mt5 import place_pending
-        from ctb.smc.execution import ExunuIntent
-
-        return place_pending(self, ExunuIntent(market_id, symbol, close_ms, direction, entry, stop_loss, take_profit),
-                             limits)
-
             return {**self.close_position(ticket), "submission": "submitted"}
         except WriteUncertain as exc:
             return {"submission": "uncertain", "error": str(exc)}
