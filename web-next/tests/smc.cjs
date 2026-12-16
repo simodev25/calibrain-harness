@@ -86,3 +86,12 @@ test("summaryOf shows one bias label and the readable texts", () => {
   assert.equal(trackQuote("SELL", "running", { last: 3 }), 3);
   assert.equal(trackQuote("SELL", "running", undefined), null);
 });
+
+test("Markets distinguishes Buy and Sell and pulses only for 45 seconds from issuance", () => {
+  const { smcAlertStyle } = require("../lib/smc.ts");
+  const plan = { direction: "BUY", issuedAt: 100000, entry: 100, target: 105 };
+  assert.deepEqual(smcAlertStyle(plan, 100000), { tone: "buy", label: "BUY", pulse: true });
+  assert.deepEqual(smcAlertStyle({ ...plan, direction: "SELL", target: 95 }, 144999), { tone: "sell", label: "SELL", pulse: true });
+  assert.deepEqual(smcAlertStyle(plan, 145000), { tone: "buy", label: "BUY", pulse: false });
+  assert.equal(smcAlertStyle(null, 100000), null);
+});

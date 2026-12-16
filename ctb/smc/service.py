@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import logging
+import math
 import time
 import uuid
 from typing import Callable
@@ -20,6 +21,31 @@ PERSIST_EVERY_S = 30
 M15_MS = 15 * 60 * 1000
 LIVE = {"pending", "running", "tp1"}
 LABEL_TO_TF = {v: k for k, v in SUPPORTED_TF.items()}
+
+
+def _positive_number(value) -> bool:
+    return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+
+def _plan_alert(record: dict) -> dict | None:
+    plan = record.get("plan") or {}
+    state, direction = plan.get("state"), plan.get("direction")
+    if state not in LIVE or direction not in ("BUY", "SELL"):
+        return None
+    entry, stop, issued_at = (plan.get(k) for k in ("entry", "stopLoss", "issuedAt"))
+    if not all(_positive_number(x) for x in (entry, stop, issued_at)):
+        return None
+    sign = 1 if direction == "BUY" else -1
+    # TP1 moves the managed stop to breakeven; only TP2 is still ahead.
+    stop_distance = sign * (entry - stop)
+    if stop_distance < 0 or (stop_distance == 0 and state != "tp1"):
+        return None
+    targets = ("takeProfit2",) if state == "tp1" else ("takeProfit1", "takeProfit2")
+    for key in targets:
+        target = plan.get(key)
+        if _positive_number(target) and sign * (target - entry) > 0:
+            return {"direction": direction, "issuedAt": issued_at, "entry": entry, "target": target}
+    return None
 
 
 class UnknownSymbol(Exception):
@@ -51,7 +77,9 @@ class SmcService:
         self._active: dict[str, dict] = {r["symbol"]: r for r in journal.all_active()}
         self._last_scan_close = {symbol: r.get("_autoCloseMs", 0) for symbol, r in self._active.items()}
         for record in self._active.values():
-            if record.pop("_autoNarrationId", None) and record.get("narration") == "pending":
+            record.pop("_narrationId", None)
+            record.pop("_autoNarrationId", None)
+            if record.get("narration") == "pending":
                 record["narration"] = "fallback"  # the previous process no longer owns that job
         self._auto_narration_slots = asyncio.Semaphore(2)
         self._persisted: dict[str, tuple[str, float]] = {
@@ -62,6 +90,9 @@ class SmcService:
 
     def get(self, symbol: str) -> dict | None:
         return self._active.get(symbol)
+
+    def alert(self, symbol: str) -> dict | None:
+        return _plan_alert(self._active.get(symbol) or {})
 
     def clear(self, symbol: str) -> None:
         self._active.pop(symbol, None)
@@ -106,7 +137,7 @@ class SmcService:
             else:
                 new["_carried"] = True
                 for key in ("setupName", "headline", "insights", "verdictLabel", "recommendation",
-                            "recommendationDetail", "headlineFrom", "narration", "_autoNarrationId"):
+                            "recommendationDetail", "headlineFrom", "narration", "_narrationId"):
                     if key in prev:
                         new[key] = prev[key]
                 if "setupBias" in prev:
@@ -130,12 +161,12 @@ class SmcService:
         symbol = record["symbol"]
         if close_ms := self._last_scan_close.get(symbol):
             record["_autoCloseMs"] = close_ms
-        new_auto_plan = automatic and not carried and (record.get("plan") or {}).get("state") == "pending"
+        new_auto_plan = automatic and not carried and _plan_alert(record) is not None
         if not carried:
             record["narration"] = "pending" if self.narrator and (not automatic or new_auto_plan) else "fallback"
-        schedule = self.narrator and record["narration"] == "pending" and "_autoNarrationId" not in record
-        if schedule and new_auto_plan:
-            record["_autoNarrationId"] = record["id"]
+        schedule = self.narrator and record["narration"] == "pending" and "_narrationId" not in record
+        if schedule:
+            record["_narrationId"] = record["id"]
         record["updatedAt"] = int(self.clock() * 1000)
         self._active[symbol] = record
         self._save(record)
@@ -146,15 +177,16 @@ class SmcService:
         return record
 
     async def _narrate(self, symbol: str, rid: str, snapshot: dict, *, automatic: bool = False) -> None:
-        key = "_autoNarrationId" if automatic else "id"
+        job_key = "_narrationId"
+        payload = {k: v for k, v in snapshot.items() if not k.startswith("_")}
         try:
             if automatic:
                 async with self._auto_narration_slots:
-                    if (self._active.get(symbol) or {}).get(key) != rid:
+                    if (self._active.get(symbol) or {}).get(job_key) != rid:
                         return
-                    texts = await self.narrator.narrate({k: v for k, v in snapshot.items() if not k.startswith("_")})
+                    texts = await self.narrator.narrate(payload)
             else:
-                texts = await self.narrator.narrate({k: v for k, v in snapshot.items() if not k.startswith("_")})
+                texts = await self.narrator.narrate(payload)
         except NarrationUnavailable:
             texts = None
         except asyncio.CancelledError:
@@ -163,10 +195,9 @@ class SmcService:
             log.exception("SMC narration failed")
             texts = None
         rec = self._active.get(symbol)
-        if rec is None or rec.get(key) != rid:
+        if rec is None or rec.get(job_key) != rid:
             return
-        if automatic:
-            rec.pop(key, None)
+        rec.pop(job_key, None)
         used = 0
         for key in TEXT_KEYS:
             value = (texts or {}).get(key)

@@ -429,10 +429,11 @@ def test_all_empty_narration_is_fallback(tmp_path):
     run(go())
 
 
-def test_carried_pending_narration_is_renarrated(tmp_path):
+def test_automatic_close_preserves_inflight_manual_narration_without_repeating_it(tmp_path):
     async def go():
         gate = asyncio.Event()
-        svc, _ = make(tmp_path, Narrator(gate))
+        narrator = Narrator(gate)
+        svc, _ = make(tmp_path, narrator)
         rec = await svc.analyze("XAUUSD", "15")
         rec["plan"] = {"state": "running", "direction": "BUY", "entry": 1.5, "stopLoss": 1.0,
                        "takeProfit1": 3.0, "takeProfit2": 4.0, "pips": 0.0}
@@ -442,7 +443,8 @@ def test_carried_pending_narration_is_renarrated(tmp_path):
         gate.set()
         await settle(svc)
         got = svc.get("XAUUSD")
-        assert got["narration"] == "done" and got["headline"] == f"H-{new['id']}"
+        assert got["narration"] == "done" and got["headline"] == f"H-{rec['id']}"
+        assert narrator.calls == 1
         await svc.close()
     run(go())
 
@@ -544,6 +546,35 @@ def test_auto_narrates_new_plan_only_once_even_when_carried_before_reply(tmp_pat
             assert carried["plan"]["issuedAt"] == rec["plan"]["issuedAt"]
             assert carried["narration"] == "done" and carried["headline"] == f"H-{rec['id']}"
             assert narrator.calls == 1
+        finally:
+            await svc.close()
+    run(go())
+
+
+@pytest.mark.parametrize("side,entry,stop,tp1,tp2,state,target", [
+    ("BUY", 100, 98, 102, 104, "pending", 102),
+    ("SELL", 100, 102, 98, 96, "running", 98),
+    ("SELL", 100, 100, 98, 96, "tp1", 96),
+    ("BUY", 100, 98, 97, 96, "pending", None),
+    ("BUY", 100, 101, 102, 104, "running", None),
+    ("BUY", 100, 98, 102, 104, "stopped", None),
+    ("BUY", 100, 98, math.nan, math.inf, "pending", None),
+])
+def test_watchlist_alert_requires_an_active_plan_with_valid_levels(tmp_path, side, entry, stop, tp1, tp2, state, target):
+    async def go():
+        svc, _ = make(tmp_path)
+        try:
+            rec = await svc.analyze("XAUUSD", "15")
+            rec["direction"] = "NEUTRAL"
+            rec["plannedLevels"] = {"entry": entry, "stopLoss": stop, "takeProfit1": tp1}
+            assert svc.alert("XAUUSD") is None
+            rec["direction"] = side
+            rec["marketStatus"]["stage"] = "ready"
+            rec["plan"] = {"state": state, "direction": side, "entry": entry, "stopLoss": stop,
+                           "takeProfit1": tp1, "takeProfit2": tp2, "issuedAt": FIRST_CLOSE * 1000}
+            alert = svc.alert("XAUUSD")
+            assert alert == ({"direction": side, "entry": entry, "target": target,
+                              "issuedAt": FIRST_CLOSE * 1000} if target is not None else None)
         finally:
             await svc.close()
     run(go())

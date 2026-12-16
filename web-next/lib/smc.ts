@@ -2,6 +2,16 @@ import { api, post } from "./api";
 
 export type Dir = "BUY" | "SELL" | "NEUTRAL";
 export type ChartTf = "15m" | "1H" | "4H";
+export type SmcAlert = { direction: "BUY" | "SELL"; issuedAt: number; entry: number; target: number };
+
+export function smcAlertStyle(alert: SmcAlert | null | undefined, nowMs: number) {
+  if (!alert) return null;
+  return {
+    tone: alert.direction === "BUY" ? "buy" : "sell",
+    label: alert.direction,
+    pulse: nowMs - alert.issuedAt < 45_000,
+  };
+}
 
 export type Zone = { top: number; bottom: number; timeframe?: string; [k: string]: any };
 export type LiquidityTarget = { time?: number; timeframe?: string; name?: string; [k: string]: any };

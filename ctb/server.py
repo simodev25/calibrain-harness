@@ -708,6 +708,7 @@ def make_app(engine: Engine) -> web.Application:
                 "spark": c15, "age_s": round(time.time() - st.last_update, 1) if st.last_update else None,
                 "quote_stale": t.get("quote_stale", True), "quote_age_s": t.get("quote_age_s"),
                 "quote_time_s": t.get("quote_time_s"), "feed_connected": t.get("feed_connected"),
+                "smcAlert": smc.alert(sym) if smc is not None and not t["quote_stale"] else None,
                 "decision": {"ts": d["ts"], "action": d["action"], "error": d["error_kind"],
                              "ev_long": (d["decision_json"] or {}).get("ev_long_r"), "ev_short": (d["decision_json"] or {}).get("ev_short_r")} if d else None,
             })

@@ -5,9 +5,9 @@ import { analyzeSmc, clearSmc, type SmcRecord } from "./smc";
 
 export const POLL_MS = 10_000;
 
-/** When to poll next: every 10 s while a record exists or a run is in flight, otherwise never. */
-export function nextPoll(record: SmcRecord | null | undefined, now: number, busy = false): number | null {
-  return record || busy ? now + POLL_MS : null;
+/** A selected symbol can gain its first record on a later close, so a 404 does not stop polling. */
+export function nextPoll(now: number, symbol: string | null, watchers: number): number | null {
+  return symbol && watchers > 0 ? now + POLL_MS : null;
 }
 
 const created = (r: SmcRecord) => Date.parse(r.result?.createdAt ?? "") || 0;
@@ -31,7 +31,7 @@ const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f
 let timer: ReturnType<typeof setTimeout> | null = null;
 let watchers = 0;
 let gen = 0;
-let inflight: string | null = null;
+let inflight: { symbol: string; gen: number } | null = null;
 
 /** Whether a poll response fetched under `g` for `symbol` may still be applied. */
 export function accepts(g: number, symbol: string, current: { gen: number; symbol: string | null }): boolean {
@@ -49,21 +49,22 @@ async function load(symbol: string): Promise<SmcRecord | null> {
 function schedule() {
   if (timer) clearTimeout(timer);
   timer = null;
-  const at = watchers > 0 && snap.symbol ? nextPoll(snap.record, Date.now(), snap.busy) : null;
-  if (at != null) timer = setTimeout(poll, at - Date.now());
+  const now = Date.now();
+  const at = nextPoll(now, snap.symbol, watchers);
+  if (at != null) timer = setTimeout(poll, at - now);
 }
 
 async function poll() {
   const symbol = snap.symbol, g = gen;
-  if (!symbol || inflight === symbol) return;
-  inflight = symbol;
+  if (!symbol || (inflight?.symbol === symbol && inflight.gen === g)) return;
+  const request = inflight = { symbol, gen: g };
   try {
     const next = await load(symbol);
     if (accepts(g, symbol, { gen, symbol: snap.symbol })) set({ record: snap.busy && !next ? snap.record : mergeRecord(snap.record, next) });
   } catch {
     // transient: keep the displayed record and retry on the next tick
   } finally {
-    if (inflight === symbol) inflight = null;
+    if (inflight === request) inflight = null;
   }
   if (g === gen) schedule();
 }

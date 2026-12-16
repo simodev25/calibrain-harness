@@ -8,7 +8,7 @@ import { isScraperModel, overrideFor, scraperModelLabel } from "@/lib/symbol-mod
 import { age, cssVar, dt, fx, hhmm, hhmmss, isNum, px, quoteStatus, sg, short, TFL, ud, usd } from "@/lib/format";
 import { IndicatorsMenu, PerfChart, PerfLegend, PriceChart } from "./Charts";
 import { TradeTrack } from "./smc/TradeTrack";
-import { TF_LABEL, summaryOf, trackQuote } from "@/lib/smc";
+import { TF_LABEL, smcAlertStyle, summaryOf, trackQuote } from "@/lib/smc";
 import { useSmc } from "@/lib/smc-store";
 import { BrokerBookPanel } from "./BrokerBook";
 import { ask, setPosCap, useNow } from "./TopBar";
@@ -99,12 +99,19 @@ function Watchlist() {
         {mon.rows.map((r: any) => {
           const t = ticks[r.symbol];
           const freshness = quoteStatus(r, now);
+          const alert = freshness.stale ? null : smcAlertStyle(r.smcAlert, now);
           const last = t?.last ?? r.last, pct = r.pct24h;
           const d = latest[r.symbol];
           const tip = `${r.symbol}\nMT5 broker bid ${px(t?.bid ?? r.bid)} · ask ${px(t?.ask ?? r.ask)}\nQuote age ${age(r.quote_age_s)}. 24h: closed MT5 candles exactly 24 hours apart.`;
           return (
             <tr key={r.symbol} className={`click ${r.symbol === symbol ? "sel" : ""}`} onClick={() => selectSymbol(r.symbol)} data-tip={tip}>
-              <td className="sym"><Sym symbol={r.symbol} /></td>
+              <td className="sym">
+                {alert ? (
+                  <span key={r.smcAlert.issuedAt} className={`wl-smc ${alert.tone}${alert.pulse ? " wl-smc-pulse" : ""}`}>
+                    <Sym symbol={r.symbol} /><span className="wl-smc-label">{alert.label}</span>
+                  </span>
+                ) : <Sym symbol={r.symbol} />}
+              </td>
               <LastCell value={last} />
               <td className={`r ${ud(pct)}`}>{sg(pct, 2, "%")}</td>
               <td className="wl-trend">{spark(r.spark)}</td>

@@ -11,17 +11,16 @@ const rec = (id, createdAt, extra = {}) => ({
   result: { id, createdAt, direction: "SELL" }, ...extra,
 });
 
-test("nextPoll schedules 10 s later while a record exists or a run is busy", () => {
+test("a watched symbol is polled again even after the API returns no record", () => {
   const { nextPoll, POLL_MS } = require("../lib/smc-store.ts");
   assert.equal(POLL_MS, 10000);
-  assert.equal(nextPoll(rec("a", "2026-12-15T10:00:00Z"), 1000), 11000);
-  assert.equal(nextPoll(null, 1000, true), 11000);
+  assert.equal(nextPoll(1000, "XAUUSD", 1), 11000);
 });
 
-test("nextPoll stops when there is no record", () => {
+test("nextPoll stops with no watched symbol or no listeners", () => {
   const { nextPoll } = require("../lib/smc-store.ts");
-  assert.equal(nextPoll(null, 1000), null);
-  assert.equal(nextPoll(undefined, 1000, false), null);
+  assert.equal(nextPoll(1000, null, 1), null);
+  assert.equal(nextPoll(1000, "XAUUSD", 0), null);
 });
 
 test("mergeRecord accepts a newer result and narration updates of the same id", () => {

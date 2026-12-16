@@ -279,6 +279,20 @@ table.t { width: 100%; border-collapse: separate; border-spacing: 0; }
 .t tr.sel td { background: var(--sel); } .t tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--text); }
 .t td.wrap { white-space: normal; }
 .t .sym { color: var(--text); font-weight: 500; }
+.wl-smc {
+  display: inline-flex; align-items: center; gap: 5px;
+  border-radius: var(--r-xs); color: var(--smc-tone); background: var(--smc-bg);
+}
+.wl-smc.buy { --smc-tone: var(--up); --smc-bg: var(--up-bg); }
+.wl-smc.sell { --smc-tone: var(--down); --smc-bg: var(--down-bg); }
+.wl-smc-label { font-size: .75em; font-weight: 700; padding-inline-end: 4px; }
+.wl-smc-pulse { animation: wl-smc-pulse 1.6s ease-in-out infinite; }
+@keyframes wl-smc-pulse {
+  50% { background-color: transparent; opacity: .58; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-smc-pulse { animation: none; }
+}
 .pb.tight > .t td:first-child, .pb.tight > .t th:first-child { padding-left: 14px; }
 .pb.tight > .t td:last-child, .pb.tight > .t th:last-child { padding-right: 14px; }
 .flash-up { animation: fu .7s ease-out; } .flash-dn { animation: fd .7s ease-out; }

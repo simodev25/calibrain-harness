@@ -1,13 +1,9 @@
-"""Explicit browser check of the SMC "New analysis" button: loopback app, temporary DB, no MT5, no network.
-
-The engine reaches a `ready` SELL plan only through the synthetic scenario of test_smc_plan, so `ctb.smc.engine.stage`
-is patched to return it. The fixture engine is switched to the mt5 venue so make_app wires SmcService itself;
-only the narrator class is replaced by a stub.
-"""
+"""Loopback SMC browser check: real close events from synthetic MT5 bars, no broker or model network."""
 import asyncio
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+import time
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -18,13 +14,16 @@ from playwright.async_api import async_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
-from ctb.market.store import Bar
+from ctb.market.mt5 import Mt5Feed
+from ctb.market.store import Bar, SymbolState
 from ctb.server import make_app
 from test_smc_engine import _bars
 from test_smc_plan import sell_scenario
 from test_supervisor_routes import app_fixture
 
 SYMBOL = "TEST"
+BUY_SYMBOL = "TESTBUY"
+PROJECTED = "TESTPROJECTION"
 TEXTS = {"setupName": "Stub setup", "headline": "Stub headline", "insights": ["one", "two"],
          "recommendationDetail": "Stub detail",
          "marketStatus": {"title": "Watching the zone", "headline": "Retest",
@@ -42,7 +41,15 @@ class StubNarrator:
 async def main():
     from ctb.smc import engine as smc_engine
     real_stage = smc_engine.stage
-    remote, errors = [], []
+    remote, errors, writes = [], [], []
+
+    def stage(ctx):
+        signal = real_stage(sell_scenario("awaiting_retrace" if ctx.price == 120 else "ready"))
+        if ctx.price == 50:
+            signal.direction = "BUY"
+            signal.plan = {**signal.plan, "entry": 51, "sl": 49, "tp1": 53, "tp2": 55}
+        return signal
+
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch()
         with TemporaryDirectory(prefix="smc-analysis-") as directory:
@@ -53,19 +60,39 @@ async def main():
             engine.executor.execution_blocker = lambda: None
             engine.executor.daily_pnl = lambda: 0
             engine.mcp.error, engine.mcp.tools = None, set()
-            st = engine.store[SYMBOL]
-            st.bars["15"] = [Bar(b.t, b.o, b.h, b.l, b.c, b.v, None, True) for b in _bars(260, 900)]
-            st.bars["240"] = [Bar(b.t, b.o, b.h, b.l, b.c, b.v, None, True) for b in _bars(700, 14400)]
-            st.ticker = {**st.ticker, "lastPrice": 96.5, "bid1Price": 96.4, "ask1Price": 96.6}
+            engine.s.symbols = [SYMBOL, BUY_SYMBOL, PROJECTED]
+            engine.store.symbols = engine.s.symbols
+            bars15, bars240 = _bars(260, 900), _bars(700, 14400)
+            offset = int(time.time() * 1000) - 1_800_000 - bars15[-1].t
+            for name, price in ((SYMBOL, 96.5), (BUY_SYMBOL, 50.0), (PROJECTED, 120.0)):
+                st = engine.store.state.setdefault(name, SymbolState(name))
+                st.source, st.last_update = "mt5", time.time()
+                st.bars["15"] = [Bar(b.t + offset, b.o, b.h, b.l, b.c, b.v, None, True) for b in bars15]
+                st.bars["240"] = bars240
+                st.ticker = {"lastPrice": price, "bid1Price": price - 0.1, "ask1Price": price + 0.1,
+                             "quote_stale": False}
+
+            async def broker_fixture(method, params):
+                assert method == "candles" and params["timeframe"] == "15", (method, params)
+                st = engine.store[params["symbol"]]
+                close = int(time.time())
+                last = st.bars["15"][-1]
+                return [{"time": close - 900, "close_time": close, "open": last.o, "high": last.h,
+                         "low": last.l, "close": last.c, "tick_volume": last.v}]
+
+            engine.mcp.call = broker_fixture
+            engine.feed = Mt5Feed(engine.store, engine.mcp)
             try:
                 with patch("ctb.cross_asset.runtime.Runtime.open", return_value=None), \
-                        patch.object(smc_engine, "stage", lambda ctx: real_stage(sell_scenario("ready"))), \
+                        patch.object(smc_engine, "stage", stage), \
                         patch("ctb.smc.narrate.SmcNarrator", StubNarrator):
                     async with TestServer(make_app(engine)) as server:
                         origin = str(server.make_url("/")).rstrip("/")
                         context = await browser.new_context(viewport={"width": 1600, "height": 1000})
 
                         async def route_http(route):
+                            if route.request.method not in {"GET", "HEAD"}:
+                                writes.append((route.request.method, route.request.url))
                             if route.request.url.startswith(origin + "/api/order-book/"):
                                 await route.fulfill(status=404, json={"error":"No depth in fixture"})
                             elif route.request.url.startswith(origin + "/"):
@@ -76,6 +103,9 @@ async def main():
 
                         await context.route("**/*", route_http)
                         page = await context.new_page()
+                        initial_404 = asyncio.Event()
+                        page.on("response", lambda r: initial_404.set()
+                                if r.url == f"{origin}/api/smc/{SYMBOL}" and r.status == 404 else None)
                         page.on("pageerror", lambda e: errors.append(str(e)))
                         await page.goto(origin)
                         await page.get_by_role("navigation", name="Screens").get_by_role("button", name="Monitor", exact=True).click()
@@ -85,10 +115,60 @@ async def main():
                         await expect(button).to_be_enabled()
                         chart = page.locator(".chart-host").first
                         await expect(chart.locator("canvas").first).to_be_visible()
+                        await asyncio.wait_for(initial_404.wait(), 10)
+                        card = page.locator(".smc-track")
+                        await expect(card).to_have_count(0)
+                        await expect(page.locator(".wl-smc")).to_have_count(0)
+                        for name in engine.s.symbols:
+                            await engine.feed._bars(name, "15")
+                        await asyncio.gather(*engine.feed._callbacks)
+                        async with ClientSession() as http:
+                            async with http.get(f"{origin}/api/smc/{PROJECTED}") as r:
+                                projection = await r.json()
+                            assert projection["plan"] is None and projection["result"]["plannedLevels"]
+                            async with http.get(f"{origin}/api/monitor") as r:
+                                rows = {row["symbol"]: row for row in (await r.json())["rows"]}
+                            assert rows[SYMBOL]["smcAlert"]["direction"] == "SELL"
+                            assert rows[BUY_SYMBOL]["smcAlert"]["direction"] == "BUY"
+                            assert rows[PROJECTED]["smcAlert"] is None
+
+                        sell = page.locator(".wl-smc.sell")
+                        buy = page.locator(".wl-smc.buy")
+                        await expect(sell).to_contain_text("SELL", timeout=7_000)
+                        await expect(buy).to_contain_text("BUY")
+                        await expect(page.locator(".wl-smc")).to_have_count(2)
+                        await expect(sell).to_have_css("color", "rgb(255, 107, 107)")
+                        await expect(buy).to_have_css("color", "rgb(61, 220, 151)")
+                        await expect(sell).to_have_css("animation-name", "wl-smc-pulse")
+                        await page.emulate_media(reduced_motion="reduce")
+                        await expect(sell).to_have_css("animation-name", "none")
+                        await expect(sell).to_have_css("color", "rgb(255, 107, 107)")
+                        await expect(card.get_by_text("PIPS", exact=False).first).to_be_visible(timeout=14_000)
+                        assert not writes, writes
+
+                        # A stale quote or a disconnected feed must suppress an otherwise valid alert.
+                        async with ClientSession() as http:
+                            engine.store[SYMBOL].last_update -= 31
+                            engine.mcp.connected = False
+                            async with http.get(f"{origin}/api/monitor") as r:
+                                assert all(row["smcAlert"] is None for row in (await r.json())["rows"])
+                            engine.mcp.connected = True
+                            async with http.get(f"{origin}/api/monitor") as r:
+                                rows = {row["symbol"]: row for row in (await r.json())["rows"]}
+                            assert rows[SYMBOL]["smcAlert"] is None and rows[BUY_SYMBOL]["smcAlert"]
+
+                        async with page.expect_response(lambda r: r.request.method == "DELETE"
+                                                        and r.url == f"{origin}/api/smc/{SYMBOL}") as cleared:
+                            await page.get_by_role("button", name="Clear analysis").click()
+                        assert (await cleared.value).ok
+                        await expect(card).to_have_count(0)
+                        async with ClientSession() as http:
+                            async with http.get(f"{origin}/api/smc/{SYMBOL}") as r:
+                                assert r.status == 404
+
                         await asyncio.sleep(1)
                         before = await chart.screenshot()
                         await button.click()
-                        card = page.locator(".smc-track")
                         await expect(card.get_by_text("PIPS", exact=False).first).to_be_visible(timeout=6_000)
                         await asyncio.sleep(0.5)
                         after = await chart.screenshot()
@@ -131,6 +211,8 @@ async def main():
                 engine.db.conn.close()
         await browser.close()
     assert not (remote or errors), {"remote": remote, "errors": errors}
+    assert [(method, url.removeprefix(origin)) for method, url in writes] == [
+        ("DELETE", f"/api/smc/{SYMBOL}"), ("POST", "/api/smc/analyze"), ("DELETE", f"/api/smc/{SYMBOL}")]
     print("PASS browser_smc_analysis")
 
 
