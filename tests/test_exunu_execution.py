@@ -1,4 +1,6 @@
+import asyncio
 import re
+from types import SimpleNamespace
 
 from ctb.smc.journal import SmcJournal
 
@@ -23,3 +25,75 @@ def test_duplicate_and_uncertain_reservations_survive_restart(tmp_path):
         assert journal.exunu_unresolved("mt5:other") == []
     finally:
         journal.close()
+
+
+class Venue:
+    def __init__(self, path):
+        self.settings = SimpleNamespace(
+            trading_enabled=True, mt5_allow_trading=True, market_id="mt5:demo", symbols=["EURUSD"],
+            kill_file=path / "KILL", risk_per_trade_pct=.5, max_open_risk_pct=2., mt5_max_margin_pct=20.,
+            max_spread_bp=10., daily_loss_limit_pct=3., max_positions=3, max_same_side=2, allow_short=True)
+        self.account = {"mode": "demo", "hedging": True, "can_trade": True}
+        self._entry_lock = asyncio.Lock()
+        self.client = self
+        self.healthy, self.calls, self.halted = True, [], False
+        self.sync_hook = lambda: None
+        self.response = None
+
+    def execution_blocker(self):
+        return None if self.healthy and self.account["mode"] == "demo" else "not a verified demo"
+
+    def _entry_guard_reason(self, _symbol):
+        return "calendar veto" if self.halted else None
+
+    async def sync(self):
+        self.sync_hook()
+
+    async def call(self, tool, args):
+        self.calls.append((tool, args))
+        if self.response is not None:
+            return self.response
+        from ctb.smc.execution import ExunuIntent
+        i = ExunuIntent(**{k: v for k, v in args.items() if k != "limits"})
+        return {"status": "submitted", "ticket": 71, "request_comment": i.comment}
+
+
+def test_exunu_rechecks_auto_trade_after_broker_sync(tmp_path):
+    from ctb.smc.execution import ExunuExecutor, ExunuIntent
+
+    async def run():
+        broker = Venue(tmp_path)
+        journal = SmcJournal(tmp_path / "smc.db")
+        executor = ExunuExecutor(broker, journal, broker.settings, current=lambda _: True, clock=lambda: 1800000001)
+        i = ExunuIntent("mt5:demo", "EURUSD", 1800000000000, "BUY", 1.10, 1.09, 1.12)
+        broker.sync_hook = lambda: setattr(broker.settings, "trading_enabled", False)
+        try:
+            assert (await executor.submit(i))["status"] == "blocked"
+            assert broker.calls == []
+        finally:
+            journal.close()
+    asyncio.run(run())
+
+
+def test_exunu_passes_live_calibrain_settings_and_does_not_repeat_uncertain_send(tmp_path):
+    from ctb.smc.execution import ExunuExecutor, ExunuIntent
+
+    async def run():
+        broker = Venue(tmp_path)
+        broker.response = {"status": "uncertain", "reason": "timeout"}
+        i = ExunuIntent("mt5:demo", "EURUSD", 1800000000000, "BUY", 1.10, 1.09, 1.12)
+        with_journal = tmp_path / "smc.db"
+        broker.settings.max_open_risk_pct = 1.25
+        for expected in ["uncertain", "blocked"]:
+            journal = SmcJournal(with_journal)
+            try:
+                executor = ExunuExecutor(broker, journal, broker.settings, current=lambda _: True,
+                                         clock=lambda: 1800000001)
+                assert (await executor.submit(i))["status"] == expected
+            finally:
+                journal.close()
+        (tool, args), = broker.calls
+        assert tool == "place_exunu_pending" and args["entry"] == 1.10
+        assert args["limits"] == {"risk_pct": .5, "portfolio_pct": 1.25, "margin_pct": 20., "spread_bp": 10.,
+                                  "daily_loss_pct": 3., "max_positions": 3, "max_same_side": 2, "allow_short": True}
+    asyncio.run(run())

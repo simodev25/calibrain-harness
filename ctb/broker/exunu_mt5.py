@@ -1,0 +1,166 @@
+"""Native, protected LIMIT order path for EXUNU. Called under the bridge lock."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP
+import hashlib
+import math
+import time
+
+from ctb.smc.execution import ExunuIntent
+
+
+EXUNU_PREFIX = "cb:EXUNU SMC:"
+
+
+def has_exunu_exposure(bridge) -> bool:
+    """Other routes cannot increase exposure until they can price EXUNU reservations."""
+    sdk = bridge.sdk
+    if not callable(getattr(sdk, "orders_get", None)):  # a bridge without pending orders cannot offer EXUNU
+        return False
+    orders, positions = sdk.orders_get(), sdk.positions_get()
+    if orders is None or positions is None:
+        raise ValueError("Cannot verify outstanding MT5 order risk")
+    return any(x.magic == bridge.magic and str(getattr(x, "comment", "")).startswith(EXUNU_PREFIX)
+               for x in (*orders, *positions))
+
+
+def verify_market(bridge, market_id: str):
+    a = bridge._account(write=True)
+    if "mt5:" + hashlib.sha256(f"{a.server}:{a.login}".encode()).hexdigest()[:20] != market_id:
+        raise PermissionError("EXUNU MT5 account identity changed")
+    return a
+
+
+def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
+    from .mt5_bridge import positive, stepped
+
+    sdk = bridge.sdk
+    try:
+        account = verify_market(bridge, intent.market_id)
+        if intent.direction not in ("BUY", "SELL"):
+            raise ValueError("Invalid EXUNU direction")
+        buy = intent.direction == "BUY"
+        if not buy and limits.get("allow_short") is not True:
+            raise PermissionError("Short entries disabled")
+        risk = positive(limits["risk_pct"], "risk per trade")
+        portfolio = positive(limits["portfolio_pct"], "portfolio risk")
+        margin_cap = positive(limits["margin_pct"], "margin allocation")
+        if risk > 5 or portfolio > 20 or margin_cap > 100:
+            raise ValueError("Unsafe risk policy")
+        for key in ("max_positions", "max_same_side"):
+            if type(limits[key]) is not int or limits[key] < 1:
+                raise ValueError(f"Invalid {key}")
+        info = bridge.symbol_info(intent.symbol)
+        raw_info = sdk.symbol_info(intent.symbol)
+        if not raw_info or not (getattr(raw_info, "expiration_mode", 0) & 4):
+            raise ValueError("Broker does not support specified expiration")
+        if info["trade_mode"] not in (4, 1 if buy else 2):
+            raise ValueError("Broker does not allow this direction")
+        step = positive(info["trade_tick_size"], "price tick")
+        entry, sl, tp = (stepped(positive(value, "bracket price"), step, ROUND_HALF_UP)
+                         for value in (intent.entry, intent.stop_loss, intent.take_profit))
+        minimum_distance = max(info["trade_stops_level"], info["trade_freeze_level"]) * info["point"]
+        if (not (sl < entry < tp if buy else tp < entry < sl)
+                or min(abs(entry - sl), abs(tp - entry)) < minimum_distance):
+            raise ValueError("Invalid protected EXUNU bracket")
+        typ = sdk.ORDER_TYPE_BUY if buy else sdk.ORDER_TYPE_SELL
+        limits_on_side = {0: True, 1: False, 2: True, 3: False, 4: True, 5: False, 6: True, 7: False}
+        day_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+
+        def loss_at(side: int, symbol: str, volume: float, start: float, stop: float) -> float:
+            loss = sdk.order_calc_profit(side, symbol, volume, start, stop)
+            if not isinstance(loss, (int, float)) or not math.isfinite(loss) or loss >= 0:
+                raise ValueError("Cannot price native stop risk")
+            return -loss
+
+        def snapshot(volume: float) -> None:
+            current = verify_market(bridge, intent.market_id)
+            now = time.time()
+            if type(intent.close_ms) is not int or not 0 <= now - intent.close_ms / 1000 <= 30:
+                raise ValueError("M15 confirmation expired")
+            quote = bridge.quote(intent.symbol)
+            bid, ask = positive(quote["bid"], "bid"), positive(quote["ask"], "ask")
+            spread = 20_000 * (ask - bid) / (ask + bid)
+            distance = ask - entry if buy else entry - bid
+            if (quote["stale"] or not 0 <= spread <= positive(limits["spread_bp"], "spread cap")
+                    or distance <= 0 or distance < minimum_distance
+                    or (not sl < bid < tp if buy else not tp < ask < sl)):
+                raise ValueError("EXUNU quote, spread or entry no longer executable")
+            if current.currency != account.currency:
+                raise ValueError("MT5 account currency changed")
+            equity = positive(current.equity, "equity")
+            deals = bridge.deals(day_start)
+            realized = sum(float(d.get(k, 0)) for d in deals if d.get("type") in (0, 1)
+                           for k in ("profit", "swap", "commission", "fee"))
+            if (not math.isfinite(realized)
+                    or realized + min(0., current.profit) <= -equity * positive(limits["daily_loss_pct"], "daily loss cap") / 100):
+                raise ValueError("Calibrain daily loss limit")
+            positions = bridge.positions(include_stop_risk=True)
+            orders = sdk.orders_get()
+            if orders is None:
+                raise ValueError("MT5 pending risk is unknown")
+            if len(positions) + len(orders) >= limits["max_positions"]:
+                raise ValueError("Calibrain exposure count cap")
+            if any(p["symbol"] == intent.symbol for p in positions) or any(o.symbol == intent.symbol for o in orders):
+                raise ValueError("An exposure already exists for this symbol")
+            if (any(not p["owned"] or not p.get("tp") for p in positions)
+                    or any(o.magic != bridge.magic or not str(o.comment).startswith("cb:") for o in orders)):
+                raise ValueError("Untracked exposure; aggregate risk unavailable")
+            if sum(limits_on_side[p["type"]] == buy for p in positions) + sum(
+                    limits_on_side[o.type] == buy for o in orders) >= limits["max_same_side"]:
+                raise ValueError("Calibrain same-direction cap")
+            total = sum(p["stop_risk_amount"] for p in positions)
+            margin = 0.
+            for order in orders:
+                order_buy = limits_on_side[order.type]
+                otyp = sdk.ORDER_TYPE_BUY if order_buy else sdk.ORDER_TYPE_SELL
+                price, stop, target = (positive(getattr(order, k), k) for k in ("price_open", "sl", "tp"))
+                if not (stop < price < target if order_buy else target < price < stop):
+                    raise ValueError("Unknown protection on an existing pending order")
+                lots = positive(order.volume_current, "outstanding volume")
+                total += loss_at(otyp, order.symbol, lots, price, stop)
+                margin += positive(sdk.order_calc_margin(otyp, order.symbol, lots, price), "pending margin")
+            native_risk = loss_at(typ, intent.symbol, volume, entry, sl)
+            if native_risk > equity * risk / 100 or total + native_risk > equity * portfolio / 100:
+                raise ValueError("Calibrain trade or portfolio risk cap")
+            margin += positive(sdk.order_calc_margin(typ, intent.symbol, volume, entry), "order margin")
+            if margin > current.margin_free * .9 or current.margin + margin > equity * margin_cap / 100:
+                raise ValueError("Calibrain margin cap")
+            verify_market(bridge, intent.market_id)
+
+        past = sdk.history_orders_get(
+            datetime.fromtimestamp(bridge.clock.from_utc(intent.close_ms / 1000 - 900), timezone.utc),
+            datetime.fromtimestamp(bridge.clock.from_utc(time.time() + 5), timezone.utc))
+        if past is None or any(o.magic == bridge.magic and o.comment == intent.comment for o in past):
+            raise ValueError("EXUNU request exists in history or history is unavailable")
+        minimum = positive(info["volume_min"], "minimum lot")
+        per_lot = loss_at(typ, intent.symbol, minimum, entry, sl) / minimum
+        volume = stepped(min(account.equity * risk / (100 * per_lot), positive(info["volume_max"], "max lot")),
+                         positive(info["volume_step"], "volume step"))
+        if volume < minimum:
+            raise ValueError("Risk budget is below the broker minimum lot")
+        snapshot(volume)
+        request = {
+            "action": sdk.TRADE_ACTION_PENDING, "symbol": intent.symbol, "volume": volume,
+            "type": sdk.ORDER_TYPE_BUY_LIMIT if buy else sdk.ORDER_TYPE_SELL_LIMIT,
+            "price": entry, "sl": sl, "tp": tp, "magic": bridge.magic, "comment": intent.comment,
+            "type_time": sdk.ORDER_TIME_SPECIFIED, "type_filling": sdk.ORDER_FILLING_RETURN,
+            "expiration": int(bridge.clock.from_utc(intent.close_ms / 1000 + 900)),
+        }
+        check = sdk.order_check(request)
+        if check is None or check.retcode != 0:
+            raise ValueError(f"MT5 order_check refused: {getattr(check, 'comment', 'no result')}")
+        snapshot(volume)
+    except Exception as exc:
+        return {"status": "not_submitted", "reason": str(exc)}
+    try:
+        result = sdk.order_send(request)
+        if (result is None or getattr(result, "retcode", None) not in
+                (sdk.TRADE_RETCODE_PLACED, sdk.TRADE_RETCODE_DONE) or not getattr(result, "order", 0)):
+            raise RuntimeError("MT5 did not confirm the EXUNU order ticket")
+        verify_market(bridge, intent.market_id)
+        return {"status": "submitted", "ticket": int(result.order), "request_comment": intent.comment,
+                "volume": volume, "entry": entry, "stop_loss": sl, "take_profit": tp}
+    except Exception as exc:
+        return {"status": "uncertain", "reason": str(exc)}

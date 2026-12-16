@@ -414,9 +414,15 @@ class Mt5Bridge:
 
     def _checked_send(self, request: dict, *, before_send=None):
         check = self.sdk.order_check(request)
+        from .exunu_mt5 import has_exunu_exposure
+
         if check is None or check.retcode != 0:
             raise ValueError(f"MT5 order_check refused: {getattr(check, 'comment', 'no result')}")
         if before_send is not None:
+        if ("position" not in request and request["action"] in
+                (self.sdk.TRADE_ACTION_DEAL, getattr(self.sdk, "TRADE_ACTION_PENDING", -1))
+                and has_exunu_exposure(self)):
+            raise ValueError("Existing EXUNU exposure reserves Calibrain's portfolio risk")
             before_send()
         try:
             result = self.sdk.order_send(request)
@@ -636,6 +642,15 @@ class Mt5Bridge:
     def close_position_result(self, ticket: int) -> dict:
         """Structured RPC boundary: only a proven pre-send refusal permits another attempt."""
         try:
+    @locked
+    def place_exunu_pending(self, market_id: str, symbol: str, close_ms: int, direction: str,
+                            entry: float, stop_loss: float, take_profit: float, limits: dict) -> dict:
+        from .exunu_mt5 import place_pending
+        from ctb.smc.execution import ExunuIntent
+
+        return place_pending(self, ExunuIntent(market_id, symbol, close_ms, direction, entry, stop_loss, take_profit),
+                             limits)
+
             return {**self.close_position(ticket), "submission": "submitted"}
         except WriteUncertain as exc:
             return {"submission": "uncertain", "error": str(exc)}

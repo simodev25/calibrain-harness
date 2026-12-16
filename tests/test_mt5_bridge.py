@@ -185,6 +185,106 @@ def test_below_minimum_risk_is_rejected_not_rounded_up():
         Mt5Bridge(SDK(), allow_trading=True).size_order("EURUSD.pro", "long", 1.0990, .1)
 
 
+class ExunuSDK(SDK):
+    TRADE_ACTION_PENDING = 5
+    ORDER_TYPE_BUY_LIMIT, ORDER_TYPE_SELL_LIMIT = 2, 3
+    ORDER_TIME_SPECIFIED, ORDER_FILLING_RETURN = 2, 2
+    TRADE_RETCODE_PLACED = 10008
+
+    def __init__(self):
+        super().__init__()
+        self.info.expiration_mode = 4
+        self.orders = []
+
+    def orders_get(self, **filters):
+        return tuple(o for o in self.orders if all(getattr(o, k) == v for k, v in filters.items()))
+
+    def order_send(self, req):
+        self.sent.append(req.copy())
+        self.orders.append(NS(ticket=100 + len(self.sent), symbol=req["symbol"], magic=req["magic"],
+                              comment=req["comment"], volume_current=req["volume"], type=req["type"],
+                              sl=req["sl"], tp=req["tp"], price_open=req["price"]))
+        return NS(retcode=self.TRADE_RETCODE_PLACED, order=self.orders[-1].ticket)
+
+
+def send_exunu(bridge, **override):
+    import hashlib
+    market_id = "mt5:" + hashlib.sha256(b"Broker-Demo:42").hexdigest()[:20]
+    return bridge.place_exunu_pending(**{
+        "market_id": market_id, "symbol": "EURUSD.pro", "direction": "BUY",
+        "close_ms": int(time.time()) * 1000, "entry": 1.0995, "stop_loss": 1.0985,
+        "take_profit": 1.1020, "limits": {"risk_pct": 0.507, "portfolio_pct": 2.0,
+                                         "margin_pct": 50, "spread_bp": 6, "daily_loss_pct": 3,
+                                         "max_positions": 20, "max_same_side": 5, "allow_short": True},
+        **override})
+
+
+@pytest.mark.parametrize("direction,entry,sl,tp,typ", [
+    ("BUY", 1.0995, 1.0985, 1.1020, 2), ("SELL", 1.1010, 1.1020, 1.0980, 3)])
+def test_sizes_at_native_limit_and_reads_current_settings(direction, entry, sl, tp, typ):
+    sdk = ExunuSDK()
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+    closed = int(time.time()) * 1000
+    result = send_exunu(bridge, direction=direction, entry=entry, stop_loss=sl, take_profit=tp, close_ms=closed)
+    assert result["status"] == "submitted" and result["ticket"] == 101
+    req, = sdk.sent
+    assert req["type"] == typ and req["action"] == sdk.TRADE_ACTION_PENDING
+    assert (req["price"], req["sl"], req["tp"], req["volume"]) == (entry, sl, tp, .5)
+    assert (req["type_time"], req["expiration"]) == (sdk.ORDER_TIME_SPECIFIED, closed // 1000 + 900)
+    assert req["comment"].startswith("cb:EXUNU SMC:") and len(req["comment"]) == 29
+    assert send_exunu(bridge, direction=direction, entry=entry, stop_loss=sl, take_profit=tp,
+                      close_ms=closed)["status"] == "not_submitted"
+    assert len(sdk.sent) == 1
+
+
+@pytest.mark.parametrize("field,value", [
+    ("expiration_mode", 1), ("trade_mode", 1), ("volume_min", 2.)])
+def test_broker_cannot_place_order_never_sends(field, value):
+    sdk = ExunuSDK()
+    if field == "trade_mode":
+        sdk.a.trade_mode = value
+    else:
+        setattr(sdk.info, field, value)
+    assert send_exunu(Mt5Bridge(sdk, allow_trading=True))["status"] == "not_submitted"
+    assert not sdk.sent
+
+
+def test_exunu_revalidates_limit_side_after_order_check():
+    sdk = ExunuSDK()
+    check = sdk.order_check
+
+    def crossed(req):
+        result = check(req)
+        sdk.tick.ask, sdk.tick.bid = 1.0994, 1.0993
+        return result
+
+    sdk.order_check = crossed
+    assert send_exunu(Mt5Bridge(sdk, allow_trading=True))["status"] == "not_submitted"
+    assert not sdk.sent
+
+
+def test_exunu_calls_no_second_send_after_ambiguous_request():
+    sdk = ExunuSDK()
+    send_native = sdk.order_send
+    sdk.order_send = lambda req: (send_native(req), None)[1]
+    assert send_exunu(Mt5Bridge(sdk, allow_trading=True))["status"] == "uncertain"
+    assert len(sdk.sent) == 1
+
+
+def test_second_intent_sees_reserved_pending_risk():
+    sdk = ExunuSDK()
+    original = sdk.symbol_info
+    sdk.symbol_info = lambda sym: original("EURUSD.pro")
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+    limits = {"risk_pct": .5, "portfolio_pct": .75, "margin_pct": 50, "spread_bp": 6, "daily_loss_pct": 3,
+              "max_positions": 20, "max_same_side": 5, "allow_short": True}
+    assert send_exunu(bridge, limits=limits)["status"] == "submitted"
+    assert send_exunu(bridge, limits=limits, symbol="GBPUSD.pro")["status"] == "not_submitted"
+    with pytest.raises(ValueError, match="EXUNU"):
+        send(bridge)
+    assert len(sdk.sent) == 1
+
+
 @pytest.mark.parametrize("mode,position_type", [(3, 0), (1, 0), (2, 1)])
 def test_owned_reductions_allow_close_only_and_direction_restricted_symbols(mode, position_type):
     sdk = SDK()
