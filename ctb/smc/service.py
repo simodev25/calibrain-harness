@@ -7,6 +7,7 @@ import time
 import uuid
 from typing import Callable
 
+from ctb.market.mt5 import close_is_recent
 from ctb.smc import tracker
 from ctb.smc.engine import InsufficientBars, analyze as run_engine
 from ctb.smc.inputs import SUPPORTED_TF, candles_from_bars, pip_size
@@ -16,6 +17,7 @@ from ctb.smc.narrate import NarrationUnavailable, STATUS_KEYS, SmcNarrator, TEXT
 
 log = logging.getLogger(__name__)
 PERSIST_EVERY_S = 30
+M15_MS = 15 * 60 * 1000
 LIVE = {"pending", "running", "tp1"}
 LABEL_TO_TF = {v: k for k, v in SUPPORTED_TF.items()}
 
@@ -47,6 +49,11 @@ class SmcService:
                  clock: Callable[[], float] = time.time):
         self.store, self.journal, self.narrator, self.clock = store, journal, narrator, clock
         self._active: dict[str, dict] = {r["symbol"]: r for r in journal.all_active()}
+        self._last_scan_close = {symbol: r.get("_autoCloseMs", 0) for symbol, r in self._active.items()}
+        for record in self._active.values():
+            if record.pop("_autoNarrationId", None) and record.get("narration") == "pending":
+                record["narration"] = "fallback"  # the previous process no longer owns that job
+        self._auto_narration_slots = asyncio.Semaphore(2)
         self._persisted: dict[str, tuple[str, float]] = {
             s: ((r.get("plan") or {}).get("state", ""), clock()) for s, r in self._active.items()}
         self._tasks: set[asyncio.Task] = set()
@@ -99,7 +106,7 @@ class SmcService:
             else:
                 new["_carried"] = True
                 for key in ("setupName", "headline", "insights", "verdictLabel", "recommendation",
-                            "recommendationDetail", "headlineFrom", "narration"):
+                            "recommendationDetail", "headlineFrom", "narration", "_autoNarrationId"):
                     if key in prev:
                         new[key] = prev[key]
                 if "setupBias" in prev:
@@ -116,25 +123,38 @@ class SmcService:
             new["plan"] = tracker.plan_from_result(new, int(self.clock() * 1000))
         return new
 
-    def _commit(self, record: dict) -> dict:
+    def _commit(self, record: dict, *, automatic: bool = False) -> dict:
         if self._closed:
             return record
         carried = record.pop("_carried", False)
+        symbol = record["symbol"]
+        if close_ms := self._last_scan_close.get(symbol):
+            record["_autoCloseMs"] = close_ms
+        new_auto_plan = automatic and not carried and (record.get("plan") or {}).get("state") == "pending"
         if not carried:
-            record["narration"] = "pending" if self.narrator else "fallback"
+            record["narration"] = "pending" if self.narrator and (not automatic or new_auto_plan) else "fallback"
+        schedule = self.narrator and record["narration"] == "pending" and "_autoNarrationId" not in record
+        if schedule and new_auto_plan:
+            record["_autoNarrationId"] = record["id"]
         record["updatedAt"] = int(self.clock() * 1000)
-        self._active[record["symbol"]] = record
+        self._active[symbol] = record
         self._save(record)
-        if self.narrator and (not carried or record.get("narration") == "pending"):
-            record["narration"] = "pending"
-            task = asyncio.create_task(self._narrate(record["symbol"], record["id"], copy.deepcopy(record)))
+        if schedule:
+            task = asyncio.create_task(self._narrate(symbol, record["id"], copy.deepcopy(record), automatic=new_auto_plan))
             self._tasks.add(task)
             task.add_done_callback(self._tasks.discard)
         return record
 
-    async def _narrate(self, symbol: str, rid: str, snapshot: dict) -> None:
+    async def _narrate(self, symbol: str, rid: str, snapshot: dict, *, automatic: bool = False) -> None:
+        key = "_autoNarrationId" if automatic else "id"
         try:
-            texts = await self.narrator.narrate(snapshot)
+            if automatic:
+                async with self._auto_narration_slots:
+                    if (self._active.get(symbol) or {}).get(key) != rid:
+                        return
+                    texts = await self.narrator.narrate({k: v for k, v in snapshot.items() if not k.startswith("_")})
+            else:
+                texts = await self.narrator.narrate({k: v for k, v in snapshot.items() if not k.startswith("_")})
         except NarrationUnavailable:
             texts = None
         except asyncio.CancelledError:
@@ -143,8 +163,10 @@ class SmcService:
             log.exception("SMC narration failed")
             texts = None
         rec = self._active.get(symbol)
-        if rec is None or rec["id"] != rid:
+        if rec is None or rec.get(key) != rid:
             return
+        if automatic:
+            rec.pop(key, None)
         used = 0
         for key in TEXT_KEYS:
             value = (texts or {}).get(key)
@@ -169,7 +191,20 @@ class SmcService:
 
     async def on_bar_close(self, symbol: str, tf: str, close_ms: int | None = None) -> None:
         prev = self._active.get(symbol)
-        if self._closed or not prev or LABEL_TO_TF.get(prev.get("timeframe")) != tf:
+        if self._closed or symbol not in self.store.state:
+            return
+        automatic = tf == "15"
+        matches_tf = prev is not None and LABEL_TO_TF.get(prev.get("timeframe")) == tf
+        if automatic:
+            if (close_ms is None or close_ms <= self._last_scan_close.get(symbol, 0)
+                    or not close_is_recent(close_ms - M15_MS, tf, self.clock(), close_time_ms=close_ms)):
+                return
+            latest = next((b for b in reversed(self.store[symbol].bars.get(tf, [])) if b.closed), None)
+            if latest is None or close_ms != (latest.end_t if latest.end_t is not None else latest.t + M15_MS):
+                return
+            if prev and not matches_tf and (prev.get("plan") or {}).get("state") in LIVE:
+                return
+        elif not matches_tf:
             return
         try:
             new = self._run(symbol, tf)
@@ -179,8 +214,11 @@ class SmcService:
             log.exception("SMC bar-close analysis failed")
             return
         price = float((self.store[symbol].ticker or {}).get("lastPrice") or 0)
-        new = self._carry(prev, merge_previous(prev, new, price, self._chart(symbol, tf)))
-        self._commit(new)
+        prior = prev if matches_tf else None
+        new = self._carry(prior, merge_previous(prior, new, price, self._chart(symbol, tf)))
+        if automatic:
+            self._last_scan_close[symbol] = close_ms
+        self._commit(new, automatic=automatic)
 
     def tick(self) -> None:
         if self._closed:

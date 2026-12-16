@@ -1,6 +1,7 @@
 import asyncio
 import math
 
+import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
@@ -12,6 +13,7 @@ from ctb.smc.service import SmcService
 from ctb.smc.tracker import step
 
 T0 = 1_800_000_000
+FIRST_CLOSE = T0 + 260 * 900
 
 
 def _bars(n, step_s, seed=100.0):
@@ -180,7 +182,7 @@ def test_bar_close_keeps_running_plan_levels(tmp_path):
         rec["entryZone"] = {"top": 2, "bottom": 1}
         rec["plan"] = {"state": "running", "direction": "BUY", "entry": 1.5, "stopLoss": 1.0,
                        "takeProfit1": 3.0, "takeProfit2": 4.0, "pips": 0.0}
-        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
         after = svc.get("XAUUSD")
         assert after["levels"] == levels and after["plan"]["state"] == "running"
         assert after["entryZone"] == {"top": 2, "bottom": 1}
@@ -198,7 +200,7 @@ def test_bar_close_withdraws_pending_when_direction_flips(tmp_path):
         rec["marketStatus"]["direction"] = flipped
         rec["plan"] = {"state": "pending", "direction": flipped, "entry": 1.5, "stopLoss": 1.0,
                        "takeProfit1": 3.0, "takeProfit2": 4.0, "pips": 0.0}
-        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
         assert svc.get("XAUUSD")["plan"]["state"] == "withdrawn"
         await svc.close()
     run(go())
@@ -326,7 +328,7 @@ def test_carried_live_plan_keeps_header_texts(tmp_path):
             r["marketStatus"].update(stage="waiting", direction=None)
             return r
         svc._run = neutral
-        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
         after = svc.get("XAUUSD")
         assert after["headline"] == "BUY live" and after["verdictLabel"] == "BUY"
         assert after["marketStatus"]["stage"] == "active"
@@ -351,7 +353,9 @@ def test_active_plan_cannot_be_relabelled_on_another_timeframe(tmp_path):
 
 def test_pending_kept_when_new_direction_none_withdrawn_when_opposite(tmp_path):
     async def go():
+        now = [FIRST_CLOSE]
         svc, _ = make(tmp_path)
+        svc.clock = lambda: now[0]
         rec = await svc.analyze("XAUUSD", "15")
         rec["marketStatus"]["direction"] = "BUY"
         _live(rec, "pending")
@@ -364,10 +368,12 @@ def test_pending_kept_when_new_direction_none_withdrawn_when_opposite(tmp_path):
                 return r
             return f
         svc._run = with_dir(None)
-        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
         assert svc.get("XAUUSD")["plan"]["state"] == "pending"
         svc._run = with_dir("SELL")
-        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        now[0] += 900
+        svc.store["XAUUSD"].bars["15"] = _bars(261, 900)
+        await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
         assert svc.get("XAUUSD")["plan"]["state"] == "withdrawn"
         await svc.close()
     run(go())
@@ -381,7 +387,7 @@ def test_bar_close_engine_error_is_logged_not_raised(tmp_path):
         def boom(*a):
             raise RuntimeError("x")
         svc._run = boom
-        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
         await svc.close()
     run(go())
 
@@ -430,7 +436,7 @@ def test_carried_pending_narration_is_renarrated(tmp_path):
         rec = await svc.analyze("XAUUSD", "15")
         rec["plan"] = {"state": "running", "direction": "BUY", "entry": 1.5, "stopLoss": 1.0,
                        "takeProfit1": 3.0, "takeProfit2": 4.0, "pips": 0.0}
-        await svc.on_bar_close("XAUUSD", "15", T0 * 1000)
+        await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
         new = svc.get("XAUUSD")
         assert new["id"] != rec["id"]
         gate.set()
@@ -454,4 +460,90 @@ def test_rerun_never_resurrects_invalid_fvg_from_previous_record(tmp_path):
         again = await svc.analyze("XAUUSD", "15")
         assert ghost not in again["zones"]
         await svc.close()
+    run(go())
+
+
+def test_m15_creates_unrequested_analysis_without_narration_and_deduplicates_after_restart(tmp_path):
+    async def go():
+        narrator = Narrator()
+        svc, app = make(tmp_path, narrator)
+        async with TestClient(TestServer(app)) as client:
+            await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
+            response = await client.get("/api/smc/XAUUSD")
+            assert response.status == 200
+            result = await response.json()
+            assert result["tf"] == "15" and result["plan"] is None
+            assert result["narration"] == "fallback"
+            assert not any(key.startswith("_") for key in result["result"])
+        await settle(svc)
+        assert narrator.calls == 0
+        rid = svc.get("XAUUSD")["id"]
+        await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
+        assert svc.get("XAUUSD")["id"] == rid
+        await svc.close()
+        svc, _ = make(tmp_path, narrator)
+        try:
+            await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
+            assert svc.get("XAUUSD")["id"] == rid
+        finally:
+            await svc.close()
+    run(go())
+
+
+@pytest.mark.parametrize("when,history", [(FIRST_CLOSE - 900, 260), (FIRST_CLOSE, 150), (FIRST_CLOSE + 900, 260)])
+def test_auto_scan_ignores_stale_future_and_insufficient_data(tmp_path, when, history):
+    async def go():
+        svc, _ = make(tmp_path, store=Store(n15=history))
+        try:
+            await svc.on_bar_close("XAUUSD", "15", when * 1000)
+            assert svc.get("XAUUSD") is None
+            assert svc.journal.all_active() == []
+        finally:
+            await svc.close()
+    run(go())
+
+
+def test_m15_does_not_replace_active_h1_plan(tmp_path):
+    async def go():
+        svc, _ = make(tmp_path)
+        try:
+            svc.store["XAUUSD"].bars["60"] = _bars(260, 3600)
+            rec = await svc.analyze("XAUUSD", "60")
+            _live(rec)
+            await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
+            assert svc.get("XAUUSD") is rec
+            assert svc.get("XAUUSD")["timeframe"] == "1H"
+        finally:
+            await svc.close()
+    run(go())
+
+
+def test_auto_narrates_new_plan_only_once_even_when_carried_before_reply(tmp_path, monkeypatch):
+    from ctb.smc import engine
+    from tests.test_smc_plan import sell_scenario
+    real_stage = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda _: real_stage(sell_scenario("ready")))
+
+    async def go():
+        gate = asyncio.Event()
+        narrator = Narrator(gate=gate)
+        svc, _ = make(tmp_path, narrator)
+        now = [FIRST_CLOSE]
+        svc.clock = lambda: now[0]
+        try:
+            await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
+            await asyncio.sleep(0)
+            rec = svc.get("XAUUSD")
+            assert rec["plan"]["state"] == "pending" and narrator.calls == 1
+            now[0] += 900
+            svc.store["XAUUSD"].bars["15"] = _bars(261, 900)
+            await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
+            gate.set()
+            await settle(svc)
+            carried = svc.get("XAUUSD")
+            assert carried["plan"]["issuedAt"] == rec["plan"]["issuedAt"]
+            assert carried["narration"] == "done" and carried["headline"] == f"H-{rec['id']}"
+            assert narrator.calls == 1
+        finally:
+            await svc.close()
     run(go())

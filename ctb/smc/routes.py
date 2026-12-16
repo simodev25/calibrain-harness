@@ -14,7 +14,7 @@ def public(record: dict) -> dict:
     """Record as the front consumes it: `{symbol, tf, result, narration, plan, updatedAt}`."""
     meta = ("narration", "plan", "updatedAt")
     return {"symbol": record.get("symbol"), "tf": LABEL_TO_TF.get(record.get("timeframe"), ""),
-            "result": {k: v for k, v in record.items() if k not in meta},
+            "result": {k: v for k, v in record.items() if k not in meta and not k.startswith("_")},
             **{k: record.get(k) for k in meta}}
 
 
