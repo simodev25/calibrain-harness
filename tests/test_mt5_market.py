@@ -3,6 +3,7 @@ import time
 
 import pytest
 
+from ctb.broker.mt5_mcp import Mt5ToolError, Mt5TransportError
 from ctb.calibration import Calibrator
 from ctb.config import Settings, load_settings
 from ctb.db import DB
@@ -64,6 +65,69 @@ def test_feed_orders_bars_preserves_ticks_and_only_dispatches_new_closes(monkeyp
         await asyncio.sleep(0)
         assert seen.count(("EURUSD.pro", "1")) == 1
         feed.stop()
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("missing_quote", [False, True])
+def test_watchlist_poll_delivers_fresh_m15_with_current_h4_despite_one_missing_quote(monkeypatch, missing_quote):
+    class SlowBridge(FeedClient):
+        delay = 0.0
+        elapsed = 0.0
+
+        async def call(self, name, args=None):
+            self.elapsed += self.delay
+            await asyncio.sleep(0)
+            if self.delay and missing_quote and name == "quote" and args["symbol"] == "TEST0":
+                raise Mt5ToolError("No quote for TEST0")
+            return await super().call(name, args)
+
+    async def run():
+        symbols = [f"TEST{i}" for i in range(30)]
+        store, client = MarketStore(symbols), SlowBridge()
+        boundary = 1_800_000_000  # exactly on a shared M15/H4 close
+        client.now = boundary - 60
+        monkeypatch.setattr("ctb.market.mt5.time.time", lambda: client.now + 1 + client.elapsed)
+        feed = Mt5Feed(store, client)
+        seen = {}
+
+        async def on_close(symbol, tf, closed):
+            if tf == "15":
+                seen[symbol] = closed, store[symbol].closed_bars("240")[-1].end_t
+
+        feed.on_m15_close.append(on_close)
+        await feed.warmup()
+        client.now, client.delay = boundary, 0.2
+        await feed.poll_once()
+        await asyncio.gather(*feed._callbacks)
+        assert seen == {sym: (boundary * 1000, boundary * 1000) for sym in symbols}
+        assert store.ws_connected
+        assert store["TEST0"].ticker["quote_stale"] is missing_quote
+        assert not store["TEST29"].ticker["quote_stale"]
+        feed.stop()
+
+    asyncio.run(run())
+
+
+def test_watchlist_poll_does_not_ignore_a_transport_failure(monkeypatch):
+    async def run():
+        store, client = MarketStore(["TEST0", "TEST1"]), FeedClient()
+        monkeypatch.setattr("ctb.market.mt5.time.time", lambda: client.now + 1)
+        feed = Mt5Feed(store, client)
+        await feed.warmup()
+        real_call = client.call
+
+        async def fail(name, args=None):
+            if name == "quote" and args["symbol"] == "TEST0":
+                raise Mt5TransportError("bridge pipe closed")
+            return await real_call(name, args)
+
+        monkeypatch.setattr(client, "call", fail)
+        stamp = store["TEST1"].last_update
+        client.now += 60
+        with pytest.raises(Mt5TransportError):
+            await feed.poll_once()
+        assert store["TEST1"].last_update == stamp
+
     asyncio.run(run())
 
 

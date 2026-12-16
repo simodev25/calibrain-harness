@@ -7,12 +7,14 @@ import math
 import time
 from typing import Any
 
+from ..broker.mt5_mcp import Mt5ToolError
 from .store import Bar, MarketStore, SymbolState, TIMEFRAMES
 
 MAX_CLOSE_LAG_S = 30
 _MAP_MAX_LAG_MS = 10 * 60 * 1000
 _M5_MS = 5 * 60 * 1000
 _DAY_MS = 24 * 60 * 60 * 1000
+_M15_CONTEXT_TFS = ("60", "240", "15")
 
 
 def quote_display(state: SymbolState, now: float, connected: bool) -> dict[str, Any]:
@@ -67,6 +69,7 @@ class Mt5Feed:
     def __init__(self, store: MarketStore, client):
         self.store, self.client = store, client
         self.on_bar_close = []
+        self.on_m15_close = []  # analysis-only; gets the close before the lower-priority reads
         self._stop = asyncio.Event()
         self._callbacks: set[asyncio.Task] = set()
         self._last_minute: int | None = None
@@ -106,7 +109,7 @@ class Mt5Feed:
         self.store.ws_last_msg = time.time()
         self.store.ws_messages += 1
 
-    async def _bars(self, symbol: str, tf: str, *, warmup: bool = False) -> None:
+    async def _bars(self, symbol: str, tf: str, *, warmup: bool = False, notify: bool = True) -> Bar | None:
         raw = await self.client.call("candles", {"symbol": symbol, "timeframe": tf, "count": 1000 if warmup else 3})
         truncated = bool(raw and raw[0].get("clock_warning"))
         if truncated:
@@ -132,24 +135,68 @@ class Mt5Feed:
         for bar in bars:
             st.upsert_bar(tf, bar)
         newest = max(st.closed_bars(tf), key=lambda b: b.t, default=None)
-        if newest and newest.t > previous and close_is_recent(newest.t, tf, now/1000, close_time_ms=newest.end_t):
-            for callback in self.on_bar_close:
-                task = asyncio.create_task(callback(symbol, tf, newest.end_t))
+        if newest and newest.t > previous:
+            if notify:
+                self._emit_close(self.on_bar_close, symbol, tf, newest)
+            return newest
+        return None
+
+    def _emit_close(self, callbacks, symbol: str, tf: str, bar: Bar) -> None:
+        if close_is_recent(bar.t, tf, close_time_ms=bar.end_t):
+            for callback in callbacks:
+                task = asyncio.create_task(callback(symbol, tf, bar.end_t))
                 self._callbacks.add(task)
                 task.add_done_callback(self._callbacks.discard)
+
+    async def _poll_quote(self, symbol: str) -> None:
+        try:
+            await self._quote(symbol)
+        except Mt5ToolError as exc:
+            self.store[symbol].ticker["quote_stale"] = True
+            self.store.record_error(f"mt5_quote:{symbol}", str(exc))
+
+    async def _poll_bars(self, symbol: str, tf: str, *, notify: bool = True) -> tuple[bool, Bar | None]:
+        try:
+            return True, await self._bars(symbol, tf, notify=notify)
+        except Mt5ToolError as exc:
+            self.store.record_error(f"mt5_bars:{symbol}:{tf}", str(exc))
+            return False, None
 
     async def poll_once(self) -> None:
         # Revalidate account identity on every polling round.
         await self._verified_account()
+        self.store.ws_connected = True
         minute = int(time.time())//60
         bars_due = minute != self._last_minute
-        for symbol in self.store.symbols:
-            await self._quote(symbol)
-            if bars_due:
+        if bars_due and self.on_m15_close:
+            # Read M15 and its context before per-symbol M1/M5 reads can age out
+            # the close on a long watchlist. Keep general close notifications in
+            # their normal per-symbol timeframe order, with the same freshness gate.
+            early: dict[str, dict[str, Bar]] = {}
+            for symbol in self.store.symbols:
+                await self._poll_quote(symbol)
+                context_ok = True
+                closes = early[symbol] = {}
+                for tf in _M15_CONTEXT_TFS:
+                    ok, bar = await self._poll_bars(symbol, tf, notify=False)
+                    context_ok &= ok
+                    if bar is not None:
+                        closes[tf] = bar
+                if context_ok and "15" in closes:
+                    self._emit_close(self.on_m15_close, symbol, "15", closes["15"])
+            for symbol, closes in early.items():
                 for tf in TIMEFRAMES:
-                    await self._bars(symbol, tf)
+                    if tf not in _M15_CONTEXT_TFS:
+                        await self._poll_bars(symbol, tf)
+                    elif tf in closes:
+                        self._emit_close(self.on_bar_close, symbol, tf, closes[tf])
+        else:
+            for symbol in self.store.symbols:
+                await self._poll_quote(symbol)
+                if bars_due:
+                    for tf in TIMEFRAMES:
+                        await self._poll_bars(symbol, tf)
         self._last_minute = minute
-        self.store.ws_connected = True
 
     async def poll_loop(self) -> None:
         while not self._stop.is_set():

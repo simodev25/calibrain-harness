@@ -29,10 +29,11 @@ class Store:
     """Raises on any attribute other than the market-state API."""
 
     def __init__(self, n15=260, n240=700):
+        self.ws_connected = True
         st = SymbolState("XAUUSD")
         st.bars["15"], st.bars["240"] = _bars(n15, 900), _bars(n240, 14400)
         px = st.bars["15"][-1].c
-        st.ticker = {"lastPrice": px, "bid1Price": px, "ask1Price": px + 0.02}
+        st.ticker = {"lastPrice": px, "bid1Price": px, "ask1Price": px + 0.02, "quote_stale": False}
         st.instrument = {"digits": 2, "point": 0.01}
         st.last_update = T0 + 260 * 900
         self.state = {"XAUUSD": st}
@@ -372,6 +373,7 @@ def test_pending_kept_when_new_direction_none_withdrawn_when_opposite(tmp_path):
         assert svc.get("XAUUSD")["plan"]["state"] == "pending"
         svc._run = with_dir("SELL")
         now[0] += 900
+        svc.store["XAUUSD"].last_update = now[0]
         svc.store["XAUUSD"].bars["15"] = _bars(261, 900)
         await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
         assert svc.get("XAUUSD")["plan"]["state"] == "withdrawn"
@@ -538,6 +540,7 @@ def test_auto_narrates_new_plan_only_once_even_when_carried_before_reply(tmp_pat
             rec = svc.get("XAUUSD")
             assert rec["plan"]["state"] == "pending" and narrator.calls == 1
             now[0] += 900
+            svc.store["XAUUSD"].last_update = now[0]
             svc.store["XAUUSD"].bars["15"] = _bars(261, 900)
             await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
             gate.set()
@@ -575,6 +578,41 @@ def test_watchlist_alert_requires_an_active_plan_with_valid_levels(tmp_path, sid
             alert = svc.alert("XAUUSD")
             assert alert == ({"direction": side, "entry": entry, "target": target,
                               "issuedAt": FIRST_CLOSE * 1000} if target is not None else None)
+        finally:
+            await svc.close()
+    run(go())
+
+
+@pytest.mark.parametrize("age,stale,connected", [(40, False, True), (0, True, True), (0, False, False)])
+def test_auto_scan_and_tracking_do_not_use_stale_or_disconnected_quotes(tmp_path, monkeypatch, age, stale, connected):
+    from ctb.smc import engine
+    from tests.test_smc_plan import sell_scenario
+    real_stage = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda _: real_stage(sell_scenario("ready")))
+
+    async def go():
+        narrator = Narrator()
+        svc, _ = make(tmp_path, narrator)
+        try:
+            st = svc.store["XAUUSD"]
+            st.last_update -= age
+            st.ticker["quote_stale"] = stale
+            svc.store.ws_connected = connected
+            await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
+            await settle(svc)
+            assert svc.get("XAUUSD") is None
+            assert narrator.calls == 0
+
+            rec = await svc.analyze("XAUUSD", "15")
+            plan = rec["plan"]
+            st.ticker.update(bid1Price=plan["entry"], ask1Price=plan["entry"])
+            svc.tick()
+            assert rec["plan"] == plan and plan["state"] == "pending"
+            st.last_update = FIRST_CLOSE
+            st.ticker["quote_stale"] = False
+            svc.store.ws_connected = True
+            svc.tick()
+            assert rec["plan"]["state"] == "running"
         finally:
             await svc.close()
     run(go())

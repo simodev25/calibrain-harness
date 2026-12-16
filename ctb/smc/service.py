@@ -8,7 +8,7 @@ import time
 import uuid
 from typing import Callable
 
-from ctb.market.mt5 import close_is_recent
+from ctb.market.mt5 import close_is_recent, quote_display
 from ctb.smc import tracker
 from ctb.smc.engine import InsufficientBars, analyze as run_engine
 from ctb.smc.inputs import SUPPORTED_TF, candles_from_bars, pip_size
@@ -235,6 +235,8 @@ class SmcService:
                 return
             if prev and not matches_tf and (prev.get("plan") or {}).get("state") in LIVE:
                 return
+            if quote_display(self.store[symbol], self.clock(), self.store.ws_connected)["quote_stale"]:
+                return
         elif not matches_tf:
             return
         try:
@@ -260,8 +262,8 @@ class SmcService:
             if not plan or plan["state"] in tracker.TERMINAL or symbol not in self.store.state:
                 continue
             st = self.store[symbol]
-            t = st.ticker or {}
-            if not t.get("bid1Price") or not t.get("ask1Price"):
+            t = quote_display(st, now, self.store.ws_connected)
+            if t["quote_stale"] or not t.get("bid1Price") or not t.get("ask1Price"):
                 continue
             bars = st.bars.get(LABEL_TO_TF.get(rec["timeframe"], ""), [])
             new = tracker.step(plan, float(t["bid1Price"]), float(t["ask1Price"]),

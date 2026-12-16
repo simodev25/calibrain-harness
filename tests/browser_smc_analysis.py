@@ -72,9 +72,17 @@ async def main():
                 st.ticker = {"lastPrice": price, "bid1Price": price - 0.1, "ask1Price": price + 0.1,
                              "quote_stale": False}
 
-            async def broker_fixture(method, params):
-                assert method == "candles" and params["timeframe"] == "15", (method, params)
+            async def broker_fixture(method, params=None):
+                if method == "account":
+                    return engine.executor.account
+                assert method in {"quote", "candles"}, (method, params)
                 st = engine.store[params["symbol"]]
+                if method == "quote":
+                    return {"last": st.ticker["lastPrice"], "bid": st.ticker["bid1Price"],
+                            "ask": st.ticker["ask1Price"], "time_ms": int(time.time() * 1000),
+                            "stale": False, "age_s": 0}
+                if params["timeframe"] != "15":
+                    return []
                 close = int(time.time())
                 last = st.bars["15"][-1]
                 return [{"time": close - 900, "close_time": close, "open": last.o, "high": last.h,
@@ -119,8 +127,7 @@ async def main():
                         card = page.locator(".smc-track")
                         await expect(card).to_have_count(0)
                         await expect(page.locator(".wl-smc")).to_have_count(0)
-                        for name in engine.s.symbols:
-                            await engine.feed._bars(name, "15")
+                        await engine.feed.poll_once()
                         await asyncio.gather(*engine.feed._callbacks)
                         async with ClientSession() as http:
                             async with http.get(f"{origin}/api/smc/{PROJECTED}") as r:

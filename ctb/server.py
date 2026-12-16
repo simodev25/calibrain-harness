@@ -999,8 +999,12 @@ def make_app(engine: Engine) -> web.Application:
                 smc = SmcService(engine.store, SmcJournal(s.db_path.resolve().parent / "smc.db"),
                                  SmcNarrator(smc_http, lambda: os.environ.get("OPENROUTER_API_KEY", "").strip()))
                 feed = getattr(engine, "feed", None)
-                if feed is not None and hasattr(feed, "on_bar_close"):
-                    feed.on_bar_close.append(smc.on_bar_close)
+                if feed is not None and hasattr(feed, "on_m15_close"):
+                    feed.on_m15_close.append(smc.on_bar_close)
+                    async def update_smc_higher_tf(symbol, tf, close_ms):
+                        if tf != "15":
+                            await smc.on_bar_close(symbol, tf, close_ms)
+                    feed.on_bar_close.append(update_smc_higher_tf)
                 smc.start_ticker()
             except Exception:
                 logging.getLogger(__name__).exception("SMC service disabled")
