@@ -237,6 +237,56 @@ def test_sizes_at_native_limit_and_reads_current_settings(direction, entry, sl, 
     assert len(sdk.sent) == 1
 
 
+def test_exunu_sizes_down_when_broker_currency_rounding_at_minimum_understates_risk():
+    sdk = ExunuSDK()
+    sdk.a.equity = 48432.68  # 242.1634 EUR at 0.5%
+    sdk.info.volume_min = sdk.info.volume_step = .001
+    sdk.order_calc_profit = lambda _side, _symbol, volume, _entry, _stop: -round(1132.08 * volume, 2)
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+    result = send_exunu(bridge, limits={"risk_pct": .5, "portfolio_pct": 2., "margin_pct": 50,
+                                      "spread_bp": 6, "daily_loss_pct": 3, "max_positions": 20,
+                                      "max_same_side": 5, "allow_short": True})
+    assert result["status"] == "submitted", result
+    req, = sdk.sent
+    assert req["volume"] == .213  # .213 = €241.13; .214 = €242.27
+    assert sdk.checked == sdk.sent
+
+
+@pytest.mark.parametrize("used_volume,expected", [(.28, .02), (.30, None)])
+def test_exunu_sizes_to_remaining_portfolio_risk_or_refuses_below_minimum(used_volume, expected):
+    sdk = ExunuSDK()
+    sdk.order_calc_profit = lambda _side, _symbol, volume, _entry, _stop: -round(100 * volume, 2)
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+    sdk.orders.append(NS(ticket=90, symbol="GBPUSD.pro", magic=bridge.magic, comment="cb:another",
+                         volume_current=used_volume, type=2, sl=1.09, tp=1.12, price_open=1.1))
+    result = send_exunu(bridge, limits={"risk_pct": .5, "portfolio_pct": .3, "margin_pct": 50,
+                                      "spread_bp": 6, "daily_loss_pct": 3, "max_positions": 20,
+                                      "max_same_side": 5, "allow_short": True})
+    if expected is None:
+        assert result["status"] == "not_submitted" and "portfolio" in result["reason"]
+        assert not sdk.checked and not sdk.sent
+    else:
+        assert result["status"] == "submitted", result
+        req, = sdk.sent
+        assert req["volume"] == expected  # budget €30 − €28 = €2
+
+
+def test_exunu_refuses_if_another_order_consumes_budget_after_order_check():
+    sdk = ExunuSDK()
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+    check = sdk.order_check
+
+    def consume_risk(req):
+        sdk.orders.append(NS(ticket=90, symbol="GBPUSD.pro", magic=bridge.magic, comment="cb:another",
+                             volume_current=1.8, type=2, sl=1.0985, tp=1.1020, price_open=1.0995))
+        return check(req)
+
+    sdk.order_check = consume_risk
+    result = send_exunu(bridge)
+    assert result["status"] == "not_submitted" and "portfolio" in result["reason"]
+    assert len(sdk.checked) == 1 and not sdk.sent
+
+
 @pytest.mark.parametrize("field,value", [
     ("expiration_mode", 1), ("trade_mode", 1), ("volume_min", 2.)])
 def test_broker_cannot_place_order_never_sends(field, value):
@@ -309,11 +359,14 @@ def test_second_intent_sees_reserved_pending_risk():
     bridge = Mt5Bridge(sdk, allow_trading=True)
     limits = {"risk_pct": .5, "portfolio_pct": .75, "margin_pct": 50, "spread_bp": 6, "daily_loss_pct": 3,
               "max_positions": 20, "max_same_side": 5, "allow_short": True}
+    sdk.order_calc_profit = lambda _side, _symbol, volume, _entry, _stop: -round(100 * volume, 2)
     assert send_exunu(bridge, limits=limits)["status"] == "submitted"
-    assert send_exunu(bridge, limits=limits, symbol="GBPUSD.pro")["status"] == "not_submitted"
+    assert send_exunu(bridge, limits=limits, symbol="GBPUSD.pro")["status"] == "submitted"
+    assert [r["volume"] for r in sdk.sent] == [.5, .25]
+    assert send_exunu(bridge, limits=limits, symbol="USDJPY.pro")["status"] == "not_submitted"
     with pytest.raises(ValueError, match="EXUNU"):
         send(bridge)
-    assert len(sdk.sent) == 1
+    assert len(sdk.sent) == 2
 
 
 def test_exunu_off_removes_only_the_exact_pending_request():

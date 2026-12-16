@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from decimal import ROUND_HALF_UP
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP
 import hashlib
 import math
 import time
@@ -183,7 +183,34 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
             return tuple(getattr(order, k) for k in
                          ("ticket", "symbol", "volume_current", "sl", "tp", "type", "comment", "price_open"))
 
-        def snapshot(volume: float) -> None:
+        def candidate_loss(volume: float) -> Decimal:
+            return Decimal(str(loss_at(typ, intent.symbol, volume, entry, sl)))
+
+        def choose_volume(trade_budget: Decimal, portfolio_budget: Decimal) -> float:
+            lot_step = Decimal(str(positive(info["volume_step"], "volume step")))
+            minimum = Decimal(str(positive(info["volume_min"], "minimum lot")))
+            maximum = Decimal(str(positive(info["volume_max"], "maximum lot")))
+            low = int((minimum / lot_step).to_integral_value(rounding=ROUND_CEILING))
+            high = int((maximum / lot_step).to_integral_value(rounding=ROUND_FLOOR))
+            if low > high:
+                raise ValueError("Invalid broker volume limits")
+            floor_loss = candidate_loss(float(low * lot_step))
+            budget = min(trade_budget, portfolio_budget)
+            if floor_loss > budget:
+                cap = "portfolio" if portfolio_budget < trade_budget else "per-trade"
+                raise ValueError(f"Calibrain {cap} risk cap: minimum lot risks {floor_loss:.4f} {account.currency}, "
+                                 f"available {max(Decimal(0), budget):.4f} {account.currency}")
+            # At fixed entry and stop the native loss is non-decreasing with
+            # volume, but cent rounding at the minimum makes extrapolation unsafe.
+            while low < high:
+                mid = (low + high + 1) // 2
+                if candidate_loss(float(mid * lot_step)) <= budget:
+                    low = mid
+                else:
+                    high = mid - 1
+            return float(low * lot_step)
+
+        def snapshot(volume: float | None = None) -> float:
             current = verify_market(bridge, intent.market_id)
             verify_quote()
             if current.currency != account.currency:
@@ -209,7 +236,7 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
             if sum(limits_on_side[p["type"]] == buy for p in positions) + sum(
                     limits_on_side[o.type] == buy for o in orders) >= limits["max_same_side"]:
                 raise ValueError("Calibrain same-direction cap")
-            total = sum(p["stop_risk_amount"] for p in positions)
+            total = sum((Decimal(str(p["stop_risk_amount"])) for p in positions), Decimal(0))
             margin = 0.
             for order in orders:
                 order_buy = limits_on_side[order.type]
@@ -218,11 +245,18 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
                 if not (stop < price < target if order_buy else target < price < stop):
                     raise ValueError("Unknown protection on an existing pending order")
                 lots = positive(order.volume_current, "outstanding volume")
-                total += loss_at(otyp, order.symbol, lots, price, stop)
+                total += Decimal(str(loss_at(otyp, order.symbol, lots, price, stop)))
                 margin += positive(sdk.order_calc_margin(otyp, order.symbol, lots, price), "pending margin")
-            native_risk = loss_at(typ, intent.symbol, volume, entry, sl)
-            if native_risk > equity * risk / 100 or total + native_risk > equity * portfolio / 100:
-                raise ValueError("Calibrain trade or portfolio risk cap")
+            trade_budget = Decimal(str(equity)) * Decimal(str(risk)) / 100
+            portfolio_budget = Decimal(str(equity)) * Decimal(str(portfolio)) / 100 - total
+            if volume is None:
+                volume = choose_volume(trade_budget, portfolio_budget)
+            native_risk = candidate_loss(volume)
+            if native_risk > min(trade_budget, portfolio_budget):
+                cap = "portfolio" if portfolio_budget < trade_budget else "per-trade"
+                budget = max(Decimal(0), min(trade_budget, portfolio_budget))
+                raise ValueError(f"Calibrain {cap} risk cap: {volume:g} lots risk {native_risk:.4f} {current.currency}, "
+                                 f"available {budget:.4f} {current.currency}")
             margin += positive(sdk.order_calc_margin(typ, intent.symbol, volume, entry), "order margin")
             if margin > current.margin_free * .9 or current.margin + margin > equity * margin_cap / 100:
                 raise ValueError("Calibrain margin cap")
@@ -233,19 +267,14 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
                 raise ValueError("MT5 exposure changed during the EXUNU risk check")
             verify_quote()
             verify_market(bridge, intent.market_id)
+            return volume
 
         past = sdk.history_orders_get(
             datetime.fromtimestamp(bridge.clock.from_utc(intent.close_ms / 1000 - 900), timezone.utc),
             datetime.fromtimestamp(bridge.clock.from_utc(time.time() + 5), timezone.utc))
         if past is None or any(o.magic == bridge.magic and o.comment == intent.comment for o in past):
             raise ValueError("EXUNU request exists in history or history is unavailable")
-        minimum = positive(info["volume_min"], "minimum lot")
-        per_lot = loss_at(typ, intent.symbol, minimum, entry, sl) / minimum
-        volume = stepped(min(account.equity * risk / (100 * per_lot), positive(info["volume_max"], "max lot")),
-                         positive(info["volume_step"], "volume step"))
-        if volume < minimum:
-            raise ValueError("Risk budget is below the broker minimum lot")
-        snapshot(volume)
+        volume = snapshot()
         request = {
             "action": sdk.TRADE_ACTION_PENDING, "symbol": intent.symbol, "volume": volume,
             "type": sdk.ORDER_TYPE_BUY_LIMIT if buy else sdk.ORDER_TYPE_SELL_LIMIT,

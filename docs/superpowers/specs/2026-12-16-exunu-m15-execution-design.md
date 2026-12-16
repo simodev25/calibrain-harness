@@ -12,6 +12,8 @@ Lire les **Settings de Calibrain** à l'envoi : risque par trade, risque cumulé
 
 Vérifier Auto-trade à la confirmation et au dernier point d'autorisation avant la transmission. Un résultat MT5 incertain ne doit jamais provoquer un renvoi ; la réservation est durable et rapprochée par identifiant, symbole et compte. Un ordre terminé, rejeté ou expiré ne ranime pas le plan.
 
+Pour choisir le volume, prendre le plus petit des deux budgets (risque par trade et risque total encore disponible), puis chercher le plus grand pas de lot dont la perte native au stop tient dans ce budget. Une extrapolation à partir du lot minimum peut dépasser le plafond à cause de l'arrondi du courtier. Recontrôler le volume choisi après `order_check` ; ne pas envoyer si le budget s'est réduit entre-temps. En cas de refus, journaliser le plafond contraignant, le risque et le budget disponible.
+
 ## Durée et arrêt proposés
 
 Ordre valable jusqu'à la clôture M15 suivante (expiration native obligatoire). Si le plan est retiré ou invalidé, ou si Auto-trade passe OFF, annuler uniquement les ordres EXUNU encore en attente. Un ordre déjà transmis peut se déclencher avant la confirmation d'annulation ; le journal garde cet état visible. Un OFF normal ne ferme pas une position déjà ouverte : le SL/TP natif reste en place. Le bouton KILL conserve sa sémantique complète et ne doit pas oublier les expositions EXUNU.
