@@ -616,3 +616,42 @@ def test_auto_scan_and_tracking_do_not_use_stale_or_disconnected_quotes(tmp_path
         finally:
             await svc.close()
     run(go())
+
+
+@pytest.mark.parametrize("kind", ["automatic", "manual", "projection", "off", "carried"])
+def test_only_new_automatic_plan_while_armed_generates_intent(tmp_path, monkeypatch, kind):
+    from ctb.smc import engine
+    from tests.test_smc_plan import sell_scenario
+    real_stage = engine.stage
+    stage = "awaiting_retrace" if kind == "projection" else "ready"
+    monkeypatch.setattr(engine, "stage", lambda _: real_stage(sell_scenario(stage)))
+
+    async def go():
+        intents, market = [], ["mt5:demo" if kind != "off" else None]
+
+        async def submit(intent):
+            intents.append(intent)
+
+        svc = SmcService(Store(), SmcJournal(tmp_path / "smc.db"), None, clock=lambda: FIRST_CLOSE,
+                         trade_market=lambda: market[0], on_trade_intent=submit)
+        try:
+            if kind in {"manual", "carried"}:
+                await svc.analyze("XAUUSD", "15")
+            if kind != "manual":
+                await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
+                market[0] = "mt5:demo"  # OFF → ON does not replay the same close.
+                await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
+            await settle(svc)
+            if kind == "automatic":
+                assert len(intents) == 1
+                intent = intents[0]
+                plan = svc.get("XAUUSD")["plan"]
+                assert (intent.market_id, intent.symbol, intent.close_ms, intent.direction) == (
+                    "mt5:demo", "XAUUSD", FIRST_CLOSE * 1000, "SELL")
+                assert (intent.entry, intent.stop_loss, intent.take_profit) == (
+                    plan["entry"], plan["stopLoss"], plan["takeProfit1"])
+            else:
+                assert intents == []
+        finally:
+            await svc.close()
+    run(go())

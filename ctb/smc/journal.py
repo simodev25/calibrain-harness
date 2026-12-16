@@ -5,6 +5,20 @@ import sqlite3
 import threading
 import time
 from pathlib import Path
+from dataclasses import asdict
+
+from ctb.smc.execution import ExunuIntent
+
+
+_EXUNU_TRANSITIONS = {
+    "submitted": ("reserved", "uncertain"),
+    "not_submitted": ("reserved",),
+    "uncertain": ("reserved", "submitted"),
+    "filled": ("reserved", "uncertain", "submitted"),
+    "cancelled": ("reserved", "uncertain", "submitted"),
+    "expired": ("reserved", "uncertain", "submitted"),
+    "closed": ("reserved", "uncertain", "submitted", "filled"),
+}
 
 
 class SmcJournal:
@@ -19,6 +33,10 @@ class SmcJournal:
         self.conn.execute(
             "CREATE TABLE IF NOT EXISTS smc_history("
             "id INTEGER PRIMARY KEY, symbol TEXT, at_ms INTEGER, record_json TEXT)")
+        self.conn.execute(
+            "CREATE TABLE IF NOT EXISTS exunu_orders("
+            "request_id TEXT PRIMARY KEY, market_id TEXT NOT NULL, intent_json TEXT NOT NULL,"
+            "status TEXT NOT NULL, ticket INTEGER, reason TEXT)")
         self.conn.commit()
 
     def save(self, record: dict) -> None:
@@ -45,6 +63,31 @@ class SmcJournal:
     def clear(self, symbol: str) -> None:
         with self._lock, self.conn:
             self.conn.execute("DELETE FROM smc_active WHERE symbol=?", (symbol,))
+
+    def reserve_exunu(self, intent: ExunuIntent) -> bool:
+        with self._lock, self.conn:
+            res = self.conn.execute(
+                "INSERT OR IGNORE INTO exunu_orders(request_id, market_id, intent_json, status) VALUES(?,?,?,'reserved')",
+                (intent.request_id, intent.market_id, json.dumps(asdict(intent), allow_nan=False)))
+            return res.rowcount == 1
+
+    def update_exunu(self, request_id: str, status: str, *, ticket: int | None = None,
+                     reason: str | None = None) -> bool:
+        previous = _EXUNU_TRANSITIONS[status]
+        with self._lock, self.conn:
+            res = self.conn.execute(
+                "UPDATE exunu_orders SET status=?,ticket=coalesce(?,ticket),reason=? WHERE request_id=? AND status IN ("
+                + ",".join("?" for _ in previous) + ")",
+                (status, ticket, reason, request_id, *previous))
+            return res.rowcount == 1
+
+    def exunu_unresolved(self, market_id: str) -> list[dict]:
+        with self._lock:
+            rows = self.conn.execute(
+                "SELECT intent_json,status,ticket,reason FROM exunu_orders WHERE market_id=? "
+                "AND status IN ('reserved','submitted','uncertain','filled') ORDER BY rowid", (market_id,)).fetchall()
+        return [{"intent": ExunuIntent(**json.loads(text)), "status": status, "ticket": ticket, "reason": reason}
+                for text, status, ticket, reason in rows]
 
     def close(self) -> None:
         with self._lock:

@@ -6,11 +6,12 @@ import logging
 import math
 import time
 import uuid
-from typing import Callable
+from typing import Awaitable, Callable
 
 from ctb.market.mt5 import close_is_recent, quote_display
 from ctb.smc import tracker
 from ctb.smc.engine import InsufficientBars, analyze as run_engine
+from ctb.smc.execution import ExunuIntent
 from ctb.smc.inputs import SUPPORTED_TF, candles_from_bars, pip_size
 from ctb.smc.journal import SmcJournal
 from ctb.smc.merge import merge_previous
@@ -72,8 +73,11 @@ def _digits_point(st) -> tuple[int, float]:
 
 class SmcService:
     def __init__(self, store, journal: SmcJournal, narrator: SmcNarrator | None,
-                 clock: Callable[[], float] = time.time):
+                 clock: Callable[[], float] = time.time, *,
+                 trade_market: Callable[[], str | None] = lambda: None,
+                 on_trade_intent: Callable[[ExunuIntent], Awaitable[None]] | None = None):
         self.store, self.journal, self.narrator, self.clock = store, journal, narrator, clock
+        self.trade_market, self.on_trade_intent = trade_market, on_trade_intent
         self._active: dict[str, dict] = {r["symbol"]: r for r in journal.all_active()}
         self._last_scan_close = {symbol: r.get("_autoCloseMs", 0) for symbol, r in self._active.items()}
         for record in self._active.values():
@@ -174,7 +178,23 @@ class SmcService:
             task = asyncio.create_task(self._narrate(symbol, record["id"], copy.deepcopy(record), automatic=new_auto_plan))
             self._tasks.add(task)
             task.add_done_callback(self._tasks.discard)
+        if new_auto_plan and self.on_trade_intent and (market := self.trade_market()):
+            plan = record["plan"]
+            if (plan["state"] == "pending" and _positive_number(plan["takeProfit1"])
+                    and (plan["takeProfit1"] > plan["entry"] if plan["direction"] == "BUY"
+                         else plan["takeProfit1"] < plan["entry"])):
+                intent = ExunuIntent(market, symbol, record["_autoCloseMs"], plan["direction"],
+                                     plan["entry"], plan["stopLoss"], plan["takeProfit1"])
+                task = asyncio.create_task(self._emit_trade_intent(intent))
+                self._tasks.add(task)
+                task.add_done_callback(self._tasks.discard)
         return record
+
+    async def _emit_trade_intent(self, intent: ExunuIntent) -> None:
+        try:
+            await self.on_trade_intent(intent)
+        except Exception:
+            log.exception("EXUNU M15 intent handler failed")
 
     async def _narrate(self, symbol: str, rid: str, snapshot: dict, *, automatic: bool = False) -> None:
         job_key = "_narrationId"
