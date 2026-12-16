@@ -13,7 +13,7 @@ from ctb.smc.execution import ExunuIntent
 _EXUNU_TRANSITIONS = {
     "submitted": ("reserved", "uncertain"),
     "not_submitted": ("reserved",),
-    "uncertain": ("reserved", "submitted"),
+    "uncertain": ("reserved", "submitted", "filled"),
     "filled": ("reserved", "uncertain", "submitted"),
     "cancelled": ("reserved", "uncertain", "submitted"),
     "expired": ("reserved", "uncertain", "submitted"),

@@ -129,3 +129,22 @@ def test_exunu_reconciles_fill_without_closing_it_on_auto_trade_off(tmp_path):
         finally:
             journal.close()
     asyncio.run(run())
+
+
+def test_exunu_missing_fill_evidence_blocks_other_entries_until_reconciled(tmp_path):
+    from ctb.smc.execution import ExunuExecutor, ExunuIntent
+
+    async def run():
+        broker = Venue(tmp_path)
+        journal = SmcJournal(tmp_path / "smc.db")
+        i = ExunuIntent("mt5:demo", "EURUSD", 1800000000000, "BUY", 1.10, 1.09, 1.12)
+        try:
+            assert journal.reserve_exunu(i)
+            assert journal.update_exunu(i.request_id, "filled", ticket=88)
+            broker.response = {"status": "uncertain", "request_comment": i.comment}
+            executor = ExunuExecutor(broker, journal, broker.settings, current=lambda _: True)
+            assert await executor.reconcile() == ["EURUSD"]
+            assert executor.legacy_blocker()
+        finally:
+            journal.close()
+    asyncio.run(run())

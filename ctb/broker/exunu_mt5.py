@@ -93,6 +93,9 @@ def order_state(bridge, intent: ExunuIntent, action: str) -> dict:
             if not positions:
                 return {**own, "status": "closed", "ticket": ticket}
         if positions:
+            if not all(isinstance(positions[0].get(k), (int, float)) and math.isfinite(positions[0][k])
+                       and positions[0][k] > 0 for k in ("sl", "tp")):
+                return {**own, "status": "uncertain", "reason": "EXUNU fill lacks native SL or TP; check MT5"}
             return {**own, "status": "filled", "ticket": positions[0]["ticket"]}
         history = sdk.history_orders_get(
             datetime.fromtimestamp(bridge.clock.from_utc(intent.close_ms / 1000 - 900), timezone.utc),
