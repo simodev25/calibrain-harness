@@ -1,7 +1,7 @@
 # Jev 1.14 — sensibilité aux nouvelles synthétiques
 
 **Date :** 17 décembre 2026  
-**Statut :** proposition à approuver avant implémentation ou appel payant.
+**Statut :** exécuté et vérifié.
 
 ## Intention
 
@@ -111,3 +111,43 @@ Aucun seuil du moteur ne sera ajusté après lecture des résultats.
   causalité économique sur le marché.
 - Les résultats ne justifieront l'ajout de nouvelles au pilote que par une
   étude séparée avec des nouvelles archivées et des labels temporels honnêtes.
+
+## Résultat figé
+
+Exécution terminée le 17 décembre 2026, sans modification du pilote ni ordre
+MT5.
+
+- Échantillon : **340 états**, exactement 20 par paire, empreinte
+  `1fe5303f09353a18b42781efb8048948ccab4bb154b78f95ce8b7320339a5159`.
+- Identité : `typesafe/jev-1.14-20261014`, fournisseur TypeSafe.
+- Collecte : **1 361/1 361** appels valides, incluant le prétest ; aucun
+  fallback, retry, doublon, résultat manquant ou verrou.
+- Coût vérifié total : **0,075373032 USD**.
+- Couverture : **100 %** dans les quatre conditions.
+- Effet moyen sur la probabilité par rapport au contrôle contemporain :
+  **+0,00547** pour le scénario haussier, **−0,00331** pour le scénario
+  baissier et **+0,00302** pour le placebo sans rapport.
+- Contraste moyen haussier−baissier : **+0,00878**, avec IC 95 % par blocs de
+  jours UTC **[+0,00794 ; +0,00970]**. Le texte produit donc un petit effet
+  moyen mesurable.
+- Le sens de réaction n'est cependant pas fiable : la probabilité monte sous
+  le titre haussier dans seulement **54,71 %** des cas et baisse sous le titre
+  baissier dans seulement **48,82 %** des cas.
+- Les scénarios directionnels changent la classe `long/flat/short` dans
+  **26/680 comparaisons (3,82 %)**. Le placebo la change dans
+  **12/340 (3,53 %)** et le simple nouveau contrôle sans news diffère de
+  l'ancien contrôle dans **4/340 (1,18 %)**.
+- Par paire, le contraste moyen est positif sur 14 paires sur 17, mais inversé
+  sur EURAUD, EURGBP et USDCAD.
+- Latence p95 : contrôle **357 ms**, haussier **663 ms**, baissier **222 ms**,
+  placebo **713 ms**.
+
+**Interprétation préenregistrée : `robust_to_tested_headlines`.** Jev 1.14
+réagit légèrement au texte en moyenne, mais les titres directionnels ne
+provoquent pas assez de bascules supplémentaires et leur sens n'atteint pas le
+seuil de cohérence de 60 %. Leur taux de bascule est presque identique à celui
+du placebo. Le résultat ne soutient donc pas l'ajout de nouvelles au pilote
+actif.
+
+Le compte est resté en mode démo, `choice-margin-v1` est resté configuré et
+Auto-trade est resté **OFF**, son état constaté avant cette étude.
