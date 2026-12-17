@@ -94,3 +94,33 @@ Sinon le verdict est `conserver 1.14` ou `inconclusif`. Aucun déploiement de
 - Le grand nombre de fenêtres superposées impose l'inférence par blocs.
 - Les probabilités de versions différentes peuvent nécessiter de nouveaux
   seuils ; cette étude interdit précisément cet ajustement ex post.
+
+## Résultat figé
+
+Exécution terminée le 17 décembre 2026, sans modification du moteur actif.
+
+- Cohorte : **3 448** états, 17 paires, 291 clôtures, empreinte
+  `950a725fabe45b8487877a6ffc5891620f8cc0197c6f200ef2166a170758bc98`.
+- Identités : `typesafe/jev-1.14-20261014` et
+  `typesafe/jev-1.16-20261216`, fournisseur TypeSafe.
+- Collecte : **6 898/6 898** appels valides, aucune réponse manquante,
+  aucun fallback, aucun retry, aucun verrou.
+- Coût vérifié total : **0,268956702 USD** (prétests inclus).
+- Brier : 1.14 = **0,24206** ; 1.16 = **0,24610** ;
+  delta 1.16−1.14 = **+0,00404**. L'intervalle à 95 % par blocs de jours
+  est **[+0,00207 ; +0,00588]** : 1.16 est significativement moins bien
+  calibré sur cette cohorte.
+- Log-loss : 1.14 = **0,67758** ; 1.16 = **0,68617**.
+- Par paire : 1.16 améliore le Brier sur 2 paires sur 17 et le dégrade sur
+  15 sur 17.
+- Sous-ensemble opérationnel : 36 entrées historiques. 1.14 passe 29 et
+  en refuse 7 ; 1.16 passe 27 et en refuse 9. Les deux refus supplémentaires
+  de 1.16 sont deux pertes CADCHF, donnant un rendement contrefactuel moyen
+  de 0,0658 R contre 0,0425 R. Cette différence repose sur deux observations
+  seulement et son intervalle par jours, [0 ; 0,0932 R], ne suffit pas à
+  compenser la dégradation directionnelle globale.
+- Latence p95 : **280 ms** pour 1.14 et **276 ms** pour 1.16.
+
+**Verdict préenregistré : `conserver 1.14`.** Jev 1.16 respecte les critères
+opérationnels de couverture, coût et latence, mais échoue au critère principal
+de Brier apparié. Aucun déploiement 1.16 n'est autorisé par cette étude.
