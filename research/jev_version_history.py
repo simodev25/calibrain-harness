@@ -7,12 +7,13 @@ import hashlib
 import json
 import math
 import os
+import random
 import sqlite3
 import tempfile
 import time
 from collections import Counter
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -73,6 +74,24 @@ class HistoryResult:
     cost: Decimal | None
     latency_ms: float | None
     weights: dict[str, float] | None
+
+
+@dataclass(frozen=True)
+class HistoryEvaluation:
+    coverage: dict[str, float]
+    brier: dict[str, Any]
+    log_loss: dict[str, Any]
+    calibration: dict[str, list[dict[str, Any]]]
+    corrections: dict[str, Any]
+    disagreements: dict[str, int]
+    candidates: dict[str, Any]
+    bootstrap: dict[str, Any]
+    per_symbol: dict[str, Any]
+    operations: dict[str, Any]
+    verdict: str
+
+    def as_dict(self) -> dict[str, Any]:
+        return asdict(self)
 
 
 def _history_row(raw: sqlite3.Row) -> HistoryRow | None:
@@ -444,6 +463,208 @@ async def collect(
             await _collect_one(*item, ledger, ask)
 
     await asyncio.gather(*(worker() for _ in range(concurrency)))
+
+
+def _valid_result(value: HistoryResult | None) -> bool:
+    return bool(value and value.status == "ok" and type(value.p) is float
+                and math.isfinite(value.p) and 0 <= value.p <= 1)
+
+
+def _loss(p: float, y: int) -> float:
+    p = min(1 - 1e-15, max(1e-15, p))
+    return -(y * math.log(p) + (1 - y) * math.log(1 - p))
+
+
+def _calibration(rows: list[tuple[HistoryRow, float]]) -> list[dict[str, Any]]:
+    bins: list[list[tuple[float, int]]] = [[] for _ in range(10)]
+    for row, p in rows:
+        bins[min(9, int(p * 10))].append((p, row.up))
+    return [{
+        "bin": index,
+        "count": len(values),
+        "mean_prediction": sum(p for p, _ in values) / len(values) if values else None,
+        "observed_up_rate": sum(y for _, y in values) / len(values) if values else None,
+    } for index, values in enumerate(bins)]
+
+
+def _percentile(values: list[float], q: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[int((len(ordered) - 1) * q)]
+
+
+def _block_interval(
+    values: dict[str, list[float]], *, draws: int, seed: int,
+) -> list[float] | None:
+    days = sorted(values)
+    if not days:
+        return None
+    rng = random.Random(seed)
+    samples = []
+    for _ in range(draws):
+        chosen = rng.choices(days, k=len(days))
+        observations = [value for day in chosen for value in values[day]]
+        if observations:
+            samples.append(sum(observations) / len(observations))
+    low, high = _percentile(samples, 0.025), _percentile(samples, 0.975)
+    return [low, high] if low is not None and high is not None else None
+
+
+def _passes(action: str, p: float, margin: float) -> bool:
+    return (action == "long" and p >= 0.5 + margin) or (
+        action == "short" and p <= 0.5 - margin
+    )
+
+
+def score(
+    cohort: FrozenCohort, results: dict[tuple[str, int], HistoryResult], *,
+    draws: int = 10_000, seed: int = 16122026,
+) -> HistoryEvaluation:
+    if type(draws) is not int or draws < 40:
+        raise ValueError("at least 40 bootstrap draws are required")
+    total = len(cohort.rows)
+    by_arm: dict[str, list[tuple[HistoryRow, float]]] = {J14: [], J16: []}
+    paired: list[tuple[HistoryRow, float, float]] = []
+    for row in cohort.rows:
+        found = {}
+        for arm in (J14, J16):
+            item = results.get((arm, row.decision_id))
+            if _valid_result(item):
+                found[arm] = item.p
+                by_arm[arm].append((row, item.p))
+        if len(found) == 2:
+            paired.append((row, found[J14], found[J16]))
+    coverage = {
+        J14: len(by_arm[J14]) / total if total else 0.0,
+        J16: len(by_arm[J16]) / total if total else 0.0,
+        "paired": len(paired) / total if total else 0.0,
+    }
+
+    arm_brier = {
+        arm: sum((p - row.up) ** 2 for row, p in values) / len(values) if values else None
+        for arm, values in by_arm.items()
+    }
+    arm_log = {
+        arm: sum(_loss(p, row.up) for row, p in values) / len(values) if values else None
+        for arm, values in by_arm.items()
+    }
+    brier_deltas = [(p16 - row.up) ** 2 - (p14 - row.up) ** 2 for row, p14, p16 in paired]
+    log_deltas = [_loss(p16, row.up) - _loss(p14, row.up) for row, p14, p16 in paired]
+    brier = {
+        "n": len(paired), J14: arm_brier[J14], J16: arm_brier[J16],
+        "delta_J16_minus_J14": sum(brier_deltas) / len(brier_deltas) if brier_deltas else None,
+    }
+    log_loss = {
+        "n": len(paired), J14: arm_log[J14], J16: arm_log[J16],
+        "delta_J16_minus_J14": sum(log_deltas) / len(log_deltas) if log_deltas else None,
+    }
+
+    corrections: dict[str, Any] = {"margin": 0.03}
+    for arm, values in by_arm.items():
+        offsets = [
+            p - row.state["historical_base_rates"]["price_higher_at_horizon"]
+            for row, p in values
+        ]
+        corrections[arm] = {
+            "changed": sum(abs(value) > 1e-12 for value in offsets),
+            "mean_signed": sum(offsets) / len(offsets) if offsets else None,
+            "mean_absolute": sum(abs(value) for value in offsets) / len(offsets) if offsets else None,
+        }
+    disagreements = {
+        "direction": sum((p14 > 0.5) != (p16 > 0.5) for _, p14, p16 in paired
+                         if p14 != 0.5 and p16 != 0.5),
+        "probability_changed": sum(abs(p14 - p16) > 1e-12 for _, p14, p16 in paired),
+    }
+
+    candidates: dict[str, Any] = {"count": sum(row.action in ("long", "short") for row in cohort.rows)}
+    candidate_rows: dict[str, dict[int, float]] = {J14: {}, J16: {}}
+    for arm in (J14, J16):
+        passed = vetoed = scored = 0
+        total_r = 0.0
+        for row, p in by_arm[arm]:
+            if row.action not in ("long", "short"):
+                continue
+            outcome = row.long_r if row.action == "long" else row.short_r
+            if outcome is None:
+                continue
+            accepted = _passes(row.action, p, 0.03)
+            passed += accepted
+            vetoed += not accepted
+            scored += 1
+            value = outcome if accepted else 0.0
+            total_r += value
+            candidate_rows[arm][row.decision_id] = value
+        candidates[arm] = {
+            "pass": passed, "veto": vetoed, "scored": scored,
+            "mean_r": total_r / scored if scored else None,
+        }
+
+    brier_days: dict[str, list[float]] = {}
+    candidate_days: dict[str, list[float]] = {}
+    for (row, _, _), delta in zip(paired, brier_deltas):
+        brier_days.setdefault(row.utc_day, []).append(delta)
+        if row.decision_id in candidate_rows[J14] and row.decision_id in candidate_rows[J16]:
+            candidate_days.setdefault(row.utc_day, []).append(
+                candidate_rows[J16][row.decision_id] - candidate_rows[J14][row.decision_id]
+            )
+    brier_ci = _block_interval(brier_days, draws=draws, seed=seed)
+    candidate_ci = _block_interval(candidate_days, draws=draws, seed=seed + 1)
+    bootstrap = {
+        "unit": "utc_day", "draws": draws, "seed": seed, "days": len(brier_days),
+        "brier_delta_95": brier_ci, "candidate_mean_r_delta_95": candidate_ci,
+    }
+
+    per_symbol = {}
+    for symbol in sorted({row.symbol for row in cohort.rows}):
+        values = [(row, p14, p16) for row, p14, p16 in paired if row.symbol == symbol]
+        deltas = [(p16 - row.up) ** 2 - (p14 - row.up) ** 2 for row, p14, p16 in values]
+        per_symbol[symbol] = {
+            "n": len(values),
+            "brier_delta_J16_minus_J14": sum(deltas) / len(deltas) if deltas else None,
+        }
+
+    operations = {}
+    for arm in (J14, J16):
+        values = [item for (key, _), item in results.items() if key == arm and item.status == "ok"]
+        latencies = sorted(item.latency_ms for item in values if item.latency_ms is not None)
+        operations[arm] = {
+            "valid": len(values),
+            "cost_usd": float(sum((item.cost or Decimal(0) for item in values), Decimal(0))),
+            "latency_p95_ms": (
+                latencies[int((len(latencies) - 1) * 0.95)] if latencies else None
+            ),
+        }
+    candidate_degraded = bool(candidate_ci and candidate_ci[1] < 0)
+    latency_ok = all(
+        operations[arm]["latency_p95_ms"] is not None
+        and operations[arm]["latency_p95_ms"] <= 3_000
+        for arm in (J14, J16)
+    )
+    if coverage[J16] < 0.99 or coverage["paired"] < 0.99 or not candidate_days:
+        verdict = "inconclusive"
+    elif brier_ci and brier_ci[1] < 0 and not candidate_degraded and latency_ok:
+        verdict = "prepare_migration"
+    else:
+        verdict = "keep_1_14"
+    return HistoryEvaluation(
+        coverage, brier, log_loss, {arm: _calibration(values) for arm, values in by_arm.items()},
+        corrections, disagreements, candidates, bootstrap, per_symbol, operations, verdict,
+    )
+
+
+def evaluation_markdown(evaluation: HistoryEvaluation) -> str:
+    delta = evaluation.brier["delta_J16_minus_J14"]
+    return (
+        "# Jev 1.14 vs 1.16 — historique Forex\n\n"
+        f"**Verdict : `{evaluation.verdict}`**\n\n"
+        f"- Couverture appariée : {evaluation.coverage['paired']:.2%}\n"
+        f"- Brier J14 : {evaluation.brier[J14]}\n"
+        f"- Brier J16 : {evaluation.brier[J16]}\n"
+        f"- Delta J16−J14 : {delta}\n"
+        f"- IC 95 % par jours UTC : {evaluation.bootstrap['brier_delta_95']}\n"
+        f"- Candidats historiques : {evaluation.candidates['count']}\n"
+    )
 
 
 class _HttpTransport:

@@ -1,6 +1,7 @@
 import json
 import sqlite3
 import asyncio
+import math
 from decimal import Decimal
 from pathlib import Path
 
@@ -8,11 +9,15 @@ import pytest
 
 from research.jev_version_history import (
     HistoryLedger,
+    HistoryResult,
+    HistoryRow,
+    FrozenCohort,
     collect,
     freeze_manifest,
     load_api_key,
     load_cohort,
     preflight_model,
+    score,
 )
 
 
@@ -306,3 +311,121 @@ def test_transport_loads_owner_env_file_without_overwriting_process_key(tmp_path
     assert load_api_key(env_file) == "file-secret"
     monkeypatch.setenv("OPENROUTER_API_KEY", "process-secret")
     assert load_api_key(env_file) == "process-secret"
+
+
+def scoring_cohort(rows):
+    return FrozenCohort(
+        tuple(rows), "b" * 64, len({r.symbol for r in rows}), len({r.bar_time for r in rows}),
+        dict(sorted(__import__("collections").Counter(r.action for r in rows).items())),
+    )
+
+
+def scoring_row(id, *, day="2026-12-10", up=1, action="flat", base=0.4,
+                long_r=1.0, short_r=-1.0, symbol=SYMBOL):
+    bar = int(__import__("datetime").datetime.fromisoformat(day + "T12:00:00+00:00").timestamp() * 1000) + id
+    clean = {
+        "instrument": symbol, "last_price": 1.1, "decision_timeframe": "15m",
+        "historical_base_rates": {"price_higher_at_horizon": base},
+        "trend_by_timeframe": {"15m": {"return_last_bar_pct": 0.1}},
+    }
+    return HistoryRow(id, symbol, bar, day, clean, up, long_r, short_r, action)
+
+
+def result(arm, id, p, *, status="ok"):
+    return HistoryResult(arm, id, status, p, Decimal("0.00002"), 200.0, None)
+
+
+def test_score_computes_paired_brier_logloss_and_calibration():
+    cohort = scoring_cohort([
+        scoring_row(1, up=1),
+        scoring_row(2, up=0),
+    ])
+    results = {
+        ("J14", 1): result("J14", 1, 0.8),
+        ("J16", 1): result("J16", 1, 0.9),
+        ("J14", 2): result("J14", 2, 0.4),
+        ("J16", 2): result("J16", 2, 0.2),
+    }
+
+    evaluation = score(cohort, results, draws=200, seed=7)
+
+    assert evaluation.coverage == {"J14": 1.0, "J16": 1.0, "paired": 1.0}
+    assert evaluation.brier["J14"] == pytest.approx(0.10)
+    assert evaluation.brier["J16"] == pytest.approx(0.025)
+    assert evaluation.brier["delta_J16_minus_J14"] == pytest.approx(-0.075)
+    expected_log_delta = (
+        -math.log(0.9) - (-math.log(0.8))
+        + -math.log(0.8) - (-math.log(0.6))
+    ) / 2
+    assert evaluation.log_loss["delta_J16_minus_J14"] == pytest.approx(expected_log_delta)
+    assert evaluation.calibration["J16"][2] == {
+        "bin": 2, "count": 1, "mean_prediction": 0.2, "observed_up_rate": 0.0,
+    }
+    assert evaluation.calibration["J16"][9] == {
+        "bin": 9, "count": 1, "mean_prediction": 0.9, "observed_up_rate": 1.0,
+    }
+
+
+def test_score_uses_margin_for_veto_and_candidate_counterfactual():
+    cohort = scoring_cohort([
+        scoring_row(1, up=1, action="long", long_r=1.5),
+        scoring_row(2, up=0, action="short", short_r=0.7),
+    ])
+    results = {
+        ("J14", 1): result("J14", 1, 0.54),
+        ("J16", 1): result("J16", 1, 0.52),
+        ("J14", 2): result("J14", 2, 0.48),
+        ("J16", 2): result("J16", 2, 0.46),
+    }
+
+    evaluation = score(cohort, results, draws=200, seed=8)
+
+    assert evaluation.candidates["count"] == 2
+    assert evaluation.candidates["J14"] == {
+        "pass": 1, "veto": 1, "scored": 2, "mean_r": 0.75,
+    }
+    assert evaluation.candidates["J16"] == {
+        "pass": 1, "veto": 1, "scored": 2, "mean_r": 0.35,
+    }
+    assert evaluation.corrections["margin"] == 0.03
+
+
+def test_score_missing_response_reduces_coverage_without_imputation():
+    cohort = scoring_cohort([scoring_row(1), scoring_row(2)])
+    results = {
+        ("J14", 1): result("J14", 1, 0.6),
+        ("J16", 1): result("J16", 1, 0.7),
+        ("J14", 2): result("J14", 2, 0.4),
+        ("J16", 2): result("J16", 2, None, status="invalid"),
+    }
+
+    evaluation = score(cohort, results, draws=100, seed=9)
+
+    assert evaluation.coverage == {"J14": 1.0, "J16": 0.5, "paired": 0.5}
+    assert evaluation.brier["n"] == 1
+    assert evaluation.verdict == "inconclusive"
+
+
+def test_score_bootstrap_is_deterministic_and_resamples_complete_utc_days():
+    cohort = scoring_cohort([
+        scoring_row(1, day="2026-12-10", up=1),
+        scoring_row(2, day="2026-12-10", up=1),
+        scoring_row(3, day="2026-12-11", up=1),
+    ])
+    results = {
+        ("J14", 1): result("J14", 1, 0.5),
+        ("J16", 1): result("J16", 1, 0.1),  # delta +0.56
+        ("J14", 2): result("J14", 2, 0.5),
+        ("J16", 2): result("J16", 2, 0.7),  # delta -0.16
+        ("J14", 3): result("J14", 3, 0.5),
+        ("J16", 3): result("J16", 3, 0.7),  # delta -0.16
+    }
+
+    first = score(cohort, results, draws=2_000, seed=16122026)
+    second = score(cohort, results, draws=2_000, seed=16122026)
+
+    assert first.bootstrap == second.bootstrap
+    assert first.bootstrap["unit"] == "utc_day"
+    assert first.bootstrap["days"] == 2
+    assert first.bootstrap["brier_delta_95"][0] == pytest.approx(-0.16)
+    assert first.bootstrap["brier_delta_95"][1] == pytest.approx(0.20)
