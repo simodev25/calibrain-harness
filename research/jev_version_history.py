@@ -714,6 +714,69 @@ async def _preflight_command(source: Path, output: Path) -> dict[str, Any]:
     return {"models": {J14: old, J16: new}, **ledger.summary()}
 
 
+async def collect_command(
+    source: Path, output: Path, *,
+    ask: Callable[[dict[str, Any]], Awaitable[dict[str, Any]]] | None = None,
+    concurrency: int = 8,
+) -> dict[str, Any]:
+    cohort = _load_frozen(source, output)
+    ledger = HistoryLedger(output / "journal.sqlite3", cohort.sha256)
+    if ask is not None:
+        await collect(cohort, ledger, ask, concurrency=concurrency)
+    else:
+        timeout = aiohttp.ClientTimeout(total=10)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            await collect(
+                cohort, ledger, _HttpTransport(session, load_api_key()), concurrency=concurrency,
+            )
+    return {"models": ledger.models(), **ledger.summary()}
+
+
+def _atomic_write(path: Path, data: bytes) -> None:
+    fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def write_report(
+    source: Path, output: Path, *, draws: int = 10_000, seed: int = 16122026,
+) -> dict[str, Any]:
+    cohort = _load_frozen(source, output)
+    ledger = HistoryLedger(output / "journal.sqlite3", cohort.sha256)
+    evaluation = score(cohort, ledger.results(), draws=draws, seed=seed)
+    report = {
+        "version": "jev-version-history-v1",
+        "cohort": {
+            "sha256": cohort.sha256,
+            "rows": len(cohort.rows),
+            "symbols": cohort.symbol_count,
+            "bars": cohort.bar_count,
+            "actions": cohort.action_counts,
+        },
+        "models": ledger.models(),
+        "ledger": ledger.summary(),
+        "evaluation": evaluation.as_dict(),
+    }
+    encoded = json.dumps(report, sort_keys=True, indent=2, allow_nan=False).encode() + b"\n"
+    markdown = (
+        "# Jev 1.14 vs 1.16 — historique Forex\n\n"
+        f"- Cohorte : `{cohort.sha256}` ({len(cohort.rows)} états)\n"
+        f"- Modèles : `{report['models']}`\n"
+        f"- Coût vérifié : {report['ledger']['verified_cost_usd']:.8f} USD\n\n"
+        + evaluation_markdown(evaluation).split("\n", 2)[-1]
+    ).encode()
+    _atomic_write(output / "report.json", encoded)
+    _atomic_write(output / "report.md", markdown)
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -724,6 +787,13 @@ def main(argv: list[str] | None = None) -> int:
     preflight = sub.add_parser("preflight")
     preflight.add_argument("--source", type=Path, required=True)
     preflight.add_argument("--output", type=Path, required=True)
+    collection = sub.add_parser("collect")
+    collection.add_argument("--source", type=Path, required=True)
+    collection.add_argument("--output", type=Path, required=True)
+    collection.add_argument("--concurrency", type=int, default=8)
+    report = sub.add_parser("report")
+    report.add_argument("--source", type=Path, required=True)
+    report.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == "freeze":
         cohort = load_cohort(args.source, max_decision_id=args.max_decision_id)
@@ -733,6 +803,14 @@ def main(argv: list[str] | None = None) -> int:
                           "actions": cohort.action_counts}, sort_keys=True))
     elif args.command == "preflight":
         print(json.dumps(asyncio.run(_preflight_command(args.source, args.output)), sort_keys=True))
+    elif args.command == "collect":
+        print(json.dumps(asyncio.run(collect_command(
+            args.source, args.output, concurrency=args.concurrency,
+        )), sort_keys=True))
+    elif args.command == "report":
+        data = write_report(args.source, args.output)
+        print(json.dumps({"report": str(args.output / "report.json"),
+                          "verdict": data["evaluation"]["verdict"]}, sort_keys=True))
     return 0
 
 

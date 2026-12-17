@@ -13,11 +13,13 @@ from research.jev_version_history import (
     HistoryRow,
     FrozenCohort,
     collect,
+    collect_command,
     freeze_manifest,
     load_api_key,
     load_cohort,
     preflight_model,
     score,
+    write_report,
 )
 
 
@@ -429,3 +431,32 @@ def test_score_bootstrap_is_deterministic_and_resamples_complete_utc_days():
     assert first.bootstrap["days"] == 2
     assert first.bootstrap["brier_delta_95"][0] == pytest.approx(-0.16)
     assert first.bootstrap["brier_delta_95"][1] == pytest.approx(0.20)
+
+
+def test_collect_command_and_report_use_frozen_manifest(tmp_path):
+    source = tmp_path / "source.db"
+    output = tmp_path / "output"
+    make_db(source, [row(1, action="long")])
+    cohort = load_cohort(source)
+    freeze_manifest(cohort, output)
+    ledger = HistoryLedger(output / "journal.sqlite3", cohort.sha256)
+    ledger.pin_model("J14", "typesafe/jev-1.14-20261014")
+    ledger.pin_model("J16", "typesafe/jev-1.16-20261216")
+
+    async def ask(payload):
+        return reply(payload["model"])
+
+    summary = asyncio.run(collect_command(source, output, ask=ask, concurrency=2))
+    report = write_report(source, output, draws=100, seed=3)
+
+    assert summary["statuses"] == {"ok": 2}
+    assert report["cohort"] == {
+        "sha256": cohort.sha256, "rows": 1, "symbols": 1, "bars": 1,
+        "actions": {"long": 1},
+    }
+    assert report["models"] == {
+        "J14": "typesafe/jev-1.14-20261014",
+        "J16": "typesafe/jev-1.16-20261216",
+    }
+    assert json.loads((output / "report.json").read_text())["evaluation"]["coverage"]["paired"] == 1.0
+    assert "Verdict" in (output / "report.md").read_text()
