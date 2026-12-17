@@ -125,7 +125,7 @@ def make_app(engine: Engine) -> web.Application:
                              replay_models=ReplayModels(s.db_path.resolve().parent / "replay-models"),
                              manifest=lambda request, control, **opts: runtime_manifest(s, request, control, **opts))
 
-    register_smc_routes(app, lambda: smc)
+    register_smc_routes(app, lambda: smc, market_id=lambda: s.market_id)
 
     def mt5_status() -> dict:
         mcp, ex = engine.mcp, engine.executor

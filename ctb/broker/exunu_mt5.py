@@ -171,10 +171,17 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
             bid, ask = positive(quote["bid"], "bid"), positive(quote["ask"], "ask")
             spread = 20_000 * (ask - bid) / (ask + bid)
             distance = ask - entry if buy else entry - bid
-            if (quote["stale"] or not 0 <= spread <= positive(limits["spread_bp"], "spread cap")
-                    or distance <= 0 or distance < minimum_distance
-                    or (not sl < bid < tp if buy else not tp < ask < sl)):
-                raise ValueError("EXUNU quote, spread or entry no longer executable")
+            if quote["stale"]:
+                raise ValueError("EXUNU quote is stale or market is closed")
+            if not 0 <= spread <= positive(limits["spread_bp"], "spread cap"):
+                raise ValueError("EXUNU spread exceeds the configured limit")
+            if distance <= 0:
+                side, price = ("Ask", ask) if buy else ("Bid", bid)
+                raise ValueError(f"Entry already reached: {side} {price:g}, entry {entry:g}")
+            if distance < minimum_distance:
+                raise ValueError("EXUNU limit is too close to the current quote")
+            if not sl < bid < tp if buy else not tp < ask < sl:
+                raise ValueError("EXUNU stop or target reached before entry")
 
         def pos_key(position):
             return tuple(position[k] for k in ("ticket", "symbol", "volume", "sl", "tp", "type", "comment"))

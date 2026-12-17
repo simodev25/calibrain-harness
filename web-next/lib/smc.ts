@@ -55,12 +55,19 @@ export type PlanState = {
   pips: number;
 };
 
+export type SmcExecution = {
+  status: "reserved" | "not_submitted" | "uncertain" | "submitted" | "filled" | "cancelled" | "expired" | "closed";
+  ticket: number | null;
+  reason: string | null;
+};
+
 export type SmcRecord = {
   symbol: string;
   tf: string;
   result: SmcResult;
   narration: "pending" | "done" | "partial" | "fallback";
   plan: PlanState | null;
+  execution?: SmcExecution | null;
   updatedAt: number;
 };
 

@@ -87,7 +87,8 @@ def test_analyze_returns_record_then_narration_applies(tmp_path):
             assert rec["narration"] == "pending" and rec["symbol"] == "XAUUSD"
             await settle(svc)
             got = await (await c.get("/api/smc/XAUUSD")).json()
-            assert set(got) == {"symbol", "tf", "result", "narration", "plan", "updatedAt"}
+            assert set(got) == {"symbol", "tf", "result", "narration", "plan", "updatedAt", "execution"}
+            assert got["execution"] is None
             res = got["result"]
             assert got["narration"] == "done" and res["headlineFrom"] == "model"
             assert res["marketStatus"]["headlineFrom"] == "model"
@@ -96,6 +97,88 @@ def test_analyze_returns_record_then_narration_applies(tmp_path):
             assert got["tf"] == "15" and res["id"] == rec["result"]["id"]
             assert rec["tf"] == "15" and rec["result"]["symbol"] == "XAUUSD"
         await svc.close()
+    run(go())
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_order_status_belongs_to_the_plan_and_account_after_a_carried_close(tmp_path, monkeypatch, legacy):
+    from ctb.smc import engine
+    from ctb.smc.execution import ExunuIntent
+    from tests.test_smc_plan import sell_scenario
+
+    real_stage = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda _: real_stage(sell_scenario("ready")))
+
+    async def go():
+        now = [FIRST_CLOSE]
+        store = Store()
+        market = ["mt5:test"]
+        path = tmp_path / "smc.db"
+        async def attach():
+            svc = SmcService(store, SmcJournal(path), None, clock=lambda: now[0])
+            app = web.Application()
+            register_smc_routes(app, lambda: svc, market_id=lambda: market[0])
+            return svc, app
+
+        svc, _ = await attach()
+        await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
+        first = svc.get("XAUUSD")
+        if legacy:
+            first.pop("_planCloseMs", None)
+            with svc.journal.conn:
+                svc.journal.conn.execute("UPDATE smc_history SET record_json=json_remove(record_json,'$._planCloseMs')")
+        p = first["plan"]
+        intent = ExunuIntent(market[0], "XAUUSD", now[0] * 1000, "SELL", p["entry"], p["stopLoss"], p["takeProfit1"])
+        assert svc.journal.reserve_exunu(intent)
+        assert svc.journal.update_exunu(intent.request_id, "not_submitted", reason="Entry already reached")
+        now[0] += 900
+        store["XAUUSD"].last_update = now[0]
+        store["XAUUSD"].bars["15"] = _bars(261, 900)
+        await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
+        await svc.close()
+
+        svc, app = await attach()
+        try:
+            async with TestClient(TestServer(app)) as c:
+                got = await (await c.get("/api/smc/XAUUSD")).json()
+                assert got["plan"]["issuedAt"] == p["issuedAt"]
+                assert got["execution"] == {"status": "not_submitted", "ticket": None, "reason": "Entry already reached"}
+                assert "_planCloseMs" not in got["result"]
+                market[0] = "mt5:other"
+                assert (await (await c.get("/api/smc/XAUUSD")).json())["execution"] is None
+        finally:
+            await svc.close()
+    run(go())
+
+
+def test_new_manual_plan_does_not_inherit_a_prior_order_with_identical_levels(tmp_path, monkeypatch):
+    from ctb.smc import engine
+    from ctb.smc.execution import ExunuIntent
+    from tests.test_smc_plan import sell_scenario
+
+    real_stage = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda _: real_stage(sell_scenario("ready")))
+
+    async def go():
+        now = [FIRST_CLOSE]
+        svc, _ = make(tmp_path)
+        svc.clock = lambda: now[0]
+        app = web.Application()
+        register_smc_routes(app, lambda: svc, market_id=lambda: "mt5:test")
+        try:
+            await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
+            p = svc.get("XAUUSD")["plan"]
+            intent = ExunuIntent("mt5:test", "XAUUSD", now[0] * 1000, "SELL", p["entry"], p["stopLoss"], p["takeProfit1"])
+            assert svc.journal.reserve_exunu(intent)
+            assert svc.journal.update_exunu(intent.request_id, "filled", ticket=42)
+            svc.clear("XAUUSD")
+            now[0] += 1
+            async with TestClient(TestServer(app)) as c:
+                got = await (await c.post("/api/smc/analyze", json={"symbol": "XAUUSD", "tf": "15"})).json()
+                assert got["plan"]["entry"] == p["entry"]
+                assert got["execution"] is None
+        finally:
+            await svc.close()
     run(go())
 
 

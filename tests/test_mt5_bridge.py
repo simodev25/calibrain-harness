@@ -341,7 +341,8 @@ def test_exunu_revalidates_limit_side_after_order_check():
         return result
 
     sdk.order_check = crossed
-    assert send_exunu(Mt5Bridge(sdk, allow_trading=True))["status"] == "not_submitted"
+    result = send_exunu(Mt5Bridge(sdk, allow_trading=True))
+    assert result["status"] == "not_submitted" and "Entry already reached" in result["reason"]
     assert not sdk.sent
 
 

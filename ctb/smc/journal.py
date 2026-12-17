@@ -71,6 +71,29 @@ class SmcJournal:
                 (intent.request_id, intent.market_id, json.dumps(asdict(intent), allow_nan=False)))
             return res.rowcount == 1
 
+    def exunu_status(self, intent: ExunuIntent) -> dict | None:
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT intent_json,status,ticket,reason FROM exunu_orders WHERE request_id=? AND market_id=?",
+                (intent.request_id, intent.market_id)).fetchone()
+        if row is None or ExunuIntent(**json.loads(row[0])) != intent:
+            return None
+        return dict(zip(("status", "ticket", "reason"), row[1:]))
+
+    def legacy_plan_close(self, symbol: str, issued_at: int) -> int | None:
+        """Recover a legacy plan's first fresh close, never a later carried close."""
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT json_extract(record_json,'$._autoCloseMs'), json_extract(record_json,'$.plan.issuedAt') "
+                "FROM smc_history WHERE symbol=? AND at_ms BETWEEN ? AND ? "
+                "AND json_extract(record_json,'$.timeframe')='15m' "
+                "AND json_extract(record_json,'$.plan.state')='pending' "
+                "AND json_extract(record_json,'$._autoCloseMs') BETWEEN ? AND ? "
+                "AND json_extract(record_json,'$.plan.issuedAt')>=json_extract(record_json,'$._autoCloseMs') "
+                "ORDER BY id LIMIT 1", (symbol, issued_at - 30_000, issued_at + 30_000,
+                                        issued_at - 30_000, issued_at)).fetchone()
+        return row[0] if row and row[1] == issued_at else None
+
     def update_exunu(self, request_id: str, status: str, *, ticket: int | None = None,
                      reason: str | None = None) -> bool:
         previous = _EXUNU_TRANSITIONS[status]

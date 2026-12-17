@@ -38,7 +38,7 @@ class StubNarrator:
         return dict(TEXTS)
 
 
-async def main(armed=False):
+async def main(armed=False, refuse=False):
     from ctb.smc import engine as smc_engine
     from ctb.smc.execution import ExunuIntent
     real_stage = smc_engine.stage
@@ -96,6 +96,8 @@ async def main(armed=False):
                         return {"status": "not_submitted", "reason": "entry crossed"}
                     submissions.append(intent)
                     sent.set()
+                    if refuse:
+                        return {"status": "not_submitted", "reason": "Entry already reached"}
                     return {"status": "submitted", "request_comment": intent.comment, "ticket": 71}
                 if method == "account":
                     return engine.executor.account
@@ -180,6 +182,16 @@ async def main(armed=False):
                         await expect(sell).to_have_css("animation-name", "none")
                         await expect(sell).to_have_css("color", "rgb(255, 107, 107)")
                         await expect(card.get_by_text("PIPS", exact=False).first).to_be_visible(timeout=14_000)
+                        label = "No MT5 order sent" if refuse else "MT5 order submitted" if armed else "No MT5 order recorded"
+                        await expect(card.get_by_text(label, exact=False)).to_be_visible()
+                        if refuse:
+                            await expect(card.get_by_text("Entry already reached", exact=False)).to_be_visible()
+                            gold = engine.store[SYMBOL]
+                            gold.ticker.update(bid1Price=submissions[0].entry, ask1Price=submissions[0].entry + .1)
+                            gold.last_update = time.time()
+                            await expect(card.get_by_text("Entry level reached", exact=True)).to_be_visible(timeout=14_000)
+                            await expect(card.get_by_text("No MT5 order sent", exact=True)).to_be_visible()
+                            await expect(card.get_by_text("MT5 position open", exact=False)).to_have_count(0)
                         assert not writes, writes
 
                         # A stale quote or a disconnected feed must suppress an otherwise valid alert.
@@ -250,8 +262,8 @@ async def main(armed=False):
     assert [(method, url.removeprefix(origin)) for method, url in writes] == [
         ("DELETE", f"/api/smc/{SYMBOL}"), ("POST", "/api/smc/analyze"), ("DELETE", f"/api/smc/{SYMBOL}")]
     assert len(submissions) == int(armed)
-    print(f"PASS browser_smc_analysis Auto-trade={'ON' if armed else 'OFF'}")
+    print(f"PASS browser_smc_analysis Auto-trade={'ON' if armed else 'OFF'} refused={refuse}")
 
 
 if __name__ == "__main__":
-    asyncio.run(main(armed="--armed" in sys.argv))
+    asyncio.run(main(armed="--armed" in sys.argv or "--refused" in sys.argv, refuse="--refused" in sys.argv))

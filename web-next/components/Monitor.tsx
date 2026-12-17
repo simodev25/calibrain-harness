@@ -224,9 +224,10 @@ function SmcTrack() {
   const { record } = useSmc(symbol);
   const plan = record?.plan;
   const tick = useStore((s) => (symbol ? s.ticks[symbol] : undefined));
-  if (!record || record.tf !== tf || !plan || plan.state === "cancelled" || plan.state === "withdrawn") return null;
+  if (!record || record.tf !== tf || !plan) return null;
   const price = trackQuote(plan.direction, plan.state, tick);
-  return <TradeTrack plan={plan} price={price} pip={Number(record.result.pip) || 0} decimals={record.result.decimals ?? 2} />;
+  return <TradeTrack plan={plan} price={price} pip={Number(record.result.pip) || 0} decimals={record.result.decimals ?? 2}
+    execution={record.execution} />;
 }
 
 /* ---------------------------------------------------------------- model signal */

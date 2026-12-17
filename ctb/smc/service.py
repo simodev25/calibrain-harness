@@ -98,6 +98,22 @@ class SmcService:
     def alert(self, symbol: str) -> dict | None:
         return _plan_alert(self._active.get(symbol) or {})
 
+    def execution_status(self, record: dict, market_id: str | None) -> dict | None:
+        plan = record.get("plan") or {}
+        issued_at = plan.get("issuedAt")
+        if not market_id or record.get("timeframe") != "15m" or type(issued_at) is not int:
+            return None
+        symbol = record["symbol"]
+        close_ms = (record["_planCloseMs"] if "_planCloseMs" in record
+                    else self.journal.legacy_plan_close(symbol, issued_at))
+        if type(close_ms) is not int or not 0 <= issued_at - close_ms <= 30_000:
+            return None
+        # The analysis levels keep the original SL even after the tracker moves
+        # its own stop to breakeven. Match the complete original native intent.
+        return self.journal.exunu_status(ExunuIntent(
+            market_id, symbol, close_ms, plan["direction"], plan["entry"],
+            record.get("stopLoss") or plan["stopLoss"], plan["takeProfit1"]))
+
     def current_intent(self, intent: ExunuIntent) -> bool:
         record = self._active.get(intent.symbol) or {}
         plan = record.get("plan") or {}
@@ -142,6 +158,8 @@ class SmcService:
     def _carry(self, prev: dict | None, new: dict) -> dict:
         plan = (prev or {}).get("plan")
         if plan and plan["state"] in LIVE:
+            if "_planCloseMs" in prev:
+                new["_planCloseMs"] = prev["_planCloseMs"]
             new_dir = new["marketStatus"]["direction"]
             if plan["state"] == "pending" and {new_dir, prev["marketStatus"]["direction"]} == {"BUY", "SELL"}:
                 plan = {**plan, "state": "withdrawn"}
@@ -173,6 +191,8 @@ class SmcService:
         if close_ms := self._last_scan_close.get(symbol):
             record["_autoCloseMs"] = close_ms
         new_auto_plan = automatic and not carried and _plan_alert(record) is not None
+        if not carried and (record.get("plan") or {}).get("state") == "pending":
+            record["_planCloseMs"] = record.get("_autoCloseMs") if new_auto_plan else None
         if not carried:
             record["narration"] = "pending" if self.narrator and (not automatic or new_auto_plan) else "fallback"
         schedule = self.narrator and record["narration"] == "pending" and "_narrationId" not in record
