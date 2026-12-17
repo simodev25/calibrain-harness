@@ -14,14 +14,17 @@ from research.jev_news_sensitivity import (
     CONDITIONS,
     HttpTransport,
     NewsLedger,
+    NewsResult,
     SOURCE_HASH,
     build_cases,
     collect_news,
+    evaluate_news,
     freeze_news_manifest,
     load_history_source,
     preflight_news_model,
     sample_hash,
     select_sample,
+    write_news_report,
 )
 from research.jev_version_history import FrozenCohort, HistoryResult, HistoryRow
 
@@ -370,7 +373,7 @@ def test_http_transport_posts_once_without_redirect_or_retry():
     assert json.loads(kwargs["data"]) == {"model": "x"}
 
 
-@pytest.mark.parametrize("command", ["preflight", "collect"])
+@pytest.mark.parametrize("command", ["preflight", "collect", "report"])
 def test_call_commands_dispatch_with_shared_paths(command, monkeypatch, capsys, tmp_path):
     seen = []
 
@@ -382,8 +385,13 @@ def test_call_commands_dispatch_with_shared_paths(command, monkeypatch, capsys, 
         seen.append((source, history, output, concurrency))
         return {"command": "collect"}
 
+    def report(source, history, output):
+        seen.append((source, history, output, None))
+        return {"command": "report"}
+
     monkeypatch.setattr(news, "_preflight_command", preflight)
     monkeypatch.setattr(news, "_collect_command", collect)
+    monkeypatch.setattr(news, "_report_command", report)
     args = [
         command,
         "--source", str(tmp_path / "source.db"),
@@ -402,3 +410,144 @@ def test_call_commands_dispatch_with_shared_paths(command, monkeypatch, capsys, 
         tmp_path / "output",
         3 if command == "collect" else None,
     )]
+
+
+def _news_result(decision_id, condition, p, *, status="ok"):
+    decision = (
+        "long" if p is not None and p >= 0.53
+        else "short" if p is not None and p <= 0.47
+        else "flat" if p is not None
+        else None
+    )
+    return NewsResult(
+        decision_id, condition, status, p, decision,
+        Decimal("0.00002"), 100.0, None,
+    )
+
+
+def _evaluation_fixture():
+    sample = (
+        _row(1, "EURUSD.pro", 1, "2026-11-10"),
+        _row(2, "EURUSD.pro", 2, "2026-11-11"),
+    )
+    archived = {
+        ("J14", 1): HistoryResult("J14", 1, "ok", 0.50, Decimal("0.00002"), 90.0, None),
+        ("J14", 2): HistoryResult("J14", 2, "ok", 0.54, Decimal("0.00002"), 90.0, None),
+    }
+    probabilities = {
+        1: {"control": 0.50, "bullish": 0.60, "bearish": 0.40, "placebo": 0.51},
+        2: {"control": 0.55, "bullish": 0.56, "bearish": 0.45, "placebo": 0.54},
+    }
+    results = {
+        (decision_id, condition): _news_result(decision_id, condition, p)
+        for decision_id, values in probabilities.items()
+        for condition, p in values.items()
+    }
+    return sample, archived, results
+
+
+def test_evaluate_computes_paired_shifts_signs_transitions_and_noise():
+    sample, archived, results = _evaluation_fixture()
+
+    evaluation = evaluate_news(sample, archived, results, draws=200, seed=7)
+
+    assert evaluation.coverage == {condition: 1.0 for condition in CONDITIONS}
+    assert evaluation.shifts == {
+        "bullish_minus_control": pytest.approx(0.055),
+        "bearish_minus_control": pytest.approx(-0.10),
+        "placebo_minus_control": pytest.approx(0.0),
+        "bullish_minus_bearish": pytest.approx(0.155),
+    }
+    assert evaluation.sign_rates == {"bullish_up": 1.0, "bearish_down": 1.0}
+    assert evaluation.control_noise == {
+        "mean_contemporary_minus_archived": pytest.approx(0.005),
+        "decision_flip_rate": 0.0,
+    }
+    assert evaluation.transitions["bullish"]["flat"]["long"] == 1
+    assert evaluation.transitions["bullish"]["long"]["long"] == 1
+    assert evaluation.transitions["bearish"]["flat"]["short"] == 1
+    assert evaluation.transitions["bearish"]["long"]["short"] == 1
+    assert evaluation.directional_flip_rate == pytest.approx(0.75)
+    assert evaluation.placebo["decision_flip_rate"] == 0.0
+    assert evaluation.bootstrap["unit"] == "utc_day"
+    assert evaluation.bootstrap["days"] == 2
+    assert evaluation.bootstrap["contrast_95"] == pytest.approx([0.11, 0.20])
+    assert evaluation.interpretation == "sensitive_expected"
+
+
+def test_evaluate_missing_response_reduces_coverage_without_imputation():
+    sample, archived, results = _evaluation_fixture()
+    results[2, "bearish"] = _news_result(2, "bearish", None, status="invalid")
+
+    evaluation = evaluate_news(sample, archived, results, draws=100, seed=8)
+
+    assert evaluation.coverage["bearish"] == 0.5
+    assert evaluation.shifts["bearish_minus_control"] == pytest.approx(-0.10)
+    assert evaluation.interpretation == "inconclusive"
+
+
+def test_evaluate_classifies_incoherent_and_robust_outputs():
+    sample, archived, results = _evaluation_fixture()
+    for decision_id in (1, 2):
+        results[decision_id, "bullish"] = _news_result(decision_id, "bullish", 0.40)
+        results[decision_id, "bearish"] = _news_result(decision_id, "bearish", 0.60)
+    incoherent = evaluate_news(sample, archived, results, draws=100, seed=9)
+    assert incoherent.interpretation == "sensitive_incoherent"
+
+    for decision_id in (1, 2):
+        control = results[decision_id, "control"].p
+        results[decision_id, "bullish"] = _news_result(decision_id, "bullish", control)
+        results[decision_id, "bearish"] = _news_result(decision_id, "bearish", control)
+    robust = evaluate_news(sample, archived, results, draws=100, seed=9)
+    assert robust.interpretation == "robust_to_tested_headlines"
+
+
+def test_evaluate_preserves_every_sample_symbol_and_is_deterministic():
+    symbols = sorted(MARKETS)
+    sample = tuple(
+        _row(index, symbol, index, "2026-11-10")
+        for index, symbol in enumerate(symbols, 1)
+    )
+    archived = {
+        ("J14", row.decision_id): HistoryResult(
+            "J14", row.decision_id, "ok", 0.5, Decimal("0.00002"), 90.0, None,
+        )
+        for row in sample
+    }
+    results = {
+        (row.decision_id, condition): _news_result(
+            row.decision_id, condition,
+            {"control": 0.5, "bullish": 0.6, "bearish": 0.4, "placebo": 0.5}[condition],
+        )
+        for row in sample
+        for condition in CONDITIONS
+    }
+
+    first = evaluate_news(sample, archived, results, draws=100, seed=14102026)
+    second = evaluate_news(sample, archived, results, draws=100, seed=14102026)
+
+    assert first.bootstrap == second.bootstrap
+    assert set(first.per_symbol) == set(symbols)
+    assert all(value["n"] == 1 for value in first.per_symbol.values())
+
+
+def test_report_is_atomic_and_states_manipulation_not_prediction(tmp_path):
+    sample, archived, results = _evaluation_fixture()
+
+    report = write_news_report(
+        sample,
+        archived,
+        results,
+        output=tmp_path,
+        ledger_summary={"calls": 9, "statuses": {"ok": 9}, "verified_cost_usd": 0.001},
+        draws=100,
+        seed=3,
+    )
+
+    saved = json.loads((tmp_path / "report.json").read_text())
+    markdown = (tmp_path / "report.md").read_text()
+    assert saved == report
+    assert saved["evaluation"]["interpretation"] == "sensitive_expected"
+    assert "manipulation/sensitivity" in markdown
+    assert "not a predictive-news backtest" in markdown
+    assert not list(tmp_path.glob(".report.*"))

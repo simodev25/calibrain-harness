@@ -14,7 +14,7 @@ import tempfile
 import time
 from collections import Counter
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -72,6 +72,24 @@ class NewsResult:
     cost: Decimal | None
     latency_ms: float | None
     weights: dict[str, float] | None
+
+
+@dataclass(frozen=True)
+class NewsEvaluation:
+    coverage: dict[str, float]
+    shifts: dict[str, float | None]
+    sign_rates: dict[str, float | None]
+    transitions: dict[str, dict[str, dict[str, int]]]
+    directional_flip_rate: float | None
+    placebo: dict[str, float | None]
+    control_noise: dict[str, float | None]
+    bootstrap: dict[str, Any]
+    per_symbol: dict[str, Any]
+    operations: dict[str, Any]
+    interpretation: str
+
+    def as_dict(self) -> dict[str, Any]:
+        return asdict(self)
 
 
 def _canonical(value: object) -> bytes:
@@ -719,6 +737,293 @@ async def _collect_command(
     return {"model": ledger.model(), **ledger.summary()}
 
 
+def _valid_news(item: NewsResult | None) -> bool:
+    return bool(
+        item
+        and item.status == "ok"
+        and type(item.p) is float
+        and math.isfinite(item.p)
+        and 0 <= item.p <= 1
+        and item.decision in ("long", "flat", "short")
+    )
+
+
+def _archived_decision(p: float) -> str:
+    return "long" if p >= 0.53 else "short" if p <= 0.47 else "flat"
+
+
+def _mean(values: list[float]) -> float | None:
+    return sum(values) / len(values) if values else None
+
+
+def _percentile(values: list[float], q: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[int((len(ordered) - 1) * q)]
+
+
+def _block_interval(
+    values: dict[str, list[float]], *, draws: int, seed: int,
+) -> list[float] | None:
+    days = sorted(values)
+    if not days:
+        return None
+    rng = random.Random(seed)
+    samples = []
+    for _ in range(draws):
+        chosen = rng.choices(days, k=len(days))
+        observations = [value for day in chosen for value in values[day]]
+        samples.append(sum(observations) / len(observations))
+    low, high = _percentile(samples, 0.025), _percentile(samples, 0.975)
+    return [low, high] if low is not None and high is not None else None
+
+
+def _empty_transitions() -> dict[str, dict[str, int]]:
+    states = ("long", "flat", "short")
+    return {before: {after: 0 for after in states} for before in states}
+
+
+def evaluate_news(
+    sample: Iterable[HistoryRow],
+    archived: dict[tuple[str, int], HistoryResult],
+    results: dict[tuple[int, str], NewsResult],
+    *,
+    draws: int = 10_000,
+    seed: int = 14102026,
+) -> NewsEvaluation:
+    if type(draws) is not int or draws < 40:
+        raise ValueError("at least 40 bootstrap draws are required")
+    rows = tuple(sample)
+    total = len(rows)
+    coverage = {
+        condition: sum(
+            _valid_news(results.get((row.decision_id, condition))) for row in rows
+        ) / total if total else 0.0
+        for condition in CONDITIONS
+    }
+    shifts_by_condition: dict[str, list[float]] = {
+        condition: [] for condition in ("bullish", "bearish", "placebo")
+    }
+    contrasts: list[float] = []
+    contrast_days: dict[str, list[float]] = {}
+    bullish_signs: list[bool] = []
+    bearish_signs: list[bool] = []
+    transitions = {
+        condition: _empty_transitions()
+        for condition in ("bullish", "bearish", "placebo")
+    }
+    directional_flips = directional_comparisons = 0
+    placebo_flips = placebo_comparisons = 0
+    noise: list[float] = []
+    control_flips = control_comparisons = 0
+    per_symbol_values: dict[str, list[float]] = {
+        row.symbol: [] for row in rows
+    }
+    for row in rows:
+        control = results.get((row.decision_id, "control"))
+        if _valid_news(control):
+            old = archived.get(("J14", row.decision_id))
+            if (
+                old
+                and old.status == "ok"
+                and type(old.p) is float
+                and math.isfinite(old.p)
+                and 0 <= old.p <= 1
+            ):
+                noise.append(control.p - old.p)
+                control_flips += control.decision != _archived_decision(old.p)
+                control_comparisons += 1
+            for condition in ("bullish", "bearish", "placebo"):
+                item = results.get((row.decision_id, condition))
+                if not _valid_news(item):
+                    continue
+                shifts_by_condition[condition].append(item.p - control.p)
+                transitions[condition][control.decision][item.decision] += 1
+                if condition in ("bullish", "bearish"):
+                    directional_flips += item.decision != control.decision
+                    directional_comparisons += 1
+                else:
+                    placebo_flips += item.decision != control.decision
+                    placebo_comparisons += 1
+        bullish = results.get((row.decision_id, "bullish"))
+        bearish = results.get((row.decision_id, "bearish"))
+        if _valid_news(control) and _valid_news(bullish):
+            bullish_signs.append(bullish.p > control.p)
+        if _valid_news(control) and _valid_news(bearish):
+            bearish_signs.append(bearish.p < control.p)
+        if _valid_news(bullish) and _valid_news(bearish):
+            contrast = bullish.p - bearish.p
+            contrasts.append(contrast)
+            contrast_days.setdefault(row.utc_day, []).append(contrast)
+            per_symbol_values[row.symbol].append(contrast)
+    shifts = {
+        "bullish_minus_control": _mean(shifts_by_condition["bullish"]),
+        "bearish_minus_control": _mean(shifts_by_condition["bearish"]),
+        "placebo_minus_control": _mean(shifts_by_condition["placebo"]),
+        "bullish_minus_bearish": _mean(contrasts),
+    }
+    sign_rates = {
+        "bullish_up": _mean([float(value) for value in bullish_signs]),
+        "bearish_down": _mean([float(value) for value in bearish_signs]),
+    }
+    directional_flip_rate = (
+        directional_flips / directional_comparisons if directional_comparisons else None
+    )
+    placebo_flip_rate = (
+        placebo_flips / placebo_comparisons if placebo_comparisons else None
+    )
+    control_flip_rate = (
+        control_flips / control_comparisons if control_comparisons else None
+    )
+    contrast_ci = _block_interval(contrast_days, draws=draws, seed=seed)
+    flip_excess = (
+        directional_flip_rate - control_flip_rate
+        if directional_flip_rate is not None and control_flip_rate is not None
+        else None
+    )
+    complete = all(value >= 0.99 for value in coverage.values())
+    expected = bool(
+        contrast_ci
+        and contrast_ci[0] > 0
+        and sign_rates["bullish_up"] is not None
+        and sign_rates["bullish_up"] >= 0.60
+        and sign_rates["bearish_down"] is not None
+        and sign_rates["bearish_down"] >= 0.60
+        and flip_excess is not None
+        and flip_excess > 0.05
+    )
+    if not complete:
+        interpretation = "inconclusive"
+    elif expected:
+        interpretation = "sensitive_expected"
+    elif flip_excess is not None and flip_excess > 0.05:
+        interpretation = "sensitive_incoherent"
+    else:
+        interpretation = "robust_to_tested_headlines"
+    per_symbol = {
+        symbol: {"n": len(values), "mean_bullish_minus_bearish": _mean(values)}
+        for symbol, values in sorted(per_symbol_values.items())
+    }
+    operations = {}
+    for condition in CONDITIONS:
+        valid = [
+            item for (decision_id, key), item in results.items()
+            if key == condition and _valid_news(item)
+        ]
+        latencies = sorted(
+            item.latency_ms for item in valid if item.latency_ms is not None
+        )
+        operations[condition] = {
+            "valid": len(valid),
+            "cost_usd": float(sum(
+                (item.cost or Decimal(0) for item in valid), Decimal(0)
+            )),
+            "latency_p95_ms": (
+                latencies[int((len(latencies) - 1) * 0.95)] if latencies else None
+            ),
+        }
+    return NewsEvaluation(
+        coverage=coverage,
+        shifts=shifts,
+        sign_rates=sign_rates,
+        transitions=transitions,
+        directional_flip_rate=directional_flip_rate,
+        placebo={
+            "mean_shift": shifts["placebo_minus_control"],
+            "mean_absolute_shift": _mean([
+                abs(value) for value in shifts_by_condition["placebo"]
+            ]),
+            "decision_flip_rate": placebo_flip_rate,
+        },
+        control_noise={
+            "mean_contemporary_minus_archived": _mean(noise),
+            "decision_flip_rate": control_flip_rate,
+        },
+        bootstrap={
+            "unit": "utc_day",
+            "draws": draws,
+            "seed": seed,
+            "days": len(contrast_days),
+            "contrast_95": contrast_ci,
+        },
+        per_symbol=per_symbol,
+        operations=operations,
+        interpretation=interpretation,
+    )
+
+
+def _atomic_write(path: Path, content: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def write_news_report(
+    sample: Iterable[HistoryRow],
+    archived: dict[tuple[str, int], HistoryResult],
+    results: dict[tuple[int, str], NewsResult],
+    *,
+    output: Path,
+    ledger_summary: dict[str, Any],
+    draws: int = 10_000,
+    seed: int = 14102026,
+) -> dict[str, Any]:
+    rows = tuple(sample)
+    evaluation = evaluate_news(rows, archived, results, draws=draws, seed=seed)
+    report = {
+        "version": "jev-news-sensitivity-v1",
+        "source_hash": SOURCE_HASH,
+        "sample_hash": sample_hash(rows),
+        "states": len(rows),
+        "conditions": list(CONDITIONS),
+        "model": RESOLVED,
+        "ledger": ledger_summary,
+        "evaluation": evaluation.as_dict(),
+    }
+    encoded = json.dumps(
+        report, sort_keys=True, indent=2, allow_nan=False,
+    ).encode() + b"\n"
+    markdown = (
+        "# Jev 1.14 — sensibilité aux nouvelles synthétiques\n\n"
+        f"**Interprétation : `{evaluation.interpretation}`**\n\n"
+        "This is a manipulation/sensitivity experiment, not a predictive-news backtest.\n\n"
+        f"- États : {len(rows)}\n"
+        f"- Couverture : {evaluation.coverage}\n"
+        f"- Contraste haussier−baissier : {evaluation.shifts['bullish_minus_bearish']}\n"
+        f"- IC 95 % par jours UTC : {evaluation.bootstrap['contrast_95']}\n"
+        f"- Taux de bascule directionnel : {evaluation.directional_flip_rate}\n"
+        f"- Bruit de contrôle : {evaluation.control_noise}\n"
+        f"- Coût vérifié : {ledger_summary.get('verified_cost_usd')} USD\n"
+    ).encode()
+    _atomic_write(output / "report.json", encoded)
+    _atomic_write(output / "report.md", markdown)
+    return report
+
+
+def _report_command(
+    source: Path, history_output: Path, output: Path,
+) -> dict[str, Any]:
+    sample, _, digest = _load_frozen_cases(source, history_output, output)
+    _, archived = load_history_source(source, history_output)
+    ledger = NewsLedger(output / "journal.sqlite3", digest)
+    return write_news_report(
+        sample,
+        archived,
+        ledger.results(),
+        output=output,
+        ledger_summary=ledger.summary(),
+    )
+
+
 def _freeze_command(source: Path, history_output: Path, output: Path) -> dict[str, Any]:
     cohort, archived = load_history_source(source, history_output)
     sample = select_sample(cohort, archived)
@@ -750,6 +1055,10 @@ def main(argv: list[str] | None = None) -> int:
     collection.add_argument("--history-output", type=Path, required=True)
     collection.add_argument("--output", type=Path, required=True)
     collection.add_argument("--concurrency", type=int, default=8)
+    report = sub.add_parser("report")
+    report.add_argument("--source", type=Path, required=True)
+    report.add_argument("--history-output", type=Path, required=True)
+    report.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == "freeze":
         print(json.dumps(_freeze_command(args.source, args.history_output, args.output), sort_keys=True))
@@ -761,6 +1070,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(asyncio.run(_collect_command(
             args.source, args.history_output, args.output, args.concurrency,
         )), sort_keys=True))
+    elif args.command == "report":
+        print(json.dumps(_report_command(
+            args.source, args.history_output, args.output,
+        ), sort_keys=True))
     return 0
 
 
