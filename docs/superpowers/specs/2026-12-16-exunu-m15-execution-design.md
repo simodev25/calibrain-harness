@@ -1,5 +1,7 @@
 # Exécution EXUNU sur les confirmations SMC M15
 
+Le [placement anticipé du LIMIT](2026-12-17-exunu-early-limit-design.md) remplace le moment d'envoi décrit ici, sans modifier les protections ni les plafonds de risque.
+
 ## Comportement
 
 EXUNU transmet au plus un ordre pour chaque nouveau plan M15 automatique et confirmé. Pas d'ordre pour une projection, une analyse manuelle, un plan conservé, un historique rattrapé ni un plan confirmé pendant qu'Auto-trade était OFF. L'analyse et le voyant restent actifs quand Auto-trade est OFF. DeepSeek n'intervient ni dans la décision d'envoyer ni dans les prix ou la taille.
