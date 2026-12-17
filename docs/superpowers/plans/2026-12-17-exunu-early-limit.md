@@ -42,4 +42,4 @@
 
 - [x] Tester l'affichage « Awaiting retrace » et « MT5 order submitted » sur un LIMIT simulé avant le retest, distinct de « MT5 position open » ; vérifier OFF.
 - [x] Observer les tests rouges, raccorder la ligne MT5 au graphique en M15, et exécuter `npm test`, `npm run build`, la suite Python et les tests Chromium.
-- [ ] Vérifier la release démo, le compte, le même état Auto-trade et les tickets existants avant toute mise en service. Ne pas rejouer les plans antérieurs et ne pas envoyer de signal synthétique au broker.
+- [x] Vérifier la release démo, le compte, le même état Auto-trade et les tickets existants avant toute mise en service. Ne pas rejouer les plans antérieurs et ne pas envoyer de signal synthétique au broker.
