@@ -68,6 +68,37 @@ def v1_claim(ex, *, status="filled", **changes):
     ex.s.max_same_side = 3
 
 
+def test_jev_entry_comment_recovers_the_demo_fill_after_lost_reply(executor):
+    ex = executor
+    ex.s.trading_enabled = True
+    call = ex.client.call
+
+    async def lost_reply(name, args=None):
+        result = await call(name, args)
+        if name == "place_protected_order":
+            raise RuntimeError("entry reply lost")
+        return result
+
+    ex.client.call = lost_reply
+
+    async def run():
+        result = await ex.open(symbol="EURUSD.pro", side="long", sl_bp=20, tp_bp=30, decision_id=1,
+                               ev_r=.4, exploration=False, decision_price=1.1001, horizon_min=240, jev_entry=True)
+        assert not result["ok"]
+        row = ex.db.one("SELECT * FROM trades")
+        assert row["request_id"].startswith("jev:")
+        [native] = ex.client.sdk.sent
+        assert native["comment"] == row["entry_link_id"]
+        assert native["comment"].startswith("cb:") and native["comment"].endswith(":Jev")
+        restarted = Mt5Executor(ex.s, ex.db, ex.client, lambda *args: None)
+        await restarted.start()
+        row = ex.db.one("SELECT * FROM trades")
+        assert row["status"] == "open" and row["broker_ticket"] == 101
+        assert len(ex.client.sdk.sent) == 1
+
+    asyncio.run(run())
+
+
 def test_confirmed_eth_counts_as_risk_but_is_never_a_jev_managed_trade(executor):
     v1_claim(executor)
     async def run():

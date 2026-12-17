@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import os
 import random
 import time
 from datetime import datetime, timezone
@@ -18,6 +19,7 @@ from .broker.mt5_mcp import Mt5McpClient
 from .broker.mcp_guard import McpGuard, reconnect_events
 from .broker.mt5_executor import Mt5Executor
 from .analytics import MarketModels
+from . import forex_choice
 from . import runs as runs_mod
 from . import symbol_models as symbol_routing
 from .scraper_gold_driver import GoldLiveService
@@ -77,6 +79,8 @@ class Engine:
         self.mt5_error: str | None = "MT5 MCP not connected"
         self.budget = RateBudget(s.kairos_max_requests_per_hour)
         self.news_budget = RateBudget(s.kairos_news_max_per_hour)
+        self.forex_choice_demo_market = os.environ.get("CTB_FOREX_CHOICE_DEMO_MARKET", "").strip()
+        self._forex_choice_lock = asyncio.Lock()
         self.inflight: set[str] = set()
         self._symbol_model_versions: dict[str, int] = {}
         self._symbol_model_changed_at: dict[str, int] = {}
@@ -1079,6 +1083,66 @@ class Engine:
         pct, _ = risk_pct_for(self.s, exploration=self.s.exploration_mode)
         return min(eq * pct / 100 / (sl_bp / 10000), self.s.max_notional_usdt, eq * self.s.max_leverage * 0.9)
 
+    async def _forex_choice_entry(self, symbol, state, meta, decision, execute):
+        pin = self.forex_choice_demo_market
+
+        def route():
+            return self.s.venue == "mt5" and forex_choice.in_scope(
+                symbol, self.s.model_for(symbol), self.s.decision_tf, meta.get("horizon_min"))
+
+        if not (pin and execute and self.s.trading_enabled and decision.action in ("long", "short") and route()):
+            return None
+
+        bar = meta.get("bar_close_time")
+
+        def ready():
+            _, _, _, drift = self._decision_calibration(symbol)
+            return (type(bar) is int and bar / 1000 <= time.time() < bar / 1000 + MAX_CLOSE_LAG_S
+                    and not self.model_recovery and not self.symbol_routes_frozen
+                    and not (self.s.drift_action == "pause" and (drift or {}).get("alarm"))
+                    and self.calendar_risk(symbol).get("blocked") is False
+                    and route() and self.s.trading_enabled and self._supervisor_scope(time.time()) == pin
+                    and self.executor.account.get("time_basis") == {
+                        "timezone": "Europe/Warsaw", "server": "OANDATMS-MT5"})
+
+        async def verify_account():
+            if not ready():
+                return False
+            try:
+                async with asyncio.timeout(min(1.5, max(0, bar/1000 + MAX_CLOSE_LAG_S - time.time()))):
+                    account = await self.mcp.call("account")
+            except Exception:  # read unavailable; never submit using the cached identity alone
+                return False
+            identity = account.get("account_id") if isinstance(account, dict) else None
+            return (ready() and isinstance(identity, str) and bool(identity)
+                    and "mt5:" + hashlib.sha256(identity.encode()).hexdigest()[:20] == pin
+                    and account.get("protected_entry_deadline") is True
+                    and account.get("mode") == "demo" and account.get("time_basis") == {
+                        "timezone": "Europe/Warsaw", "server": "OANDATMS-MT5"})
+
+        baseline, strict, exploration = decision.action, decision.strict_action, decision.exploration
+        async with self._forex_choice_lock:
+            if await verify_account():
+                result = await forex_choice.assess(
+                    self.session, self.s.db_path.with_suffix(".forex-choice-v1.sqlite3"),
+                    symbol, bar, state, ready=ready, clock=time.time,
+                )
+                if result.agrees(baseline, self.s.min_direction_margin) and not await verify_account():
+                    result = forex_choice.Assessment("expired_or_scope_changed", result.base, result.p, result.cost)
+            else:
+                result = forex_choice.Assessment("scope_unverified")
+        accepted = result.agrees(baseline, self.s.min_direction_margin) and ready()
+        if not accepted:
+            reason = f"{forex_choice.VERSION}: {result.status if result.status != 'ok' else 'direction does not confirm base entry'}"
+            decision.action = decision.strict_action = "flat"
+            decision.exploration = False
+            decision.gates.append(reason)
+            decision.gate_kinds.setdefault("filters", []).append(reason)
+            decision.reason = reason
+        return {"version": forex_choice.VERSION, "baseline_action": baseline, "status": result.status,
+                "baseline_strict_action": strict, "baseline_exploration": exploration,
+                "result": "pass" if accepted else "veto", "p_base": result.base, "p_choice": result.p, "cost_usd": result.cost}
+
     async def decide(self, symbol: str, *, force_probe: bool = False, execute: bool = True) -> dict[str, Any] | None:
         if not self._analysis_ready(symbol):
             return None
@@ -1141,8 +1205,11 @@ class Engine:
                 meta["validated"] = validated.get(symbol) or {"ok": False, "why": "no validation for this symbol yet"}
                 meta["drift"] = drift
                 decision = decide(used, meta, self.s, has_position=pos is not None, weights=weights, members=members)
+                choice = await self._forex_choice_entry(symbol, state, meta, decision, execute)
                 dj = {**decision.as_dict(), "analysis_only": not execute, "cost_bp": meta["cost_bp"], "meta": meta, "parsed_used": used,
                       "symmetrized": mirror_parsed is not None, "members": members}
+                if choice is not None:
+                    dj["forex_choice"] = choice
                 self.db.update("decisions", row["id"], {"decision_json": dj, "action": decision.action})
                 row.update(decision_json=dj, action=decision.action)
                 self.emit("decision", self._decision_view(row))
@@ -1154,12 +1221,16 @@ class Engine:
                         "Manual analysis only; no order submitted, regardless of Auto-trade", symbol))
                 if execute and decision.action in ("long", "short") and self.executor:
                     ev = decision.ev_long_r if decision.action == "long" else decision.ev_short_r
+                    jev_entry = (self.s.venue == "mt5" and symbol in forex_choice.MARKETS
+                                 and self.s.model_for(symbol) == forex_choice.MODEL)
                     res = await self.executor.open(symbol=symbol, side=decision.action, sl_bp=meta["sl_bp"], tp_bp=meta["tp_bp"],
                                                    decision_id=row["id"], ev_r=ev or 0.0, exploration=decision.exploration,
                                                    decision_price=meta["price"], horizon_min=meta["horizon_min"],
-                                                    vol_state=meta.get("vol_state"), regime=meta.get("regime"), events=meta.get("events"),
-                                                     signal_expires_at=(meta["bar_close_time"]/1000 + MAX_CLOSE_LAG_S)
-                                                    if self.s.venue == "mt5" else None)
+                                                   vol_state=meta.get("vol_state"), regime=meta.get("regime"), events=meta.get("events"),
+                                                    signal_expires_at=(meta["bar_close_time"]/1000 + MAX_CLOSE_LAG_S)
+                                                   if self.s.venue == "mt5" else None,
+                                                   **({"native_deadline": True} if choice is not None else {}),
+                                                   **({"jev_entry": True} if jev_entry else {}))
                     if not res.get("ok"):
                         self.emit("event", self.db.event("info", "signal_not_traded", f"{decision.action} signal not traded: {res.get('reason')}", symbol))
             else:
@@ -1310,4 +1381,5 @@ class Engine:
             "gate_kinds": dj.get("gate_kinds"), "horizon_min": d.get("horizon_min"),
             "costs": (dj.get("meta") or {}).get("costs"), "bracket": (dj.get("meta") or {}).get("bracket"),
             "p_big_move_base": dj.get("p_big_move_base"),
+            **({"forex_choice": dj["forex_choice"]} if "forex_choice" in dj else {}),
         }

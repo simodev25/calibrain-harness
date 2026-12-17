@@ -54,10 +54,11 @@ def stepped(value: float, step: float, rounding=ROUND_DOWN) -> float:
 
 
 def owned_comment(request_id: str) -> str:
-    """The deterministic broker comment that marks an order/position as bot-owned."""
+    """Deterministic bot ownership reference, with a short label for new Jev entries."""
     if not isinstance(request_id, str) or not request_id or len(request_id) > 100:
         raise ValueError("A bounded request_id is required")
-    return "cb:"+hashlib.sha256(request_id.encode()).hexdigest()[:20]
+    label = ":Jev" if request_id.startswith("jev:") else ""
+    return "cb:"+hashlib.sha256(request_id.encode()).hexdigest()[:20]+label
 
 
 class Mt5Bridge:
@@ -105,6 +106,7 @@ class Mt5Bridge:
                 "profit": a.profit, "margin": a.margin, "free_margin": a.margin_free, "leverage": a.leverage,
                 "can_trade": bool(self.allow_trading and mode == "demo" and hedging and a.trade_allowed and terminal.trade_allowed),
                 "read_only": not self.allow_trading, "connected": True, "portfolio_risk_at_send": True,
+                "protected_entry_deadline": True,
                 "time_basis": {"timezone": self.clock.zone_name, "server": self.clock.expected_server}}
 
     @locked
@@ -460,7 +462,8 @@ class Mt5Bridge:
                               take_profit: float, request_id: str, max_risk_amount: float | None = None,
                               max_open_risk_pct: float | None = None, expected_lots: dict[str, float] | None = None,
                               risk_currency: str | None = None, executor_manages_emergency_close: bool = False,
-                              expected_eth_owners: dict[str, dict] | None = None) -> dict:
+                              expected_eth_owners: dict[str, dict] | None = None,
+                              signal_expires_at: float | None = None) -> dict:
         """Submit with native SL/TP. Standalone callers get an immediate native emergency
         close submission if the broker strips a leg. Only a journaled executor should
         opt in to managing that close: it receives the actual fill, claims the ticket
@@ -469,12 +472,12 @@ class Mt5Bridge:
         return self._place_protected_order(
             symbol, side, volume, stop_loss, take_profit, request_id, max_risk_amount,
             max_open_risk_pct, expected_lots, risk_currency, executor_manages_emergency_close,
-            expected_eth_owners=expected_eth_owners)
+            expected_eth_owners=expected_eth_owners, signal_expires_at=signal_expires_at)
 
     def _place_protected_order(self, symbol, side, volume, stop_loss, take_profit, request_id,
                                max_risk_amount=None, max_open_risk_pct=None, expected_lots=None,
                                risk_currency=None, executor_manages_emergency_close=False, *, native_guard=None,
-                               expected_eth_owners=None):
+                               expected_eth_owners=None, signal_expires_at=None):
         self._account(write=True)
         if not isinstance(request_id, str) or not request_id or len(request_id) > 100:
             raise ValueError("A bounded request_id is required")
@@ -528,6 +531,9 @@ class Mt5Bridge:
                                       expected_eth_owners)
             if native_guard is not None:
                 native_guard(request, info)
+            if signal_expires_at is not None and not (
+                    type(signal_expires_at) in (float, int) and time.time() <= signal_expires_at < math.inf):
+                raise PortfolioRefused("decision bar expired at native submission")
         try:
             result = self._checked_send(request, before_send=check_portfolio)
         except PortfolioRefused as exc:

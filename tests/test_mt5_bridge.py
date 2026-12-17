@@ -1,4 +1,5 @@
 """Native SDK doubles only: these tests can never contact MT5 or trade."""
+import hashlib
 import time
 from types import SimpleNamespace as NS
 
@@ -143,10 +144,41 @@ def test_protected_order_is_atomic_owned_and_not_duplicated():
     assert result["ticket"] == 101
     assert sdk.sent[0]["sl"] == 1.0990 and sdk.sent[0]["tp"] == 1.1020
     assert sdk.sent[0]["magic"] == bridge.magic
+    assert sdk.sent[0]["comment"] == "cb:" + hashlib.sha256(b"request-1").hexdigest()[:20]
     assert sdk.checked[0] == sdk.sent[0]
     # Repeated RPC after a client timeout must find the already recorded broker request.
     assert send(bridge)["ticket"] == 101
     assert len(sdk.sent) == 1
+
+
+def test_jev_comment_is_visible_and_does_not_break_duplicate_protection():
+    sdk = SDK()
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+    first = send(bridge, request_id="jev:request-1")
+    comment = sdk.sent[0]["comment"]
+    assert comment == "cb:" + hashlib.sha256(b"jev:request-1").hexdigest()[:20] + ":Jev"
+    assert len(comment.encode("ascii")) == 27
+    assert first["position"]["owned"] is True
+    assert send(bridge, request_id="jev:request-1")["position"]["comment"] == comment
+    assert len(sdk.sent) == 1
+
+
+def test_protected_order_declines_when_deadline_passes_during_native_check(monkeypatch):
+    sdk = SDK()
+    now = [time.time()]
+    check = sdk.order_check
+
+    def slow_check(req):
+        now[0] += 2
+        return check(req)
+
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+    sdk.order_check = slow_check
+    stop_at = now[0] + 1
+    monkeypatch.setattr("ctb.broker.mt5_bridge.time.time", lambda: now[0])
+    result = send(bridge, signal_expires_at=stop_at)
+    assert result["status"] == "not_submitted" and "expired" in result["reason"]
+    assert sdk.checked and not sdk.sent
 
 
 @pytest.mark.parametrize("override", [{"stop_loss": 0}, {"take_profit": 0}, {"stop_loss": 1.2},

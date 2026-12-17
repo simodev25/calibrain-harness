@@ -290,10 +290,13 @@ class Mt5Executor:
         return rows
 
     async def open(self, *, symbol, side, sl_bp, tp_bp, decision_id, ev_r, exploration,
-                   decision_price, horizon_min, vol_state=None, regime=None, events=None, signal_expires_at=None):
+                   decision_price, horizon_min, vol_state=None, regime=None, events=None, signal_expires_at=None,
+                   native_deadline=False, jev_entry=False):
         async with self._entry_lock:
             if not self.s.trading_enabled:
                 return {"ok": False, "reason": "observe-only"}
+            if native_deadline and (type(signal_expires_at) not in (int, float) or not math.isfinite(signal_expires_at)):
+                return {"ok": False, "reason": "Missing native entry deadline"}
             if reason := self._entry_guard_reason(symbol):
                 return {"ok": False, "reason": reason}
             if signal_expires_at is not None and time.time() > signal_expires_at:
@@ -364,7 +367,9 @@ class Mt5Executor:
             if any(t["close_state"] for t in self.active()):
                 return {"ok": False, "reason": "Another position is closing; wait for reconciliation"}
             request_id = uuid.uuid4().hex
-            comment = "cb:"+hashlib.sha256(request_id.encode()).hexdigest()[:20]
+            if jev_entry:
+                request_id = f"jev:{request_id}"
+            comment = owned_comment(request_id)
             now = time.time()
             rid = self.db.insert("trades", {"symbol": symbol, "side": side, "decision_id": decision_id,
                 "market_id": self.s.market_id, "venue": "mt5", "currency": self.account["currency"],
@@ -383,6 +388,7 @@ class Mt5Executor:
                     **({"expected_eth_owners": {str(t["broker_ticket"]): {
                         "comment": t["entry_link_id"], "identifier": t["broker_position_id"]}
                         for t in eth_rows}} if eth_rows else {}),
+                    **({"signal_expires_at": signal_expires_at} if native_deadline else {}),
                     "risk_currency": self.account["currency"], "executor_manages_emergency_close": True})
                 if result.get("status") == "not_submitted":
                     reason = result.get("reason") or "Broker portfolio risk check refused the entry"

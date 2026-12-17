@@ -51,6 +51,18 @@ def test_keys_and_overview_expose_only_openrouter_and_never_secrets(tmp_path, mo
     asyncio.run(serve(tmp_path, monkeypatch, check))
 
 
+def test_overview_reports_verified_forex_choice_capability_without_exposing_account_pin(tmp_path, monkeypatch):
+    async def check(client, engine):
+        engine.forex_choice_demo_market = "fixture-pin-not-for-api"
+        engine.store.context["broker_account"] = {"protected_entry_deadline": True}
+        overview = await (await client.get("/api/overview")).json()
+        assert overview["forex_choice_pilot"] == {"version": "choice-margin-v1", "configured": True}
+        assert overview["mt5"]["protected_entry_deadline"] is True
+        assert "fixture-pin-not-for-api" not in json.dumps(overview)
+
+    asyncio.run(serve(tmp_path, monkeypatch, check))
+
+
 def test_openrouter_key_routes_and_retired_providers(tmp_path, monkeypatch):
     async def check(client, engine):
         for path in ("/api/keys/kairos", "/api/keys/jev", "/api/keys/kairos/test", "/api/keys/jev/test"):

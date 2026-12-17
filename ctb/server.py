@@ -31,6 +31,7 @@ from .market.store import TIMEFRAMES
 from .market.news_selection import selected as selected_news, dashboard as news_dashboard
 from .research_dashboard import register_research_dashboard
 from . import runs as runs_mod
+from . import forex_choice
 from . import universe as universe_mod
 from . import symbol_models as symbol_routing
 from .supervisor.worker import SupervisorConfig
@@ -136,6 +137,7 @@ def make_app(engine: Engine) -> web.Application:
                 "error": (ex.sync_error if ex else None) or (mcp.error if mcp else engine.mt5_error),
                 "execution_blocker": ex.execution_blocker() if ex else "MT5 executor unavailable",
                 "time_basis": account.get("time_basis", {}),
+                "protected_entry_deadline": account.get("protected_entry_deadline") is True,
                 "capabilities": sorted(mcp.tools) if mcp else []}
 
     @routes.get("/api/mt5")
@@ -160,6 +162,8 @@ def make_app(engine: Engine) -> web.Application:
         return j({
             "settings": {**s.public_view(), "scraper_status": engine.scraper_status_view()},
             "run": getattr(engine, "run", None),
+            "forex_choice_pilot": {"version": forex_choice.VERSION,
+                                   "configured": bool(engine.forex_choice_demo_market)},
             "model_recovery": engine.model_recovery,
             "uptime_s": time.time() - engine.started_at,
             "data": {
