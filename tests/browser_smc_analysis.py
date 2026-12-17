@@ -47,7 +47,7 @@ async def main(armed=False, refuse=False):
     sent = asyncio.Event()
 
     def stage(ctx):
-        signal = real_stage(sell_scenario("awaiting_retrace" if ctx.price == 120 else "ready"))
+        signal = real_stage(sell_scenario("awaiting_retrace" if ctx.price == 95.5 else "ready"))
         if ctx.price == 50:
             signal.direction = "BUY"
             signal.plan = {**signal.plan, "entry": 51, "sl": 49, "tp1": 53, "tp2": 55}
@@ -74,7 +74,7 @@ async def main(armed=False, refuse=False):
             engine.store.symbols = engine.s.symbols
             bars15, bars240 = _bars(260, 900), _bars(700, 14400)
             offset = int(time.time() * 1000) - 1_800_000 - bars15[-1].t
-            for name, price in ((SYMBOL, 96.5), (BUY_SYMBOL, 50.0), (PROJECTED, 120.0)):
+            for name, price in ((SYMBOL, 96.5), (BUY_SYMBOL, 50.0), (PROJECTED, 95.5)):
                 st = engine.store.state.setdefault(name, SymbolState(name))
                 st.source, st.last_update = "mt5", time.time()
                 st.bars["15"] = [Bar(b.t + offset, b.o, b.h, b.l, b.c, b.v, None, True) for b in bars15]
@@ -89,16 +89,18 @@ async def main(armed=False, refuse=False):
                     intent = ExunuIntent(**{k: params[k] for k in ("market_id", "symbol", "close_ms", "direction")},
                                          entry=params.get("entry", 0), stop_loss=params.get("stop_loss", 0),
                                          take_profit=params.get("take_profit", 0))
+                    ticket = 72 if intent.symbol == PROJECTED else 71
                     if method == "exunu_order_state":
                         return {"status": "submitted" if params["action"] == "read" else "cancelled",
-                                "request_comment": intent.comment, "ticket": 71}
-                    if intent.symbol != SYMBOL:  # BUY entry in this fixture is already crossed.
+                                "request_comment": intent.comment, "ticket": ticket}
+                    if intent.symbol == BUY_SYMBOL:  # BUY entry in this fixture is already crossed.
                         return {"status": "not_submitted", "reason": "entry crossed"}
                     submissions.append(intent)
-                    sent.set()
-                    if refuse:
+                    if len(submissions) == 2:
+                        sent.set()
+                    if refuse and intent.symbol == SYMBOL:
                         return {"status": "not_submitted", "reason": "Entry already reached"}
-                    return {"status": "submitted", "request_comment": intent.comment, "ticket": 71}
+                    return {"status": "submitted", "request_comment": intent.comment, "ticket": ticket}
                 if method == "account":
                     return engine.executor.account
                 assert method in {"quote", "candles"}, (method, params)
@@ -157,13 +159,14 @@ async def main(armed=False, refuse=False):
                         await asyncio.gather(*engine.feed._callbacks)
                         if armed:
                             await asyncio.wait_for(sent.wait(), 3)
-                            assert [(i.symbol, i.direction) for i in submissions] == [(SYMBOL, "SELL")]
+                            assert {(i.symbol, i.direction) for i in submissions} == {(SYMBOL, "SELL"), (PROJECTED, "SELL")}
                         else:
                             assert submissions == []
                         async with ClientSession() as http:
                             async with http.get(f"{origin}/api/smc/{PROJECTED}") as r:
                                 projection = await r.json()
                             assert projection["plan"] is None and projection["result"]["plannedLevels"]
+                            assert projection["execution"] == ({"status": "submitted", "ticket": 72, "reason": None} if armed else None)
                             async with http.get(f"{origin}/api/monitor") as r:
                                 rows = {row["symbol"]: row for row in (await r.json())["rows"]}
                             assert rows[SYMBOL]["smcAlert"]["direction"] == "SELL"
@@ -192,6 +195,15 @@ async def main(armed=False, refuse=False):
                             await expect(card.get_by_text("Entry level reached", exact=True)).to_be_visible(timeout=14_000)
                             await expect(card.get_by_text("No MT5 order sent", exact=True)).to_be_visible()
                             await expect(card.get_by_text("MT5 position open", exact=False)).to_have_count(0)
+
+                        await page.locator(".watch-scroll tr", has_text=PROJECTED).click()
+                        if armed:
+                            await expect(card.get_by_text("Awaiting retrace", exact=True)).to_be_visible()
+                            await expect(card.get_by_text("MT5 order submitted · #72", exact=True)).to_be_visible()
+                            await expect(card.get_by_text("Entry level reached", exact=True)).to_have_count(0)
+                        else:
+                            await expect(card).to_have_count(0)
+                        await page.locator(".watch-scroll tr").filter(has=page.get_by_text(SYMBOL, exact=True)).click()
                         assert not writes, writes
 
                         # A stale quote or a disconnected feed must suppress an otherwise valid alert.
@@ -261,7 +273,7 @@ async def main(armed=False, refuse=False):
     assert not (remote or errors), {"remote": remote, "errors": errors}
     assert [(method, url.removeprefix(origin)) for method, url in writes] == [
         ("DELETE", f"/api/smc/{SYMBOL}"), ("POST", "/api/smc/analyze"), ("DELETE", f"/api/smc/{SYMBOL}")]
-    assert len(submissions) == int(armed)
+    assert len(submissions) == 2 * int(armed)
     print(f"PASS browser_smc_analysis Auto-trade={'ON' if armed else 'OFF'} refused={refuse}")
 
 

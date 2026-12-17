@@ -7,7 +7,7 @@ import { setState, useModelLabel, useStore, venueOf } from "@/lib/store";
 import { isScraperModel, overrideFor, scraperModelLabel } from "@/lib/symbol-models";
 import { age, cssVar, dt, fx, hhmm, hhmmss, isNum, px, quoteStatus, sg, short, TFL, ud, usd } from "@/lib/format";
 import { IndicatorsMenu, PerfChart, PerfLegend, PriceChart } from "./Charts";
-import { TradeTrack } from "./smc/TradeTrack";
+import { ProjectedEntry, TradeTrack } from "./smc/TradeTrack";
 import { TF_LABEL, smcAlertStyle, summaryOf, trackQuote } from "@/lib/smc";
 import { useSmc } from "@/lib/smc-store";
 import { BrokerBookPanel } from "./BrokerBook";
@@ -224,7 +224,8 @@ function SmcTrack() {
   const { record } = useSmc(symbol);
   const plan = record?.plan;
   const tick = useStore((s) => (symbol ? s.ticks[symbol] : undefined));
-  if (!record || record.tf !== tf || !plan) return null;
+  if (!record || record.tf !== tf) return null;
+  if (!plan) return record.execution ? <ProjectedEntry execution={record.execution} /> : null;
   const price = trackQuote(plan.direction, plan.state, tick);
   return <TradeTrack plan={plan} price={price} pip={Number(record.result.pip) || 0} decimals={record.result.decimals ?? 2}
     execution={record.execution} />;

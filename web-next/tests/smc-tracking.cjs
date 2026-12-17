@@ -13,7 +13,7 @@ require.extensions[".tsx"] = require.extensions[".ts"] = (mod, name) => {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText, name);
 };
-const { TradeTrack } = require("../components/smc/TradeTrack.tsx");
+const { ProjectedEntry, TradeTrack } = require("../components/smc/TradeTrack.tsx");
 const stopped = {
   issuedAt: 1797300000000, direction: "BUY", entryReached: true, state: "stopped",
   entry: 100, stopLoss: 98, takeProfit1: 102, takeProfit2: 104,
@@ -67,4 +67,13 @@ test("an expired MT5 order stays visible even after the analysis plan is cancell
   assert.match(html, /Plan cancelled/);
   assert.match(html, /MT5 order expired.*#321/);
   assert.doesNotMatch(html, /Current plan result/);
+});
+
+test("a projected limit shows the broker ticket without claiming the retest is confirmed", () => {
+  const html = renderToStaticMarkup(React.createElement(ProjectedEntry, {
+    execution: { status: "submitted", ticket: 321, reason: null },
+  }));
+  assert.match(html, /Awaiting retrace/);
+  assert.match(html, /MT5 order submitted.*#321/);
+  assert.doesNotMatch(html, /Entry level reached|MT5 position open/);
 });

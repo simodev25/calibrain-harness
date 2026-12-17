@@ -55,6 +55,13 @@ function BrokerStatus({ execution }: { execution?: SmcExecution | null }) {
   </div>;
 }
 
+export function ProjectedEntry({ execution }: { execution: SmcExecution }) {
+  return <div className="smc-track" data-signal-part="projected-order">
+    <div className="smc-track-title">Awaiting retrace</div>
+    <BrokerStatus execution={execution} />
+  </div>;
+}
+
 const alpha = (hex: string, a: number) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
