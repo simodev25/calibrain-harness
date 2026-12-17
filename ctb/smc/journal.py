@@ -37,6 +37,9 @@ class SmcJournal:
             "CREATE TABLE IF NOT EXISTS exunu_orders("
             "request_id TEXT PRIMARY KEY, market_id TEXT NOT NULL, intent_json TEXT NOT NULL,"
             "status TEXT NOT NULL, ticket INTEGER, reason TEXT)")
+        self.conn.execute(
+            "CREATE TABLE IF NOT EXISTS exunu_seen_setups("
+            "symbol TEXT NOT NULL, setup_key TEXT NOT NULL, PRIMARY KEY(symbol, setup_key))")
         self.conn.commit()
 
     def save(self, record: dict) -> None:
@@ -70,6 +73,12 @@ class SmcJournal:
                 "INSERT OR IGNORE INTO exunu_orders(request_id, market_id, intent_json, status) VALUES(?,?,?,'reserved')",
                 (intent.request_id, intent.market_id, json.dumps(asdict(intent), allow_nan=False)))
             return res.rowcount == 1
+
+    def observe_exunu_setup(self, symbol: str, setup_key: str) -> bool:
+        """First automatic observation only; expiry, OFF and clearing a chart never rearm it."""
+        with self._lock, self.conn:
+            return self.conn.execute("INSERT OR IGNORE INTO exunu_seen_setups VALUES(?,?)",
+                                     (symbol, setup_key)).rowcount == 1
 
     def exunu_status(self, intent: ExunuIntent) -> dict | None:
         with self._lock:

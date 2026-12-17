@@ -6,6 +6,7 @@ import logging
 import math
 import time
 import uuid
+from dataclasses import asdict, dataclass
 from typing import Awaitable, Callable
 
 from ctb.market.mt5 import close_is_recent, quote_display
@@ -26,6 +27,41 @@ LABEL_TO_TF = {v: k for k, v in SUPPORTED_TF.items()}
 
 def _positive_number(value) -> bool:
     return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+
+@dataclass(frozen=True)
+class EntrySetup:
+    key: str
+    direction: str
+    entry: float
+    stop_loss: float
+    take_profit: float
+
+    def intent(self, market: str, symbol: str, close_ms: int) -> ExunuIntent:
+        return ExunuIntent(market, symbol, close_ms, self.direction, self.entry, self.stop_loss, self.take_profit)
+
+
+def _entry_setup(record: dict) -> EntrySetup | None:
+    if record.get("timeframe") != "15m":
+        return None
+    status = record.get("marketStatus") or {}
+    stage, side = status.get("stage"), status.get("direction")
+    if side not in ("BUY", "SELL") or (status.get("structureShift") or {}).get("confirmed") is not True:
+        return None
+    if stage == "awaiting_retrace" and not record.get("plan"):
+        prices, zone = record.get("plannedLevels"), record.get("pendingZone")
+    elif stage == "ready" and (record.get("plan") or {}).get("state") in LIVE:
+        prices, zone = record, record.get("entryZone")  # original stop, not the simulated breakeven
+    else:
+        return None
+    if not prices or not zone or zone.get("type") not in ("ob", "fvg") or type(zone.get("time")) is not int:
+        return None
+    entry, stop, target = (prices.get(k) for k in ("entry", "stopLoss", "takeProfit1"))
+    if not all(_positive_number(x) for x in (entry, stop, target)):
+        return None
+    if not (stop < entry < target if side == "BUY" else target < entry < stop):
+        return None
+    return EntrySetup(f"{side}:{zone['type']}:{zone['time']}", side, entry, stop, target)
 
 
 def _plan_alert(record: dict) -> dict | None:
@@ -81,6 +117,8 @@ class SmcService:
         self._active: dict[str, dict] = {r["symbol"]: r for r in journal.all_active()}
         self._last_scan_close = {symbol: r.get("_autoCloseMs", 0) for symbol, r in self._active.items()}
         for record in self._active.values():
+            if setup := _entry_setup(record):
+                journal.observe_exunu_setup(record["symbol"], setup.key)
             record.pop("_narrationId", None)
             record.pop("_autoNarrationId", None)
             if record.get("narration") == "pending":
@@ -99,6 +137,9 @@ class SmcService:
         return _plan_alert(self._active.get(symbol) or {})
 
     def execution_status(self, record: dict, market_id: str | None) -> dict | None:
+        if linked := record.get("_entryOrder"):
+            intent = ExunuIntent(**linked["intent"])
+            return self.journal.exunu_status(intent) if market_id == intent.market_id else None
         plan = record.get("plan") or {}
         issued_at = plan.get("issuedAt")
         if not market_id or record.get("timeframe") != "15m" or type(issued_at) is not int:
@@ -116,10 +157,30 @@ class SmcService:
 
     def current_intent(self, intent: ExunuIntent) -> bool:
         record = self._active.get(intent.symbol) or {}
+        if self._closed:
+            return False
+        if linked := record.get("_entryOrder"):
+            setup = _entry_setup(record)
+            return (ExunuIntent(**linked["intent"]) == intent and setup is not None and setup.key == linked["setup"]
+                    and setup.intent(intent.market_id, intent.symbol, intent.close_ms) == intent
+                    and 0 <= self.clock() * 1000 - intent.close_ms < M15_MS
+                    and self._entry_quote_valid(intent, require_untouched=False))
         plan = record.get("plan") or {}
-        return (not self._closed and record.get("_autoCloseMs") == intent.close_ms and plan.get("state") == "pending"
+        return (record.get("_autoCloseMs") == intent.close_ms and plan.get("state") == "pending"
                 and (plan.get("direction"), plan.get("entry"), plan.get("stopLoss"), plan.get("takeProfit1"))
                 == (intent.direction, intent.entry, intent.stop_loss, intent.take_profit))
+
+    def _entry_quote_valid(self, intent: ExunuIntent, *, require_untouched: bool) -> bool:
+        if intent.symbol not in self.store.state:
+            return False
+        q = quote_display(self.store[intent.symbol], self.clock(), self.store.ws_connected)
+        bid, ask = q.get("bid1Price"), q.get("ask1Price")
+        if q["quote_stale"] or not _positive_number(bid) or not _positive_number(ask) or bid > ask:
+            return False
+        buy = intent.direction == "BUY"
+        between = intent.stop_loss < bid < intent.take_profit if buy else intent.take_profit < ask < intent.stop_loss
+        untouched = ask > intent.entry if buy else bid < intent.entry
+        return between and (not require_untouched or untouched)
 
     def clear(self, symbol: str) -> None:
         self._active.pop(symbol, None)
@@ -198,6 +259,7 @@ class SmcService:
         schedule = self.narrator and record["narration"] == "pending" and "_narrationId" not in record
         if schedule:
             record["_narrationId"] = record["id"]
+        intent = self._link_entry_order(record, automatic=automatic, carried=carried)
         record["updatedAt"] = int(self.clock() * 1000)
         self._active[symbol] = record
         self._save(record)
@@ -205,17 +267,32 @@ class SmcService:
             task = asyncio.create_task(self._narrate(symbol, record["id"], copy.deepcopy(record), automatic=new_auto_plan))
             self._tasks.add(task)
             task.add_done_callback(self._tasks.discard)
-        if new_auto_plan and self.on_trade_intent and (market := self.trade_market()):
-            plan = record["plan"]
-            if (plan["state"] == "pending" and _positive_number(plan["takeProfit1"])
-                    and (plan["takeProfit1"] > plan["entry"] if plan["direction"] == "BUY"
-                         else plan["takeProfit1"] < plan["entry"])):
-                intent = ExunuIntent(market, symbol, record["_autoCloseMs"], plan["direction"],
-                                     plan["entry"], plan["stopLoss"], plan["takeProfit1"])
-                task = asyncio.create_task(self._emit_trade_intent(intent))
-                self._tasks.add(task)
-                task.add_done_callback(self._tasks.discard)
+        if intent is not None:
+            task = asyncio.create_task(self._emit_trade_intent(intent))
+            self._tasks.add(task)
+            task.add_done_callback(self._tasks.discard)
         return record
+
+    def _link_entry_order(self, record: dict, *, automatic: bool, carried: bool) -> ExunuIntent | None:
+        setup = _entry_setup(record)
+        if setup is None:
+            return None
+        symbol = record["symbol"]
+        prev = self._active.get(symbol) or {}
+        linked = prev.get("_entryOrder") or {}
+        if linked.get("setup") == setup.key:
+            record["_entryOrder"] = linked
+            return None
+        if not automatic or carried or not self.journal.observe_exunu_setup(symbol, setup.key):
+            return None
+        market = self.trade_market() if self.on_trade_intent else None
+        if not market:
+            return None
+        intent = setup.intent(market, symbol, record["_autoCloseMs"])
+        if not record.get("plan") and not self._entry_quote_valid(intent, require_untouched=True):
+            return None
+        record["_entryOrder"] = {"setup": setup.key, "intent": asdict(intent)}
+        return intent
 
     async def _emit_trade_intent(self, intent: ExunuIntent) -> None:
         try:
