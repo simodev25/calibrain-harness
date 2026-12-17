@@ -40,6 +40,22 @@ class SmcJournal:
         self.conn.execute(
             "CREATE TABLE IF NOT EXISTS exunu_seen_setups("
             "symbol TEXT NOT NULL, setup_key TEXT NOT NULL, PRIMARY KEY(symbol, setup_key))")
+        self.conn.execute(
+            "CREATE TABLE IF NOT EXISTS exunu_cancel_requests(request_id TEXT PRIMARY KEY)")
+        # Upgrade existing history, including plans cleared from the active chart.
+        # Only read the original zone identity; the levels may have been null.
+        self.conn.execute("""
+            WITH history AS (
+                SELECT symbol, json_extract(record_json,'$.marketStatus.direction') AS side,
+                       json_extract(record_json, CASE json_extract(record_json,'$.marketStatus.stage')
+                           WHEN 'ready' THEN '$.entryZone' WHEN 'awaiting_retrace' THEN '$.pendingZone' END) AS zone
+                FROM smc_history WHERE json_valid(record_json) AND json_extract(record_json,'$.timeframe')='15m'
+            )
+            INSERT OR IGNORE INTO exunu_seen_setups(symbol,setup_key)
+            SELECT DISTINCT symbol, side || ':' || json_extract(zone,'$.type') || ':' || json_extract(zone,'$.time')
+            FROM history WHERE side IN ('BUY','SELL') AND json_extract(zone,'$.type') IN ('ob','fvg')
+              AND json_type(zone,'$.time')='integer'
+        """)
         self.conn.commit()
 
     def save(self, record: dict) -> None:
@@ -80,6 +96,10 @@ class SmcJournal:
             return self.conn.execute("INSERT OR IGNORE INTO exunu_seen_setups VALUES(?,?)",
                                      (symbol, setup_key)).rowcount == 1
 
+    def request_exunu_cancel(self, request_id: str) -> None:
+        with self._lock, self.conn:
+            self.conn.execute("INSERT OR IGNORE INTO exunu_cancel_requests VALUES(?)", (request_id,))
+
     def exunu_status(self, intent: ExunuIntent) -> dict | None:
         with self._lock:
             row = self.conn.execute(
@@ -116,10 +136,12 @@ class SmcJournal:
     def exunu_unresolved(self, market_id: str) -> list[dict]:
         with self._lock:
             rows = self.conn.execute(
-                "SELECT intent_json,status,ticket,reason FROM exunu_orders WHERE market_id=? "
-                "AND status IN ('reserved','submitted','uncertain','filled') ORDER BY rowid", (market_id,)).fetchall()
-        return [{"intent": ExunuIntent(**json.loads(text)), "status": status, "ticket": ticket, "reason": reason}
-                for text, status, ticket, reason in rows]
+                "SELECT o.intent_json,o.status,o.ticket,o.reason,c.request_id IS NOT NULL FROM exunu_orders o "
+                "LEFT JOIN exunu_cancel_requests c USING(request_id) WHERE o.market_id=? "
+                "AND o.status IN ('reserved','submitted','uncertain','filled') ORDER BY o.rowid", (market_id,)).fetchall()
+        return [{"intent": ExunuIntent(**json.loads(text)), "status": status, "ticket": ticket,
+                 "reason": reason, "cancel_requested": bool(cancel_requested)}
+                for text, status, ticket, reason, cancel_requested in rows]
 
     def close(self) -> None:
         with self._lock:

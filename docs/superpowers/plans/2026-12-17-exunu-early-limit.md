@@ -25,14 +25,14 @@
 
 ### Task 1: Dédoublonner et armer un LIMIT de retracement
 
-**Files:** `ctb/smc/service.py`, `ctb/smc/journal.py`, `tests/test_smc_routes.py`, `tests/test_exunu_execution.py` si nécessaire.
+**Files:** `ctb/smc/service.py`, `ctb/smc/journal.py`, `ctb/smc/execution.py`, `tests/test_smc_routes.py`, `tests/test_exunu_execution.py`.
 
 **Interfaces:** `SmcJournal.observe_exunu_setup(symbol, setup_key) -> bool` enregistre la première apparition de la zone. `SmcService.current_intent(intent) -> bool` revalide les niveaux et la durée pour la réconciliation ; `execution_status(record, market_id)` lit le même identifiant depuis la projection ou le plan.
 
-- [ ] Écrire les cas `test_projected_retrace_prepares_one_order_before_a_ready_plan` et `test_projection_seen_while_off_is_not_replayed_after_restart` : intention native dès la projection structurée, aucun `plan`, même statut transmis lors du retest et aucune seconde intention ; statut lecture seule et annulation si invalidé.
-- [ ] Exécuter `.venv/bin/python -m pytest -q tests/test_smc_routes.py tests/test_exunu_execution.py` et observer les nouvelles assertions en échec.
-- [ ] Enregistrer l'identité et les niveaux du scénario d'origine, et appeler la même voie de LIMIT. Ne pas réutiliser un plan déjà visible au startup. Séparer `current_intent` (l'ordre peut être en attente ou se déclencher à droite du retest) de la confirmation native du fill.
-- [ ] Relancer les tests ciblés et commiter.
+- [x] Écrire les cas `test_projected_retrace_prepares_one_order_before_a_ready_plan` et `test_projection_seen_while_off_is_not_replayed_after_restart` : intention native dès la projection structurée, aucun `plan`, même statut transmis lors du retest et aucune seconde intention ; statut lecture seule et annulation si invalidé.
+- [x] Exécuter `.venv/bin/python -m pytest -q tests/test_smc_routes.py tests/test_exunu_execution.py` et observer les nouvelles assertions en échec.
+- [x] Enregistrer l'identité et les niveaux du scénario d'origine, et appeler la même voie de LIMIT. Ne pas réutiliser un plan déjà visible au startup. Séparer `current_intent` (l'ordre peut être en attente ou se déclencher à droite du retest) de la confirmation native du fill.
+- [x] Relancer les tests ciblés et commiter.
 
 ### Task 2: Afficher l'ordre projeté et valider le flux
 
@@ -40,6 +40,6 @@
 
 **Interfaces:** champ `execution` déjà exposé dans le JSON ; composant d'exécution réutilisé pour le rendu sans plan.
 
-- [ ] Tester l'affichage « Awaiting retrace » et « MT5 order submitted » sur un LIMIT simulé avant le retest, distinct de « MT5 position open » ; vérifier OFF.
-- [ ] Observer les tests rouges, raccorder la ligne MT5 au graphique en M15, et exécuter `npm test`, `npm run build`, la suite Python et les tests Chromium.
+- [x] Tester l'affichage « Awaiting retrace » et « MT5 order submitted » sur un LIMIT simulé avant le retest, distinct de « MT5 position open » ; vérifier OFF.
+- [x] Observer les tests rouges, raccorder la ligne MT5 au graphique en M15, et exécuter `npm test`, `npm run build`, la suite Python et les tests Chromium.
 - [ ] Vérifier la release démo, le compte, le même état Auto-trade et les tickets existants avant toute mise en service. Ne pas rejouer les plans antérieurs et ne pas envoyer de signal synthétique au broker.

@@ -129,12 +129,16 @@ class ExunuExecutor:
                 if command is None:
                     if self.settings.kill_file.exists():
                         command = "kill"
-                    elif not self.settings.trading_enabled or self.halted() or not self.current(i):
+                    elif (row["cancel_requested"] or not self.settings.trading_enabled
+                          or self.halted() or not self.current(i)):
                         command = "cancel"
                     else:
                         command = "read"
                 if row["status"] == "filled" and command == "cancel":
                     command = "read"
+                elif command in {"cancel", "kill"} and row["status"] != "filled":
+                    # Do not re-arm if the quote or Auto-trade changes again before acknowledgement.
+                    self.journal.request_exunu_cancel(i.request_id)
                 try:
                     ack = await self.executor.client.call("exunu_order_state", {
                         "market_id": market_id, "symbol": i.symbol, "close_ms": i.close_ms,

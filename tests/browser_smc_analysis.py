@@ -201,6 +201,12 @@ async def main(armed=False, refuse=False):
                             await expect(card.get_by_text("Awaiting retrace", exact=True)).to_be_visible()
                             await expect(card.get_by_text("MT5 order submitted · #72", exact=True)).to_be_visible()
                             await expect(card.get_by_text("Entry level reached", exact=True)).to_have_count(0)
+                            pending = next(i for i in submissions if i.symbol == PROJECTED)
+                            retrace = engine.store[PROJECTED]
+                            retrace.ticker.update(bid1Price=pending.take_profit - .1, ask1Price=pending.take_profit)
+                            retrace.last_update = time.time()
+                            # The SELL objective was reached without a native fill; cancel only the waiting LIMIT.
+                            await expect(card.get_by_text("MT5 order cancelled · #72", exact=True)).to_be_visible(timeout=14_000)
                         else:
                             await expect(card).to_have_count(0)
                         await page.locator(".watch-scroll tr").filter(has=page.get_by_text(SYMBOL, exact=True)).click()
@@ -208,7 +214,8 @@ async def main(armed=False, refuse=False):
 
                         # A stale quote or a disconnected feed must suppress an otherwise valid alert.
                         async with ClientSession() as http:
-                            engine.store[SYMBOL].last_update -= 31
+                            engine.store[SYMBOL].last_update = time.time() - 31
+                            engine.store[BUY_SYMBOL].last_update = time.time()
                             engine.mcp.connected = False
                             async with http.get(f"{origin}/api/monitor") as r:
                                 assert all(row["smcAlert"] is None for row in (await r.json())["rows"])

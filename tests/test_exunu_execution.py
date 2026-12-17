@@ -148,3 +148,30 @@ def test_exunu_missing_fill_evidence_blocks_other_entries_until_reconciled(tmp_p
         finally:
             journal.close()
     asyncio.run(run())
+
+
+def test_exunu_keeps_trying_an_unconfirmed_cancel_after_restart(tmp_path):
+    from ctb.smc.execution import ExunuExecutor, ExunuIntent
+
+    async def run():
+        broker = Venue(tmp_path)
+        i = ExunuIntent("mt5:demo", "EURUSD", 1800000000000, "BUY", 1.10, 1.09, 1.12)
+        path = tmp_path / "smc.db"
+        journal = SmcJournal(path)
+        assert journal.reserve_exunu(i)
+        assert journal.update_exunu(i.request_id, "submitted", ticket=88)
+        broker.response = {"status": "uncertain", "request_comment": i.comment}
+        ex = ExunuExecutor(broker, journal, broker.settings, current=lambda _: False)
+        assert await ex.reconcile() == ["EURUSD"]
+        journal.close()
+
+        journal = SmcJournal(path)
+        try:
+            broker.response = {"status": "cancelled", "ticket": 88, "request_comment": i.comment}
+            ex = ExunuExecutor(broker, journal, broker.settings, current=lambda _: True)
+            assert await ex.reconcile() == []
+            assert [args["action"] for _, args in broker.calls] == ["cancel", "cancel"]
+            assert journal.exunu_unresolved(i.market_id) == []
+        finally:
+            journal.close()
+    asyncio.run(run())

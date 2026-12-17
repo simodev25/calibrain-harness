@@ -114,19 +114,24 @@ def test_order_status_belongs_to_the_plan_and_account_after_a_carried_close(tmp_
         store = Store()
         market = ["mt5:test"]
         path = tmp_path / "smc.db"
+        async def submit(_):
+            pass
         async def attach():
-            svc = SmcService(store, SmcJournal(path), None, clock=lambda: now[0])
+            svc = SmcService(store, SmcJournal(path), None, clock=lambda: now[0],
+                             trade_market=lambda: market[0], on_trade_intent=submit)
             app = web.Application()
             register_smc_routes(app, lambda: svc, market_id=lambda: market[0])
             return svc, app
 
         svc, _ = await attach()
         await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
+        await settle(svc)
         first = svc.get("XAUUSD")
         if legacy:
             first.pop("_planCloseMs", None)
+            first.pop("_entryOrder", None)
             with svc.journal.conn:
-                svc.journal.conn.execute("UPDATE smc_history SET record_json=json_remove(record_json,'$._planCloseMs')")
+                svc.journal.conn.execute("UPDATE smc_history SET record_json=json_remove(record_json,'$._planCloseMs','$._entryOrder')")
         p = first["plan"]
         intent = ExunuIntent(market[0], "XAUUSD", now[0] * 1000, "SELL", p["entry"], p["stopLoss"], p["takeProfit1"])
         assert svc.journal.reserve_exunu(intent)
@@ -787,6 +792,9 @@ def test_projected_retrace_prepares_one_order_before_a_ready_plan(tmp_path, monk
 
                 st.ticker.update(bid1Price=96.7, ask1Price=96.8)
                 assert svc.current_intent(order)  # the broker owns the fill, not the chart
+                st.last_update -= 31
+                assert svc.current_intent(order)  # missing quote evidence is not a stop or target hit
+                st.last_update = now[0]
                 st.ticker.update(bid1Price=69.6, ask1Price=69.7)
                 assert not svc.current_intent(order)  # target hit without broker confirmation: reconcile/cancel
 
@@ -799,6 +807,15 @@ def test_projected_retrace_prepares_one_order_before_a_ready_plan(tmp_path, monk
                 await settle(svc)
                 assert observed == [order]
                 assert not svc.current_intent(order)  # expiry at next M15
+                confirmed = await (await c.get("/api/smc/XAUUSD")).json()
+                assert confirmed["execution"]["ticket"] == 731
+
+                now[0] += 900
+                st.last_update = now[0]
+                st.bars["15"] = _bars(262, 900)
+                stage[0] = "awaiting_shift"
+                await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
+                await settle(svc)
                 assert journal.update_exunu(order.request_id, "filled", ticket=732)
                 confirmed = await (await c.get("/api/smc/XAUUSD")).json()
                 assert confirmed["plan"]["direction"] == "SELL"
@@ -854,6 +871,143 @@ def test_projection_seen_while_off_is_not_replayed_after_restart(tmp_path, monke
             await settle(svc)
             assert svc.get("XAUUSD")["plannedLevels"] is not None
             assert seen == []
+        finally:
+            await svc.close()
+    run(go())
+
+
+@pytest.mark.parametrize("source", ["manual", "off_without_levels", "cleared_legacy"])
+def test_exunu_requires_a_new_zone_not_just_new_levels_or_auto_trade(tmp_path, monkeypatch, source):
+    from ctb.smc import engine
+    from ctb.smc.execution import ExunuIntent
+    from tests.test_smc_plan import sell_scenario
+
+    real_stage = engine.stage
+    state = {"zone": "awaiting_retrace", "priced": source != "off_without_levels"}
+
+    def signal(_):
+        out = real_stage(sell_scenario(state["zone"]))
+        if not state["priced"]:
+            out.plan = None
+        return out
+
+    monkeypatch.setattr(engine, "stage", signal)
+
+    async def go():
+        now = [FIRST_CLOSE]
+        market = [None]
+        calls = []
+        store = Store()
+        st = store["XAUUSD"]
+        st.ticker.update(lastPrice=95.55, bid1Price=95.5, ask1Price=95.6)
+        path = tmp_path / "smc.db"
+
+        async def submit(i):
+            calls.append(i)
+
+        def attach():
+            return SmcService(store, SmcJournal(path), None, clock=lambda: now[0],
+                              trade_market=lambda: market[0], on_trade_intent=submit)
+
+        svc = attach()
+        if source == "manual":
+            await svc.analyze("XAUUSD", "15")
+        elif source == "off_without_levels":
+            await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
+            assert svc.get("XAUUSD")["plannedLevels"] is None
+            svc.clear("XAUUSD")
+        else:
+            # A pre-upgrade ready plan already attempted a broker order. Only history remains.
+            state["zone"] = "ready"
+            original = await svc.analyze("XAUUSD", "15")
+            original["_autoCloseMs"] = now[0] * 1000
+            original.pop("_entryOrder", None)
+            svc.journal.save(original)
+            plan = original["plan"]
+            i = ExunuIntent("mt5:demo", "XAUUSD", now[0] * 1000, "SELL", plan["entry"],
+                            plan["stopLoss"], plan["takeProfit1"])
+            assert svc.journal.reserve_exunu(i)
+            assert svc.journal.update_exunu(i.request_id, "expired")
+            svc.clear("XAUUSD")
+            await svc.close()
+            svc = attach()
+
+        market[0] = "mt5:demo"
+        now[0] += 900
+        st.last_update = now[0]
+        st.bars["15"] = _bars(261, 900)
+        state.update(zone="awaiting_retrace", priced=True)
+        try:
+            await svc.on_bar_close("XAUUSD", "15", now[0] * 1000)
+            await settle(svc)
+            assert svc.get("XAUUSD")["plannedLevels"] is not None
+            assert calls == []
+        finally:
+            await svc.close()
+    run(go())
+
+
+def test_manual_same_close_cannot_reactivate_a_cancelled_exunu_intent(tmp_path, monkeypatch):
+    from ctb.smc import engine
+    from tests.test_smc_plan import sell_scenario
+
+    real_stage = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda _: real_stage(sell_scenario("ready")))
+
+    async def go():
+        seen = []
+
+        async def submit(intent):
+            seen.append(intent)
+
+        svc = SmcService(Store(), SmcJournal(tmp_path / "smc.db"), None,
+                         clock=lambda: FIRST_CLOSE, trade_market=lambda: "mt5:demo", on_trade_intent=submit)
+        try:
+            await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
+            await settle(svc)
+            (intent,) = seen
+            svc.clear("XAUUSD")
+            await svc.analyze("XAUUSD", "15")
+            assert not svc.current_intent(intent)
+        finally:
+            await svc.close()
+    run(go())
+
+
+def test_a_same_close_scan_after_clear_and_restart_cannot_reactivate_an_order(tmp_path, monkeypatch):
+    from ctb.smc import engine
+    from tests.test_smc_plan import sell_scenario
+
+    real_stage = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda _: real_stage(sell_scenario("ready")))
+
+    async def go():
+        seen = []
+        path = tmp_path / "smc.db"
+        store = Store()
+
+        async def submit(intent):
+            seen.append(intent)
+
+        def attach():
+            return SmcService(store, SmcJournal(path), None, clock=lambda: FIRST_CLOSE,
+                              trade_market=lambda: "mt5:demo", on_trade_intent=submit)
+
+        svc = attach()
+        await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
+        await settle(svc)
+        (intent,) = seen
+        assert svc.journal.reserve_exunu(intent)
+        assert svc.journal.update_exunu(intent.request_id, "submitted", ticket=731)
+        svc.clear("XAUUSD")
+        await svc.close()
+        svc = attach()
+        try:
+            await svc.on_bar_close("XAUUSD", "15", FIRST_CLOSE * 1000)
+            await settle(svc)
+            assert seen == [intent]
+            assert not svc.current_intent(intent)
+            assert svc.execution_status(svc.get("XAUUSD"), intent.market_id) is None
         finally:
             await svc.close()
     run(go())

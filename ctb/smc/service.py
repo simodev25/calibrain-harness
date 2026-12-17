@@ -41,27 +41,38 @@ class EntrySetup:
         return ExunuIntent(market, symbol, close_ms, self.direction, self.entry, self.stop_loss, self.take_profit)
 
 
-def _entry_setup(record: dict) -> EntrySetup | None:
+def _entry_zone_key(record: dict) -> str | None:
+    """Remember a displayed zone even before its risk geometry qualifies."""
     if record.get("timeframe") != "15m":
         return None
     status = record.get("marketStatus") or {}
     stage, side = status.get("stage"), status.get("direction")
-    if side not in ("BUY", "SELL") or (status.get("structureShift") or {}).get("confirmed") is not True:
+    source = {"awaiting_retrace": "pendingZone", "ready": "entryZone"}.get(stage)
+    zone = (record.get(source) or {}) if source else {}
+    if side not in ("BUY", "SELL") or zone.get("type") not in ("ob", "fvg") or type(zone.get("time")) is not int:
+        return None
+    return f"{side}:{zone['type']}:{zone['time']}"
+
+
+def _entry_setup(record: dict, key: str) -> EntrySetup | None:
+    status = record["marketStatus"]
+    stage, side = status["stage"], status["direction"]
+    if (status.get("structureShift") or {}).get("confirmed") is not True:
         return None
     if stage == "awaiting_retrace" and not record.get("plan"):
-        prices, zone = record.get("plannedLevels"), record.get("pendingZone")
+        prices = record.get("plannedLevels")
     elif stage == "ready" and (record.get("plan") or {}).get("state") in LIVE:
-        prices, zone = record, record.get("entryZone")  # original stop, not the simulated breakeven
+        prices = record  # original stop, not the simulated breakeven
     else:
         return None
-    if not prices or not zone or zone.get("type") not in ("ob", "fvg") or type(zone.get("time")) is not int:
+    if not prices:
         return None
     entry, stop, target = (prices.get(k) for k in ("entry", "stopLoss", "takeProfit1"))
     if not all(_positive_number(x) for x in (entry, stop, target)):
         return None
     if not (stop < entry < target if side == "BUY" else target < entry < stop):
         return None
-    return EntrySetup(f"{side}:{zone['type']}:{zone['time']}", side, entry, stop, target)
+    return EntrySetup(key, side, entry, stop, target)
 
 
 def _plan_alert(record: dict) -> dict | None:
@@ -117,8 +128,8 @@ class SmcService:
         self._active: dict[str, dict] = {r["symbol"]: r for r in journal.all_active()}
         self._last_scan_close = {symbol: r.get("_autoCloseMs", 0) for symbol, r in self._active.items()}
         for record in self._active.values():
-            if setup := _entry_setup(record):
-                journal.observe_exunu_setup(record["symbol"], setup.key)
+            if key := _entry_zone_key(record):
+                journal.observe_exunu_setup(record["symbol"], key)
             record.pop("_narrationId", None)
             record.pop("_autoNarrationId", None)
             if record.get("narration") == "pending":
@@ -140,6 +151,8 @@ class SmcService:
         if linked := record.get("_entryOrder"):
             intent = ExunuIntent(**linked["intent"])
             return self.journal.exunu_status(intent) if market_id == intent.market_id else None
+        if "_entryOrder" in record:
+            return None  # a new result explicitly has no associated broker request
         plan = record.get("plan") or {}
         issued_at = plan.get("issuedAt")
         if not market_id or record.get("timeframe") != "15m" or type(issued_at) is not int:
@@ -160,13 +173,21 @@ class SmcService:
         if self._closed:
             return False
         if linked := record.get("_entryOrder"):
-            setup = _entry_setup(record)
+            key = _entry_zone_key(record)
+            setup = _entry_setup(record, key) if key else None
             return (ExunuIntent(**linked["intent"]) == intent and setup is not None and setup.key == linked["setup"]
                     and setup.intent(intent.market_id, intent.symbol, intent.close_ms) == intent
                     and 0 <= self.clock() * 1000 - intent.close_ms < M15_MS
                     and self._entry_quote_valid(intent, require_untouched=False))
+        if "_entryOrder" in record:
+            return False
         plan = record.get("plan") or {}
-        return (record.get("_autoCloseMs") == intent.close_ms and plan.get("state") == "pending"
+        if plan.get("state") != "pending" or type(plan.get("issuedAt")) is not int:
+            return False
+        close_ms = (record["_planCloseMs"] if "_planCloseMs" in record
+                    else self.journal.legacy_plan_close(intent.symbol, plan["issuedAt"]))
+        return (record.get("timeframe") == "15m" and close_ms == intent.close_ms
+                and record.get("_autoCloseMs") == intent.close_ms
                 and (plan.get("direction"), plan.get("entry"), plan.get("stopLoss"), plan.get("takeProfit1"))
                 == (intent.direction, intent.entry, intent.stop_loss, intent.take_profit))
 
@@ -176,7 +197,8 @@ class SmcService:
         q = quote_display(self.store[intent.symbol], self.clock(), self.store.ws_connected)
         bid, ask = q.get("bid1Price"), q.get("ask1Price")
         if q["quote_stale"] or not _positive_number(bid) or not _positive_number(ask) or bid > ask:
-            return False
+            # No evidence is not a stop/target hit. Submission still requires fresh native prices.
+            return not require_untouched
         buy = intent.direction == "BUY"
         between = intent.stop_loss < bid < intent.take_profit if buy else intent.take_profit < ask < intent.stop_loss
         untouched = ask > intent.entry if buy else bid < intent.entry
@@ -221,6 +243,8 @@ class SmcService:
         if plan and plan["state"] in LIVE:
             if "_planCloseMs" in prev:
                 new["_planCloseMs"] = prev["_planCloseMs"]
+            if "_entryOrder" in prev:
+                new["_entryOrder"] = prev["_entryOrder"]
             new_dir = new["marketStatus"]["direction"]
             if plan["state"] == "pending" and {new_dir, prev["marketStatus"]["direction"]} == {"BUY", "SELL"}:
                 plan = {**plan, "state": "withdrawn"}
@@ -274,16 +298,22 @@ class SmcService:
         return record
 
     def _link_entry_order(self, record: dict, *, automatic: bool, carried: bool) -> ExunuIntent | None:
-        setup = _entry_setup(record)
-        if setup is None:
+        # Preserve an analytical plan's older MT5 association across a carry.
+        # For new records a null marker prevents the legacy fallback from
+        # adopting a pre-clear order that happens to share the same close.
+        if not carried:
+            record.setdefault("_entryOrder", None)
+        key = _entry_zone_key(record)
+        if key is None:
             return None
         symbol = record["symbol"]
         prev = self._active.get(symbol) or {}
         linked = prev.get("_entryOrder") or {}
-        if linked.get("setup") == setup.key:
+        if linked.get("setup") == key:
             record["_entryOrder"] = linked
             return None
-        if not automatic or carried or not self.journal.observe_exunu_setup(symbol, setup.key):
+        first_seen = self.journal.observe_exunu_setup(symbol, key)
+        if not first_seen or not automatic or carried or (setup := _entry_setup(record, key)) is None:
             return None
         market = self.trade_market() if self.on_trade_intent else None
         if not market:
