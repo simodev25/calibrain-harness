@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
 
+MIN_TP1_NET_RR = Decimal(2)
+
 
 def _decimal(value) -> Decimal | None:
     if type(value) not in (int, float, Decimal):
@@ -41,6 +43,17 @@ class ForexCosts:
     spread: Decimal | float | None
     commission_bp: float | None
     tick_size: float | None
+    bid: float | None = None
+    ask: float | None = None
+
+    def permits_limit(self, direction: str, entry: float, sl: float, tp: float) -> bool:
+        if self.bid is None and self.ask is None:
+            return True  # Offline estimates without an executable quote, not an order check.
+        if quote_spread(self.bid, self.ask) is None:
+            return False
+        if direction == "BUY":
+            return self.ask > entry and sl < self.bid < tp
+        return self.bid < entry and tp < self.ask < sl
 
     def rounded_prices(self, *prices: float) -> tuple[float, ...] | None:
         step = _decimal(self.tick_size)

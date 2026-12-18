@@ -1,7 +1,7 @@
 import math
 from dataclasses import dataclass, field
 
-from ctb.smc.forex import ForexCosts, tp1_net_rr
+from ctb.smc.forex import MIN_TP1_NET_RR, ForexCosts, tp1_net_rr
 from ctb.smc.inputs import Candle
 from ctb.smc.liquidity import Swing, swings
 from ctb.smc.zones import _atr
@@ -141,7 +141,7 @@ def _plan(ctx: StageInput, sell: bool, zone: dict, draw: dict | None,
             return None
         entry, sl, tp1, tp2 = levels
         net = tp1_net_rr(direction, entry, sl, tp1, costs.spread, costs.commission_bp)
-        if net is None or net < MIN_RR:
+        if net is None or net < MIN_TP1_NET_RR:
             return None
         return {"direction": direction, "entry": entry, "sl": sl, "tp1": tp1, "tp2": tp2,
                 "riskReward": round(float(net), 2)}
@@ -224,13 +224,29 @@ def stage(ctx: StageInput) -> StageOutput:
             return 0.0
         return min(abs(price - z["top"]), abs(price - z["bottom"]))
 
+    last = ctx.chart[-1]
+
+    def retested(z: dict) -> bool:
+        # FVG time is the middle candle; a retest must come after formation and the break.
+        formed = z["time"] < (ctx.chart[-2].time if z["type"] == "fvg" else last.time)
+        return formed and last.time > brk["time"] and last.low <= z["top"] and last.high >= z["bottom"]
+
     if ctx.forex_costs is not None:
         ordered = sorted(cands, key=lambda z: (dist(z), z["time"]))
         zone, out.plan = ordered[0], None
+        analysis_only = None
         for candidate in ordered:
-            if candidate_plan := _plan(ctx, sell, candidate, draw, sweep):
+            candidate_plan = _plan(ctx, sell, candidate, draw, sweep)
+            if candidate_plan is None:
+                continue
+            if ctx.forex_costs.permits_limit(direction, candidate_plan["entry"], candidate_plan["sl"], candidate_plan["tp1"]):
                 zone, out.plan = candidate, candidate_plan
                 break
+            if analysis_only is None and retested(candidate):
+                analysis_only = (candidate, candidate_plan)
+        else:
+            if analysis_only is not None:
+                zone, out.plan = analysis_only
     else:
         zone = min(cands, key=lambda z: (dist(z), z["time"]))
         out.plan = _plan(ctx, sell, zone, draw, sweep)
@@ -249,11 +265,6 @@ def stage(ctx: StageInput) -> StageOutput:
             out.confluences.append("OB and FVG overlap")
             break
 
-    last = ctx.chart[-1]
-    # FVG time is the middle candle; the third one defines its near edge.
-    # A retest must come after both the formation and the confirming break.
-    formed = zone["time"] < (ctx.chart[-2].time if zone["type"] == "fvg" else last.time)
-    if (out.plan is not None and formed and last.time > brk["time"]
-            and last.low <= zone["top"] and last.high >= zone["bottom"]):
+    if out.plan is not None and retested(zone):
         out.stage = "ready"
     return out

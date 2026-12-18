@@ -106,6 +106,45 @@ def test_forex_projection_needs_current_costs_in_service(tmp_path, monkeypatch, 
     run(go())
 
 
+def test_manual_stale_forex_analysis_does_not_invalidate_a_working_limit(tmp_path, monkeypatch):
+    from dataclasses import replace
+    from ctb.smc import engine
+    from tests.test_smc_plan import sell_scenario
+
+    real_stage = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda ctx: real_stage(replace(
+        sell_scenario("awaiting_retrace"), forex_costs=ctx.forex_costs)))
+
+    async def go():
+        store = Store()
+        st = store.state.pop("XAUUSD")
+        store.state["GBPCHF.pro"] = st
+        st.instrument = {"digits": 2, "point": .01, "trade_tick_size": .01, "path": r"PRO\FX\GBPCHF.pro"}
+        st.ticker.update(bid1Price=95.49, ask1Price=95.51, lastPrice=95.50)
+        journal = SmcJournal(tmp_path / "smc.db")
+        confirmed = []
+
+        async def submit(intent):
+            confirmed.append(intent)
+            assert journal.reserve_exunu(intent)
+            assert journal.update_exunu(intent.request_id, "submitted", ticket=83)
+
+        svc = SmcService(store, journal, None, clock=lambda: FIRST_CLOSE, commission_bp=lambda: 0.,
+                         trade_market=lambda: "mt5:demo", on_trade_intent=submit)
+        try:
+            await svc.on_bar_close("GBPCHF.pro", "15", FIRST_CLOSE * 1000)
+            await settle(svc)
+            (intent,) = confirmed
+            st.ticker.update(quote_stale=True)
+            result = await svc.analyze("GBPCHF.pro", "15")
+            assert svc.current_intent(intent)
+            assert svc.execution_status(result, "mt5:demo")["ticket"] == 83
+            assert confirmed == [intent]
+        finally:
+            await svc.close()
+    run(go())
+
+
 def test_analyze_returns_record_then_narration_applies(tmp_path):
     async def go():
         svc, app = make(tmp_path, Narrator())

@@ -239,6 +239,18 @@ def test_forex_rejects_near_tp1_even_if_tp2_passes():
     assert out.stage == "awaiting_retrace" and out.zone and out.plan is None
 
 
+def test_forex_crossed_zone_does_not_hide_an_untouched_limit():
+    from ctb.smc.forex import ForexCosts
+
+    ctx = sell_scenario("awaiting_retrace")
+    crossed = stage(ctx).zone
+    alternative = {**crossed, "bottom": 98.10, "top": 99.80}
+    kwargs = {"zones": [crossed, alternative], "price": 96.85}
+    assert stage(replace(ctx, **kwargs)).plan["entry"] == 96.7
+    out = stage(replace(ctx, **kwargs, forex_costs=ForexCosts(.02, 0, .01, bid=96.84, ask=96.86)))
+    assert out.stage == "awaiting_retrace" and out.plan["entry"] == 98.1
+
+
 def test_forex_net_ratio_is_symmetric_and_preserves_exact_threshold():
     from decimal import Decimal
     from ctb.smc.forex import tp1_net_rr

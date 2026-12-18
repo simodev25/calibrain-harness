@@ -33,3 +33,5 @@
 ## Vérification hors ligne
 
 2 096 tests Python réussis et 7 ignorés, 158 tests web réussis et export statique construit. Rejeu exploratoire de 432 clôtures/paires sur six paires MT5 : 2 observations chiffrées avec l'ancienne règle, 11 avec un spread fixe simulé de 1 pip, 8 avec 2 pips. Sur GBPUSD le 18 décembre à 09:15 UTC, aucune zone chiffrée avant le correctif, une autre zone à 2,15:1 net à 1 pip et aucune à 2 pips. Les spreads sont des hypothèses fixes, aucun fill n'a été simulé, et l'échantillon ne mesure pas la rentabilité.
+
+Revue indépendante : `test_forex_crossed_zone_does_not_hide_an_untouched_limit` et `test_manual_stale_forex_analysis_does_not_invalidate_a_working_limit` reproduisent les deux cas signalés et passent après correction. Utiliser le Bid/Ask courant pour essayer la prochaine zone et ne pas changer un bracket en attente lors d'une réanalyse manuelle. Le garde-fou juste avant envoi reste en place.

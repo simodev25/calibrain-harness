@@ -230,8 +230,9 @@ class SmcService:
         info = st.instrument or {}
         if tf == "15" and is_fx_instrument(info):
             q = quote_display(st, self.clock(), self.store.ws_connected)
-            spread = None if q["quote_stale"] else quote_spread(q.get("bid1Price"), q.get("ask1Price"))
-            opts["forex_costs"] = ForexCosts(spread, self.commission_bp(), info.get("trade_tick_size"))
+            bid, ask = q.get("bid1Price"), q.get("ask1Price")
+            spread = None if q["quote_stale"] else quote_spread(bid, ask)
+            opts["forex_costs"] = ForexCosts(spread, self.commission_bp(), info.get("trade_tick_size"), bid, ask)
         return run_engine(symbol, tf, bars, float(price), digits, point,
                           int(self.clock()), str(uuid.uuid4()), **opts)
 
@@ -240,6 +241,14 @@ class SmcService:
         if (prev and tf in SUPPORTED_TF and SUPPORTED_TF[tf] != prev["timeframe"]
                 and (prev.get("plan") or {}).get("state") in LIVE):
             raise ActivePlanConflict(f"Active plan on {prev['timeframe']}. Clear it before switching analysis timeframe.")
+        if (prev and tf == "15" and not prev.get("plan") and (linked := prev.get("_entryOrder"))
+                and symbol in self.store.state and is_fx_instrument(self.store[symbol].instrument or {})):
+            intent = ExunuIntent(**linked["intent"])
+            state = self.journal.exunu_status(intent) or {}
+            if state.get("status") in ("submitted", "uncertain") and self.current_intent(intent):
+                # Manual refresh does not reselect the bracket of a working LIMIT.
+                # Native expiry/invalidation, Clear and Auto-trade OFF still apply.
+                return prev
         result = self._run(symbol, tf)
         price = float((self.store[symbol].ticker or {}).get("lastPrice") or 0)
         return self._commit(self._carry(prev, merge_previous(prev, result, price, self._chart(symbol, tf))))
@@ -331,7 +340,8 @@ class SmcService:
         if not market:
             return None
         intent = setup.intent(market, symbol, record["_autoCloseMs"])
-        if not record.get("plan") and not self._entry_quote_valid(intent, require_untouched=True):
+        if ((not record.get("plan") or record.get("riskRewardBasis") == "tp1_net")
+                and not self._entry_quote_valid(intent, require_untouched=True)):
             return None
         record["_entryOrder"] = {"setup": setup.key, "intent": asdict(intent)}
         return intent

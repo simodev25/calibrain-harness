@@ -8,8 +8,7 @@ import math
 import time
 
 from ctb.smc.execution import ExunuIntent
-from ctb.smc.forex import is_fx_instrument, quote_spread, tp1_net_rr
-from ctb.smc.plan import MIN_RR
+from ctb.smc.forex import MIN_TP1_NET_RR, is_fx_instrument, quote_spread, tp1_net_rr
 
 
 EXUNU_PREFIX = "cb:EXUNU SMC:"
@@ -189,8 +188,8 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
                 rr = tp1_net_rr(intent.direction, entry, sl, tp, quote_spread(bid, ask), limits.get("commission_bp"))
                 if rr is None:
                     raise ValueError("EXUNU Forex TP1 net ratio unavailable: unknown spread or commission")
-                if rr < MIN_RR:
-                    raise ValueError(f"EXUNU Forex TP1 net ratio {rr:.3f} below {MIN_RR:g}:1")
+                if rr < MIN_TP1_NET_RR:
+                    raise ValueError(f"EXUNU Forex TP1 net ratio {rr:.3f} below {MIN_TP1_NET_RR}:1")
 
         def pos_key(position):
             return tuple(position[k] for k in ("ticket", "symbol", "volume", "sl", "tp", "type", "comment"))
