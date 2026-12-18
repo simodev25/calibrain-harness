@@ -60,14 +60,30 @@ unlabelled and is never reconstructed from history.
 
 | File | SHA-256 |
 |---|---|
+| `research/jev_forex_observer.py` | `fa3bb3a1f28db982514180e99a5fe9b1237038625f9887e5b66d0aa30c8eda08` |
 | `research/jev_choice_shadow.py` | `1b87ac961b0165111c844c1a42989df4cef1da5f2a62569cc7353da855046c93` |
 | `research/jev_choice_budget.py` | `b24b545159586413b6cf8d6e52823b5ce57f8db94a927861dc123ce804eef9f3` |
 | `research/jev_choice_runner.py` | `68fc5bb882b777e3bcc6ad340b5d262ba4161c6fc49aefe582ae9223a8e37080` |
 | `research/jev_choice_outcomes.py` | `403c9cbae67b8c26a3fad2318baaac32d87aad1a2d1c0389a4f26330b82795a7` |
 | `research/jev_choice_evaluation.py` | `2bd5b1be162e624fdee2d2b61da53f7142c1665d025499137accb250192f1209` |
 
-Recompute with `shasum -a 256 research/jev_choice_*.py` before sealing; the
-manifest is void if any digest differs.
+The observer is included because the qualification gate lives in it: a change to
+its read pattern silently changes whether the source can qualify.
+
+Recompute with `shasum -a 256 research/jev_*.py` before sealing; the manifest is
+void if any digest differs.
+
+## Dry-run qualification (18 December 2026, not the sealed run)
+
+A read-only probe on 18 Dec 15:00–15:30 UTC returned 17/17 on-time states on
+three consecutive closes → `qualified`. This proves the gate is reachable; the
+formal qualification must still be redone on the three closes immediately before
+the January `--first-close`.
+
+It also fixed a real defect: the observer read the decision list once per pair,
+and the engine serializes that endpoint (~140 ms per call), so a round cost
+~2.4 s and the last pair landed at +20.1 s. One bulk read now covers all 17
+pairs in ~255 ms; the worst case is +13.1 s.
 
 ## Non-intervention evidence
 
