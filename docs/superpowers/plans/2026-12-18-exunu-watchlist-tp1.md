@@ -29,10 +29,13 @@
 
 - [x] Étendre les tests existants à GOLD et SILVER avec leurs pas de cotation, à un symbole sans catégorie et à H1/H4 sans filtre net. Observer le rouge avant la modification.
 - [x] Passer le contexte de coût pour chaque analyse M15, protéger les ordres projetés en attente quelle que soit la famille, et retirer le test Forex du pont. Adapter les fixtures dont le R:R grossier ne respecte plus le test net sans modifier les seuils.
-- [ ] Vérifier la suite Python, le scénario Chromium et les données de l'or, de l'argent et des autres symboles en lecture seule. Déployer le module M15 sur la même release et vérifier la démo, Auto-trade et les tickets inchangés, sans transaction de test.
+- [x] Vérifier la suite Python, le scénario Chromium et les données de l'or, de l'argent et des autres symboles en lecture seule. Déployer le module M15 sur la même release et vérifier la démo, Auto-trade et les tickets inchangés, sans transaction de test.
 
 ## Vérification
 
 - 13 échecs attendus avant le correctif : métaux et autres instruments traités avec l'ancienne règle.
-- 200 tests Python ciblés réussis dans la release préparée et vérification des modules ARM64 ; 158 tests web réussis. L'export n'a pas changé.
+- 2 116 tests Python réussis et 7 ignorés, dont 200 tests ciblés réussis dans la release préparée. Les modules ARM64, 158 tests web et Chromium avec acceptation/refus simulés ont été vérifiés. L'export n'a pas changé.
 - À 17 h 11 (Paris), 25 symboles relus et analysés en M15 sans ordre ni écriture de journal. Tous avaient le pas de cotation MT5 ; GOLD et SILVER ont été vérifiés avec leurs ticks `.01` et `.001`. Un plan chiffré respectait la règle nette ; aucun plan chiffré sur ces deux métaux à cet instant.
+- Revue indépendante : aucune régression détectée dans la règle M15. Ne pas utiliser le script de redémarrage générique : il viserait un ancien pont et peut démarrer la réconciliation EXUNU en mode OFF. Basculer le serveur et son pont depuis la release vérifiée seulement si le journal EXUNU n'a aucune exposition non résolue et que MT5 confirme l'absence d'ordre en attente. Protéger les positions existantes et vérifier l'état Auto-trade avant et après.
+- La fixture Chromium utilise le calcul de coût réel sur les scénarios SELL et projette un TP1 net en regard d'un ordre simulé. Après restauration de la fraîcheur au terme du test de cotation périmée, les scénarios Auto-trade ON/refus et OFF passent sur la release exacte.
+- Mise en service vérifiée à 17 h 16 (Paris), release `data/deploy-exunu-watchlist.jvR3dG0g/release`, pont à jour, démo OANDA, 25 symboles, Auto-trade ON, plafond de marge 20 %. Deux positions conservées et sept refus historiques inchangés ; aucun ordre de test ni rejeu.

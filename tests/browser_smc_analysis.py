@@ -1,5 +1,6 @@
 """Loopback SMC browser check: real close events from synthetic MT5 bars, no broker or model network."""
 import asyncio
+from dataclasses import replace
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -47,7 +48,10 @@ async def main(armed=False, refuse=False):
     sent = asyncio.Event()
 
     def stage(ctx):
-        signal = real_stage(sell_scenario("awaiting_retrace" if ctx.price == 95.5 else "ready"))
+        scenario = sell_scenario("awaiting_retrace" if ctx.price == 95.5 else "ready")
+        # The SELL paths exercise real spread/tick-aware planning before the
+        # broker fixture. Keep the synthetic crossed BUY to test chart state.
+        signal = real_stage(replace(scenario, entry_costs=ctx.entry_costs) if ctx.price != 50 else scenario)
         if ctx.price == 50:
             signal.direction = "BUY"
             signal.plan = {**signal.plan, "entry": 51, "sl": 49, "tp1": 53, "tp2": 55}
@@ -59,6 +63,7 @@ async def main(armed=False, refuse=False):
             engine, _ = app_fixture(Path(directory))
             engine.s.venue = "mt5"
             engine.s.trading_enabled, engine.s.mt5_allow_trading, engine.s.allow_short = armed, True, True
+            engine.s.mt5_commission_bp = 0.
             engine.kairos = SimpleNamespace(provider="openrouter", spec=engine.s.model_spec, model=engine.s.model_id, configured=True)
             engine.executor.account_view = lambda: None
             engine.executor.execution_blocker = lambda: None
@@ -77,6 +82,7 @@ async def main(armed=False, refuse=False):
             for name, price in ((SYMBOL, 96.5), (BUY_SYMBOL, 50.0), (PROJECTED, 95.5)):
                 st = engine.store.state.setdefault(name, SymbolState(name))
                 st.source, st.last_update = "mt5", time.time()
+                st.instrument = {"digits": 2, "point": .01, "trade_tick_size": .01, "path": f"PRO\\Noble\\{name}"}
                 st.bars["15"] = [Bar(b.t + offset, b.o, b.h, b.l, b.c, b.v, None, True) for b in bars15]
                 st.bars["240"] = bars240
                 st.ticker = {"lastPrice": price, "bid1Price": price - 0.1, "ask1Price": price + 0.1,
@@ -177,6 +183,8 @@ async def main(armed=False, refuse=False):
                             async with http.get(f"{origin}/api/smc/{PROJECTED}") as r:
                                 projection = await r.json()
                             assert projection["plan"] is None and projection["result"]["plannedLevels"]
+                            assert projection["result"]["riskRewardBasis"] == "tp1_net"
+                            assert projection["result"]["plannedLevels"]["riskReward"] >= 2
                             assert projection["execution"] == ({"status": "submitted", "ticket": 72, "reason": None} if armed else None)
                             async with http.get(f"{origin}/api/monitor") as r:
                                 rows = {row["symbol"]: row for row in (await r.json())["rows"]}
@@ -248,6 +256,7 @@ async def main(armed=False, refuse=False):
 
                         await asyncio.sleep(1)
                         before = await chart.screenshot()
+                        engine.store[SYMBOL].last_update = time.time()
                         await button.click()
                         await expect(card.get_by_text("PIPS", exact=False).first).to_be_visible(timeout=6_000)
                         await asyncio.sleep(0.5)
