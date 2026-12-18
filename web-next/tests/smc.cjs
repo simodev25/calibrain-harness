@@ -95,3 +95,12 @@ test("Markets distinguishes Buy and Sell and pulses only for 45 seconds from iss
   assert.deepEqual(smcAlertStyle(plan, 145000), { tone: "buy", label: "BUY", pulse: false });
   assert.equal(smcAlertStyle(null, 100000), null);
 });
+test("net TP1 ratio comes from the planner for ready and projected FX levels", () => {
+  const { toLayers } = require("../lib/smc.ts");
+  const meta = { riskRewardBasis: "tp1_net", riskReward: 2.3 };
+  assert.equal(toLayers({ direction: "BUY", ...meta }, "15m").netTp1R, 2.3);
+  assert.equal(toLayers({ direction: "NEUTRAL", riskRewardBasis: "tp1_net", plannedLevels: {
+    entry: 1.10, stopLoss: 1.09, takeProfit1: 1.13, takeProfit2: 1.15, riskReward: 2.3,
+  } }, "15m").netTp1R, 2.3);
+  assert.equal(toLayers({ direction: "SELL", riskReward: 3 }, "15m").netTp1R, undefined);
+});

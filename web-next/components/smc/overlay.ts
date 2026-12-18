@@ -233,7 +233,7 @@ export function attachSmc(chart: IChartApi, series: ISeriesApi<"Candlestick">, o
         entry: price("entry")!, stop: price("sl")!, tp1,
         tp2: tp1 != null && tp2 != null && sameLevel(tp1, tp2, decimals) ? undefined : tp2,
         startTime: plan?.issuedAt ? plan.issuedAt / (plan.issuedAt < 1e12 ? 1 : 1000) : Number.isFinite(created) ? created : bars.length ? Number(bars[bars.length - 1].time) : undefined,
-        pending: L.plannedOnly || plan?.state === "pending", decimals,
+        pending: L.plannedOnly || plan?.state === "pending", decimals, netTp1R: L.netTp1R,
       };
       out.push({ layer: "levels", label: "Drawing the path", run: (animate) => {
         const key = `${spec.entry}:${spec.stop}:${spec.tp1}:${spec.tp2}:${spec.pending}`;

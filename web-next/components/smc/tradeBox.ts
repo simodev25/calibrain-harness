@@ -45,6 +45,7 @@ export type DrawStage = { stage: number; at: number; dur: number; leg?: number }
 export type TradeSpec = {
   entry: number; stop: number; tp1?: number; tp2?: number; startTime?: number;
   pending: boolean; shape?: TradeShape; draw?: DrawStage; decimals?: number;
+  netTp1R?: number;
 };
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -133,7 +134,8 @@ class BoxRenderer {
     if (pr.reward >= 1) {
       tag(ctx, spec.tp2 != null ? "TP2" : "TP1", x, outside(g, g.yT2, off), green, f, size);
       const rr = Math.abs((spec.tp2 ?? spec.tp1 ?? spec.entry) - spec.entry) / Math.abs(spec.stop - spec.entry);
-      tag(ctx, `R:R 1:${rr.toFixed(1)}`, g.x1 - 0.7 * size, g.yE + Math.sign(g.yT2 - g.yE || -1) * off, ink, f, size, "right", true);
+      const ratio = spec.netTp1R === undefined ? `R:R 1:${rr.toFixed(1)}` : `TP1 net 1:${spec.netTp1R.toFixed(2)}`;
+      tag(ctx, ratio, g.x1 - 0.7 * size, g.yE + Math.sign(g.yT2 - g.yE || -1) * off, ink, f, size, "right", true);
     }
     if (pr.path > 0 && g.path.length > 1) {
       const n = Math.floor(pr.path), frac = pr.path - n, pts = g.path.slice(0, n + 1);

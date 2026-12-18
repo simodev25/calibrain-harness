@@ -1,6 +1,7 @@
 import math
 from dataclasses import dataclass, field
 
+from ctb.smc.forex import ForexCosts, tp1_net_rr
 from ctb.smc.inputs import Candle
 from ctb.smc.liquidity import Swing, swings
 from ctb.smc.zones import _atr
@@ -22,6 +23,7 @@ class StageInput:
     pip: float
     decimals: int
     swing_k: int = 3
+    forex_costs: ForexCosts | None = None
 
 
 @dataclass
@@ -119,7 +121,7 @@ def _plan(ctx: StageInput, sell: bool, zone: dict, draw: dict | None,
     if risk <= 0 or ((tp2 >= entry) if sell else (tp2 <= entry)):
         return None
     rr = abs(tp2 - entry) / risk
-    if rr < MIN_RR:
+    if ctx.forex_costs is None and rr < MIN_RR:
         return None
     side = "sell" if sell else "buy"
     between = [
@@ -131,8 +133,20 @@ def _plan(ctx: StageInput, sell: bool, zone: dict, draw: dict | None,
     near = _nearest(between, entry)
     tp1 = near["price"] if near else tp2
     d = ctx.decimals
+    direction = "SELL" if sell else "BUY"
+    if ctx.forex_costs is not None:
+        costs = ctx.forex_costs
+        levels = costs.rounded_prices(entry, sl, tp1, tp2)
+        if levels is None:
+            return None
+        entry, sl, tp1, tp2 = levels
+        net = tp1_net_rr(direction, entry, sl, tp1, costs.spread, costs.commission_bp)
+        if net is None or net < MIN_RR:
+            return None
+        return {"direction": direction, "entry": entry, "sl": sl, "tp1": tp1, "tp2": tp2,
+                "riskReward": round(float(net), 2)}
     return {
-        "direction": "SELL" if sell else "BUY",
+        "direction": direction,
         "entry": round(entry, d),
         "sl": round(sl, d),
         "tp1": round(tp1, d),
@@ -210,10 +224,18 @@ def stage(ctx: StageInput) -> StageOutput:
             return 0.0
         return min(abs(price - z["top"]), abs(price - z["bottom"]))
 
-    zone = min(cands, key=lambda z: (dist(z), z["time"]))
+    if ctx.forex_costs is not None:
+        ordered = sorted(cands, key=lambda z: (dist(z), z["time"]))
+        zone, out.plan = ordered[0], None
+        for candidate in ordered:
+            if candidate_plan := _plan(ctx, sell, candidate, draw, sweep):
+                zone, out.plan = candidate, candidate_plan
+                break
+    else:
+        zone = min(cands, key=lambda z: (dist(z), z["time"]))
+        out.plan = _plan(ctx, sell, zone, draw, sweep)
     out.zone = zone
     out.stage = "awaiting_retrace"
-    out.plan = _plan(ctx, sell, zone, draw, sweep)
 
     if ctx.rng is not None:
         o = ote(ctx.rng, direction, ctx.decimals)

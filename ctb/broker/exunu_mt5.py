@@ -8,6 +8,8 @@ import math
 import time
 
 from ctb.smc.execution import ExunuIntent
+from ctb.smc.forex import is_fx_instrument, quote_spread, tp1_net_rr
+from ctb.smc.plan import MIN_RR
 
 
 EXUNU_PREFIX = "cb:EXUNU SMC:"
@@ -141,6 +143,7 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
             if type(limits[key]) is not int or limits[key] < 1:
                 raise ValueError(f"Invalid {key}")
         info = bridge.symbol_info(intent.symbol)
+        forex = is_fx_instrument(info)
         raw_info = sdk.symbol_info(intent.symbol)
         if not raw_info or not (getattr(raw_info, "expiration_mode", 0) & 4):
             raise ValueError("Broker does not support specified expiration")
@@ -182,6 +185,12 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
                 raise ValueError("EXUNU limit is too close to the current quote")
             if not sl < bid < tp if buy else not tp < ask < sl:
                 raise ValueError("EXUNU stop or target reached before entry")
+            if forex:
+                rr = tp1_net_rr(intent.direction, entry, sl, tp, quote_spread(bid, ask), limits.get("commission_bp"))
+                if rr is None:
+                    raise ValueError("EXUNU Forex TP1 net ratio unavailable: unknown spread or commission")
+                if rr < MIN_RR:
+                    raise ValueError(f"EXUNU Forex TP1 net ratio {rr:.3f} below {MIN_RR:g}:1")
 
         def pos_key(position):
             return tuple(position[k] for k in ("ticket", "symbol", "volume", "sl", "tp", "type", "comment"))

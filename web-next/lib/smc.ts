@@ -26,6 +26,8 @@ export type SmcResult = {
   direction: Dir;
   setupBias?: "BUY" | "SELL" | null;
   entry?: number; stopLoss?: number; takeProfit1?: number; takeProfit2?: number;
+  riskReward?: number;
+  riskRewardBasis?: "tp1_net";
   decimals?: number;
   zones?: Zone[];
   entryZone?: Zone | null;
@@ -35,7 +37,7 @@ export type SmcResult = {
   ote?: any;
   liquidityTargets?: LiquidityTarget[];
   dealingRange?: DealingRange | null;
-  plannedLevels?: { entry: number; stopLoss: number; takeProfit1: number; takeProfit2?: number | null } | null;
+  plannedLevels?: { entry: number; stopLoss: number; takeProfit1: number; takeProfit2?: number | null; riskReward?: number } | null;
   [k: string]: any;
 };
 
@@ -78,6 +80,7 @@ export type Layers = {
   range: (Omit<DealingRange, "timeframe"> & { ote: any; bias: "bear" | "bull" | null }) | null;
   levels: Level[];
   plannedOnly: boolean;
+  netTp1R?: number;
 };
 
 export const REVEAL = { liquidity: 0, markers: 1, zones: 2, range: 3, levels: 4 };
@@ -120,10 +123,12 @@ export function toLayers(e: SmcResult, chartTf: ChartTf): Layers {
       ]
     : [];
   const order = (k: string) => LEVEL_ORDER[k] ?? 9;
+  const netTp1R = e.riskRewardBasis === "tp1_net" ? (directional ? e.riskReward : g?.riskReward) : undefined;
   return {
     liquidity, markers, zones, range,
     levels: (directional ? e.levels ?? [] : planned).slice().sort((a, b) => order(a.kind) - order(b.kind)),
     plannedOnly: !directional && planned.length > 0,
+    ...(typeof netTp1R === "number" && Number.isFinite(netTp1R) ? { netTp1R } : {}),
   };
 }
 

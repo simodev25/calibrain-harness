@@ -77,6 +77,35 @@ async def settle(svc):
     await asyncio.gather(*list(svc._tasks), return_exceptions=True)
 
 
+@pytest.mark.parametrize("commission,stale,expected", [(0., False, True), (None, False, False), (.0, True, False)])
+def test_forex_projection_needs_current_costs_in_service(tmp_path, monkeypatch, commission, stale, expected):
+    from dataclasses import replace
+    from ctb.smc import engine
+    from tests.test_smc_plan import sell_scenario
+
+    real_stage = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda ctx: real_stage(replace(
+        sell_scenario("awaiting_retrace"), forex_costs=ctx.forex_costs)))
+
+    async def go():
+        store = Store()
+        st = store.state.pop("XAUUSD")
+        store.state["GBPCHF.pro"] = st
+        st.instrument = {"digits": 2, "point": .01, "trade_tick_size": .01, "path": r"PRO\FX\GBPCHF.pro"}
+        st.ticker.update(bid1Price=95.49, ask1Price=95.51, lastPrice=95.50, quote_stale=stale)
+        svc = SmcService(store, SmcJournal(tmp_path / "smc.db"), None, clock=lambda: FIRST_CLOSE,
+                         commission_bp=lambda: commission)
+        try:
+            result = await svc.analyze("GBPCHF.pro", "15")
+            assert result["marketStatus"]["stage"] == "awaiting_retrace"
+            assert result["plan"] is None
+            assert (result["plannedLevels"] is not None) is expected
+            assert result.get("riskRewardBasis") == ("tp1_net" if expected else None)
+        finally:
+            await svc.close()
+    run(go())
+
+
 def test_analyze_returns_record_then_narration_applies(tmp_path):
     async def go():
         svc, app = make(tmp_path, Narrator())

@@ -1008,7 +1008,8 @@ def make_app(engine: Engine) -> web.Application:
                 from .smc.service import SmcService
                 smc_http = aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=tls_context()))
                 smc = SmcService(engine.store, SmcJournal(s.db_path.resolve().parent / "smc.db"),
-                                 SmcNarrator(smc_http, lambda: os.environ.get("OPENROUTER_API_KEY", "").strip()))
+                                 SmcNarrator(smc_http, lambda: os.environ.get("OPENROUTER_API_KEY", "").strip()),
+                                 commission_bp=lambda: s.mt5_commission_bp)
                 feed = getattr(engine, "feed", None)
                 if feed is not None and hasattr(feed, "on_m15_close"):
                     feed.on_m15_close.append(smc.on_bar_close)

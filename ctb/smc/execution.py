@@ -58,7 +58,7 @@ class ExunuExecutor:
     def _limits(self) -> dict:
         s = self.settings
         return {"risk_pct": s.risk_per_trade_pct, "portfolio_pct": s.max_open_risk_pct,
-                "margin_pct": s.mt5_max_margin_pct, "spread_bp": s.max_spread_bp,
+                "margin_pct": s.mt5_max_margin_pct, "spread_bp": s.max_spread_bp, "commission_bp": s.mt5_commission_bp,
                 "daily_loss_pct": s.daily_loss_limit_pct, "max_positions": s.max_positions,
                 "max_same_side": s.max_same_side, "allow_short": s.allow_short}
 

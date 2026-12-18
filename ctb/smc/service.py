@@ -13,6 +13,7 @@ from ctb.market.mt5 import close_is_recent, quote_display
 from ctb.smc import tracker
 from ctb.smc.engine import InsufficientBars, analyze as run_engine
 from ctb.smc.execution import ExunuIntent
+from ctb.smc.forex import ForexCosts, is_fx_instrument, quote_spread
 from ctb.smc.inputs import SUPPORTED_TF, candles_from_bars, pip_size
 from ctb.smc.journal import SmcJournal
 from ctb.smc.merge import merge_previous
@@ -122,9 +123,11 @@ class SmcService:
     def __init__(self, store, journal: SmcJournal, narrator: SmcNarrator | None,
                  clock: Callable[[], float] = time.time, *,
                  trade_market: Callable[[], str | None] = lambda: None,
-                 on_trade_intent: Callable[[ExunuIntent], Awaitable[None]] | None = None):
+                 on_trade_intent: Callable[[ExunuIntent], Awaitable[None]] | None = None,
+                 commission_bp: Callable[[], float | None] = lambda: None):
         self.store, self.journal, self.narrator, self.clock = store, journal, narrator, clock
         self.trade_market, self.on_trade_intent = trade_market, on_trade_intent
+        self.commission_bp = commission_bp
         self._active: dict[str, dict] = {r["symbol"]: r for r in journal.all_active()}
         self._last_scan_close = {symbol: r.get("_autoCloseMs", 0) for symbol, r in self._active.items()}
         for record in self._active.values():
@@ -223,8 +226,14 @@ class SmcService:
         bars = {k: list(st.bars[k]) for k in ("15", "60", "240") if st.bars.get(k)}
         closed = [b for b in bars.get(tf, []) if b.closed]
         price = (st.ticker or {}).get("lastPrice") or (closed[-1].c if closed else 0.0)
+        opts = {}
+        info = st.instrument or {}
+        if tf == "15" and is_fx_instrument(info):
+            q = quote_display(st, self.clock(), self.store.ws_connected)
+            spread = None if q["quote_stale"] else quote_spread(q.get("bid1Price"), q.get("ask1Price"))
+            opts["forex_costs"] = ForexCosts(spread, self.commission_bp(), info.get("trade_tick_size"))
         return run_engine(symbol, tf, bars, float(price), digits, point,
-                          int(self.clock()), str(uuid.uuid4()))
+                          int(self.clock()), str(uuid.uuid4()), **opts)
 
     async def analyze(self, symbol: str, tf: str) -> dict:
         prev = self._active.get(symbol)
@@ -263,6 +272,9 @@ class SmcService:
                 for key in ("levels", "entryZone", "direction", "confidence", "entry", "stopLoss",
                             "takeProfit1", "takeProfit2", "riskReward", "plannedLevels", "pendingZone"):
                     new[key] = prev[key]
+                new.pop("riskRewardBasis", None)
+                if "riskRewardBasis" in prev:
+                    new["riskRewardBasis"] = prev["riskRewardBasis"]
             new["plan"] = plan
         else:
             new["plan"] = tracker.plan_from_result(new, int(self.clock() * 1000))

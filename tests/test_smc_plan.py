@@ -217,6 +217,38 @@ def test_tp1_is_level_between_entry_and_tp2():
     assert out.plan["tp1"] == 96.6 and out.plan["tp2"] == 69.8
 
 
+def test_forex_uses_the_next_zone_if_the_closest_fails():
+    from ctb.smc.forex import ForexCosts
+
+    ctx = sell_scenario("awaiting_retrace")
+    better = stage(ctx).zone
+    near = {**better, "bottom": 95.6, "top": 96.2}
+    draw = {**stage(ctx).draw, "price": 77.5}
+    assert stage(replace(ctx, zones=[near, better], liquidity=[draw])).plan is None
+    out = stage(replace(ctx, zones=[near, better], liquidity=[draw], forex_costs=ForexCosts(.01, 0, .01)))
+    assert out.zone is better and out.plan["entry"] == 96.7
+    assert out.plan["riskReward"] == 2.09  # (96.70 − 77.50 − .01) / (105.86 − 96.70 + .01)
+
+
+def test_forex_rejects_near_tp1_even_if_tp2_passes():
+    from ctb.smc.forex import ForexCosts
+
+    ctx = _tp1_ctx([{"price": 96.6}])
+    assert stage(ctx).plan["riskReward"] == 3.0
+    out = stage(replace(ctx, forex_costs=ForexCosts(.02, 0, .01)))
+    assert out.stage == "awaiting_retrace" and out.zone and out.plan is None
+
+
+def test_forex_net_ratio_is_symmetric_and_preserves_exact_threshold():
+    from decimal import Decimal
+    from ctb.smc.forex import tp1_net_rr
+
+    for direction, sl, tp1 in [("BUY", 1.099, 1.1023), ("SELL", 1.101, 1.0977)]:
+        assert tp1_net_rr(direction, 1.1, sl, tp1, .0001, 0) == Decimal(2)
+        assert tp1_net_rr(direction, 1.1, sl, tp1, .0001, .1) < 2
+        assert tp1_net_rr(direction, 1.1, sl, tp1, .0001, None) is None
+
+
 def test_tp1_skips_tapped_level():
     out = stage(_tp1_ctx([{"price": 96.6, "state": "tapped"}]))
     assert out.plan["tp1"] == out.plan["tp2"] == 69.8

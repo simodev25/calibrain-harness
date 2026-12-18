@@ -422,6 +422,31 @@ def test_exunu_revalidates_limit_side_after_order_check():
     assert not sdk.sent
 
 
+@pytest.mark.parametrize("commission,spread_widens,expected", [(0., False, "submitted"),
+                         (None, False, "not_submitted"), (0., True, "not_submitted")])
+def test_exunu_forex_tp1_rechecked_at_native_quote(commission, spread_widens, expected):
+    sdk = ExunuSDK()
+    sdk.info.path = r"PRO\FX\Major\EURUSD.pro"
+    check = sdk.order_check
+
+    def check_and_move(req):
+        result = check(req)
+        if spread_widens:
+            sdk.tick.ask = 1.1003
+        return result
+
+    sdk.order_check = check_and_move
+    result = send_exunu(Mt5Bridge(sdk, allow_trading=True), take_profit=1.1021,
+                        limits={"risk_pct": .5, "portfolio_pct": 2., "margin_pct": 20,
+                                "spread_bp": 6, "daily_loss_pct": 3, "max_positions": 20,
+                                "max_same_side": 5, "allow_short": True, "commission_bp": commission})
+    assert result["status"] == expected, result
+    assert len(sdk.checked) == int(commission is not None)
+    assert len(sdk.sent) == int(expected == "submitted")
+    if expected == "not_submitted":
+        assert "TP1" in result["reason"]
+
+
 def test_exunu_does_not_send_if_price_crosses_during_final_risk_reads():
     sdk = ExunuSDK()
     margin = sdk.order_calc_margin

@@ -34,7 +34,7 @@ class Venue:
         self.settings = SimpleNamespace(
             trading_enabled=True, mt5_allow_trading=True, market_id="mt5:demo", symbols=["EURUSD"],
             kill_file=path / "KILL", risk_per_trade_pct=.5, max_open_risk_pct=2., mt5_max_margin_pct=20.,
-            max_spread_bp=10., daily_loss_limit_pct=3., max_positions=3, max_same_side=2, allow_short=True)
+            max_spread_bp=10., mt5_commission_bp=0., daily_loss_limit_pct=3., max_positions=3, max_same_side=2, allow_short=True)
         self.account = {"mode": "demo", "hedging": True, "can_trade": True}
         self._entry_lock = asyncio.Lock()
         self.client = self
@@ -139,7 +139,7 @@ def test_exunu_passes_live_calibrain_settings_and_does_not_repeat_uncertain_send
                 journal.close()
         (tool, args), = broker.calls
         assert tool == "place_exunu_pending" and args["entry"] == 1.10
-        assert args["limits"] == {"risk_pct": .5, "portfolio_pct": 1.25, "margin_pct": 20., "spread_bp": 10.,
+        assert args["limits"] == {"risk_pct": .5, "portfolio_pct": 1.25, "margin_pct": 20., "spread_bp": 10., "commission_bp": 0.,
                                   "daily_loss_pct": 3., "max_positions": 3, "max_same_side": 2, "allow_short": True}
     asyncio.run(run())
 
