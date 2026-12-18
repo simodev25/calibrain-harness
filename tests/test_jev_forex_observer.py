@@ -25,7 +25,8 @@ class Source:
         self.clock, self.delays, self.change_at = clock, delays, change_at
         self.detail_updates = detail_updates or {}
         self.cached_error_at = cached_error_at
-        self.lookups = []
+        self.bulk_calls = 0
+        self.detail_calls = []
         self.overview_calls = 0
         self.mt5_calls = 0
 
@@ -55,15 +56,17 @@ class Source:
                 "error": "MT5 account identity changed" if fault else None,
                 "time_basis": {"timezone": "Europe/Warsaw", "server": "OANDATMS-MT5"}}
 
-    async def decisions(self, symbol):
-        self.lookups.append(symbol)
-        i = FX.index(symbol)
-        if self.delays[i] is None or self.clock() < BAR + 2:
+    async def recent_decisions(self, limit=300):
+        """One bulk read for every routed pair, not one call per pair."""
+        self.bulk_calls += 1
+        if self.clock() < BAR + 2:
             return []
         return [{"id": i + 1, "ts": BAR + 1, "symbol": symbol, "market_id": MARKET,
-                 "model_id": "typesafe/jev-1.14", "gate_kinds": {"hard": []}, "probe": None}]
+                 "model_id": "typesafe/jev-1.14", "gate_kinds": {"hard": []}, "probe": None}
+                for i, symbol in enumerate(FX) if self.delays[i] is not None]
 
     async def detail(self, decision_id):
+        self.detail_calls.append(decision_id)
         i = decision_id - 1
         if self.clock() < BAR + self.delays[i]:
             return {}
@@ -110,6 +113,20 @@ def test_observer_uses_actual_receipt_for_timing_and_exports_only_allowed_fields
     assert all(x not in json.dumps(stored) for x in ("future", "open_position", "unexpected", "ticket", "PRIVATE", "label_json"))
 
 
+def test_observer_reads_every_pair_from_one_bulk_decision_list_per_round(tmp_path):
+    """One decision-list read per polling round, whatever the pair count.
+
+    The engine serializes ``/api/decisions`` (~140 ms per call): one call per pair made a
+    round cost ~2.4 s and pushed the last pair past the 20 s visibility window on a real
+    close, which is what blocks the source qualification.
+    """
+    clock = Clock()
+    source = Source(clock, delays=(3, 4))
+    rows, _ = observe(tmp_path, source, clock)
+    assert {r["status"] for r in rows} == {"on_time"}
+    assert source.bulk_calls == source.mt5_calls >= 1  # exactly one bulk read per round
+
+
 @pytest.mark.parametrize("changes", [
     {"decision_tf": "5"}, {"market_id": "another"}, {"model_id": "typesafe/jev-1.13"}, {"probe": "repeat"},
     {"decision_json": {"analysis_only": True, "meta": {"bar_close_time": BAR * 1000},
@@ -133,7 +150,7 @@ def test_observer_rejects_live_runtime_before_any_market_read(tmp_path):
     source = Source(clock, change_at=BAR)
     with pytest.raises(PermissionError):
         observe(tmp_path, source, clock)
-    assert source.lookups == []
+    assert source.bulk_calls == 0  # no decision read happened before the runtime check
 
 
 def test_observer_does_not_seal_bar_when_account_changes(tmp_path):
@@ -246,7 +263,7 @@ def test_observer_keeps_reading_when_the_heavy_overview_stalls(tmp_path):
             asyncio.run(obs.observe_bar(source, journal, obs.Study(MARKET, FX), BAR,
                                         clock=clock, wait=clock.wait, grace_s=24))
         assert journal.read(BAR) == []
-    assert set(source.lookups) == set(FX)  # every pair was still read
+    assert set(source.detail_calls) == {1, 2}  # every pair was still read
     assert source.mt5_calls >= 1  # identity was re-checked cheaply
 
 

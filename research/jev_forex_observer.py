@@ -76,10 +76,13 @@ class HttpSource:
         """The light identity endpoint, cheap enough to call every polling round."""
         return await self._get("/api/mt5")
 
-    async def decisions(self, symbol):
-        if symbol not in FX:
-            raise ValueError("unapproved symbol")
-        return await self._get("/api/decisions?" + urlencode({"symbol": symbol, "limit": 4}))
+    async def recent_decisions(self, limit=300):
+        """One bulk read of the latest decisions for every routed pair.
+
+        The engine serializes this endpoint (~140 ms per call), so one call per pair cost
+        ~2.4 s a polling round and pushed the last pair past the 20 s visibility window.
+        """
+        return await self._get("/api/decisions?" + urlencode({"limit": limit, "model_id": MODEL}))
 
     async def detail(self, decision_id):
         if type(decision_id) is not int or decision_id <= 0:
@@ -293,40 +296,44 @@ async def observe_bar(source, journal, study, bar, *, clock=time.time, wait=asyn
     await wait(max(0, bar - clock()))
     await _confirm(source, study, clock, wait)
     found = {}
-    limit = asyncio.Semaphore(6)
 
-    async def read_pair(symbol):
-        async with limit:
-            try:
-                for head in await source.decisions(symbol):
-                    if not _match(head, study, symbol, bar) or not isinstance(head.get("gate_kinds"), dict):
-                        continue
-                    if type(head.get("id")) is not int:
-                        continue
-                    raw = await source.detail(head["id"])
-                    if not isinstance(raw, dict) or raw.get("id") != head["id"]:
-                        continue
-                    row = _extract(raw, study, symbol, bar, clock())
-                    if row is not None:
-                        try:
-                            snapshot = await source.market(symbol)
-                            row["quote"] = _quote(snapshot, symbol, clock())
-                        except SourceUnavailable:
-                            row["quote"] = None
-                        return row
-            except SourceUnavailable:
-                return None
+    async def read_symbol(symbol, heads):
+        try:
+            for head in heads:
+                if not _match(head, study, symbol, bar) or not isinstance(head.get("gate_kinds"), dict):
+                    continue
+                if type(head.get("id")) is not int:
+                    continue
+                raw = await source.detail(head["id"])
+                if not isinstance(raw, dict) or raw.get("id") != head["id"]:
+                    continue
+                row = _extract(raw, study, symbol, bar, clock())
+                if row is not None:
+                    try:
+                        snapshot = await source.market(symbol)
+                        row["quote"] = _quote(snapshot, symbol, clock())
+                    except SourceUnavailable:
+                        row["quote"] = None
+                    return row
+        except SourceUnavailable:
+            return None
         return None
 
     faults = 0
     while clock() < bar + grace_s and len(found) < len(study.symbols):
         try:
             _identity(await source.mt5(), study)
+            heads = await source.recent_decisions()
         except SourceUnavailable:
             faults += 1
-        else:
-            pending = (s for s in study.symbols if s not in found)
-            for row in await asyncio.gather(*(read_pair(s) for s in pending)):
+            heads = None
+        if heads is not None:
+            by_symbol: dict[str, list] = {}
+            for head in heads:
+                if isinstance(head, dict) and isinstance(head.get("symbol"), str):
+                    by_symbol.setdefault(head["symbol"], []).append(head)
+            pending = [s for s in study.symbols if s not in found]
+            for row in await asyncio.gather(*(read_symbol(s, by_symbol.get(s, ())) for s in pending)):
                 if row is not None:
                     found[row["symbol"]] = row
         if len(found) < len(study.symbols) and clock() < bar + grace_s:
