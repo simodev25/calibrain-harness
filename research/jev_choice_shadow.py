@@ -191,7 +191,11 @@ class ChoiceShadowStore:
         self._db = sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True)
         try:
             if resume:
-                if self._db.execute("PRAGMA application_id").fetchone()[0] != _APPLICATION_ID:
+                try:
+                    app = self._db.execute("PRAGMA application_id").fetchone()[0]
+                except sqlite3.DatabaseError as exc:
+                    raise ValueError("not a Choice shadow journal") from exc
+                if app != _APPLICATION_ID:
                     raise ValueError("not a Choice shadow journal")
             else:
                 self._db.executescript(f"""

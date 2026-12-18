@@ -2,8 +2,9 @@
 
 **This manifest is not sealed.** While it carries this note, no paid call is
 authorized. It is sealed only after the source proves three consecutive closes
-at `>=16/17` timely states, the demo identity is reverified, the file hashes
-below still match, and the operator separately sets `JEV_CHOICE_SHADOW_APPROVED=1`.
+at `>=16/17` timely states with at least one admissible observation, the demo
+identity is reverified, the file hashes below still match, and the operator
+separately sets `JEV_CHOICE_SHADOW_APPROVED=1`.
 
 Authority: [design](2026-12-18-choice-margin-targeted-shadow-design.md) and
 [plan](../../plans/2026-12-18-choice-margin-targeted-shadow.md).
@@ -59,13 +60,14 @@ unlabelled and is never reconstructed from history.
 
 | File | SHA-256 |
 |---|---|
-| `research/jev_choice_shadow.py` | `d8ee57f3c1dd723de1e5b63b648af8628222a390665e2f3ccbadae8c8bbf53da` |
-| `research/jev_choice_budget.py` | `3fb46146c2e81b61aec1174c76ddce81eda5266cfdb30b5212d6c9486cfd0bcd` |
-| `research/jev_choice_runner.py` | `74685dc9c951240ac0ca808e7e97dcd4c3d5c4e9b983cf469f3e5305f2040091` |
-| `research/jev_choice_outcomes.py` | `f073b81830c85844b9d28b73fd5d001aa568738f794143f71521c3dbe4b7459d` |
-| `research/jev_choice_evaluation.py` | `25e3c80c0ea371e36b4858761289e18bb380a01790b299b695d40c658e3e2bdd` |
+| `research/jev_choice_shadow.py` | `1b87ac961b0165111c844c1a42989df4cef1da5f2a62569cc7353da855046c93` |
+| `research/jev_choice_budget.py` | `b24b545159586413b6cf8d6e52823b5ce57f8db94a927861dc123ce804eef9f3` |
+| `research/jev_choice_runner.py` | `68fc5bb882b777e3bcc6ad340b5d262ba4161c6fc49aefe582ae9223a8e37080` |
+| `research/jev_choice_outcomes.py` | `403c9cbae67b8c26a3fad2318baaac32d87aad1a2d1c0389a4f26330b82795a7` |
+| `research/jev_choice_evaluation.py` | `2bd5b1be162e624fdee2d2b61da53f7142c1665d025499137accb250192f1209` |
 
-Code commit at freeze time: `c5062e0`.
+Recompute with `shasum -a 256 research/jev_choice_*.py` before sealing; the
+manifest is void if any digest differs.
 
 ## Non-intervention evidence
 
@@ -80,14 +82,19 @@ grep -nE "\.write\(|journal\.write|store\.write" research/jev_choice_*.py
 # → no matches (NO_JOURNAL_WRITE)
 ```
 
-The only `ctb` import is `from ctb.forex_choice import choice_probability`, a pure
-conversion function with no network or order client. The only SQLite connections
-are `?mode=rw` handles to the study's own private journals, whose paths the
-operator supplies; neither `ctb.db` nor any trading database is opened.
+The only direct `ctb` import is `from ctb.forex_choice import choice_probability`, a
+pure conversion function with no network or order client. The runner transitively
+imports other `ctb` modules (`ctb.kairos.client`, `ctb.ensemble`, `ctb.models`),
+none of which carries an order client. The only SQLite connections are `?mode=rw`
+handles to the study's own private journals, whose paths the operator supplies;
+neither `ctb.db` nor any trading database is opened.
 
 ## Operating commands
 
-Free qualification (no paid call) — read-only probe against the loopback API:
+**Free qualification** (no paid call) — read-only probe against the loopback API.
+The probe auto-selects its own three closes, while the paid launch demands the
+three closes ending at `--first-close - 15 min`; start the probe exactly one hour
+before the intended `--first-close` so the two windows line up:
 
 ```bash
 .venv/bin/python -m research.jev_forex_observer \
@@ -95,14 +102,8 @@ Free qualification (no paid call) — read-only probe against the loopback API:
   --journal data/choice-shadow/observer.db
 ```
 
-Dry inspection of a store without spending:
-
-```bash
-.venv/bin/python -c "from pathlib import Path; from research.jev_choice_shadow import ChoiceShadowStore; \
-print([ (o.snapshot.symbol, o.prediction.status) for o in ChoiceShadowStore(Path('data/choice-shadow/store.db'), resume=True).read('choice-2027-01')])"
-```
-
-Paid launch — **do not run until this manifest is sealed**:
+**Paid launch** — do not run until this manifest is sealed. `--store` and
+`--budget` are created on the first start and resumed afterwards:
 
 ```bash
 JEV_CHOICE_SHADOW_APPROVED=1 .venv/bin/python -m research.jev_choice_runner \
@@ -115,11 +116,46 @@ JEV_CHOICE_SHADOW_APPROVED=1 .venv/bin/python -m research.jev_choice_runner \
   --closes 1
 ```
 
-Maturity capture and evaluation run after the last window matures; halt is
-`kill` of the runner, then `recover_interrupted` on the next start.
+**Maturity capture** — a long-lived poller, not a one-shot. Each window is open
+only for 30 seconds at `close + 240 min`, so it must run continuously through the
+sessions (start it before the first window matures and leave it running):
+
+```bash
+.venv/bin/python -m research.jev_choice_outcomes \
+  --run-id choice-2027-01 \
+  --market-id mt5:cbd305f6fad56c182f45 \
+  --store data/choice-shadow/store.db \
+  --minutes 1440 --interval 15
+```
+
+**Dry inspection** of the store without spending:
+
+```bash
+.venv/bin/python -c "from pathlib import Path; from research.jev_choice_shadow import ChoiceShadowStore; \
+print([(o.snapshot.symbol, o.prediction.status) for o in ChoiceShadowStore(Path('data/choice-shadow/store.db'), resume=True).read('choice-2027-01')])"
+```
+
+**Evaluation** — after the last window has matured:
+
+```bash
+.venv/bin/python -m research.jev_choice_evaluation \
+  --run-id choice-2027-01 \
+  --store data/choice-shadow/store.db \
+  --session-dates 2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-11,2027-01-12,2027-01-13,2027-01-14,2027-01-15,2027-01-18,2027-01-19,2027-01-20,2027-01-21,2027-01-22,2027-01-25,2027-01-26,2027-01-27,2027-01-28,2027-01-29 \
+  --closes-at 2027-01-29T21:30:00+00:00
+```
+
+**Halt** is `kill` of the runner; `recover_interrupted` runs on the next start.
 
 ## Stop conditions
 
-Stop and ask before continuing if: the account is not the frozen demo, any hash
-differs, the budget latches `halted`, a `?mode=rw` path is not a study journal,
-or coverage is too thin to score.
+Stop and ask before continuing if:
+
+- the account is not the frozen demo, or any hash above differs;
+- the budget latches `halted`, or a `?mode=rw` path is not a study journal;
+- `require_qualified` reports `no admissible state on any required close` — that
+  means every snapshot is being excluded, most often because the engine runs with
+  model drift routed to `hard` (`CTB_DRIFT_ACTION=pause`). Confirm the engine uses
+  the default `base` drift action before sealing, or the study silently collects
+  nothing;
+- coverage is too thin to score (`non_interpretable`).

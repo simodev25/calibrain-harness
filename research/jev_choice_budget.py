@@ -49,7 +49,11 @@ class ChoiceBudgetLedger:
         self._db = sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True)
         try:
             if resume:
-                if self._db.execute("PRAGMA application_id").fetchone()[0] != _APP_ID:
+                try:
+                    app = self._db.execute("PRAGMA application_id").fetchone()[0]
+                except sqlite3.DatabaseError as exc:
+                    raise ValueError("not a Choice budget journal") from exc
+                if app != _APP_ID:
                     raise ValueError("not a Choice budget journal")
                 if self._db.execute("SELECT cap_calls FROM guard").fetchone() != (cap_calls,):
                     raise ValueError("budget changed since the journal was sealed")

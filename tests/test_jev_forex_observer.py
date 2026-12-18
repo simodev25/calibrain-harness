@@ -296,4 +296,3 @@ def test_observer_marks_hard_gate_or_missing_event_ineligible(tmp_path, gates, e
     row = rows[0]
     assert row["status"] == "on_time"
     assert row["admissible"] is expected_admissible
-

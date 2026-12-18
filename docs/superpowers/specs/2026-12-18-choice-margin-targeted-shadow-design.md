@@ -105,7 +105,8 @@ véritables candidats `long/short` sera nécessaire avant toute activation du ve
 2. Vérifier les invariants de non-intervention et les arrêts de sécurité.
 3. Faire tourner la qualification gratuite de la source.
 4. Sceller le manifeste et son empreinte seulement après qualification.
-5. Lancer la collecte, puis l'évaluation après maturation de la dernière fenêtre.
+5. Lancer la collecte, faire tourner la capture de maturité en continu pendant
+   les séances, puis lancer l'évaluation après maturation de la dernière fenêtre.
 
 ## Risques et limites
 

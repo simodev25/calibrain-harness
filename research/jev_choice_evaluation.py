@@ -7,17 +7,20 @@ change the verdict.
 
 from __future__ import annotations
 
+import argparse
+import json
 import math
 import random
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from pathlib import Path
 from statistics import mean
 from typing import Literal
 
-from .jev_choice_shadow import ChoiceOpportunity
+from .jev_choice_shadow import ChoiceOpportunity, ChoiceShadowStore
 from .jev_residual_shadow import HORIZON, _aware, _bounded, _utc
 
 _EPS = 1e-15
@@ -211,3 +214,36 @@ def evaluate(run: FrozenChoiceRun, rows: Sequence[ChoiceOpportunity], *,
     else:
         status = "neutral"
     return ChoiceEvaluation(status, coverage, brier, log_loss, crossings, calibration, operations)
+
+
+def _report(result: ChoiceEvaluation) -> dict:
+    return {
+        "status": result.status,
+        "coverage": asdict(result.coverage) if result.coverage else None,
+        "brier": asdict(result.brier) if result.brier else None,
+        "log_loss": asdict(result.log_loss) if result.log_loss else None,
+        "crossings": result.crossings,
+        "calibration": [asdict(bucket) for bucket in result.calibration] if result.calibration else None,
+        "operations": result.operations,
+    }
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--store", type=Path, required=True, help="existing JFC3 Choice shadow store")
+    parser.add_argument("--session-dates", required=True, help="comma-separated ISO dates of the frozen run")
+    parser.add_argument("--closes-at", required=True, help="ISO-8601 UTC instant the last window matures")
+    parser.add_argument("--as-of", default=None, help="ISO-8601 UTC evaluation clock; defaults to now")
+    args = parser.parse_args(argv)
+    sessions = tuple(date.fromisoformat(part) for part in args.session_dates.split(","))
+    run = FrozenChoiceRun(args.run_id, sessions, datetime.fromisoformat(args.closes_at))
+    as_of = datetime.fromisoformat(args.as_of) if args.as_of else datetime.now(UTC)
+    with ChoiceShadowStore(args.store, resume=True) as store:
+        rows = store.read(args.run_id)
+    print(json.dumps(_report(evaluate(run, rows, as_of=as_of)), default=str), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

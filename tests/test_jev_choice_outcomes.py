@@ -199,3 +199,25 @@ def test_labels_survive_a_restart(tmp_path):
                                     clock=clock, wait=clock.wait))
     with ChoiceShadowStore(path, resume=True) as store:
         assert store.read(RUN)[0].outcome.direction == 1
+
+
+def test_capture_until_polls_until_the_deadline(tmp_path):
+    clock = Clock((MATURE - timedelta(seconds=40)).timestamp())
+    source = Source(clock, payload=quote(seen=MATURE))
+    calls = {"n": 0}
+
+    async def fake_capture(*args, **kwargs):
+        calls["n"] += 1
+        return {"labelled": 0, "pending": 1, "missed": 0}
+
+    with matured_store(tmp_path) as store:
+        total = asyncio.run(out.capture_until(source, store, Study(MARKET, obs.FX), RUN,
+                                              minutes=1, interval=15, clock=clock, wait=clock.wait,
+                                              capture=fake_capture))
+    assert calls["n"] >= 3
+    assert total == {"labelled": 0, "pending": calls["n"], "missed": 0}
+
+
+def test_capture_cli_requires_a_store(tmp_path):
+    with pytest.raises(SystemExit):
+        out.main(["--run-id", RUN, "--market-id", MARKET])

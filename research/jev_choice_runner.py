@@ -37,15 +37,24 @@ UNLOCK_ENV = "JEV_CHOICE_SHADOW_APPROVED"
 
 
 def require_qualified(journal: Journal, bars: list[int]) -> bool:
-    """Refuse to spend unless three consecutive closes each saw >=16/17 pairs."""
+    """Refuse to spend unless three consecutive closes each saw >=16/17 pairs.
+
+    Also refuse when those closes produced no admissible observation at all: that
+    is the silent-empty-collection failure the study exists to avoid, and it means
+    a gate (for example model drift routed to ``hard``) is excluding every state.
+    """
     timely = []
+    admissible = 0
     for bar in bars:
         rows = journal.read(bar)
         if not rows:
             raise PermissionError("source not qualified: no sealed observation for a required close")
         timely.append(sum(row.get("status") == "on_time" for row in rows))
+        admissible += sum(row.get("admissible") is True for row in rows)
     if probe_status(timely) != "qualified":
         raise PermissionError("source not qualified: fewer than 16/17 timely pairs on three closes")
+    if not admissible:
+        raise PermissionError("source not qualified: no admissible state on any required close")
     return True
 
 
@@ -178,7 +187,8 @@ async def _run(args) -> dict:
     study = Study(args.market_id, FX)
     with Journal(args.journal, resume=True) as journal:
         require_qualified(journal, _closes(args.first_close - BAR_SECONDS, 3))
-        with ChoiceShadowStore(args.store, resume=True) as store, ChoiceBudgetLedger(args.budget, resume=True) as book:
+        with ChoiceShadowStore(args.store, resume=args.store.exists()) as store, \
+                ChoiceBudgetLedger(args.budget, resume=args.budget.exists()) as book:
             store.recover_interrupted(args.run_id)
             async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=3), trust_env=False) as read:
                 source = HttpSource(read)
@@ -194,8 +204,8 @@ def main(argv=None) -> int:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--market-id", required=True, help="already verified demo account fingerprint")
     parser.add_argument("--journal", type=Path, required=True, help="sealed observer journal")
-    parser.add_argument("--store", type=Path, required=True, help="new JFC3 Choice shadow store")
-    parser.add_argument("--budget", type=Path, required=True, help="new single-call budget ledger")
+    parser.add_argument("--store", type=Path, required=True, help="JFC3 Choice shadow store (created on first start)")
+    parser.add_argument("--budget", type=Path, required=True, help="single-call budget ledger (created on first start)")
     parser.add_argument("--first-close", type=int, required=True, help="UTC epoch seconds of the first close")
     parser.add_argument("--closes", type=int, required=True, help="number of M15 closes to run")
     args = parser.parse_args(argv)

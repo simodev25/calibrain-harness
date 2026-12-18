@@ -1,9 +1,12 @@
+import json
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
 from research import jev_choice_evaluation as ev
-from research.jev_choice_shadow import ChoiceOpportunity, ChoiceOutcome, ChoicePrediction, ChoiceSnapshot
+from research.jev_choice_shadow import (
+    ChoiceOpportunity, ChoiceOutcome, ChoicePrediction, ChoiceShadowStore, ChoiceSnapshot,
+)
 from test_jev_forex_observer import MARKET
 
 RUN = "choice-2027-01"
@@ -130,3 +133,15 @@ def test_rejects_a_run_that_is_not_the_frozen_shape():
         ev.FrozenChoiceRun(RUN, SESSIONS[:19], CLOSES_AT)
     with pytest.raises(ValueError, match="invalid frozen Choice run"):
         ev.FrozenChoiceRun(RUN, SESSIONS, CLOSES_AT.replace(tzinfo=None))
+
+
+def test_evaluation_cli_reports_a_verdict_for_an_empty_store(tmp_path, capsys):
+    store_path = tmp_path / "store.db"
+    with ChoiceShadowStore(store_path):
+        pass
+    code = ev.main(["--run-id", RUN, "--store", str(store_path),
+                    "--session-dates", ",".join(day.isoformat() for day in SESSIONS),
+                    "--closes-at", "2027-01-29T23:00:00+00:00",
+                    "--as-of", "2027-01-30T06:00:00+00:00"])
+    printed = json.loads(capsys.readouterr().out)
+    assert code == 0 and printed["status"] == "non_interpretable"

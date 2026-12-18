@@ -7,12 +7,17 @@ reconstructed from history.
 
 from __future__ import annotations
 
+import argparse
 import asyncio
+import json
 import time
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import aiohttp
 
 from .jev_choice_shadow import ChoiceOutcome, ChoiceShadowStore, ChoiceSnapshot
-from .jev_forex_observer import SourceUnavailable, Study, _identity
+from .jev_forex_observer import FX, HttpSource, SourceUnavailable, Study, _identity
 from .jev_residual_shadow import HORIZON, _aware, _finite
 
 MATURITY_GRACE_S = 30
@@ -79,3 +84,41 @@ async def capture_due(source, store: ChoiceShadowStore, study: Study, run_id: st
                 break
             await wait(min(1, deadline - clock()))
     return totals
+
+
+async def capture_until(source, store: ChoiceShadowStore, study: Study, run_id: str, *,
+                        minutes: float, interval: float = 15.0, clock=time.time,
+                        wait=asyncio.sleep, capture=capture_due) -> dict[str, int]:
+    """Keep capturing until ``minutes`` elapse, because each window is only open for 30 seconds."""
+    totals = {"labelled": 0, "pending": 0, "missed": 0}
+    deadline = clock() + minutes * 60
+    while clock() < deadline:
+        counts = await capture(source, store, study, run_id, clock=clock, wait=wait)
+        totals = {key: totals[key] + counts[key] for key in totals}
+        await wait(interval)
+    return totals
+
+
+async def _capture(args) -> int:
+    study = Study(args.market_id, FX)
+    with ChoiceShadowStore(args.store, resume=True) as store:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=3), trust_env=False) as session:
+            totals = await capture_until(HttpSource(session), store, study, args.run_id,
+                                         minutes=args.minutes, interval=args.interval)
+    print(json.dumps(totals), flush=True)
+    return 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--market-id", required=True, help="verified demo account fingerprint")
+    parser.add_argument("--store", type=Path, required=True, help="existing JFC3 Choice shadow store")
+    parser.add_argument("--minutes", type=float, default=360.0, help="how long to keep polling")
+    parser.add_argument("--interval", type=float, default=15.0, help="seconds between capture passes")
+    args = parser.parse_args(argv)
+    return asyncio.run(_capture(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

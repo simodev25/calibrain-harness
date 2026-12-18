@@ -164,8 +164,9 @@ def test_dispatch_treats_a_transport_error_as_unknown_bill(tmp_path):
 def test_runner_requires_three_qualifying_closes(tmp_path):
     with obs.Journal(tmp_path / "observer.db") as journal:
         for offset, count in enumerate((17, 17, 16)):
-            journal.write(BAR + 900 * offset, [{"symbol": s, "status": "on_time" if i < count else "missing"}
-                                               for i, s in enumerate(obs.FX)])
+            journal.write(BAR + 900 * offset,
+                          [{"symbol": s, "status": "on_time" if i < count else "missing",
+                            "admissible": i == 0} for i, s in enumerate(obs.FX)])
         assert runner.require_qualified(journal, [BAR, BAR + 900, BAR + 1800]) is True
 
 
@@ -217,3 +218,58 @@ def test_snapshot_for_keeps_only_admissible_proven_fields():
     assert snap.events == ("range_break_up",) and snap.model_drift is True
     with pytest.raises(ValueError):
         runner.snapshot_for(observation(quote=None), CLOSE, MARKET)
+
+
+def test_run_creates_the_store_and_budget_when_missing(tmp_path, monkeypatch):
+    journal_path = tmp_path / "observer.db"
+    with obs.Journal(journal_path) as journal:
+        for offset in range(3):
+            journal.write(BAR - 900 + 900 * offset,
+                          [{"symbol": s, "status": "on_time", "admissible": i == 0}
+                           for i, s in enumerate(obs.FX)])
+
+    async def no_observe(*args, **kwargs):
+        return []
+
+    async def no_dispatch(*args, **kwargs):
+        return []
+
+    monkeypatch.setattr(runner, "observe_bar", no_observe)
+    monkeypatch.setattr(runner, "dispatch_close", no_dispatch)
+    monkeypatch.setattr(runner, "provider_client", lambda session: SimpleNamespace(ask=None))
+
+    args = SimpleNamespace(market_id=MARKET, journal=journal_path, store=tmp_path / "store.db",
+                           budget=tmp_path / "budget.db", run_id=RUN, first_close=BAR, closes=1)
+    assert asyncio.run(runner._run(args)) == {"closes": 1, "dispatched": 0}
+    assert args.store.exists() and args.budget.exists()
+    # A second start must resume the same journals, not recreate or reject them.
+    assert asyncio.run(runner._run(args)) == {"closes": 1, "dispatched": 0}
+
+
+def test_run_refuses_a_foreign_store_or_budget(tmp_path, monkeypatch):
+    journal_path = tmp_path / "observer.db"
+    with obs.Journal(journal_path) as journal:
+        for offset in range(3):
+            journal.write(BAR - 900 + 900 * offset,
+                          [{"symbol": s, "status": "on_time", "admissible": i == 0}
+                           for i, s in enumerate(obs.FX)])
+    (tmp_path / "store.db").write_bytes(b"not a study journal")
+
+    async def no_observe(*args, **kwargs):
+        return []
+
+    monkeypatch.setattr(runner, "observe_bar", no_observe)
+    monkeypatch.setattr(runner, "provider_client", lambda session: SimpleNamespace(ask=None))
+    args = SimpleNamespace(market_id=MARKET, journal=journal_path, store=tmp_path / "store.db",
+                           budget=tmp_path / "budget.db", run_id=RUN, first_close=BAR, closes=1)
+    with pytest.raises(ValueError, match="not a Choice shadow journal"):
+        asyncio.run(runner._run(args))
+
+
+def test_runner_requires_at_least_one_admissible_state_before_any_spend(tmp_path):
+    with obs.Journal(tmp_path / "observer.db") as journal:
+        for offset in range(3):
+            journal.write(BAR + 900 * offset,
+                          [{"symbol": s, "status": "on_time", "admissible": False} for s in obs.FX])
+        with pytest.raises(PermissionError, match="no admissible"):
+            runner.require_qualified(journal, [BAR, BAR + 900, BAR + 1800])
