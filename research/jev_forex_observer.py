@@ -267,12 +267,18 @@ def _extract(raw, study, symbol, bar, at):
     clean = _export(state, symbol, bar, at, geometry[0], p)
     if clean is None:
         return None
+    kinds = decision.get("gate_kinds") or {}
+    quality = [g for g in (kinds.get("quality") or []) if isinstance(g, str)]
     timely = at - bar <= MAX_VISIBLE_DELAY
     return {
         "symbol": symbol, "decision_id": raw["id"], "source_sent_s": raw["ts"], "first_seen_s": at,
         "status": "on_time" if timely else "late", "horizon_min": raw.get("horizon_min"),
         "admissible": timely and raw.get("horizon_min") == 240 and bool(events) and not hard,
         "market_event": bool(events), "hard_gates_clear": not hard, "p_base": p,
+        "events": [e for e in events if isinstance(e, str)],
+        "hard_gates": [g for g in hard if isinstance(g, str)],
+        "quality_gates": quality,
+        "model_drift": any(g.startswith("model drift detected") for g in quality),
         "reference_price": geometry[0], "sl_bp": geometry[1], "tp_bp": geometry[2],
         "state": clean,
     }

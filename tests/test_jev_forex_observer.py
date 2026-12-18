@@ -262,3 +262,38 @@ def test_observer_retries_a_transient_overview_failure_instead_of_losing_the_bar
 
     rows, stored = observe(tmp_path, Flaky(clock, delays=(5, 6)), clock)
     assert stored and all(r["status"] == "on_time" for r in rows)
+
+
+def test_observer_exports_gate_diagnostics_without_changing_admissibility(tmp_path):
+    clock = Clock()
+    rows, _ = observe(tmp_path, Source(clock, delays=(3, 4), detail_updates={
+        "decision_json": {
+            "analysis_only": False, "meta": {"bar_close_time": BAR * 1000},
+            "events": ["range_break_up", "gap_up"],
+            "gate_kinds": {"hard": [], "filters": ["no market event on this bar"],
+                           "quality": ["model drift detected (direction, long_bracket)"]},
+        },
+    }), clock)
+    on_time = rows[0]
+    assert on_time["events"] == ["range_break_up", "gap_up"]
+    assert on_time["hard_gates"] == []
+    assert on_time["quality_gates"] == ["model drift detected (direction, long_bracket)"]
+    assert on_time["model_drift"] is True
+    assert on_time["admissible"] is True  # model drift alone must never exclude a snapshot
+
+
+@pytest.mark.parametrize("gates,events,expected_admissible", [
+    ({"hard": ["liquidity: broker spread 12.3bp > 5bp"], "filters": [], "quality": []},
+     ["range_break_up"], False),
+    ({"hard": [], "filters": [], "quality": []}, [], False),
+])
+def test_observer_marks_hard_gate_or_missing_event_ineligible(tmp_path, gates, events, expected_admissible):
+    clock = Clock()
+    rows, _ = observe(tmp_path, Source(clock, delays=(3, 4), detail_updates={
+        "decision_json": {"analysis_only": False, "meta": {"bar_close_time": BAR * 1000},
+                          "events": events, "gate_kinds": gates},
+    }), clock)
+    row = rows[0]
+    assert row["status"] == "on_time"
+    assert row["admissible"] is expected_admissible
+
