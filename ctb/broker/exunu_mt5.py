@@ -193,7 +193,17 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
         def candidate_loss(volume: float) -> Decimal:
             return Decimal(str(loss_at(typ, intent.symbol, volume, entry, sl)))
 
-        def choose_volume(trade_budget: Decimal, portfolio_budget: Decimal) -> float:
+        def candidate_margin(volume: float) -> Decimal:
+            return Decimal(str(positive(sdk.order_calc_margin(typ, intent.symbol, volume, entry), "order margin")))
+
+        def require_margin(volume: float, budget: Decimal, *, minimum: bool = False) -> None:
+            needed = candidate_margin(volume)
+            if needed > budget:
+                lots = f"minimum lot ({volume:g})" if minimum else f"{volume:g} lots"
+                raise ValueError(f"Calibrain margin cap: {lots} needs {needed:.4f} {account.currency}, "
+                                 f"available {max(Decimal(0), budget):.4f} {account.currency}")
+
+        def choose_volume(trade_budget: Decimal, portfolio_budget: Decimal, margin_budget: Decimal) -> float:
             lot_step = Decimal(str(positive(info["volume_step"], "volume step")))
             minimum = Decimal(str(positive(info["volume_min"], "minimum lot")))
             maximum = Decimal(str(positive(info["volume_max"], "maximum lot")))
@@ -201,17 +211,20 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
             high = int((maximum / lot_step).to_integral_value(rounding=ROUND_FLOOR))
             if low > high:
                 raise ValueError("Invalid broker volume limits")
-            floor_loss = candidate_loss(float(low * lot_step))
+            floor_volume = float(low * lot_step)
+            floor_loss = candidate_loss(floor_volume)
             budget = min(trade_budget, portfolio_budget)
             if floor_loss > budget:
                 cap = "portfolio" if portfolio_budget < trade_budget else "per-trade"
                 raise ValueError(f"Calibrain {cap} risk cap: minimum lot risks {floor_loss:.4f} {account.currency}, "
                                  f"available {max(Decimal(0), budget):.4f} {account.currency}")
-            # At fixed entry and stop the native loss is non-decreasing with
-            # volume, but cent rounding at the minimum makes extrapolation unsafe.
+            require_margin(floor_volume, margin_budget, minimum=True)
+            # At fixed prices, native stop loss and standalone order margin are
+            # non-decreasing with volume; do not extrapolate rounded quotes.
             while low < high:
                 mid = (low + high + 1) // 2
-                if candidate_loss(float(mid * lot_step)) <= budget:
+                candidate = float(mid * lot_step)
+                if candidate_loss(candidate) <= budget and candidate_margin(candidate) <= margin_budget:
                     low = mid
                 else:
                     high = mid - 1
@@ -244,7 +257,7 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
                     limits_on_side[o.type] == buy for o in orders) >= limits["max_same_side"]:
                 raise ValueError("Calibrain same-direction cap")
             total = sum((Decimal(str(p["stop_risk_amount"])) for p in positions), Decimal(0))
-            margin = 0.
+            pending_margin = Decimal(0)
             for order in orders:
                 order_buy = limits_on_side[order.type]
                 otyp = sdk.ORDER_TYPE_BUY if order_buy else sdk.ORDER_TYPE_SELL
@@ -253,20 +266,25 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
                     raise ValueError("Unknown protection on an existing pending order")
                 lots = positive(order.volume_current, "outstanding volume")
                 total += Decimal(str(loss_at(otyp, order.symbol, lots, price, stop)))
-                margin += positive(sdk.order_calc_margin(otyp, order.symbol, lots, price), "pending margin")
-            trade_budget = Decimal(str(equity)) * Decimal(str(risk)) / 100
-            portfolio_budget = Decimal(str(equity)) * Decimal(str(portfolio)) / 100 - total
+                pending_margin += Decimal(str(positive(
+                    sdk.order_calc_margin(otyp, order.symbol, lots, price), "pending margin")))
+            free, used = current.margin_free, current.margin
+            if any(type(x) not in (int, float) or not math.isfinite(x) for x in (free, used)) or used < 0:
+                raise ValueError("Broker margin figures are unknown")
+            equity_decimal = Decimal(str(equity))
+            trade_budget = equity_decimal * Decimal(str(risk)) / 100
+            portfolio_budget = equity_decimal * Decimal(str(portfolio)) / 100 - total
+            margin_budget = min(Decimal(str(free)) * Decimal("0.9"),
+                                equity_decimal * Decimal(str(margin_cap)) / 100 - Decimal(str(used))) - pending_margin
             if volume is None:
-                volume = choose_volume(trade_budget, portfolio_budget)
+                volume = choose_volume(trade_budget, portfolio_budget, margin_budget)
             native_risk = candidate_loss(volume)
             if native_risk > min(trade_budget, portfolio_budget):
                 cap = "portfolio" if portfolio_budget < trade_budget else "per-trade"
                 budget = max(Decimal(0), min(trade_budget, portfolio_budget))
                 raise ValueError(f"Calibrain {cap} risk cap: {volume:g} lots risk {native_risk:.4f} {current.currency}, "
                                  f"available {budget:.4f} {current.currency}")
-            margin += positive(sdk.order_calc_margin(typ, intent.symbol, volume, entry), "order margin")
-            if margin > current.margin_free * .9 or current.margin + margin > equity * margin_cap / 100:
-                raise ValueError("Calibrain margin cap")
+            require_margin(volume, margin_budget)
             # A pending order can fill between the two snapshot reads. Reject
             # changed tickets, sizes and native protection before using this risk.
             if (sorted(map(order_key, sdk.orders_get())) != sorted(map(order_key, orders))

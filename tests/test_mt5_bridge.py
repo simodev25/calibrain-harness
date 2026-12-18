@@ -303,6 +303,61 @@ def test_exunu_sizes_to_remaining_portfolio_risk_or_refuses_below_minimum(used_v
         assert req["volume"] == expected  # budget €30 − €28 = €2
 
 
+@pytest.mark.parametrize("used,free,pending,expected", [
+    (1700, 8300, .07, .23),  # €2,000 cap minus €1,700 used and €70 pending
+    (1921, 8079, .07, None),  # €9 remains; the minimum lot needs €10
+    (1000, 85, .02, .05),  # €76.50 free-margin allowance minus €20 pending
+], ids=["configured-cap", "below-minimum", "free-margin-reserve"])
+def test_exunu_sizes_to_remaining_margin(used, free, pending, expected):
+    sdk = ExunuSDK()
+    sdk.a.margin, sdk.a.margin_free = used, free
+    bridge = Mt5Bridge(sdk, allow_trading=True)
+    sdk.orders.append(NS(ticket=90, symbol="GBPUSD.pro", magic=bridge.magic, comment="cb:another",
+                         volume_current=pending, type=2, sl=1.09, tp=1.12, price_open=1.1))
+    result = send_exunu(bridge, direction="SELL", entry=1.1010, stop_loss=1.1020, take_profit=1.0980,
+                        limits={"risk_pct": .5, "portfolio_pct": 2., "margin_pct": 20,
+                                "spread_bp": 6, "daily_loss_pct": 3, "max_positions": 20,
+                                "max_same_side": 5, "allow_short": True})
+    if expected is None:
+        assert result["status"] == "not_submitted" and "Calibrain margin cap" in result["reason"]
+        assert "10.0000 EUR" in result["reason"] and "9.0000 EUR" in result["reason"]
+        assert not sdk.checked and not sdk.sent
+    else:
+        assert result["status"] == "submitted", result
+        req, = sdk.sent
+        assert (req["type"], req["volume"]) == (sdk.ORDER_TYPE_SELL_LIMIT, expected)
+        assert sdk.checked == sdk.sent
+
+
+def test_exunu_rejects_unknown_remaining_margin():
+    sdk = ExunuSDK()
+    sdk.order_calc_margin = lambda *_: None
+    result = send_exunu(Mt5Bridge(sdk, allow_trading=True))
+    assert result["status"] == "not_submitted" and "order margin" in result["reason"]
+    assert not sdk.checked and not sdk.sent
+
+
+def test_exunu_does_not_send_if_margin_shrinks_after_order_check():
+    sdk = ExunuSDK()
+    sdk.a.margin = 1700
+    check = sdk.order_check
+
+    def consume_margin(req):
+        response = check(req)
+        sdk.a.margin = 1800
+        return response
+
+    sdk.order_check = consume_margin
+    result = send_exunu(Mt5Bridge(sdk, allow_trading=True),
+                        limits={"risk_pct": .5, "portfolio_pct": 2., "margin_pct": 20,
+                                "spread_bp": 6, "daily_loss_pct": 3, "max_positions": 20,
+                                "max_same_side": 5, "allow_short": True})
+    assert result["status"] == "not_submitted" and "Calibrain margin cap" in result["reason"]
+    req, = sdk.checked
+    assert req["volume"] == .30
+    assert not sdk.sent
+
+
 def test_exunu_refuses_if_another_order_consumes_budget_after_order_check():
     sdk = ExunuSDK()
     bridge = Mt5Bridge(sdk, allow_trading=True)
