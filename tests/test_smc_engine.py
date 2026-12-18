@@ -46,6 +46,21 @@ def test_deterministic():
     assert a == b
 
 
+@pytest.mark.parametrize("tf", ["60", "240"])
+def test_net_execution_costs_are_ignored_on_higher_timeframes(tf, monkeypatch):
+    from dataclasses import replace
+    from ctb.smc import engine
+    from ctb.smc.entry_costs import EntryCosts
+    from tests.test_smc_plan import sell_scenario
+
+    real_stage = engine.stage
+    monkeypatch.setattr(engine, "stage", lambda ctx: real_stage(replace(
+        sell_scenario("ready"), entry_costs=ctx.entry_costs)))
+    bars = {"60": _bars(260, 3600), "240": _bars(720, 14400)}
+    res = analyze("GOLD.pro", tf, bars, 96.5, 2, .01, T0, "audit", entry_costs=EntryCosts(None, None, .01))
+    assert res["direction"] == "SELL" and "riskRewardBasis" not in res
+
+
 def test_neutral_zeroes_levels():
     res = _run()
     if res["direction"] == "NEUTRAL":

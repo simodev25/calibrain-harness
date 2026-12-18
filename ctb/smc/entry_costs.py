@@ -1,4 +1,4 @@
-"""Shared Forex M15 bracket check, using MT5 tick prices and current costs."""
+"""Shared EXUNU M15 bracket check, using MT5 tick prices and current costs."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -12,11 +12,6 @@ def _decimal(value) -> Decimal | None:
         return None
     result = Decimal(str(value))
     return result if result.is_finite() else None
-
-
-def is_fx_instrument(info: dict) -> bool:
-    path = info.get("path")
-    return isinstance(path, str) and bool({"FX", "FOREX"} & set(path.upper().replace("\\", "/").split("/")[:-1]))
 
 
 def quote_spread(bid, ask) -> Decimal | None:
@@ -39,7 +34,7 @@ def tp1_net_rr(direction: str, entry: float, sl: float, tp1: float,
 
 
 @dataclass(frozen=True)
-class ForexCosts:
+class EntryCosts:
     spread: Decimal | float | None
     commission_bp: float | None
     tick_size: float | None

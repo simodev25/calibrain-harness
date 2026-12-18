@@ -1,7 +1,7 @@
 import math
 from dataclasses import dataclass, field
 
-from ctb.smc.forex import MIN_TP1_NET_RR, ForexCosts, tp1_net_rr
+from ctb.smc.entry_costs import MIN_TP1_NET_RR, EntryCosts, tp1_net_rr
 from ctb.smc.inputs import Candle
 from ctb.smc.liquidity import Swing, swings
 from ctb.smc.zones import _atr
@@ -23,7 +23,7 @@ class StageInput:
     pip: float
     decimals: int
     swing_k: int = 3
-    forex_costs: ForexCosts | None = None
+    entry_costs: EntryCosts | None = None
 
 
 @dataclass
@@ -121,7 +121,7 @@ def _plan(ctx: StageInput, sell: bool, zone: dict, draw: dict | None,
     if risk <= 0 or ((tp2 >= entry) if sell else (tp2 <= entry)):
         return None
     rr = abs(tp2 - entry) / risk
-    if ctx.forex_costs is None and rr < MIN_RR:
+    if ctx.entry_costs is None and rr < MIN_RR:
         return None
     side = "sell" if sell else "buy"
     between = [
@@ -134,8 +134,8 @@ def _plan(ctx: StageInput, sell: bool, zone: dict, draw: dict | None,
     tp1 = near["price"] if near else tp2
     d = ctx.decimals
     direction = "SELL" if sell else "BUY"
-    if ctx.forex_costs is not None:
-        costs = ctx.forex_costs
+    if ctx.entry_costs is not None:
+        costs = ctx.entry_costs
         levels = costs.rounded_prices(entry, sl, tp1, tp2)
         if levels is None:
             return None
@@ -231,7 +231,7 @@ def stage(ctx: StageInput) -> StageOutput:
         formed = z["time"] < (ctx.chart[-2].time if z["type"] == "fvg" else last.time)
         return formed and last.time > brk["time"] and last.low <= z["top"] and last.high >= z["bottom"]
 
-    if ctx.forex_costs is not None:
+    if ctx.entry_costs is not None:
         ordered = sorted(cands, key=lambda z: (dist(z), z["time"]))
         zone, out.plan = ordered[0], None
         analysis_only = None
@@ -239,7 +239,7 @@ def stage(ctx: StageInput) -> StageOutput:
             candidate_plan = _plan(ctx, sell, candidate, draw, sweep)
             if candidate_plan is None:
                 continue
-            if ctx.forex_costs.permits_limit(direction, candidate_plan["entry"], candidate_plan["sl"], candidate_plan["tp1"]):
+            if ctx.entry_costs.permits_limit(direction, candidate_plan["entry"], candidate_plan["sl"], candidate_plan["tp1"]):
                 zone, out.plan = candidate, candidate_plan
                 break
             if analysis_only is None and retested(candidate):

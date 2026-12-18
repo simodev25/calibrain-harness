@@ -78,25 +78,28 @@ async def settle(svc):
 
 
 @pytest.mark.parametrize("commission,stale,expected", [(0., False, True), (None, False, False), (.0, True, False)])
-def test_forex_projection_needs_current_costs_in_service(tmp_path, monkeypatch, commission, stale, expected):
+@pytest.mark.parametrize("symbol,path", [("GBPCHF.pro", r"PRO\FX\GBPCHF.pro"),
+                         ("GOLD.pro", r"PRO\Noble\GOLD.pro"), ("SILVER.pro", r"PRO\Noble\SILVER.pro"),
+                         ("OILWTI.pro", "")])
+def test_watchlist_projection_needs_current_costs_in_service(tmp_path, monkeypatch, commission, stale, expected, symbol, path):
     from dataclasses import replace
     from ctb.smc import engine
     from tests.test_smc_plan import sell_scenario
 
     real_stage = engine.stage
     monkeypatch.setattr(engine, "stage", lambda ctx: real_stage(replace(
-        sell_scenario("awaiting_retrace"), forex_costs=ctx.forex_costs)))
+        sell_scenario("awaiting_retrace"), entry_costs=ctx.entry_costs)))
 
     async def go():
         store = Store()
         st = store.state.pop("XAUUSD")
-        store.state["GBPCHF.pro"] = st
-        st.instrument = {"digits": 2, "point": .01, "trade_tick_size": .01, "path": r"PRO\FX\GBPCHF.pro"}
+        store.state[symbol] = st
+        st.instrument = {"digits": 2, "point": .01, "trade_tick_size": .01, "path": path}
         st.ticker.update(bid1Price=95.49, ask1Price=95.51, lastPrice=95.50, quote_stale=stale)
         svc = SmcService(store, SmcJournal(tmp_path / "smc.db"), None, clock=lambda: FIRST_CLOSE,
                          commission_bp=lambda: commission)
         try:
-            result = await svc.analyze("GBPCHF.pro", "15")
+            result = await svc.analyze(symbol, "15")
             assert result["marketStatus"]["stage"] == "awaiting_retrace"
             assert result["plan"] is None
             assert (result["plannedLevels"] is not None) is expected
@@ -106,20 +109,22 @@ def test_forex_projection_needs_current_costs_in_service(tmp_path, monkeypatch, 
     run(go())
 
 
-def test_manual_stale_forex_analysis_does_not_invalidate_a_working_limit(tmp_path, monkeypatch):
+@pytest.mark.parametrize("category", ["FX", "Noble"])
+def test_manual_stale_analysis_does_not_invalidate_a_working_limit(tmp_path, monkeypatch, category):
     from dataclasses import replace
     from ctb.smc import engine
     from tests.test_smc_plan import sell_scenario
 
     real_stage = engine.stage
     monkeypatch.setattr(engine, "stage", lambda ctx: real_stage(replace(
-        sell_scenario("awaiting_retrace"), forex_costs=ctx.forex_costs)))
+        sell_scenario("awaiting_retrace"), entry_costs=ctx.entry_costs)))
 
     async def go():
         store = Store()
         st = store.state.pop("XAUUSD")
-        store.state["GBPCHF.pro"] = st
-        st.instrument = {"digits": 2, "point": .01, "trade_tick_size": .01, "path": r"PRO\FX\GBPCHF.pro"}
+        symbol = "GBPCHF.pro" if category == "FX" else "GOLD.pro"
+        store.state[symbol] = st
+        st.instrument = {"digits": 2, "point": .01, "trade_tick_size": .01, "path": f"PRO\\{category}\\{symbol}"}
         st.ticker.update(bid1Price=95.49, ask1Price=95.51, lastPrice=95.50)
         journal = SmcJournal(tmp_path / "smc.db")
         confirmed = []
@@ -132,11 +137,11 @@ def test_manual_stale_forex_analysis_does_not_invalidate_a_working_limit(tmp_pat
         svc = SmcService(store, journal, None, clock=lambda: FIRST_CLOSE, commission_bp=lambda: 0.,
                          trade_market=lambda: "mt5:demo", on_trade_intent=submit)
         try:
-            await svc.on_bar_close("GBPCHF.pro", "15", FIRST_CLOSE * 1000)
+            await svc.on_bar_close(symbol, "15", FIRST_CLOSE * 1000)
             await settle(svc)
             (intent,) = confirmed
             st.ticker.update(quote_stale=True)
-            result = await svc.analyze("GBPCHF.pro", "15")
+            result = await svc.analyze(symbol, "15")
             assert svc.current_intent(intent)
             assert svc.execution_status(result, "mt5:demo")["ticket"] == 83
             assert confirmed == [intent]

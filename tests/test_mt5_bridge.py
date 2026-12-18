@@ -242,17 +242,19 @@ class ExunuSDK(SDK):
 def send_exunu(bridge, **override):
     import hashlib
     market_id = "mt5:" + hashlib.sha256(b"Broker-Demo:42").hexdigest()[:20]
+    limits = {"risk_pct": 0.507, "portfolio_pct": 2.0, "margin_pct": 50, "spread_bp": 6,
+              "daily_loss_pct": 3, "max_positions": 20, "max_same_side": 5, "allow_short": True}
+    limits.update(override.pop("limits", {}))
+    limits.setdefault("commission_bp", 0.)
     return bridge.place_exunu_pending(**{
         "market_id": market_id, "symbol": "EURUSD.pro", "direction": "BUY",
         "close_ms": int(time.time()) * 1000, "entry": 1.0995, "stop_loss": 1.0985,
-        "take_profit": 1.1020, "limits": {"risk_pct": 0.507, "portfolio_pct": 2.0,
-                                         "margin_pct": 50, "spread_bp": 6, "daily_loss_pct": 3,
-                                         "max_positions": 20, "max_same_side": 5, "allow_short": True},
+        "take_profit": 1.1022, "limits": limits,
         **override})
 
 
 @pytest.mark.parametrize("direction,entry,sl,tp,typ", [
-    ("BUY", 1.0995, 1.0985, 1.1020, 2), ("SELL", 1.1010, 1.1020, 1.0980, 3)])
+    ("BUY", 1.0995, 1.0985, 1.1022, 2), ("SELL", 1.1010, 1.1020, 1.0980, 3)])
 def test_sizes_at_native_limit_and_reads_current_settings(direction, entry, sl, tp, typ):
     sdk = ExunuSDK()
     bridge = Mt5Bridge(sdk, allow_trading=True)
@@ -442,6 +444,42 @@ def test_exunu_forex_tp1_rechecked_at_native_quote(commission, spread_widens, ex
                                 "max_same_side": 5, "allow_short": True, "commission_bp": commission})
     assert result["status"] == expected, result
     assert len(sdk.checked) == int(commission is not None)
+    assert len(sdk.sent) == int(expected == "submitted")
+    if expected == "not_submitted":
+        assert "TP1" in result["reason"]
+
+
+@pytest.mark.parametrize("symbol,tick,bid,ask,wider,entry,stop,tp", [
+    ("GOLD.pro", .01, 3638.00, 3638.50, 3638.60, 3637.00, 3636.00, 3640.60),
+    ("SILVER.pro", .001, 42.37, 42.42, 42.43, 42.3504, 42.25, 42.71),
+])
+@pytest.mark.parametrize("fee,widened,expected", [(0., False, "submitted"), (None, False, "not_submitted"),
+                         (0., True, "not_submitted")])
+def test_exunu_watchlist_metals_validate_rounded_tp1_at_actual_spread(symbol, tick, bid, ask, wider, entry, stop, tp,
+                                                                      fee, widened, expected):
+    sdk = ExunuSDK()
+    sdk.info.name, sdk.info.path = symbol, f"PRO\\Noble\\{symbol}"
+    sdk.info.trade_tick_size = sdk.info.point = tick
+    sdk.tick.bid, sdk.tick.ask = bid, ask
+    sdk.symbol_info = lambda name: sdk.info if name == symbol else None
+    sdk.order_calc_profit = lambda _side, _symbol, volume, a, b: -abs(a-b)*100*volume
+    checked = sdk.order_check
+
+    def check_and_reprice(req):
+        result = checked(req)
+        if widened:
+            sdk.tick.ask = wider
+        return result
+
+    sdk.order_check = check_and_reprice
+    result = send_exunu(Mt5Bridge(sdk, allow_trading=True), symbol=symbol, entry=entry, stop_loss=stop, take_profit=tp,
+                        limits={"risk_pct": .5, "portfolio_pct": 2., "margin_pct": 20,
+                                "spread_bp": 30, "daily_loss_pct": 3, "max_positions": 20,
+                                "max_same_side": 5, "allow_short": True, "commission_bp": fee})
+    assert result["status"] == expected, result
+    assert len(sdk.checked) == int(fee is not None)
+    if fee is not None:
+        assert sdk.checked[0]["price"] == (3637. if symbol == "GOLD.pro" else 42.35)
     assert len(sdk.sent) == int(expected == "submitted")
     if expected == "not_submitted":
         assert "TP1" in result["reason"]

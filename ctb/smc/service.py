@@ -13,7 +13,7 @@ from ctb.market.mt5 import close_is_recent, quote_display
 from ctb.smc import tracker
 from ctb.smc.engine import InsufficientBars, analyze as run_engine
 from ctb.smc.execution import ExunuIntent
-from ctb.smc.forex import ForexCosts, is_fx_instrument, quote_spread
+from ctb.smc.entry_costs import EntryCosts, quote_spread
 from ctb.smc.inputs import SUPPORTED_TF, candles_from_bars, pip_size
 from ctb.smc.journal import SmcJournal
 from ctb.smc.merge import merge_previous
@@ -228,11 +228,11 @@ class SmcService:
         price = (st.ticker or {}).get("lastPrice") or (closed[-1].c if closed else 0.0)
         opts = {}
         info = st.instrument or {}
-        if tf == "15" and is_fx_instrument(info):
+        if tf == "15":
             q = quote_display(st, self.clock(), self.store.ws_connected)
             bid, ask = q.get("bid1Price"), q.get("ask1Price")
             spread = None if q["quote_stale"] else quote_spread(bid, ask)
-            opts["forex_costs"] = ForexCosts(spread, self.commission_bp(), info.get("trade_tick_size"), bid, ask)
+            opts["entry_costs"] = EntryCosts(spread, self.commission_bp(), info.get("trade_tick_size"), bid, ask)
         return run_engine(symbol, tf, bars, float(price), digits, point,
                           int(self.clock()), str(uuid.uuid4()), **opts)
 
@@ -242,7 +242,7 @@ class SmcService:
                 and (prev.get("plan") or {}).get("state") in LIVE):
             raise ActivePlanConflict(f"Active plan on {prev['timeframe']}. Clear it before switching analysis timeframe.")
         if (prev and tf == "15" and not prev.get("plan") and (linked := prev.get("_entryOrder"))
-                and symbol in self.store.state and is_fx_instrument(self.store[symbol].instrument or {})):
+                and symbol in self.store.state):
             intent = ExunuIntent(**linked["intent"])
             state = self.journal.exunu_status(intent) or {}
             if state.get("status") in ("submitted", "uncertain") and self.current_intent(intent):

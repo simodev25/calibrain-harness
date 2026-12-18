@@ -1,5 +1,7 @@
 # EXUNU Forex M15 : zone valide et rendement net à TP1
 
+Périmètre étendu par le [contrat EXUNU M15 Watchlist](2026-12-18-exunu-watchlist-tp1-design.md).
+
 Sur les instruments FX identifiés par la fiche MT5, vérifier chaque zone disponible avant de choisir la plus proche sur M15. Une zone dont les niveaux ne sont pas valides ne doit plus masquer une autre zone valide. Sans plan admissible, garder l'observation de la zone la plus proche, mais sans niveaux ni ordre. Le biais H4, les détections, le déclenchement à `Awaiting retrace`, l'identité des zones et la gestion MT5 ne changent pas. Hors Forex M15, garder le comportement existant.
 
 En présence d'une cotation exploitable, une zone dont l'entrée est déjà franchie ou qui est hors de son bracket ne masque pas un meilleur LIMIT. Un retest déjà confirmé peut rester visible à titre analytique si aucun LIMIT ne satisfait les critères ; il n'est pas rattrapé au marché. Une réanalyse manuelle ne remplace pas le bracket d'un LIMIT Forex projeté qui est toujours en attente ou sans réponse définitive. La péremption, l'annulation et les contrôles d'invalidation restent actifs.

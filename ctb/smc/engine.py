@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from ctb.market.store import Bar
-from ctb.smc.forex import ForexCosts
+from ctb.smc.entry_costs import EntryCosts
 from ctb.smc.inputs import (
     HTF,
     SUPPORTED_TF,
@@ -32,7 +32,7 @@ def _iso(now: int) -> str:
 
 
 def analyze(symbol: str, tf: str, bars: dict[str, list[Bar]], price: float,
-            digits: int, point: float, now: int, id: str, *, forex_costs: ForexCosts | None = None) -> dict:
+            digits: int, point: float, now: int, id: str, *, entry_costs: EntryCosts | None = None) -> dict:
     if tf not in SUPPORTED_TF:
         raise ValueError(f"unsupported timeframe {tf}")
     htf = HTF[tf]
@@ -48,7 +48,7 @@ def analyze(symbol: str, tf: str, bars: dict[str, list[Bar]], price: float,
 
     label = SUPPORTED_TF[tf]
     if tf != "15":
-        forex_costs = None
+        entry_costs = None
     k = SWING_K[tf]
     pip = pip_size(symbol, digits, point)
     sw = swings(chart, k)
@@ -62,7 +62,7 @@ def analyze(symbol: str, tf: str, bars: dict[str, list[Bar]], price: float,
     out = stage(StageInput(
         htf_bias=htf_bias, chart=chart, liquidity=liq, sweeps=sweeps(chart, sw),
         breaks=brk, zones=zs, rng=rng, price=price, pip=pip, decimals=digits,
-        swing_k=k, forex_costs=forex_costs,
+        swing_k=k, entry_costs=entry_costs,
     ))
 
     ready = out.stage == "ready"
@@ -120,7 +120,7 @@ def analyze(symbol: str, tf: str, bars: dict[str, list[Bar]], price: float,
             "headlineFrom": "engine",
         },
     }
-    if plan and forex_costs is not None:
+    if plan and entry_costs is not None:
         result["riskRewardBasis"] = "tp1_net"
         if result["plannedLevels"] is not None:
             result["plannedLevels"]["riskReward"] = plan["riskReward"]
