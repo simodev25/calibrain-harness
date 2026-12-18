@@ -196,8 +196,7 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
         def candidate_margin(volume: float) -> Decimal:
             return Decimal(str(positive(sdk.order_calc_margin(typ, intent.symbol, volume, entry), "order margin")))
 
-        def require_margin(volume: float, budget: Decimal, *, minimum: bool = False) -> None:
-            needed = candidate_margin(volume)
+        def require_margin(volume: float, needed: Decimal, budget: Decimal, *, minimum: bool = False) -> None:
             if needed > budget:
                 lots = f"minimum lot ({volume:g})" if minimum else f"{volume:g} lots"
                 raise ValueError(f"Calibrain margin cap: {lots} needs {needed:.4f} {account.currency}, "
@@ -218,7 +217,7 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
                 cap = "portfolio" if portfolio_budget < trade_budget else "per-trade"
                 raise ValueError(f"Calibrain {cap} risk cap: minimum lot risks {floor_loss:.4f} {account.currency}, "
                                  f"available {max(Decimal(0), budget):.4f} {account.currency}")
-            require_margin(floor_volume, margin_budget, minimum=True)
+            require_margin(floor_volume, candidate_margin(floor_volume), margin_budget, minimum=True)
             # At fixed prices, native stop loss and standalone order margin are
             # non-decreasing with volume; do not extrapolate rounded quotes.
             while low < high:
@@ -268,30 +267,39 @@ def place_pending(bridge, intent: ExunuIntent, limits: dict) -> dict:
                 total += Decimal(str(loss_at(otyp, order.symbol, lots, price, stop)))
                 pending_margin += Decimal(str(positive(
                     sdk.order_calc_margin(otyp, order.symbol, lots, price), "pending margin")))
-            free, used = current.margin_free, current.margin
-            if any(type(x) not in (int, float) or not math.isfinite(x) for x in (free, used)) or used < 0:
-                raise ValueError("Broker margin figures are unknown")
-            equity_decimal = Decimal(str(equity))
-            trade_budget = equity_decimal * Decimal(str(risk)) / 100
-            portfolio_budget = equity_decimal * Decimal(str(portfolio)) / 100 - total
-            margin_budget = min(Decimal(str(free)) * Decimal("0.9"),
-                                equity_decimal * Decimal(str(margin_cap)) / 100 - Decimal(str(used))) - pending_margin
+
+            def budgets(account_state) -> tuple[Decimal, Decimal, Decimal]:
+                if account_state.currency != account.currency:
+                    raise ValueError("MT5 account currency changed")
+                free, used = account_state.margin_free, account_state.margin
+                if any(type(x) not in (int, float) or not math.isfinite(x) for x in (free, used)) or used < 0:
+                    raise ValueError("Broker margin figures are unknown")
+                capital = Decimal(str(positive(account_state.equity, "equity")))
+                trade_budget = capital * Decimal(str(risk)) / 100
+                portfolio_budget = capital * Decimal(str(portfolio)) / 100 - total
+                margin_budget = min(Decimal(str(free)) * Decimal("0.9"),
+                                    capital * Decimal(str(margin_cap)) / 100 - Decimal(str(used))) - pending_margin
+                return trade_budget, portfolio_budget, margin_budget
+
             if volume is None:
-                volume = choose_volume(trade_budget, portfolio_budget, margin_budget)
+                volume = choose_volume(*budgets(current))
             native_risk = candidate_loss(volume)
-            if native_risk > min(trade_budget, portfolio_budget):
-                cap = "portfolio" if portfolio_budget < trade_budget else "per-trade"
-                budget = max(Decimal(0), min(trade_budget, portfolio_budget))
-                raise ValueError(f"Calibrain {cap} risk cap: {volume:g} lots risk {native_risk:.4f} {current.currency}, "
-                                 f"available {budget:.4f} {current.currency}")
-            require_margin(volume, margin_budget)
+            native_margin = candidate_margin(volume)
             # A pending order can fill between the two snapshot reads. Reject
             # changed tickets, sizes and native protection before using this risk.
             if (sorted(map(order_key, sdk.orders_get())) != sorted(map(order_key, orders))
                     or sorted(map(pos_key, bridge.positions())) != sorted(map(pos_key, positions))):
                 raise ValueError("MT5 exposure changed during the EXUNU risk check")
             verify_quote()
-            verify_market(bridge, intent.market_id)
+            # Use the last account read rather than discarding margin/equity
+            # changes that happened while MT5 was pricing the exact volume.
+            trade_budget, portfolio_budget, margin_budget = budgets(verify_market(bridge, intent.market_id))
+            if native_risk > min(trade_budget, portfolio_budget):
+                cap = "portfolio" if portfolio_budget < trade_budget else "per-trade"
+                budget = max(Decimal(0), min(trade_budget, portfolio_budget))
+                raise ValueError(f"Calibrain {cap} risk cap: {volume:g} lots risk {native_risk:.4f} {account.currency}, "
+                                 f"available {budget:.4f} {account.currency}")
+            require_margin(volume, native_margin, margin_budget)
             return volume
 
         past = sdk.history_orders_get(

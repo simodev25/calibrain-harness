@@ -358,6 +358,27 @@ def test_exunu_does_not_send_if_margin_shrinks_after_order_check():
     assert not sdk.sent
 
 
+def test_exunu_does_not_send_if_last_account_read_shows_less_margin():
+    sdk = ExunuSDK()
+    sdk.a.margin = 1700
+    calc_margin = sdk.order_calc_margin
+
+    def consume_margin_during_final_snapshot(*args):
+        if sdk.checked:
+            sdk.a.margin = 1800
+        return calc_margin(*args)
+
+    sdk.order_calc_margin = consume_margin_during_final_snapshot
+    result = send_exunu(Mt5Bridge(sdk, allow_trading=True),
+                        limits={"risk_pct": .5, "portfolio_pct": 2., "margin_pct": 20,
+                                "spread_bp": 6, "daily_loss_pct": 3, "max_positions": 20,
+                                "max_same_side": 5, "allow_short": True})
+    req, = sdk.checked
+    assert req["volume"] == .30
+    assert result["status"] == "not_submitted" and "Calibrain margin cap" in result["reason"]
+    assert not sdk.sent
+
+
 def test_exunu_refuses_if_another_order_consumes_budget_after_order_check():
     sdk = ExunuSDK()
     bridge = Mt5Bridge(sdk, allow_trading=True)
