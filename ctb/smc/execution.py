@@ -7,6 +7,7 @@ import hashlib
 import json
 import logging
 import time
+from typing import Callable
 
 
 @dataclass(frozen=True)
@@ -33,9 +34,11 @@ class ExunuExecutor:
     """Reserve durably before calling the venue; never retry an uncertain order."""
 
     def __init__(self, executor, journal, settings, *, current, halted=lambda: False,
-                 notify=lambda *_: None, clock=time.time):
+                 notify=lambda *_: None, clock=time.time,
+                 on_submitted: Callable[[ExunuIntent, int], None] | None = None):
         self.executor, self.journal, self.settings = executor, journal, settings
         self.current, self.halted, self.notify, self.clock = current, halted, notify, clock
+        self.on_submitted = on_submitted
         self.disarm_generation = 0
 
     def _blocker(self, intent: ExunuIntent, generation: int) -> str | None:
@@ -107,7 +110,13 @@ class ExunuExecutor:
             else:
                 status, ticket = "uncertain", None
                 reason = reason or "No confirmed matching MT5 order ticket"
-            self.journal.update_exunu(intent.request_id, status, reason=reason, ticket=ticket)
+            saved = self.journal.update_exunu(intent.request_id, status, reason=reason, ticket=ticket)
+            if saved and status == "submitted" and self.on_submitted is not None:
+                # Direct confirmation only: reconciliation never replays old tickets.
+                try:
+                    self.on_submitted(intent, ticket)
+                except Exception:
+                    logging.getLogger(__name__).exception("EXUNU submission notification failed")
             return finish(status, reason, ticket)
 
     async def cancel_pending(self, reason: str, *, force: bool = False) -> list[str]:

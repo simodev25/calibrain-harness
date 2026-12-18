@@ -2,6 +2,8 @@ import asyncio
 import re
 from types import SimpleNamespace
 
+import pytest
+
 from ctb.smc.journal import SmcJournal
 
 
@@ -72,6 +74,47 @@ def test_exunu_rechecks_auto_trade_after_broker_sync(tmp_path):
         try:
             assert (await executor.submit(i))["status"] == "blocked"
             assert broker.calls == []
+        finally:
+            journal.close()
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("reply,expected", [
+    ("matching", "submitted"), ("refused", "not_submitted"),
+    ("wrong_ticket", "uncertain"), ("wrong_comment", "uncertain"),
+    ("notification_error", "submitted"),
+])
+def test_exunu_notifies_only_a_new_journaled_confirmation(tmp_path, reply, expected):
+    from ctb.smc.execution import ExunuExecutor, ExunuIntent
+
+    async def run():
+        broker = Venue(tmp_path)
+        journal = SmcJournal(tmp_path / "smc.db")
+        intent = ExunuIntent("mt5:demo", "EURUSD", 1800000000000, "BUY", 1.10, 1.09, 1.12)
+        seen = []
+
+        def on_submitted(i, ticket):
+            seen.append((i, ticket, journal.exunu_status(i)))
+            if reply == "notification_error":
+                raise RuntimeError("sound publisher unavailable")
+
+        broker.response = {"status": "submitted", "ticket": 88, "request_comment": intent.comment}
+        if reply == "refused":
+            broker.response = {"status": "not_submitted", "reason": "margin cap"}
+        elif reply == "wrong_ticket":
+            broker.response["ticket"] = 0
+        elif reply == "wrong_comment":
+            broker.response["request_comment"] = "unrelated"
+        executor = ExunuExecutor(broker, journal, broker.settings, current=lambda _: True,
+                                 on_submitted=on_submitted, clock=lambda: 1800000001)
+        try:
+            assert (await executor.submit(intent))["status"] == expected
+            assert (await executor.submit(intent))["status"] == "blocked"
+            broker.response = {"status": "submitted", "ticket": 88, "request_comment": intent.comment}
+            assert await executor.reconcile() == []
+            assert seen == ([(intent, 88, {"status": "submitted", "ticket": 88, "reason": None})]
+                            if expected == "submitted" else [])
+            assert sum(tool == "place_exunu_pending" for tool, _ in broker.calls) == 1
         finally:
             journal.close()
     asyncio.run(run())

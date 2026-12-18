@@ -13,7 +13,7 @@ export function TradeSoundControl() {
   }[status];
   const tip = status === "blocked" ? "Audio could not start. Check browser audio permissions and retry."
     : status === "locked" ? "Click to activate audio in this window. Past entries will not be replayed."
-    : "Short beep for newly confirmed bot entries while this app is open. Test never places an order.";
+    : "Short beep for new bot entries and confirmed EXUNU LIMIT orders while this app is open. Test never places an order.";
   const Icon = on ? Volume2 : VolumeX;
   return (
     <span className="trade-sound" role="group" aria-label="Trade entry sound" title={tip}>

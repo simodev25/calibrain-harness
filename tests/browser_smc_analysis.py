@@ -138,6 +138,14 @@ async def main(armed=False, refuse=False):
                                 await route.abort()
 
                         await context.route("**/*", route_http)
+                        await context.add_init_script("""
+                            window.smcBeepCount = 0;
+                            const start = OscillatorNode.prototype.start;
+                            OscillatorNode.prototype.start = function (...args) {
+                              window.smcBeepCount += 1;
+                              return start.apply(this, args);
+                            };
+                        """)
                         page = await context.new_page()
                         initial_404 = asyncio.Event()
                         page.on("response", lambda r: initial_404.set()
@@ -155,6 +163,9 @@ async def main(armed=False, refuse=False):
                         card = page.locator(".smc-track")
                         await expect(card).to_have_count(0)
                         await expect(page.locator(".wl-smc")).to_have_count(0)
+                        await page.get_by_role("button", name="Sound OFF", exact=True).click()
+                        await expect(page.get_by_role("button", name="Sound ON", exact=True)).to_be_visible()
+                        assert await page.evaluate("window.smcBeepCount") == 0
                         await engine.feed.poll_once()
                         await asyncio.gather(*engine.feed._callbacks)
                         if armed:
@@ -187,6 +198,8 @@ async def main(armed=False, refuse=False):
                         await expect(card.get_by_text("PIPS", exact=False).first).to_be_visible(timeout=14_000)
                         label = "No MT5 order sent" if refuse else "MT5 order submitted" if armed else "No MT5 order recorded"
                         await expect(card.get_by_text(label, exact=False)).to_be_visible()
+                        expected_beeps = (1 if refuse else 2) if armed else 0
+                        await page.wait_for_function("count => window.smcBeepCount === count", arg=expected_beeps)
                         if refuse:
                             await expect(card.get_by_text("Entry already reached", exact=False)).to_be_visible()
                             gold = engine.store[SYMBOL]
@@ -273,6 +286,11 @@ async def main(armed=False, refuse=False):
                                     break
                                 await asyncio.sleep(0.1)
                             assert status == 404, status
+                        assert await page.evaluate("window.smcBeepCount") == expected_beeps
+                        await page.reload()
+                        await page.get_by_role("button", name="Activate sound", exact=True).click()
+                        await expect(page.get_by_role("button", name="Sound ON", exact=True)).to_be_visible()
+                        assert await page.evaluate("window.smcBeepCount") == 0
                         await context.close()
             finally:
                 engine.db.conn.close()

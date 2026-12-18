@@ -174,6 +174,8 @@ export function connectSocket() {
         handleTradeEntry(msg.data, getState().ov?.settings.market_id ?? null);
         soon("ov", loadOverview);
         setState((s) => ({ rev: { ...s.rev, trades: s.rev.trades + 1 } }));
+      } else if (kind === "exunu_order_submitted") {
+        handleTradeEntry(msg.data, getState().ov?.settings.market_id ?? null);
       } else if (kind === "news") soon("news", loadNews, 500);
       else if (kind === "settings") soon("ov", loadOverview);
       else if (kind === "event") setState((s) => ({ rev: { ...s.rev, events: s.rev.events + 1 } }));

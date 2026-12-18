@@ -14,6 +14,8 @@ require.extensions[".ts"] = (mod, file) => mod._compile(ts.transpileModule(fs.re
 const helpers = () => require("../lib/trade-sound.ts");
 const event = (patch = {}) => ({ action: "opened", id: 1, market_id: "mt5:A", broker_ticket: 101,
   symbol: "EURUSD.pro", side: "long", opened_ts: 1001, confirmed_ts: 1002, ...patch });
+const submitted = (patch = {}) => ({ action: "exunu_order_submitted", market_id: "mt5:A",
+  broker_ticket: 102, symbol: "GBPCHF.pro", confirmed_ts: 1002, ...patch });
 
 test("only fresh confirmed entries for the current account pass, once per ticket", () => {
   const gate = helpers().createTradeEntryGate(1000);
@@ -121,6 +123,31 @@ test("reload restores preference but requires activation; session keys suppress 
   assert.equal(f.notes.length, 1);
 });
 
+test("new confirmed EXUNU LIMIT plays the existing sound once and stays silent when muted", async () => {
+  const f = fixture(), m = f.manager;
+  await m.activate();
+  f.time(1003);
+  for (const payload of [submitted({ confirmed_ts: 999 }), submitted({ market_id: "mt5:B" }),
+    submitted({ broker_ticket: undefined }), submitted({ action: "not_submitted" })])
+    m.handleTradeEntry(payload, "mt5:A");
+  assert.equal(f.notes.length, 0);
+  m.handleTradeEntry(submitted(), "mt5:A");
+  m.handleTradeEntry(submitted(), "mt5:A");
+  m.handleTradeEntry(event(), "mt5:A");
+  assert.equal(f.notes.length, 2);
+  assert.equal(f.notes[0].stopAt - f.notes[0].startAt, f.notes[1].stopAt - f.notes[1].startAt);
+
+  m.mute();
+  const muted = submitted({ broker_ticket: 103 });
+  m.handleTradeEntry(muted, "mt5:A");
+  await m.activate();
+  m.handleTradeEntry(muted, "mt5:A");
+  const next = helpers().createTradeSoundManager(f.deps);
+  await next.activate();
+  next.handleTradeEntry(submitted(), "mt5:A");
+  assert.equal(f.notes.length, 2);
+});
+
 test("storage failure is harmless; denied/resuspended/unsupported audio is honest and silent", async () => {
   const f = fixture({ localStorage: () => { throw Error("privacy"); }, sessionStorage: () => { throw Error("privacy"); } });
   f.manager.initialize();
@@ -171,7 +198,7 @@ for (const explicit of [false, true]) {
   });
 }
 
-test("live socket sends only confirmed trade messages to the sound manager, with current market", () => {
+test("live socket sends trade and EXUNU confirmation messages to the sound manager, with current market", () => {
   const realSound = helpers();
   const soundFile = require.resolve("../lib/trade-sound.ts");
   const calls = [];
@@ -194,6 +221,11 @@ test("live socket sends only confirmed trade messages to the sound manager, with
     socket.onmessage({ data: JSON.stringify({ kind: "trade", data: event() }) });
     assert.deepEqual(calls, [[event(), "mt5:A"]]);
     assert.ok(getState().rev.trades > 0);
+    const revision = getState().rev.trades;
+    socket.onmessage({ data: JSON.stringify({ kind: "event", data: submitted() }) });
+    socket.onmessage({ data: JSON.stringify({ kind: "exunu_order_submitted", data: submitted() }) });
+    assert.deepEqual(calls, [[event(), "mt5:A"], [submitted(), "mt5:A"]]);
+    assert.equal(getState().rev.trades, revision, "a pending order is not a trade opening");
     disconnect();
   } finally {
     global.setTimeout = oldTimeout;

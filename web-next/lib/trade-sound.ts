@@ -21,11 +21,14 @@ export function createTradeEntryGate(startedAt: number, seen: readonly string[] 
     accept(event: unknown, marketId: string | null, now: number): boolean {
       if (!event || typeof event !== "object" || Array.isArray(event) || !marketId || !Number.isFinite(now)) return false;
       const e = event as Record<string, unknown>;
-      if (e.action !== "opened" || e.market_id !== marketId || !positiveId(e.id) || !positiveId(e.broker_ticket)
-        || typeof e.symbol !== "string" || !e.symbol.trim() || (e.side !== "long" && e.side !== "short")
-        || !timestamp(e.opened_ts) || !timestamp(e.confirmed_ts) || e.opened_ts > e.confirmed_ts
+      if (e.market_id !== marketId || !positiveId(e.broker_ticket)
+        || typeof e.symbol !== "string" || !e.symbol.trim() || !timestamp(e.confirmed_ts)
         || e.confirmed_ts < startedAt || Math.floor(e.confirmed_ts * 1000) > Math.floor(now * 1000)
         || now - e.confirmed_ts > MAX_AGE_SECONDS) return false;
+      if (e.action === "opened") {
+        if (!positiveId(e.id) || (e.side !== "long" && e.side !== "short")
+          || !timestamp(e.opened_ts) || e.opened_ts > e.confirmed_ts) return false;
+      } else if (e.action !== "exunu_order_submitted" || !marketId.startsWith("mt5:")) return false;
       const key = JSON.stringify([marketId, e.broker_ticket]);
       if (keys.has(key)) return false;
       keys.add(key); trim();

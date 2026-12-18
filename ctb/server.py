@@ -1041,10 +1041,17 @@ def make_app(engine: Engine) -> web.Application:
                     level = "warn" if status in {"uncertain", "blocked", "not_submitted"} else "info"
                     engine.emit("event", engine.db.event(level, "exunu_order", detail[:500], symbol))
 
+                def exunu_submitted(intent, ticket):
+                    engine.emit("exunu_order_submitted", {
+                        "action": "exunu_order_submitted", "market_id": intent.market_id,
+                        "broker_ticket": ticket, "symbol": intent.symbol, "confirmed_ts": time.time(),
+                    })
+
                 try:
                     exunu = ExunuExecutor(
                         engine.executor, smc.journal, s, current=smc.current_intent,
-                        halted=lambda: engine.model_recovery or engine.symbol_routes_frozen, notify=exunu_event)
+                        halted=lambda: engine.model_recovery or engine.symbol_routes_frozen, notify=exunu_event,
+                        on_submitted=exunu_submitted)
                     await exunu.reconcile()
                     smc.trade_market, smc.on_trade_intent = exunu_market, exunu.submit
                     engine.mcp.entry_blocker = exunu.legacy_blocker
