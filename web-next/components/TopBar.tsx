@@ -250,7 +250,7 @@ function ModelSwitch() {
   );
 }
 
-export function Alerts() {
+export function Alerts({ research = false }: { research?: boolean }) {
   const ov = useStore((s) => s.ov);
   const sock = useStore((s) => s.socket.connected);
   if (!ov) return null;
@@ -263,7 +263,7 @@ export function Alerts() {
   const a: React.ReactNode[] = [];
   const keys = (e: React.MouseEvent) => { e.preventDefault(); setState({ modal: { kind: "keys" } }); };
   if (ov.model_recovery) a.push(<div key="recovery" className="alert"><b>Historical positions block new decisions.</b> Only bot-owned positions on this MT5 account can be managed here; resolve foreign-venue positions externally.</div>);
-  if (!ov.kairos.configured) a.push(<div key="k" className="alert"><b>OpenRouter key not set.</b> Jev decisions are unavailable.<a href="#" onClick={keys}>Add key</a></div>);
+  if (!research && !ov.kairos.configured) a.push(<div key="k" className="alert"><b>OpenRouter key not set.</b> Jev decisions are unavailable.<a href="#" onClick={keys}>Add key</a></div>);
   if (ov.kairos.last_error) a.push(<div key="ke" className="alert crit"><b>{ov.kairos.label || "Model"} error.</b> {ov.kairos.last_error}</div>);
   if (ov.account?.halted_reason) a.push(<div key="h" className="alert crit"><b>Trading halted.</b> {ov.account.halted_reason}</div>);
   if (ov.executor_error) a.push(<div key="x" className="alert crit"><b>MT5 MCP.</b> {ov.executor_error}<a href="#" onClick={keys}>Connection</a></div>);

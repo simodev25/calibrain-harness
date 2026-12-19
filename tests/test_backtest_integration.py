@@ -18,7 +18,7 @@ from test_backtest_jobs import dataset
 MODEL = "typesafe/jev-1.14"
 
 
-def test_corrupt_backtest_db_does_not_prevent_app_start(tmp_path):
+def test_old_backtest_archive_is_not_opened_by_the_app(tmp_path):
     from types import SimpleNamespace
 
     from ctb.config import Settings
@@ -28,7 +28,8 @@ def test_corrupt_backtest_db_does_not_prevent_app_start(tmp_path):
         settings = Settings(venue="mt5")
         settings.db_path = tmp_path / "live.db"
         settings.db_path.touch()
-        (tmp_path / "live.db.backtests.sqlite3").write_text("not SQLite")
+        old = tmp_path / "live.db.backtests.sqlite3"
+        old.write_text("not SQLite")
 
         async def idle():
             pass
@@ -36,8 +37,11 @@ def test_corrupt_backtest_db_does_not_prevent_app_start(tmp_path):
         engine = SimpleNamespace(s=settings, start=idle, stop=idle, inflight=set())
         async with TestClient(TestServer(make_app(engine))) as client:
             response = await client.get("/api/backtests/catalog")
-            assert response.status == 503
-            assert await response.json() == {"error": "backtest_unavailable"}
+            assert response.status == 404
+            response = await client.get("/api/qlib-backtests/catalog")
+            assert response.status == 200
+            assert (await response.json())["ready"] is False
+            assert old.read_text() == "not SQLite"
     asyncio.run(run())
 
 

@@ -106,14 +106,11 @@ def make_app(engine: Engine) -> web.Application:
     open_sockets: set[web.WebSocketResponse] = set()
     stops_in_progress = 0
     depth = Mt5Depth(s)
-    from .backtest.routes import register_backtest_routes
-    from .backtest.replay_models import ReplayModels
-    from .backtest.runtime import open_backtests, runtime_manifest
+    from .qlib_backtest.routes import register as register_qlib_backtests
     from .cross_asset.runtime import Runtime as CrossAssetRuntime, register_routes as register_xasset_routes
 
     from .smc.routes import register_smc_routes
 
-    backtests = None
     smc = None
     exunu = None
     exunu_task = None
@@ -121,9 +118,7 @@ def make_app(engine: Engine) -> web.Application:
     xasset = None
     xasset_startup_failed = False
     register_xasset_routes(app, lambda: xasset, lambda: xasset_startup_failed)
-    register_backtest_routes(app, lambda: backtests, catalogue=lambda: s.symbols if s.venue == "mt5" else [],
-                             replay_models=ReplayModels(s.db_path.resolve().parent / "replay-models"),
-                             manifest=lambda request, control, **opts: runtime_manifest(s, request, control, **opts))
+    register_qlib_backtests(app, s.db_path.resolve().parent / 'qlib')
 
     register_smc_routes(app, lambda: smc, market_id=lambda: s.market_id)
 
@@ -993,14 +988,13 @@ def make_app(engine: Engine) -> web.Application:
 
     async def on_startup(_: web.Application) -> None:
         global _loop
-        nonlocal backtests, smc, smc_http, exunu, exunu_task, xasset, xasset_startup_failed
+        nonlocal smc, smc_http, exunu, exunu_task, xasset, xasset_startup_failed
         _loop = asyncio.get_running_loop()
         await engine.start()
         if s.venue == "mt5":
             import aiohttp
             import sqlite3
             from .http_tls import tls_context
-            backtest_http = aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=tls_context()))
             try:
                 import os
                 from .smc.journal import SmcJournal
@@ -1061,13 +1055,6 @@ def make_app(engine: Engine) -> web.Application:
                     logging.getLogger(__name__).exception("EXUNU order path disabled")
                     exunu = None
             try:
-                backtests = open_backtests(s, backtest_http, live_busy=lambda: bool(engine.inflight))
-            except (OSError, ValueError, RuntimeError, sqlite3.Error):
-                await backtest_http.close()
-                logging.getLogger(__name__).exception("Backtest service disabled")
-            else:
-                backtests.http = backtest_http
-            try:
                 xasset = CrossAssetRuntime.open(s)
             except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
                 xasset_startup_failed = True
@@ -1093,14 +1080,7 @@ def make_app(engine: Engine) -> web.Application:
                         await smc_http.close()
                 except Exception:
                     logging.getLogger(__name__).exception("SMC shutdown failed")
-                try:
-                    if backtests:
-                        try:
-                            await backtests.close()
-                        finally:
-                            await backtests.http.close()
-                finally:
-                    await depth.close()
+                await depth.close()
             finally:
                 await engine.stop()
 

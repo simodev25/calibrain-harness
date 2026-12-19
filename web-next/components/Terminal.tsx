@@ -9,10 +9,10 @@ import { Modals } from "./Modals";
 import { ValidationView } from "./Validation";
 import { Tip } from "./Tip";
 import { setExpanded } from "./ui";
-import { BacktestView } from "./Backtest";
+import { QlibBacktest } from "./QlibBacktest";
 import { XAssetView } from "./XAsset";
 import { XAssetReplay } from "./XAssetReplay";
-import { backtestShortcut } from "@/lib/backtest";
+import { backtestShortcut } from "@/lib/qlib-backtest";
 
 /** Polls only what has no push channel; everything that moves arrives over /ws. */
 function every(ms: number, fn: () => Promise<unknown>) {
@@ -101,12 +101,12 @@ export default function Terminal() {
   return (
     <>
       <AppHeader />
-      <ControlBar />
-      <Alerts />
+      {view !== "backtest" && <ControlBar />}
+      <Alerts research={view === "backtest"} />
       <MonitorView hidden={view !== "mon"} />
       {view === "eval" && <EvalView />}
       {view === "valid" && <ValidationView />}
-      {view === "backtest" && <BacktestView />}
+      {view === "backtest" && <QlibBacktest />}
       {view === "xasset" && <XAssetView />}
       {view === "trades" && <TradesView />}
       {view === "news" && <NewsView />}
