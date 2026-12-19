@@ -35,6 +35,16 @@ Run local de vérification (`0c4862c2ef4349ebb2825192d9d9638e`) : 2 508 observat
 
 L’ancienne API n’est plus enregistrée dans l’application. Le code Python de recherche/diagnostic encore consommé et l’ancienne base d’archives restent intacts. Ni l’étude Choice, ni la configuration live, ni le branchement MT5 n’ont changé.
 
+## Déploiement local (19 décembre 2026)
+
+Release : `data/deploy-qlib-backtest.kMwNhWsG/release` (129 Mo : `ctb/`, `research/`, `scripts/`, `web-next/out/`, `requirements.txt`). Elle contient `ctb/qlib_backtest/` et le `server.py` recâblé. Le dossier `data/qlib/` n’est **pas** copié : le worker le résout depuis `data/qlib`, à côté de `ctb.db`, donc il est partagé entre releases. Rollback : relancer le moteur sur `data/deploy-exunu-watchlist.jvR3dG0g/release`, qui reste intact.
+
+Le moteur a été relancé avec **exactement** l’environnement de l’instance précédente, seules les trois variables dépendant de la release changeant (`CTB_UI_DIR`, `CTB_MT5_ARGS`, cwd). `CTB_DB_PATH`, `CTB_HOME`, `CTB_TRADING_ENABLED=0` et `CTB_RESUME_TRADING=0` sont inchangés.
+
+Vérifié sur l’instance déployée : compte **démo** `mt5:cbd305f6fad56c182f45`, MT5 connecté, aucune erreur d’exécuteur, Auto-trade **toujours désactivé**, route Scraper Gold démarrée avec `execution=on`, `/api/backtests` → 404, `/api/qlib-backtests/catalog` → `ready`, et un vrai backtest lancé par l’API a rendu 203 allers-retours / −3,98 % net, identique au run local.
+
+**Défaut connu, non corrigé :** `scripts/restart-engine.sh` pointe `CTB_UI_DIR` et `CTB_MT5_ARGS` vers des releases sans rapport (`deploy-smc-m15`, `deploy-smc-review`) et son test de santé n’est pas protégé du `set -e`. Lancé tel quel, il redémarrerait l’application avec l’UI et le pont MT5 d’une autre release, et il s’arrête au premier `curl` en échec. La bascule ci-dessus n’utilise donc pas ce script.
+
 ## Vérifier sans déploiement
 
 ```sh
