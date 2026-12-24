@@ -11,7 +11,7 @@ from .ledger import Ledger, Registry, positive
 
 REFERENCE_BUDGET = 2.00  # percentage points
 BUDGETS = (1.50, REFERENCE_BUDGET)  # the 1.50% scenario is only a comparison
-THRESHOLD, WINDOW = 0.10, 3
+THRESHOLD, WINDOW = 0.10, 20
 
 
 def _week_boundaries(now_ms, zone_name):

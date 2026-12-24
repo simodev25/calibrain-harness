@@ -60,8 +60,12 @@ def test_robot_count_outside_one_to_eight_is_refused(n):
 
 
 @pytest.mark.parametrize('covered', (False, True))
-def test_scored_mode_activates_at_three_valid_closures(covered):
-    """Le principal a fixe le seuil du mode scored a 3 clotures valides (decision 24/12)."""
+def test_scored_mode_stays_neutral_at_three_valid_closures(covered):
+    """Décision du principal (24/12) : le seuil scored reste a 20 ; 3 clôtures ne suffisent pas.
+
+    La variante a 3 clôtures a été testée puis retirée du live le même soir —
+    un score sur 3 tirées est du bruit (cf. registre de la revue SBG3).
+    """
     reg = registry(4, extra=[{'name': 'DE30Forward', 'magic': 2026122407,
                               'symbols': ['DE30.pro'], 'currencies': ['EUR']}])
     nets = {'GoldForward': -20.0, 'EURUSDForward': 20.0, 'GBPUSDForward': 0.0,
@@ -73,16 +77,8 @@ def test_scored_mode_activates_at_three_valid_closures(covered):
         ledger = replace(ledger, history_coverage=HistoryCoverage(reg.since_ms, NOW, True))
     rep = evaluate(reg, ledger, None, NOW)
     budget = build_budget(reg, rep, NOW, broker_ms=BROKER)
-    if not covered:
-        assert budget.mode == 'neutral'
-        return
-    assert budget.mode == 'scored', budget.mode
-    # Gold perdant -> part basse (1 400 000/5) ; EURUSD gagnant -> part haute
-    # (400 000 + 600 000/5) ; les trois neutres restent a 400 000.
-    assert budget.targets[(2026122010, 'GOLD.pro')] == 280_000
-    assert budget.targets[(2026122007, 'EURUSD.pro')] == 520_000
-    assert budget.targets[(2026122407, 'DE30.pro')] == 400_000
-    assert sum(budget.targets.values()) == 2_000_000
+    assert budget.mode == 'neutral'
+    assert list(budget.targets.values()) == [400_000]*5
 
 
 @pytest.mark.parametrize('covered', (False, True))
