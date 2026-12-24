@@ -88,6 +88,15 @@ def guard_v3():
     return (INCLUDE/'SharedStopBudgetV3.mqh').read_text()
 
 
+def test_pending_bracket_begins_with_the_split_flag():
+    """Tripwire de déploiement : un EA à bracket pendings doit réclamer la moitié de part."""
+    src = Path('/Users/mbensass/projetPreso/mt5/runs/mt5/2026-12-24-de30-sbg3-integration/src/DE30Forward.mq5').read_text()
+    begin = src.split('void PlaceSide', 1)[1]
+    assert 'g_trade.BuyStop' in begin and 'g_trade.SellStop' in begin, 'bracket pendings attendu'
+    assert 'Begin((long)InpMagic,_Symbol,side,true,order.price,order.sl,lots)' in begin, \
+        'wants_pending=true exigé pour un bracket à deux stops pendings (sinon seconde jambe refusée)'
+
+
 def test_v3_guard_is_driven_by_the_allocation_table():
     import re
     code = guard_v3()
