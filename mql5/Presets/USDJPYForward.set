@@ -1,0 +1,10 @@
+InpStopPips=20||20||20||20||N
+InpHoldMinutes=15||15||15||15||N
+InpIndexSymbol=JP225.pro||JP225.pro||JP225.pro||JP225.pro||S
+InpControlEUR=EURUSD.pro||EURUSD.pro||EURUSD.pro||EURUSD.pro||S
+InpControlGBP=GBPUSD.pro||GBPUSD.pro||GBPUSD.pro||GBPUSD.pro||S
+InpRiskPercent=0.50||0.50||0.50||0.50||N
+InpMaxLots=10.0||10.0||10.0||10.0||N
+InpSharedStopBudget=true||true||0||true||B
+InpMagic=2026122401||2026122401||2026122401||2026122401||N
+InpAllowChart=true||true||0||true||B

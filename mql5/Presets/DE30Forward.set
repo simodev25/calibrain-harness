@@ -1,0 +1,19 @@
+; DE30Forward - TP 3R, lundi ecoute, plafond 17:30 Berlin. CANDIDAT SOUS LA BARRE - observation demo.
+InpRangeBars=9||1||1||20||N
+InpTargetMultiple=3.0||0.5||0.1||5.0||N
+InpTimeoutSeconds=28800||600||600||28800||N
+InpCancelAfterSeconds=7200||600||600||7200||N
+InpMaxFillsPerSession=2||1||1||2||N
+InpDailyHaltPct=1.5||0.1||0.1||5.0||N
+InpMinRangeSpreadMult=2||1||1||10||N
+InpRealArmHourBER=10||9||9||12||N
+InpRealArmMinuteBER=30||0||1||59||N
+InpRiskPercent=0.75||0.05||0.05||5.0||N
+InpMaxLots=12.0||0.01||0.01||12.0||N
+InpUseExitCapBER=true||false||0||1||B
+InpExitCapHourBER=17||0||0||23||N
+InpExitCapMinuteBER=30||0||0||59||N
+InpSessionHourBER=9||0||1||23||N
+InpSessionMinuteBER=0||0||1||59||N
+InpMagic=2026122407||1||1||2026122407||N
+InpAllowChart=false||false||0||1||B
