@@ -1,0 +1,14 @@
+{
+  "login": 62644067,
+  "server": "OANDATMS-MT5",
+  "timezone": "Europe/Warsaw",
+  "since": "2026-12-20T00:00:00+01:00",
+  "conversion_symbols": ["EURUSD.pro"],
+  "robots": [
+    {"name": "GoldForward", "magic": 2026122010, "symbols": ["GOLD.pro"], "currencies": ["USD"]},
+    {"name": "EURUSDForward", "magic": 2026122007, "symbols": ["EURUSD.pro"], "currencies": ["EUR", "USD"]},
+    {"name": "GBPUSDForward", "magic": 2026122108, "symbols": ["GBPUSD.pro"], "currencies": ["GBP", "USD"]},
+    {"name": "USDJPYForward", "magic": 2026122401, "symbols": ["USDJPY.pro"], "currencies": ["USD", "JPY"]},
+    {"name": "DE30Forward", "magic": 2026122407, "symbols": ["DE30.pro"], "currencies": ["EUR"]}
+  ]
+}
