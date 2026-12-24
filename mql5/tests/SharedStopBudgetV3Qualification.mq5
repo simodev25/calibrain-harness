@@ -13,7 +13,7 @@ const long BROKER=1797981300000;
 
 string Wire(const string mode,const int count,const string rows)
   {
-   return "SBG3\t62644067\tOANDATMS-MT5\tEUR\t"+IntegerToString(STAMP)+"\t2000000\t"+mode+"\t"+
+   return "SBG3\t62644067\tOANDATMS-MT5\tEUR\t"+IntegerToString(STAMP)+"\t4000000\t"+mode+"\t"+
           IntegerToString(BROKER)+"\t"+IntegerToString(count)+"\n"+rows+"END\n";
   }
 
@@ -31,17 +31,17 @@ bool Parsed(const string wire)
 int OnInit()
   {
    if(!Check(MQLInfoInteger(MQL_TESTER) && !SBGDemo(),"tester_is_not_demo")) return INIT_FAILED;
-   const string three=Wire("neutral",3,Row(2026122010,"GOLD.pro",666666)+Row(2026122007,"EURUSD.pro",666666)+
-                                     Row(2026122108,"GBPUSD.pro",666666));
-   const string four_rows=Row(2026122010,"GOLD.pro",500000)+Row(2026122007,"EURUSD.pro",500000)+
-                          Row(2026122108,"GBPUSD.pro",500000)+Row(2026122401,"USDJPY.pro",500000);
+   const string three=Wire("neutral",3,Row(2026122010,"GOLD.pro",1333333)+Row(2026122007,"EURUSD.pro",1333333)+
+                                     Row(2026122108,"GBPUSD.pro",1333334));
+   const string four_rows=Row(2026122010,"GOLD.pro",1000000)+Row(2026122007,"EURUSD.pro",1000000)+
+                          Row(2026122108,"GBPUSD.pro",1000000)+Row(2026122401,"USDJPY.pro",1000000);
    const string four=Wire("neutral",4,four_rows);
-   const string five_rows=Row(2026122010,"GOLD.pro",400000)+Row(2026122007,"EURUSD.pro",400000)+
-                          Row(2026122108,"GBPUSD.pro",400000)+Row(2026122401,"USDJPY.pro",400000)+
-                          Row(2026122407,"DE30.pro",400000);
+   const string five_rows=Row(2026122010,"GOLD.pro",800000)+Row(2026122007,"EURUSD.pro",800000)+
+                          Row(2026122108,"GBPUSD.pro",800000)+Row(2026122401,"USDJPY.pro",800000)+
+                          Row(2026122407,"DE30.pro",800000);
    const string five=Wire("neutral",5,five_rows);
-   const string low=Wire("scored",4,Row(2026122010,"GOLD.pro",350000)+Row(2026122007,"EURUSD.pro",650000)+
-                                     Row(2026122108,"GBPUSD.pro",500000)+Row(2026122401,"USDJPY.pro",500000));
+   const string low=Wire("scored",4,Row(2026122010,"GOLD.pro",700000)+Row(2026122007,"EURUSD.pro",1300000)+
+                                     Row(2026122108,"GBPUSD.pro",1000000)+Row(2026122401,"USDJPY.pro",1000000));
    const string below=Wire("scored",4,Row(2026122010,"GOLD.pro",349999)+Row(2026122007,"EURUSD.pro",650000)+
                                        Row(2026122108,"GBPUSD.pro",500000)+Row(2026122401,"USDJPY.pro",500000));
    string nine_rows="";
@@ -52,7 +52,7 @@ int OnInit()
    SBGPacket allocation,four_robots,five_robots;
    if(!Check(SBGParse(three,STAMP+1000,BROKER+1000,allocation) && allocation.count==3,"three_robots") ||
       !Check(SBGParse(four,STAMP+1000,BROKER+1000,four_robots) && four_robots.count==4 &&
-             SBGFind(four_robots,2026122401,"USDJPY.pro")==3 && four_robots.units[3]==500000,"four_robots") ||
+             SBGFind(four_robots,2026122401,"USDJPY.pro")==3 && four_robots.units[3]==1000000,"four_robots") ||
       !Check(SBGFind(four_robots,2026122499,"USDJPY.pro")==-1 && SBGFind(four_robots,2026122401,"GOLD.pro")==-1,
              "absent_robot") ||
       !Check(SBGParse(five,STAMP+1000,BROKER+1000,five_robots) && five_robots.count==5 &&
@@ -62,26 +62,26 @@ int OnInit()
       !Check(Parsed(low),"four_robot_low_bound") ||
       !Check(!Parsed(below),"below_four_robot_bound") ||
       !Check(!Parsed(Wire("scored",9,nine_rows)),"nine_rows") ||
-      !Check(!Parsed(Wire("neutral",4,Row(2026122010,"GOLD.pro",500000)+Row(2026122007,"EURUSD.pro",500000)+
-                                       Row(2026122108,"GBPUSD.pro",500000)+Row(2026122401,"USDJPY.pro",400000))),
+      !Check(!Parsed(Wire("neutral",4,Row(2026122010,"GOLD.pro",1000000)+Row(2026122007,"EURUSD.pro",1000000)+
+                                       Row(2026122108,"GBPUSD.pro",1000000)+Row(2026122401,"USDJPY.pro",800000))),
              "neutral_not_uniform") ||
       !Check(!Parsed(sbg2),"sbg2_refused") ||
-      !Check(!Parsed(Wire("neutral",4,Row(2026122010,"GOLD.pro",500000)+Row(2026122010,"GOLD.pro",500000)+
-                                       Row(2026122108,"GBPUSD.pro",500000)+Row(2026122401,"USDJPY.pro",500000))),
+      !Check(!Parsed(Wire("neutral",4,Row(2026122010,"GOLD.pro",1000000)+Row(2026122010,"GOLD.pro",1000000)+
+                                       Row(2026122108,"GBPUSD.pro",1000000)+Row(2026122401,"USDJPY.pro",1000000))),
              "duplicate_row") ||
-      !Check(!Parsed(Wire("scored",4,Row(2026122010,"GOLD.pro",650000)+Row(2026122007,"EURUSD.pro",650000)+
-                                      Row(2026122108,"GBPUSD.pro",650000)+Row(2026122401,"USDJPY.pro",350000))),
+      !Check(!Parsed(Wire("scored",4,Row(2026122010,"GOLD.pro",1300000)+Row(2026122007,"EURUSD.pro",1300000)+
+                                      Row(2026122108,"GBPUSD.pro",1300000)+Row(2026122401,"USDJPY.pro",100000))),
              "over_cap") ||
-      !Check(!Parsed(Wire("neutral",3,Row(2026122010,"GOLD.pro",666666)+Row(2026122007,"EURUSD.pro",666666))),
+      !Check(!Parsed(Wire("neutral",3,Row(2026122010,"GOLD.pro",1333333)+Row(2026122007,"EURUSD.pro",1333333))),
              "count_mismatch") ||
       !Check(!SBGParse(three,STAMP+91000,BROKER+1000,allocation),"expired") ||
       !Check(!SBGParse(three,STAMP+1000,BROKER+91000,allocation),"restart_cannot_replay_venue_expired_budget") ||
       !Check(!SBGParse(StringSubstr(three,0,StringLen(three)-1),STAMP,BROKER,allocation),"truncated") ||
       !Check(SBGParse(three,STAMP+1000,BROKER+1000,allocation),"three_robots_again") ||
-      !Check(MathAbs(SBGVolume(10000,0,0,allocation.units[0],1.0,100,.01,.01)-.66)<1e-8,"first_stop") ||
-      !Check(SBGVolume(10000,198,66,allocation.units[1],1.0,100,.01,.01)==0,"second_stop_no_capacity") ||
-      !Check(MathAbs(SBGVolume(10000,0,0,four_robots.units[1],1.,100.,.01,.01,true)-.25)<1e-8,"four_robot_half_share") ||
-      !Check(MathAbs(SBGVolume(10000,0,0,five_robots.units[4],1.,100.,.01,.01)-.40)<1e-8,"five_robot_share") ||
+      !Check(MathAbs(SBGVolume(10000,0,0,allocation.units[0],1.0,100,.01,.01)-1.33)<1e-8,"first_stop") ||
+      !Check(SBGVolume(10000,398,132,allocation.units[1],1.0,100,.01,.01)==0,"second_stop_no_capacity") ||
+      !Check(MathAbs(SBGVolume(10000,0,0,four_robots.units[1],1.,100.,.01,.01,true)-.50)<1e-8,"four_robot_half_share") ||
+      !Check(MathAbs(SBGVolume(10000,0,0,five_robots.units[4],1.,100.,.01,.01)-.80)<1e-8,"five_robot_share") ||
       !Check(!SBGRejected(TRADE_RETCODE_TIMEOUT,0,0),"timeout_keeps_reservation") ||
       !Check(SBGRejected(TRADE_RETCODE_INVALID_STOPS,0,0),"confirmed_refusal") ||
       !Check(!SBGRejected(TRADE_RETCODE_REJECT,123,0),"rejection_with_ticket_uncertain")) return INIT_FAILED;
