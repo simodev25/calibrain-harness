@@ -130,7 +130,7 @@ def test_score_placeholders_report_observed_counts_without_claiming_review_valid
     assert actions == {'GoldForward': '0 clôture · score en attente',
                        'EURUSDForward': '1 clôture · score en attente',
                        'GBPUSDForward': '0 clôture · score en attente'}
-    assert '20 clôtures valides par robot' in lines[0][8]
+    assert '10 clôtures valides par robot' in lines[0][8]
     assert 'historique à vérifier' in lines[0][8]
 
 

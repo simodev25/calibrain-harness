@@ -29,7 +29,7 @@ def book(closed=(), **kw):
 
 def test_common_cap_both_scenarios_and_no_current_week_leakage():
     registry = parse_registry(config())
-    history = trades('Gold', 20, -50) + trades('EUR', 20, 50) + trades('GBP', 19, 50)
+    history = trades('Gold', 20, -50) + trades('EUR', 20, 50) + trades('GBP', 9, 50)
     future = (ClosedTrade('GBP', 100, MONDAY, 9999, 100), ClosedTrade('Gold', 100, MONDAY+1, 9999, 100))
     result = evaluate(registry, book(history + future), None, NOW)
     gold, eur, gbp = (result['recommendations'][name] for name in ('Gold', 'EUR', 'GBP'))
