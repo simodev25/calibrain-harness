@@ -36,7 +36,7 @@ def test_common_cap_both_scenarios_and_no_current_week_leakage():
     assert gold['score_R'] == -0.5 and gold['action'] == 'reduce'
     assert eur['action'] == 'increase'
     assert gbp['score_R'] is None
-    assert [r['budgets']['2.00']['target_pct'] for r in (gold, eur, gbp)] == pytest.approx([0.4666667, 0.8666667, 0.6666667])
+    assert [r['budgets']['4.00']['target_pct'] for r in (gold, eur, gbp)] == pytest.approx([0.9333333, 1.7333333, 1.3333333])
     assert gold['budgets']['1.50']['target_pct'] == pytest.approx(0.35)
     assert gold['budgets']['1.50']['risk_amount'] == pytest.approx(35)
 
@@ -46,7 +46,7 @@ def test_unknown_r_within_last_twenty_disables_score_but_does_not_spend_freed_bu
     last = replace(history[-1], initial_risk=None)
     result = evaluate(parse_registry(config()), book(history[:-1] + (last,)), None, NOW)
     assert result['recommendations']['EUR']['action'] == 'insufficient_data'
-    assert result['budgets']['2.00']['unallocated_pct'] == pytest.approx(0.2)
+    assert result['budgets']['4.00']['unallocated_pct'] == pytest.approx(0.4)
 
 
 def test_late_ambiguous_closure_does_not_get_silently_excluded():
@@ -72,8 +72,8 @@ def test_large_roster_has_no_negative_weight():
     raw['robots'] += [dict(name=f'EA{i}', magic=i, symbols=['GOLD.pro'], currencies=['USD']) for i in range(4, 12)]
     registry = parse_registry(raw)
     report = evaluate(registry, book(trades('Gold', 20, -50)), None, NOW)
-    targets = [row['budgets']['2.00']['target_pct'] for row in report['recommendations'].values()]
-    assert len(targets) == 11 and min(targets) == pytest.approx(0.7 * 2/11) and sum(targets) <= 2
+    targets = [row['budgets']['4.00']['target_pct'] for row in report['recommendations'].values()]
+    assert len(targets) == 11 and min(targets) == pytest.approx(0.7 * 4/11) and sum(targets) <= 4
 
 
 def event(title, currency, date='2027-01-11T11:05:00+00:00'):

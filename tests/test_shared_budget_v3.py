@@ -43,10 +43,11 @@ def report(reg, nets, *, covered=True):
     return evaluate(reg, ledger, None, NOW)
 
 
-@pytest.mark.parametrize('n, low, neutral, high', [(1, 1_800_000, 2_000_000, 2_200_000), (3, 466_666, 666_666, 866_666),
-                                                   (4, 350_000, 500_000, 650_000), (5, 280_000, 400_000, 520_000),
-                                                   (7, 200_000, 285_714, 371_428),
-                                                   (8, 175_000, 250_000, 325_000)])
+@pytest.mark.parametrize('n, low, neutral, high', [(1, 3_600_000, 4_000_000, 4_400_000),
+                                                   (3, 933_333, 1_333_333, 1_733_333),
+                                                   (4, 700_000, 1_000_000, 1_300_000), (5, 560_000, 800_000, 1_040_000),
+                                                   (7, 400_000, 571_428, 742_857),
+                                                   (8, 350_000, 500_000, 650_000)])
 def test_unit_bounds_follow_the_robot_count(n, low, neutral, high):
     assert unit_bounds(n) == (low, high) and neutral_units(n) == neutral
 
@@ -76,7 +77,7 @@ def test_scored_mode_stays_neutral_at_three_valid_closures(covered):
     rep = evaluate(reg, ledger, None, NOW)
     budget = build_budget(reg, rep, NOW, broker_ms=BROKER)
     assert budget.mode == 'neutral'
-    assert list(budget.targets.values()) == [400_000]*5
+    assert list(budget.targets.values()) == [800_000]*5
 
 
 @pytest.mark.parametrize('covered', (False, True))
@@ -97,10 +98,12 @@ def test_scored_mode_activates_at_ten_valid_closures(covered):
         assert budget.mode == 'neutral'
         return
     assert budget.mode == 'scored', budget.mode
-    assert budget.targets[(2026122010, 'GOLD.pro')] == 280_000
-    assert budget.targets[(2026122007, 'EURUSD.pro')] == 520_000
-    assert budget.targets[(2026122407, 'DE30.pro')] == 400_000
-    assert sum(budget.targets.values()) == 2_000_000
+    # Gold perdant -> part basse (2 800 000/5) ; EURUSD gagnant -> part haute
+    # (800 000 + 1 200 000/5) ; les trois neutres restent a 800 000.
+    assert budget.targets[(2026122010, 'GOLD.pro')] == 560_000
+    assert budget.targets[(2026122007, 'EURUSD.pro')] == 1_040_000
+    assert budget.targets[(2026122407, 'DE30.pro')] == 800_000
+    assert sum(budget.targets.values()) == 4_000_000
 
 
 @pytest.mark.parametrize('covered', (False, True))
@@ -114,15 +117,7 @@ def test_demo_registry_lists_the_five_scoped_forward_robots(covered):
                                     'USDJPYForward', 'DE30Forward'}
     rep = report(reg, {name: 0 for name in owners.values()}, covered=covered)
     budget = build_budget(reg, rep, NOW, broker_ms=BROKER)
-    assert list(budget.targets.values()) == [400_000]*5 and budget.mode == 'neutral'
-
-
-
-    reg = registry()
-    rep = report(reg, {'GoldForward': -50, 'EURUSDForward': 50, 'GBPUSDForward': 0}, covered=covered)
-    old, new = sbg2.build_budget(reg, rep, NOW, broker_ms=BROKER), build_budget(reg, rep, NOW, broker_ms=BROKER)
-    assert new.targets == old.targets and new.mode == old.mode
-    assert list(new.targets) == [(2026122010, 'GOLD.pro'), (2026122007, 'EURUSD.pro'), (2026122108, 'GBPUSD.pro')]
+    assert list(budget.targets.values()) == [800_000]*5 and budget.mode == 'neutral'
 
 
 def test_seven_robots_loser_gets_exactly_the_lower_bound():
@@ -130,8 +125,8 @@ def test_seven_robots_loser_gets_exactly_the_lower_bound():
     nets = {r.name: 0 for r in reg.robots}
     nets['GoldForward'] = -50
     budget = build_budget(reg, report(reg, nets), NOW, broker_ms=BROKER)
-    assert budget.targets[2026122010, 'GOLD.pro'] == 200_000
-    assert set(v for k, v in budget.targets.items() if k[1] != 'GOLD.pro') == {285_714} and budget.mode == 'scored'
+    assert budget.targets[2026122010, 'GOLD.pro'] == 400_000
+    assert set(v for k, v in budget.targets.items() if k[1] != 'GOLD.pro') == {571_428} and budget.mode == 'scored'
 
 
 def test_four_robot_registry_round_trips_through_sbg3():
@@ -139,18 +134,18 @@ def test_four_robot_registry_round_trips_through_sbg3():
     budget = build_budget(reg, report(reg, {}, covered=False), NOW, broker_ms=BROKER)
     wire = encode_budget(budget)
     lines = wire.splitlines()
-    assert lines[0].split('\t') == ['SBG3', '62644067', 'OANDATMS-MT5', 'EUR', str(NOW), '2000000', 'neutral',
+    assert lines[0].split('\t') == ['SBG3', '62644067', 'OANDATMS-MT5', 'EUR', str(NOW), '4000000', 'neutral',
                                     str(BROKER), '4']
-    assert lines[1:] == ['2026122010\tGOLD.pro\t500000', '2026122007\tEURUSD.pro\t500000',
-                         '2026122108\tGBPUSD.pro\t500000', '2026122401\tUSDJPY.pro\t500000', 'END']
-    assert BudgetReader(members(reg)).accept(wire, NOW, 2026122401, 'USDJPY.pro', broker_now_ms=BROKER) == 500_000
+    assert lines[1:] == ['2026122010\tGOLD.pro\t1000000', '2026122007\tEURUSD.pro\t1000000',
+                         '2026122108\tGBPUSD.pro\t1000000', '2026122401\tUSDJPY.pro\t1000000', 'END']
+    assert BudgetReader(members(reg)).accept(wire, NOW, 2026122401, 'USDJPY.pro', broker_now_ms=BROKER) == 1_000_000
 
 
 def test_four_robot_scores_use_the_four_robot_range():
     reg = registry(4)
     rep = report(reg, {'GoldForward': -50, 'EURUSDForward': 50, 'GBPUSDForward': 0, 'USDJPYForward': 0})
     budget = build_budget(reg, rep, NOW, broker_ms=BROKER)
-    assert budget.targets[2026122010, 'GOLD.pro'] == 350_000 and budget.targets[2026122007, 'EURUSD.pro'] == 650_000
+    assert budget.targets[2026122010, 'GOLD.pro'] == 700_000 and budget.targets[2026122007, 'EURUSD.pro'] == 1_300_000
     assert sum(budget.targets.values()) <= CAP_UNITS
 
 
@@ -178,12 +173,12 @@ def test_reader_refuses_count_mismatch_bounds_duplicate_unknown_order_neutrality
     gold, eur, gbp, jpy = rows[1:5]
     scored = rows[0].replace('neutral', 'scored')
     bad = ['\n'.join([rows[0], gold, eur, gbp, 'END'])+'\n',
-           '\n'.join([scored, gold, eur, gbp, jpy.replace('500000', '349999'), 'END'])+'\n',
+           '\n'.join([scored, gold, eur, gbp, jpy.replace('1000000', '699999'), 'END'])+'\n',
            '\n'.join([rows[0], gold, gold, gbp, jpy, 'END'])+'\n',
            wire.replace('USDJPY.pro', 'AUDUSD.pro'),
            '\n'.join([rows[0], eur, gold, gbp, jpy, 'END'])+'\n',
-           '\n'.join([rows[0], gold, eur, gbp, jpy.replace('500000', '400000'), 'END'])+'\n',
-           '\n'.join([scored, gold.replace('500000', '650000'), eur.replace('500000', '650000'),
+           '\n'.join([rows[0], gold, eur, gbp, jpy.replace('1000000', '800000'), 'END'])+'\n',
+           '\n'.join([scored, gold.replace('1000000', '1300000'), eur.replace('1000000', '1300000'),
                       gbp, jpy, 'END'])+'\n',
            wire.replace('SBG3', 'SBG2'), wire.rsplit('END', 1)[0]]
     for text in bad:
@@ -194,7 +189,7 @@ def test_reader_refuses_count_mismatch_bounds_duplicate_unknown_order_neutrality
     with pytest.raises(ValueError):
         BudgetReader(members(reg)).accept(wire, NOW, 2026122499, 'USDJPY.pro', broker_now_ms=BROKER)
     reader = BudgetReader(members(reg))
-    assert reader.accept(wire, NOW, 2026122401, 'USDJPY.pro', broker_now_ms=BROKER) == 500_000
+    assert reader.accept(wire, NOW, 2026122401, 'USDJPY.pro', broker_now_ms=BROKER) == 1_000_000
     with pytest.raises(ValueError):
         reader.accept(wire.replace(str(NOW), str(NOW-1), 1), NOW, 2026122401, 'USDJPY.pro', broker_now_ms=BROKER)
 
@@ -239,9 +234,9 @@ def test_v3_publisher_follows_the_registry_and_leaves_sbg2_files_alone(tmp_path)
     proc = publish(tmp_path, '--once', '--config', str(FIXTURE))
     assert proc.returncode == 0, proc.stderr
     lines = (tmp_path/'shared-stop-budget-v3.tsv').read_text().splitlines()
-    assert lines[0].split('\t') == ['SBG3', '62644067', 'OANDATMS-MT5', 'EUR', str(now), '2000000', 'neutral',
+    assert lines[0].split('\t') == ['SBG3', '62644067', 'OANDATMS-MT5', 'EUR', str(now), '4000000', 'neutral',
                                     str(now+3600000), '3']
-    assert [l.split('\t')[2] for l in lines[1:4]] == ['666666']*3 and lines[4] == 'END'
+    assert [l.split('\t')[2] for l in lines[1:4]] == ['1333333']*3 and lines[4] == 'END'
     assert (tmp_path/'shared-stop-budget.tsv').read_text() == 'SBG2 sentinel\n'
     assert not (tmp_path/'panel.tsv').exists()
     config = tmp_path/'four.json'
@@ -252,7 +247,7 @@ def test_v3_publisher_follows_the_registry_and_leaves_sbg2_files_alone(tmp_path)
     proc = publish(tmp_path, '--once', '--config', str(config))
     assert proc.returncode == 0, proc.stderr
     lines = (tmp_path/'shared-stop-budget-v3.tsv').read_text().splitlines()
-    assert lines[0].endswith('\t4') and lines[4] == '2026122401\tUSDJPY.pro\t500000' and lines[5] == 'END'
+    assert lines[0].endswith('\t4') and lines[4] == '2026122401\tUSDJPY.pro\t1000000' and lines[5] == 'END'
 
 
 def test_v3_publisher_disables_only_its_own_file_on_any_error(tmp_path):
@@ -316,7 +311,7 @@ def test_v3_publisher_reloads_the_registry_at_every_cycle(tmp_path):
     pub = publisher(tmp_path, config)
     assert pub.publish_once() == 0
     wire = (tmp_path/'shared-stop-budget-v3.tsv').read_text().splitlines()
-    assert wire[0].endswith('\t3') and wire[1].endswith('\t666666')
+    assert wire[0].endswith('\t3') and wire[1].endswith('\t1333333')
     raw = dict(CONFIG)
     raw['robots'] = CONFIG['robots'] + [dict(name='USDJPYForward', magic=2026122401, symbols=['USDJPY.pro'],
                                              currencies=['USD', 'JPY'])]
@@ -325,8 +320,8 @@ def test_v3_publisher_reloads_the_registry_at_every_cycle(tmp_path):
     native_export(tmp_path/'native.json', now=base-30_000)
     assert pub.publish_once() == 0
     wire = (tmp_path/'shared-stop-budget-v3.tsv').read_text().splitlines()
-    assert wire[0].endswith('\t4') and wire[4] == '2026122401\tUSDJPY.pro\t500000'
-    assert wire[1] == '2026122010\tGOLD.pro\t500000'
+    assert wire[0].endswith('\t4') and wire[4] == '2026122401\tUSDJPY.pro\t1000000'
+    assert wire[1] == '2026122010\tGOLD.pro\t1000000'
 
 
 def test_v3_publisher_recovers_after_an_invalid_list(tmp_path):

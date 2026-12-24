@@ -183,7 +183,7 @@ def test_v2_per_robot_includes_positions_and_pending():
     rows = v2_rows(risk_source())
     assert rows['EURUSDForward'][2:4] == ['1', '1']
     assert rows['EURUSDForward'][9:] == ['50,00 €', '0,50 %']
-    assert rows['EURUSDForward'][5] == '0,667 % neutre'
+    assert rows['EURUSDForward'][5] == '1,333 % neutre'
     assert rows['GoldForward'][9:] == rows['GBPUSDForward'][9:] == ['0,00 €', '0,00 %']
 
 
@@ -261,7 +261,7 @@ def test_panel_follows_a_robot_added_after_startup(tmp_path):
     assert rows[0][4] == 'observed', rows[0]
     names = [row[1] for row in rows if row[0] == 'robot']
     assert names == ['GoldForward', 'EURUSDForward', 'GBPUSDForward', 'USDJPYForward'], names
-    assert all(row[5].startswith('0,500') for row in rows if row[0] == 'robot')
+    assert all(row[5].startswith('1,000') for row in rows if row[0] == 'robot')
 
 
 def test_panel_reports_unavailable_when_the_list_becomes_invalid(tmp_path):

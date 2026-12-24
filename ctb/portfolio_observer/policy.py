@@ -9,8 +9,8 @@ from zoneinfo import ZoneInfo
 from ..market.economic_calendar import EconomicCalendar, FIAT, MAX_AGE_S, WINDOW_S
 from .ledger import Ledger, Registry, positive
 
-REFERENCE_BUDGET = 2.00  # percentage points
-BUDGETS = (1.50, REFERENCE_BUDGET)  # the 1.50% scenario is only a comparison
+REFERENCE_BUDGET = 4.00  # percentage points — principal decision 24/12 (was 2.00)
+BUDGETS = (1.50, 2.00, REFERENCE_BUDGET)  # 2.00 reste publié pour le format legacy SBG2 ; 1.50 est une comparaison
 THRESHOLD, WINDOW = 0.10, 10
 
 

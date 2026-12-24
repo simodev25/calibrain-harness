@@ -45,12 +45,12 @@ def test_native_bounds_match_python_for_every_robot_count(tmp_path):
 def test_room_accepts_shares_of_any_registered_count(tmp_path):
     run_math(tmp_path, r'''
     int main() {
-        assert(std::abs(SBGRoom(10000,0,0,350000)-35.0)<1e-9);
-        assert(std::abs(SBGRoom(10000,0,0,2000000)-200.0)<1e-9);
-        assert(std::abs(SBGRoom(10000,150,0,350000)-35.0)<1e-9);
-        assert(std::abs(SBGRoom(10000,180,0,350000)-20.0)<1e-9);
+        assert(std::abs(SBGRoom(10000,0,0,800000)-80.0)<1e-9);
+        assert(std::abs(SBGRoom(10000,0,0,4000000)-400.0)<1e-9);
+        assert(std::abs(SBGRoom(10000,300,0,800000)-80.0)<1e-9);
+        assert(std::abs(SBGRoom(10000,360,0,800000)-40.0)<1e-9);
         assert(SBGRoom(10000,0,0,0)==0);
-        assert(SBGRoom(10000,0,0,2000001)==0);
+        assert(SBGRoom(10000,0,0,4000001)==0);
     }
     ''')
 
@@ -58,13 +58,13 @@ def test_room_accepts_shares_of_any_registered_count(tmp_path):
 def test_three_robot_volumes_are_unchanged(tmp_path):
     run_math(tmp_path, r'''
     int main() {
-        assert(std::abs(SBGVolume(10000,0,0,666666,1.0,100,.01,.01)-.66)<1e-8);
-        assert(SBGVolume(10000,198,66,666666,1.0,100,.01,.01)==0);
-        assert(std::abs(SBGVolume(10000,132,0,666666,1.0,100,.01,.01)-.66)<1e-8);
-        assert(std::abs(SBGVolume(10000,195,0,666666,1.0,100,.01,.01)-.05)<1e-8);
-        assert(std::abs(SBGVolume(10000,0,0,666666,1.,100.,.01,.01,true)-.33)<1e-8);
-        assert(std::abs(SBGVolume(10000,33,33,666666,1.,100.,.01,.01,true)-.33)<1e-8);
-        assert(SBGVolume(10000,0,0,666666,1.,100.,.34,.01,true)==0);
+        assert(std::abs(SBGVolume(10000,0,0,1333333,2.0,100,.01,.01)-1.33)<1e-8);
+        assert(SBGVolume(10000,399.5,0,1333333,2.0,100,.01,.01)==0);
+        assert(std::abs(SBGVolume(10000,264,0,1333333,2.0,100,.01,.01)-1.33)<1e-8);
+        assert(std::abs(SBGVolume(10000,395,0,1333333,2.0,100,.01,.01)-.05)<1e-8);
+        assert(std::abs(SBGVolume(10000,0,0,1333333,2.,100.,.01,.01,true)-.66)<1e-8);
+        assert(std::abs(SBGVolume(10000,66,66,1333333,2.,100.,.01,.01,true)-.66)<1e-8);
+        assert(SBGVolume(10000,0,0,1333333,2.,100.,.68,.01,true)==0);
         assert(SBGWorkingVolume(1.0,.4)==1.0 && SBGWorkingVolume(1.0,1.1)==0);
         assert(!SBGVolumeReconciled(1.0,.4,.4,0,.4) && SBGVolumeReconciled(1.0,1.0,1.0,.6,.4));
         assert(!SBGCompatibleStop(true,true,true) && SBGCompatibleStop(true,true,false));

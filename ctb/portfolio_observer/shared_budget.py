@@ -1,0 +1,149 @@
+"""Registry-driven demo risk allocations (SBG3). No signals, orders, or executable pauses."""
+from dataclasses import dataclass
+from fractions import Fraction
+import math
+import re
+
+from .ledger import LOGIN, SERVER, Registry
+from .policy import REFERENCE_BUDGET, THRESHOLD, WINDOW
+
+CAP_UNITS, TTL_MS, MAX_ROBOTS = 4_000_000, 90_000, 8  # millionths of a percentage point — 4.00 % (principal 24/12)
+JOURNAL_SEAL, JOURNAL_SLOTS = 202612240301, 64
+_STAMP = re.compile(r'[1-9][0-9]{12}')
+
+
+@dataclass(frozen=True)
+class SharedBudget:
+    issued_ms: int
+    broker_ms: int
+    mode: str
+    targets: dict[tuple[int, str], int]
+
+
+def _count(n: int) -> int:
+    if type(n) is not int or not 1 <= n <= MAX_ROBOTS:
+        raise ValueError('nombre de robots hors 1 à 8')
+    return n
+
+
+def neutral_units(n: int) -> int:
+    return CAP_UNITS // _count(n)
+
+
+def _spread(n: int) -> int:
+    """Enveloppe totale de réallocation : cap × min(0,10×n, 0,30) — le 0,30 limite
+    le glissement cumulé; identique au step du policy (cap×min(0,10, 0,30/n)) × n.
+    L'ancienne forme min(200_000×n, 600_000) était le cas particulier cap=2 M."""
+    return int(CAP_UNITS * min(0.10 * _count(n), 0.30))
+
+
+def unit_bounds(n: int) -> tuple[int, int]:
+    s = _spread(n)
+    return (CAP_UNITS - s) // n, (CAP_UNITS + s) // n
+
+
+def members(registry: Registry) -> dict[tuple[int, str], str]:
+    """One (magic, symbol) per robot, in registry order."""
+    if (registry.login, registry.server) != (LOGIN, SERVER):
+        raise ValueError('registre démo OANDA requis')
+    owners = dict(registry.owners)
+    names = [r.name for r in registry.robots]
+    _count(len(names))
+    if sorted(owners.values()) != sorted(names):
+        raise ValueError('un seul symbole par robot pour le budget partagé')
+    for magic, symbol in owners:
+        if type(magic) is not int or not 10**9 <= magic < 10**10:
+            raise ValueError('magic à 10 chiffres requis')
+    order = {name: i for i, name in enumerate(names)}
+    return dict(sorted(owners.items(), key=lambda item: order[item[1]]))
+
+
+def build_budget(registry: Registry, report: dict, issued_ms: int, *, broker_ms: int) -> SharedBudget:
+    owners = members(registry)
+    n = len(owners)
+    if (report.get('observation_only') is not True or report.get('currency') != 'EUR' or
+            report.get('as_of_utc_ms') != issued_ms or any(type(t) is not int or not 10**12 <= t < 10**13
+                                                        for t in (issued_ms, broker_ms))):
+        raise ValueError('relevé démo EUR ou horodatage invalide')
+    neutral = neutral_units(n)
+    targets = dict.fromkeys(owners, neutral)
+    if report['history']['status'] != 'covered':
+        return SharedBudget(issued_ms, broker_ms, 'neutral', targets)
+    scores = {}
+    for key, name in owners.items():
+        row = report['recommendations'][name]
+        score = row['score_R']
+        if score is not None and (type(score) not in (int, float) or not math.isfinite(score) or
+                                  row['review_measured_count'] != WINDOW):
+            raise ValueError('score non mesuré sur la fenêtre exigée')
+        scores[key] = score
+    losers = {k for k, v in scores.items() if v is not None and v < -THRESHOLD}
+    winners = {k for k, v in scores.items() if v is not None and v > THRESHOLD}
+    s = _spread(n)
+    gain = min(Fraction(1), Fraction(len(losers), len(winners))) if winners else Fraction(0)
+    for key in owners:
+        exact = (Fraction(CAP_UNITS - s, n) if key in losers else
+                 Fraction(CAP_UNITS, n) + Fraction(s, n) * gain if key in winners else Fraction(CAP_UNITS, n))
+        units = math.floor(exact)
+        expected = report['recommendations'][owners[key]]['budgets'][f'{REFERENCE_BUDGET:.2f}']['target_pct']
+        if type(expected) not in (int, float) or not math.isfinite(expected) or abs(units - expected*1_000_000) > 1:
+            raise ValueError('allocation différente de la politique')
+        targets[key] = units
+    low, high = unit_bounds(n)
+    if any(not low <= u <= high for u in targets.values()) or sum(targets.values()) > CAP_UNITS:
+        raise ValueError('allocation hors bornes ou supérieure au budget global')
+    return SharedBudget(issued_ms, broker_ms, 'neutral' if set(targets.values()) == {neutral} else 'scored', targets)
+
+
+def encode_budget(budget: SharedBudget) -> str:
+    head = (f'SBG3\t{LOGIN}\t{SERVER}\tEUR\t{budget.issued_ms}\t{CAP_UNITS}\t{budget.mode}\t{budget.broker_ms}'
+            f'\t{len(budget.targets)}')
+    rows = (f'{magic}\t{symbol}\t{units}' for (magic, symbol), units in budget.targets.items())
+    return '\n'.join((head, *rows, 'END'))+'\n'
+
+
+class BudgetReader:
+    """Independent wire verifier for Python tools and qualification fixtures."""
+    def __init__(self, expected: dict[tuple[int, str], str]):
+        self.members = list(expected)
+        _count(len(self.members))
+        self.snapshot = None
+
+    def accept(self, wire: str, now_ms: int, magic: int, symbol: str, *, broker_now_ms: int) -> int:
+        if not isinstance(wire, str) or not wire.endswith('\n') or len(wire) > 1024:
+            raise ValueError('allocation tronquée ou trop grande')
+        lines = wire.splitlines()
+        head = lines[0].split('\t') if lines else []
+        if (len(head) != 9 or head[:4] != ['SBG3', str(LOGIN), SERVER, 'EUR'] or not _STAMP.fullmatch(head[4]) or
+                not _STAMP.fullmatch(head[7]) or head[5] != str(CAP_UNITS) or head[6] not in ('neutral', 'scored') or
+                not re.fullmatch(r'[1-8]', head[8])):
+            raise ValueError('allocation démo EUR incompatible')
+        n = int(head[8])
+        if lines[-1] != 'END' or len(lines) != n+2 or n != len(self.members):
+            raise ValueError('allocation complète requise')
+        stamp, broker_ms = int(head[4]), int(head[7])
+        if not (0 <= now_ms-stamp <= TTL_MS and 0 <= broker_now_ms-broker_ms <= TTL_MS):
+            raise ValueError('allocation datée du futur ou périmée')
+        low, high = unit_bounds(n)
+        targets = {}
+        for line in lines[1:-1]:
+            fields = line.split('\t')
+            if (len(fields) != 3 or not re.fullmatch(r'[1-9][0-9]{9}', fields[0]) or
+                    not re.fullmatch(r'[1-9][0-9]{0,6}', fields[2])):
+                raise ValueError('ligne allocation invalide')
+            key, units = (int(fields[0]), fields[1]), int(fields[2])
+            if key in targets or not low <= units <= high:
+                raise ValueError('doublon ou cible hors bornes')
+            targets[key] = units
+        if list(targets) != self.members or sum(targets.values()) > CAP_UNITS:
+            raise ValueError('registre, ordre ou plafond invalide')
+        if (magic, symbol) not in targets:
+            raise ValueError('robot absent du registre')
+        if head[6] == 'neutral' and set(targets.values()) != {neutral_units(n)}:
+            raise ValueError('allocation neutre non uniforme')
+        budget = SharedBudget(stamp, broker_ms, head[6], targets)
+        if self.snapshot and (stamp < self.snapshot.issued_ms or
+                              (stamp == self.snapshot.issued_ms and budget != self.snapshot)):
+            raise ValueError('allocation modifiée ou régressive à la même séquence')
+        self.snapshot = budget
+        return targets[magic, symbol]
