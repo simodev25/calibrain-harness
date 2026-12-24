@@ -60,6 +60,32 @@ def test_robot_count_outside_one_to_eight_is_refused(n):
 
 
 @pytest.mark.parametrize('covered', (False, True))
+def test_scored_mode_activates_at_three_valid_closures(covered):
+    """Le principal a fixe le seuil du mode scored a 3 clotures valides (decision 24/12)."""
+    reg = registry(4, extra=[{'name': 'DE30Forward', 'magic': 2026122407,
+                              'symbols': ['DE30.pro'], 'currencies': ['EUR']}])
+    nets = {'GoldForward': -20.0, 'EURUSDForward': 20.0, 'GBPUSDForward': 0.0,
+            'USDJPYForward': 0.0, 'DE30Forward': 0.0}
+    trades = tuple(ClosedTrade(name, 5000+k, WEEK-1000-5*k, net, 100.0)
+                   for k in range(3) for name, net in nets.items())
+    ledger = Ledger(10_000, 'EUR', trades, (), (), (), {})
+    if covered:
+        ledger = replace(ledger, history_coverage=HistoryCoverage(reg.since_ms, NOW, True))
+    rep = evaluate(reg, ledger, None, NOW)
+    budget = build_budget(reg, rep, NOW, broker_ms=BROKER)
+    if not covered:
+        assert budget.mode == 'neutral'
+        return
+    assert budget.mode == 'scored', budget.mode
+    # Gold perdant -> part basse (1 400 000/5) ; EURUSD gagnant -> part haute
+    # (400 000 + 600 000/5) ; les trois neutres restent a 400 000.
+    assert budget.targets[(2026122010, 'GOLD.pro')] == 280_000
+    assert budget.targets[(2026122007, 'EURUSD.pro')] == 520_000
+    assert budget.targets[(2026122407, 'DE30.pro')] == 400_000
+    assert sum(budget.targets.values()) == 2_000_000
+
+
+@pytest.mark.parametrize('covered', (False, True))
 def test_demo_registry_lists_the_five_scoped_forward_robots(covered):
     reg = parse_registry(json.loads((ROOT/'configs/portfolio-observer.demo.json').read_text(encoding='utf-8')))
     owners = members(reg)
