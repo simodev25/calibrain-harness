@@ -8,8 +8,19 @@ from .ledger import LOGIN, SERVER, Registry
 from .policy import REFERENCE_BUDGET, THRESHOLD, WINDOW
 
 CAP_UNITS, TTL_MS, MAX_ROBOTS = 4_000_000, 90_000, 8  # millionths of a percentage point — 4.00 % (principal 24/12)
+WIRE_CURRENCY = 'EUR'
 JOURNAL_SEAL, JOURNAL_SLOTS = 202612240301, 64
 _STAMP = re.compile(r'[1-9][0-9]{12}')
+
+
+@dataclass(frozen=True)
+class BudgetScope:
+    login: int
+    server: str
+    currency: str
+
+
+OANDA_SCOPE = BudgetScope(LOGIN, SERVER, WIRE_CURRENCY)
 
 
 @dataclass(frozen=True)
@@ -42,15 +53,18 @@ def unit_bounds(n: int) -> tuple[int, int]:
     return (CAP_UNITS - s) // n, (CAP_UNITS + s) // n
 
 
-def members(registry: Registry) -> dict[tuple[int, str], str]:
+def members(registry: Registry, *, scope: BudgetScope = OANDA_SCOPE) -> dict[tuple[int, str], str]:
     """One (magic, symbol) per robot, in registry order."""
-    if (registry.login, registry.server) != (LOGIN, SERVER):
-        raise ValueError('registre démo OANDA requis')
+    if (registry.login, registry.server) != (scope.login, scope.server):
+        raise ValueError('registre démo attendu requis')
     owners = dict(registry.owners)
     names = [r.name for r in registry.robots]
-    _count(len(names))
-    if sorted(owners.values()) != sorted(names):
-        raise ValueError('un seul symbole par robot pour le budget partagé')
+    _count(len(owners))
+    per_name = {}
+    for (magic, symbol), name in owners.items():
+        per_name.setdefault(name, set()).add(symbol)
+    if sorted(per_name) != sorted(names) or any(len(symbols) != 1 for symbols in per_name.values()):
+        raise ValueError('un symbole par robot requis pour le budget partagé')
     for magic, symbol in owners:
         if type(magic) is not int or not 10**9 <= magic < 10**10:
             raise ValueError('magic à 10 chiffres requis')
@@ -58,13 +72,14 @@ def members(registry: Registry) -> dict[tuple[int, str], str]:
     return dict(sorted(owners.items(), key=lambda item: order[item[1]]))
 
 
-def build_budget(registry: Registry, report: dict, issued_ms: int, *, broker_ms: int) -> SharedBudget:
-    owners = members(registry)
+def build_budget(registry: Registry, report: dict, issued_ms: int, *, broker_ms: int,
+                 scope: BudgetScope = OANDA_SCOPE) -> SharedBudget:
+    owners = members(registry, scope=scope)
     n = len(owners)
-    if (report.get('observation_only') is not True or report.get('currency') != 'EUR' or
+    if (report.get('observation_only') is not True or report.get('currency') != scope.currency or
             report.get('as_of_utc_ms') != issued_ms or any(type(t) is not int or not 10**12 <= t < 10**13
                                                         for t in (issued_ms, broker_ms))):
-        raise ValueError('relevé démo EUR ou horodatage invalide')
+        raise ValueError('devise du relevé démo ou horodatage invalide')
     neutral = neutral_units(n)
     targets = dict.fromkeys(owners, neutral)
     if report['history']['status'] != 'covered':
@@ -95,8 +110,8 @@ def build_budget(registry: Registry, report: dict, issued_ms: int, *, broker_ms:
     return SharedBudget(issued_ms, broker_ms, 'neutral' if set(targets.values()) == {neutral} else 'scored', targets)
 
 
-def encode_budget(budget: SharedBudget) -> str:
-    head = (f'SBG3\t{LOGIN}\t{SERVER}\tEUR\t{budget.issued_ms}\t{CAP_UNITS}\t{budget.mode}\t{budget.broker_ms}'
+def encode_budget(budget: SharedBudget, *, scope: BudgetScope = OANDA_SCOPE) -> str:
+    head = (f'SBG3\t{scope.login}\t{scope.server}\t{scope.currency}\t{budget.issued_ms}\t{CAP_UNITS}\t{budget.mode}\t{budget.broker_ms}'
             f'\t{len(budget.targets)}')
     rows = (f'{magic}\t{symbol}\t{units}' for (magic, symbol), units in budget.targets.items())
     return '\n'.join((head, *rows, 'END'))+'\n'
@@ -104,7 +119,8 @@ def encode_budget(budget: SharedBudget) -> str:
 
 class BudgetReader:
     """Independent wire verifier for Python tools and qualification fixtures."""
-    def __init__(self, expected: dict[tuple[int, str], str]):
+    def __init__(self, expected: dict[tuple[int, str], str], *, scope: BudgetScope = OANDA_SCOPE):
+        self.scope = scope
         self.members = list(expected)
         _count(len(self.members))
         self.snapshot = None
@@ -114,10 +130,11 @@ class BudgetReader:
             raise ValueError('allocation tronquée ou trop grande')
         lines = wire.splitlines()
         head = lines[0].split('\t') if lines else []
-        if (len(head) != 9 or head[:4] != ['SBG3', str(LOGIN), SERVER, 'EUR'] or not _STAMP.fullmatch(head[4]) or
+        if (len(head) != 9 or head[:4] != ['SBG3', str(self.scope.login), self.scope.server, self.scope.currency]
+                or not _STAMP.fullmatch(head[4]) or
                 not _STAMP.fullmatch(head[7]) or head[5] != str(CAP_UNITS) or head[6] not in ('neutral', 'scored') or
                 not re.fullmatch(r'[1-8]', head[8])):
-            raise ValueError('allocation démo EUR incompatible')
+            raise ValueError('allocation incompatible avec le compte démo attendu')
         n = int(head[8])
         if lines[-1] != 'END' or len(lines) != n+2 or n != len(self.members):
             raise ValueError('allocation complète requise')

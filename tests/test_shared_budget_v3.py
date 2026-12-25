@@ -9,8 +9,8 @@ import pytest
 from ctb.portfolio_observer import execution_budget as sbg2
 from ctb.portfolio_observer.ledger import ClosedTrade, HistoryCoverage, Ledger, parse_registry
 from ctb.portfolio_observer.policy import evaluate
-from ctb.portfolio_observer.shared_budget import (BudgetReader, CAP_UNITS, build_budget, encode_budget, members,
-                                                  neutral_units, unit_bounds)
+from ctb.portfolio_observer.shared_budget import (BudgetReader, BudgetScope, CAP_UNITS, build_budget, encode_budget,
+                                                  members, neutral_units, unit_bounds)
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT/'tests/fixtures/forward-three.json').read_text())  # frozen three-robot registry
@@ -360,3 +360,28 @@ def test_live_demo_registry_is_valid_for_the_shared_budget():
     table = members(reg)
     assert 1 <= len(table) <= 8 and len(table) == len(reg.robots)
     assert {r.name for r in reg.robots} >= {'GoldForward', 'EURUSDForward', 'GBPUSDForward'}
+
+
+FTMO_ID = (1515681600, 'FTMO-Demo', 'FTMO/US-DST')
+FTMO_SCOPE = BudgetScope(1515681600, 'FTMO-Demo', 'USD')
+
+
+def _ftmo_registry(rows):
+    return parse_registry({'login': 1515681600, 'server': 'FTMO-Demo', 'timezone': 'FTMO/US-DST',
+                           'since': '2026-12-25T00:00:00+02:00', 'conversion_symbols': ['EURUSD'],
+                           'robots': rows}, expected=FTMO_ID)
+
+
+def test_members_accept_multiple_magics():
+    reg = _ftmo_registry([{'name': 'F', 'magic': 2026122010, 'symbols': ['XAUUSD'], 'currencies': ['USD']},
+                          {'name': 'B', 'magics': [2026123001, 2026123002, 2026123003],
+                           'symbols': ['XAUUSD'], 'currencies': ['USD']}])
+    got = members(reg, scope=FTMO_SCOPE)
+    assert list(got) == [(2026122010, 'XAUUSD'), (2026123001, 'XAUUSD'),
+                         (2026123002, 'XAUUSD'), (2026123003, 'XAUUSD')]
+
+
+def test_members_rejects_short_magic_in_multi_robot():
+    reg = _ftmo_registry([{'name': 'B', 'magics': [987], 'symbols': ['XAUUSD'], 'currencies': ['USD']}])
+    with pytest.raises(ValueError, match='10 chiffres'):
+        members(reg, scope=FTMO_SCOPE)
