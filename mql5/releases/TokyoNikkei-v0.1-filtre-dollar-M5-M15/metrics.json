@@ -1,0 +1,45 @@
+{
+  "comparisons": {
+    "M5": {
+      "trades": 62,
+      "net": 432.93,
+      "pf": 2.38,
+      "equity_dd_pct": 1.3,
+      "ticks": 108215939,
+      "quality": "100% real ticks",
+      "last_tick": "2026.12.22 23:59:58",
+      "decisions": {
+        "keep": 62,
+        "skip": 17,
+        "missing": 33,
+        "unsynced": 17
+      },
+      "exact_reference_parity": true
+    },
+    "M15": {
+      "trades": 62,
+      "net": 432.93,
+      "pf": 2.38,
+      "equity_dd_pct": 1.3,
+      "ticks": 108215939,
+      "quality": "100% real ticks",
+      "last_tick": "2026.12.22 23:59:58",
+      "decisions": {
+        "keep": 62,
+        "skip": 17,
+        "missing": 33,
+        "unsynced": 17
+      },
+      "exact_reference_parity": true
+    }
+  },
+  "exact_m5_m15_parity": true,
+  "stress_usd": 168.119645,
+  "without_august_3": {
+    "trades": 61,
+    "net": 110.98,
+    "pf": 1.35389,
+    "stress": -149.455395,
+    "stops": 1
+  }
+}

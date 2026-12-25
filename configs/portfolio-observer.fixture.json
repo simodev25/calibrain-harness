@@ -1,0 +1,24 @@
+{
+  "utc_ms": 1797957120000,
+  "currency": "EUR",
+  "equity": 10000,
+  "hedging": true,
+  "history_coverage": {"from_utc_ms": 1797721200000, "through_utc_ms": 1797957120000, "complete": true},
+  "deals": [
+    {"ticket": 10, "order": 100, "position_id": 5, "time_msc": 1797868800000, "entry": 0, "type": 0, "magic": 2026122007, "symbol": "EURUSD.pro", "volume": 1, "price": 1.25, "profit": 0, "commission": -1, "swap": 0, "fee": 0},
+    {"ticket": 11, "order": 101, "position_id": 5, "time_msc": 1797883200000, "entry": 1, "type": 1, "magic": 0, "symbol": "EURUSD.pro", "volume": 1, "price": 1.25125, "profit": 100, "commission": -1, "swap": -3, "fee": -2},
+    {"ticket": 12, "order": 102, "position_id": 6, "time_msc": 1797951600000, "entry": 0, "type": 0, "magic": 2026122010, "symbol": "GOLD.pro", "volume": 0.2, "price": 3605, "profit": 0, "commission": 0, "swap": 0, "fee": 0}
+  ],
+  "orders": [
+    {"ticket": 100, "position_id": 5, "magic": 2026122007, "symbol": "EURUSD.pro", "sl": 1.249},
+    {"ticket": 102, "position_id": 6, "magic": 2026122010, "symbol": "GOLD.pro", "sl": 3600}
+  ],
+  "positions": [
+    {"ticket": 102, "identifier": 6, "magic": 2026122010, "symbol": "GOLD.pro", "type": 0, "volume": 0.2, "sl": 3600, "risk_amount": 85, "risk_basis": "larger_of_fill_or_mark_downside_to_stop"}
+  ],
+  "pending": [
+    {"ticket": 103, "magic": 2026122108, "symbol": "GBPUSD.pro", "type": 4, "volume_current": 0.1, "sl": 1.25, "risk_amount": 12.5, "risk_basis": "pending_requested_entry_to_stop"}
+  ],
+  "contracts": {"EURUSD.pro": {"profit_currency": "USD", "size": 100000, "mode": 0}, "GOLD.pro": {"profit_currency": "USD", "size": 100, "mode": 2}},
+  "conversions": {"10": {"symbol": "EURUSD.pro", "base": "EUR", "quote": "USD", "bid": 1.25, "ask": 1.2501, "utc_ms": 1797868799900}}
+}

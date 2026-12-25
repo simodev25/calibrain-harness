@@ -4,9 +4,9 @@ from dataclasses import asdict
 from datetime import datetime, timedelta
 import math
 from statistics import mean
-from zoneinfo import ZoneInfo
 
 from ..market.economic_calendar import EconomicCalendar, FIAT, MAX_AGE_S, WINDOW_S
+from ..broker.mt5_clock import resolve_zone
 from .ledger import Ledger, Registry, positive
 
 REFERENCE_BUDGET = 4.00  # percentage points — principal decision 24/12 (was 2.00)
@@ -15,9 +15,14 @@ THRESHOLD, WINDOW = 0.10, 10
 
 
 def _week_boundaries(now_ms, zone_name):
-    local = datetime.fromtimestamp(now_ms/1000, ZoneInfo(zone_name))
-    week = local.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=local.weekday())
-    return int(week.timestamp()*1000), int((week-timedelta(days=7)).timestamp()*1000)
+    zone, shift = resolve_zone(zone_name)
+    wall = datetime.fromtimestamp(now_ms/1000, zone).replace(tzinfo=None) + timedelta(seconds=shift)
+    monday = wall.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=wall.weekday())
+
+    def epoch(moment):
+        return int((moment - timedelta(seconds=shift)).replace(tzinfo=zone).timestamp()*1000)
+
+    return epoch(monday), epoch(monday-timedelta(days=7))
 
 
 def _coverage_status(coverage, since, cutoff, as_of):

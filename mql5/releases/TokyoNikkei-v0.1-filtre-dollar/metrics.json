@@ -1,0 +1,165 @@
+{
+  "temoin": {
+    "all": {
+      "trades": 129,
+      "net": 262.65,
+      "pf": 1.340176,
+      "stress": -282.323583,
+      "stops": 1
+    },
+    "dd": 2.08,
+    "ticks": 108215939,
+    "quality": "100% real ticks",
+    "last_tick": "2026.12.22 23:59:58",
+    "decisions": {},
+    "max_risk_pct": 0.519833,
+    "late": [],
+    "best": "2026-08-03",
+    "without_best": {
+      "trades": 128,
+      "net": -59.3,
+      "pf": 0.923196,
+      "stress": -599.898623,
+      "stops": 1
+    },
+    "without_aug3": {
+      "trades": 128,
+      "net": -59.3,
+      "pf": 0.923196,
+      "stress": -599.898623,
+      "stops": 1
+    }
+  },
+  "filtre": {
+    "all": {
+      "trades": 62,
+      "net": 432.93,
+      "pf": 2.380517,
+      "stress": 168.119645,
+      "stops": 1
+    },
+    "dd": 1.3,
+    "ticks": 108215939,
+    "quality": "100% real ticks",
+    "last_tick": "2026.12.22 23:59:58",
+    "decisions": {
+      "missing": 33,
+      "keep": 62,
+      "unsynced": 17,
+      "skip": 17
+    },
+    "max_risk_pct": 0.526886,
+    "late": [],
+    "best": "2026-08-03",
+    "without_best": {
+      "trades": 61,
+      "net": 110.98,
+      "pf": 1.35389,
+      "stress": -149.455395,
+      "stops": 1
+    },
+    "without_aug3": {
+      "trades": 61,
+      "net": 110.98,
+      "pf": 1.35389,
+      "stress": -149.455395,
+      "stops": 1
+    }
+  },
+  "appariement": {
+    "temoin_exploitable": {
+      "trades": 79,
+      "net": 290.71,
+      "pf": 1.606543,
+      "stress": -42.66661,
+      "stops": 1
+    },
+    "gardes_aux_lots_temoin": {
+      "trades": 62,
+      "net": 430.45,
+      "pf": 2.383416,
+      "stress": 168.866951,
+      "stops": 1
+    },
+    "rejetes_aux_lots_temoin": {
+      "trades": 17,
+      "net": -139.74,
+      "pf": 0.168907,
+      "stress": -211.533561,
+      "stops": 0
+    }
+  },
+  "aug3": {
+    "day": "2026-08-03",
+    "status": "keep",
+    "side": -1,
+    "data": "anchors=1785723300000,1785724200000 ticks=1785723299684,1785723299952,1785724199891,1785724199986 mids=1.15366500,1.34841500,1.15473000,1.34946000 usd=157.83150000,156.65600000 residual=-0.006626988193"
+  },
+  "semestres": {
+    "temoin": {
+      "avant_juillet": {
+        "trades": 59,
+        "net": -98.76,
+        "pf": 0.771658,
+        "stress": -344.994796,
+        "stops": 1
+      },
+      "depuis_juillet": {
+        "trades": 70,
+        "net": 361.41,
+        "pf": 2.064254,
+        "stress": 62.671214,
+        "stops": 0
+      }
+    },
+    "filtre": {
+      "avant_juillet": {
+        "trades": 32,
+        "net": 24.97,
+        "pf": 1.140179,
+        "stress": -109.51249,
+        "stops": 1
+      },
+      "depuis_juillet": {
+        "trades": 30,
+        "net": 407.96,
+        "pf": 4.011442,
+        "stress": 277.632136,
+        "stops": 0
+      }
+    },
+    "temoin_exploitable": {
+      "avant_juillet": {
+        "trades": 40,
+        "net": -35.42,
+        "pf": 0.859249,
+        "stress": -202.143607,
+        "stops": 1
+      },
+      "depuis_juillet": {
+        "trades": 39,
+        "net": 326.13,
+        "pf": 2.432657,
+        "stress": 159.476996,
+        "stops": 0
+      }
+    },
+    "gardes_aux_lots_temoin": {
+      "avant_juillet": {
+        "trades": 32,
+        "net": 23.97,
+        "pf": 1.134845,
+        "stress": -109.544441,
+        "stops": 1
+      },
+      "depuis_juillet": {
+        "trades": 30,
+        "net": 406.48,
+        "pf": 4.047305,
+        "stress": 278.411391,
+        "stops": 0
+      }
+    }
+  },
+  "exact_v01_parity": true
+}
