@@ -27,9 +27,9 @@ class Registry:
     owners: dict[tuple[int, str], str]
 
 
-def parse_registry(raw: dict) -> Registry:
-    if not isinstance(raw, dict) or (raw.get('login'), raw.get('server'), raw.get('timezone')) != (LOGIN, SERVER, ZONE):
-        raise ValueError('registry must pin the OANDA demo account and server clock')
+def parse_registry(raw: dict, *, expected: tuple[int, str, str] = (LOGIN, SERVER, ZONE)) -> Registry:
+    if not isinstance(raw, dict) or (raw.get('login'), raw.get('server'), raw.get('timezone')) != expected:
+        raise ValueError('registry must pin the expected demo account and server clock')
 
     def items(value, pattern, *, allow_empty=False):
         if (not isinstance(value, list) or not (value or allow_empty) or
@@ -52,19 +52,24 @@ def parse_registry(raw: dict) -> Registry:
     for row in raw['robots']:
         if not isinstance(row, dict):
             raise ValueError('invalid robot')
-        name, magic = row.get('name'), row.get('magic')
+        name = row.get('name')
+        if 'magic' in row and 'magics' in row:
+            raise ValueError('magic et magics sont exclusifs')
+        magics = row.get('magics') if 'magics' in row else [row.get('magic')]
         if (not isinstance(name, str) or not name.strip() or name.strip() != name or
-                len(name) > 80 or not name.isprintable() or type(magic) is not int or magic <= 0):
+                len(name) > 80 or not name.isprintable() or not isinstance(magics, list) or not magics or
+                any(type(m) is not int or m <= 0 for m in magics) or len(set(magics)) != len(magics)):
             raise ValueError('invalid name or magic')
         if name in robots:
             raise ValueError('duplicate robot name')
         symbols = items(row.get('symbols'), symbol_pattern)
         robots[name] = Robot(name, items(row.get('currencies'), r'[A-Z]{3}'))
-        for symbol in symbols:
-            if (magic, symbol) in owners:
-                raise ValueError(f'duplicate robot key: {magic}/{symbol}')
-            owners[magic, symbol] = name
-    return Registry(LOGIN, SERVER, ZONE, int(since.timestamp() * 1000), fx, tuple(robots.values()), owners)
+        for magic in magics:
+            for symbol in symbols:
+                if (magic, symbol) in owners:
+                    raise ValueError(f'duplicate robot key: {magic}/{symbol}')
+                owners[magic, symbol] = name
+    return Registry(*expected, int(since.timestamp() * 1000), fx, tuple(robots.values()), owners)
 
 
 @dataclass(frozen=True)
