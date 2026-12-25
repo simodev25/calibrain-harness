@@ -24,9 +24,9 @@ struct SBGPacket
   {
    long stamp,broker_stamp;
    int count;
-   long magic[8];
-   string symbol[8];
-   int units[8];
+   long magic[9];
+   string symbol[9];
+   int units[9];
    ulong fingerprint;
   };
 

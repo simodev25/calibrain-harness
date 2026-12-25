@@ -13,7 +13,7 @@
 #endif
 
 const int SBG_CAP_UNITS=4000000;
-const int SBG_MAX_ROBOTS=8;
+const int SBG_MAX_ROBOTS=9;
 
 // Shares follow the registry size: neutral = cap/n, adjustment = min(0.20 point, 30% of neutral).
 int SBGNeutralUnits(const int count)
