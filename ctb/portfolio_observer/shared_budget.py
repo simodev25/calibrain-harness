@@ -7,7 +7,7 @@ import re
 from .ledger import LOGIN, SERVER, Registry
 from .policy import REFERENCE_BUDGET, THRESHOLD, WINDOW
 
-CAP_UNITS, TTL_MS, MAX_ROBOTS = 4_000_000, 90_000, 8  # millionths of a percentage point — 4.00 % (principal 24/12)
+CAP_UNITS, TTL_MS, MAX_ROBOTS = 4_000_000, 90_000, 9  # millionths of a percentage point — 4.00 % (principal 24/12)
 WIRE_CURRENCY = 'EUR'
 JOURNAL_SEAL, JOURNAL_SLOTS = 202612240301, 64
 _STAMP = re.compile(r'[1-9][0-9]{12}')
@@ -33,7 +33,7 @@ class SharedBudget:
 
 def _count(n: int) -> int:
     if type(n) is not int or not 1 <= n <= MAX_ROBOTS:
-        raise ValueError('nombre de robots hors 1 à 8')
+        raise ValueError('nombre de robots hors 1 à 9')
     return n
 
 
@@ -133,7 +133,7 @@ class BudgetReader:
         if (len(head) != 9 or head[:4] != ['SBG3', str(self.scope.login), self.scope.server, self.scope.currency]
                 or not _STAMP.fullmatch(head[4]) or
                 not _STAMP.fullmatch(head[7]) or head[5] != str(CAP_UNITS) or head[6] not in ('neutral', 'scored') or
-                not re.fullmatch(r'[1-8]', head[8])):
+                not re.fullmatch(r'[1-9]', head[8])):
             raise ValueError('allocation incompatible avec le compte démo attendu')
         n = int(head[8])
         if lines[-1] != 'END' or len(lines) != n+2 or n != len(self.members):

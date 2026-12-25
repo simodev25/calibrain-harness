@@ -52,8 +52,8 @@ def test_unit_bounds_follow_the_robot_count(n, low, neutral, high):
     assert unit_bounds(n) == (low, high) and neutral_units(n) == neutral
 
 
-@pytest.mark.parametrize('n', (0, 9))
-def test_robot_count_outside_one_to_eight_is_refused(n):
+@pytest.mark.parametrize('n', (0, 10))
+def test_robot_count_outside_one_to_nine_is_refused(n):
     with pytest.raises(ValueError):
         unit_bounds(n)
     with pytest.raises(ValueError):
@@ -151,7 +151,7 @@ def test_four_robot_scores_use_the_four_robot_range():
 
 def test_invalid_registries_are_refused():
     with pytest.raises(ValueError):
-        members(registry(8, extra=[dict(name='Extra', magic=2026122499, symbols=['XAGUSD.pro'], currencies=['USD'])]))
+        members(registry(9, extra=[dict(name='Extra', magic=2026122499, symbols=['XAGUSD.pro'], currencies=['USD'])]))
     with pytest.raises(ValueError):
         members(registry(3, extra=[dict(name='Two', magic=2026122499, symbols=['AUDUSD.pro', 'NZDUSD.pro'],
                                         currencies=['USD'])]))
