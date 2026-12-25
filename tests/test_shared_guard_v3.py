@@ -27,7 +27,7 @@ def run_math(tmp_path, main):
 def test_native_bounds_match_python_for_every_robot_count(tmp_path):
     out = run_math(tmp_path, r'''
     int main() {
-        for(int n=0;n<=9;n++) {
+        for(int n=0;n<=10;n++) {
             int low=-1,high=-1;
             const bool ok=SBGUnitBounds(n,low,high);
             std::printf("%d %d %d %d %d\n",n,(int)ok,SBGNeutralUnits(n),low,high);
@@ -36,7 +36,7 @@ def test_native_bounds_match_python_for_every_robot_count(tmp_path):
     ''')
     for line in out.splitlines():
         n, ok, neutral, low, high = map(int, line.split())
-        if 1 <= n <= 8:
+        if 1 <= n <= 9:
             assert ok == 1 and neutral == neutral_units(n) and (low, high) == unit_bounds(n), line
         else:
             assert ok == 0 and neutral == 0, line
