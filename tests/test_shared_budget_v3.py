@@ -388,6 +388,7 @@ def test_members_rejects_short_magic_in_multi_robot():
 
 
 FTMO25 = BudgetScope(1515681600, 'FTMO-Demo', 'USD', max_robots=25)
+FTMO8PCT = BudgetScope(1515681600, 'FTMO-Demo', 'USD', max_robots=25, cap_units=8_000_000)
 
 
 def _rows(n, base=2027_12_30_00):
@@ -431,3 +432,28 @@ def test_scope_ceiling_refuses_twenty_six_owners():
         neutral_units(26, 25)
     with pytest.raises(ValueError):
         unit_bounds(0, 25)
+
+
+def test_scope_cap_units_overrides_the_shared_cap():
+    """Plafond FTMO 8 % (26/12) : 333 333 par identifiant sur 24, fil 8000000 ; OANDA inchangé."""
+    reg = _ftmo_registry(_rows(24))
+    owners = members(reg, scope=FTMO8PCT)
+    assert neutral_units(24, 25, 8_000_000) == 333_333
+    assert neutral_units(24, 25) == 166_666                     # OANDA : plafond global inchangé
+    trades = tuple(ClosedTrade(f'ManArmry{k:02d}', 7000 + j * 40 + k, WEEK - j * 10_000 - 5, 0.0, 100.0)
+                   for k in range(1, 25) for j in range(1, 21))
+    ledger = replace(Ledger(10_000, 'USD', trades, (), (), (), {}),
+                     history_coverage=HistoryCoverage(reg.since_ms, NOW, True))
+    rep = evaluate(reg, ledger, None, NOW, reference_budget_pct=8.0)
+    budget = build_budget(reg, rep, NOW, broker_ms=BROKER, scope=FTMO8PCT)
+    assert budget.mode == 'neutral' and set(budget.targets.values()) == {333_333}
+    assert sum(budget.targets.values()) <= 8_000_000
+    wire = encode_budget(budget, scope=FTMO8PCT)
+    assert wire.splitlines()[0].split('\t')[5] == '8000000'
+    (magic, symbol), _ = next(iter(owners.items()))
+    assert BudgetReader(owners, scope=FTMO8PCT).accept(wire, NOW, magic, symbol, broker_now_ms=BROKER) == 333_333
+    # Un fil 4 000 000 est refusé par un lecteur configuré 8 000 000 (et inversement).
+    with pytest.raises(ValueError):
+        BudgetReader(owners, scope=FTMO8PCT).accept(encode_budget(
+            replace(budget, cap_units=4_000_000, targets={k: 166_666 for k in budget.targets}), scope=FTMO8PCT),
+            NOW, magic, symbol, broker_now_ms=BROKER)

@@ -157,14 +157,15 @@ def render_panel(report: dict, registry: Registry, now_ms: int, *, version: int 
         note = report.get('reason') or 'Analyse absente ou périmée'
     else:
         currency = report['currency']
-        budget_key = f'{REFERENCE_BUDGET:.2f}'
-        kpis.append(('kpi', 'BUDGET THÉORIQUE', _number(REFERENCE_BUDGET, 2)+' %', 'ok'))
+        budget_key = f"{report.get('reference_budget_pct', REFERENCE_BUDGET):.2f}"
+        reference = report.get('reference_budget_pct', REFERENCE_BUDGET)
+        kpis.append(('kpi', 'BUDGET THÉORIQUE', _number(reference, 2)+' %', 'ok'))
         for kind, label in (('positions', 'RISQUE DES POSITIONS'), ('pending', 'RISQUE DES ORDRES')):
             risk = report['known_exposure'][kind]
             pct, amount = risk['complete_pct'], risk['amount']
             value = (_number(pct, 2)+' %' if pct is not None else
                      'Partiel · '+_number(amount, 2)+' '+currency if amount is not None and risk['count'] else 'Inconnu')
-            kpis.append(('kpi', label, value, 'warning' if pct is None else 'danger' if pct > REFERENCE_BUDGET else 'ok'))
+            kpis.append(('kpi', label, value, 'warning' if pct is None else 'danger' if pct > reference else 'ok'))
         for r in registry.robots:
             row = report['recommendations'][r.name]
             action, tone = ACTIONS[row['action']]

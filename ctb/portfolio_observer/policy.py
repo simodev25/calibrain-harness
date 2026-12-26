@@ -79,7 +79,9 @@ def _calendar(snapshot, now, robots, ledger):
 
 
 def evaluate(registry: Registry, ledger: Ledger, calendar_snapshot: dict | None, now_utc_ms: int,
-             *, calendar_now_ms: int | None = None) -> dict:
+             *, calendar_now_ms: int | None = None,
+             reference_budget_pct: float | None = None) -> dict:
+    reference = REFERENCE_BUDGET if reference_budget_pct is None else float(reference_budget_pct)
     week, previous = _week_boundaries(now_utc_ms, registry.timezone)
     coverage = ledger.history_coverage
     history_status = _coverage_status(coverage, registry.since_ms, week, now_utc_ms)
@@ -120,7 +122,7 @@ def evaluate(registry: Registry, ledger: Ledger, calendar_snapshot: dict | None,
             recs[name].update(action='increase', reason='score supérieur à +0,10 R et budget libéré')
 
     plans = {}
-    for cap in BUDGETS:
+    for cap in ((reference,) if reference_budget_pct is not None else BUDGETS):
         neutral = cap / len(recs)
         step = min(0.10*cap, 0.30*neutral)
         bump = min(step, step*len(losers)/len(winners)) if winners else 0.0
@@ -148,7 +150,7 @@ def evaluate(registry: Registry, ledger: Ledger, calendar_snapshot: dict | None,
         known[kind] = {'amount': amount if risks or not items else None, 'count': len(risks), 'scope': 'registered_robots',
                        'complete_pct': 100*amount/ledger.equity if not (missing or outside) and positive(ledger.equity) else None}
     return {'observation_only': True, 'as_of_utc_ms': now_utc_ms, 'review_utc_ms': week,
-            'reference_budget_pct': REFERENCE_BUDGET,
+            'reference_budget_pct': reference,
             'history': {'status': history_status, 'coverage_declared': asdict(coverage) if coverage is not None else None},
             'currency': ledger.currency, 'equity': ledger.equity, 'budgets': plans, 'recommendations': recs,
             'calendar': _calendar(calendar_snapshot, (calendar_now_ms if calendar_now_ms is not None else now_utc_ms)/1000,
