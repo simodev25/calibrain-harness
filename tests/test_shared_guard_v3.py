@@ -111,7 +111,8 @@ def test_v3_guard_is_driven_by_the_allocation_table():
                    'robot absent du registre', 'registry=SBG3'):
         assert needed in code, needed
     begin = code.split('double Begin(', 1)[1].split('void Complete(', 1)[0]
-    assert 'const bool split=wants_pending;' in begin and 'SBGFind(allocation,owner,instrument)' in begin
+    assert ('reserve_split=(reserve_split_mode<0) ? wants_pending : (reserve_split_mode!=0);' in begin and
+            'SBGFind(allocation,owner,instrument)' in begin)
 
 
 def test_v3_guard_keeps_the_sbg2_safety_structure():

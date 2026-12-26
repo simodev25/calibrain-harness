@@ -491,7 +491,8 @@ private:
    ulong anchor_ticks;
    double reserved_lots;
    string symbol;
-   ENUM_ORDER_TYPE side;
+   ENUM_ORDER_TYPE side,expected_type;
+   bool reserve_split;
    datetime last_report;
    ulong active_positions[],active_orders[];
 
@@ -520,7 +521,7 @@ private:
       double loss;
       if(pending && (code==TRADE_RETCODE_PLACED || code==TRADE_RETCODE_DONE) && order>0 && OrderSelect(order))
         {
-         const long expected=side==ORDER_TYPE_BUY ? ORDER_TYPE_BUY_STOP : ORDER_TYPE_SELL_STOP;
+         const long expected=expected_type;
          return OrderGetInteger(ORDER_MAGIC)==magic && OrderGetString(ORDER_SYMBOL)==symbol &&
                 OrderGetInteger(ORDER_TYPE)==expected && MathAbs(OrderGetDouble(ORDER_VOLUME_INITIAL)-reserved_lots)<1e-8 &&
                 SBGCurrentOrder(loss) && SBGRemember(active_orders,order);
@@ -544,10 +545,12 @@ private:
 
 public:
    CSharedStopBudget(void):awaiting(false),pending(false),clock_failed(false),magic(0),anchor_wall(0),last_wall(0),
-                           anchor_ticks(0),reserved_lots(0),side(ORDER_TYPE_BUY),last_report(0) {}
+                           anchor_ticks(0),reserved_lots(0),side(ORDER_TYPE_BUY),expected_type(WRONG_VALUE),
+                           reserve_split(false),last_report(0) {}
 
    double Begin(const long owner,const string instrument,const ENUM_ORDER_TYPE direction,const bool wants_pending,
-                const double price,const double stop,const double maximum)
+                const double price,const double stop,const double maximum,
+                const ENUM_ORDER_TYPE declared_type=WRONG_VALUE,const int reserve_split_mode=-1)
      {
       if(awaiting) return 0;
       if(!SBGDemo()) return Deny("compte non compatible");
@@ -575,13 +578,13 @@ public:
          !SymbolInfoDouble(instrument,SYMBOL_VOLUME_MAX,broker_max) || !SBGPositive(broker_max) ||
          !SBGLoss(instrument,direction,minimum,price,stop,minimum_loss)) return Deny("risque au stop non calculable");
       const int units=allocation.units[row];
-      const bool split=wants_pending;
+      reserve_split=(reserve_split_mode<0) ? wants_pending : (reserve_split_mode!=0);
       const double equity=AccountInfoDouble(ACCOUNT_EQUITY);
       const double lots=NormalizeDouble(SBGVolume(equity,total,owned,units,MathMin(maximum,broker_max),
-                                                  minimum_loss/minimum,minimum,step,split),8);
+                                                  minimum_loss/minimum,minimum,step,reserve_split),8);
       double actual;
       if(!SBGPositive(lots) || !SBGLoss(instrument,direction,lots,price,stop,actual) ||
-         actual>SBGAdmissionRoom(MathMin(equity,AccountInfoDouble(ACCOUNT_EQUITY)),total,owned,units,split)+1e-8)
+         actual>SBGAdmissionRoom(MathMin(equity,AccountInfoDouble(ACCOUNT_EQUITY)),total,owned,units,reserve_split)+1e-8)
          return Deny("aucun volume autorisé dans le budget restant");
       if(!SBGDemo() || !journal.MarkUncertain()) return Deny("réservation durable impossible");
       SBGPacket latest;
@@ -592,6 +595,8 @@ public:
          if(!journal.ReleaseProven()) Print("SBG_RECONCILIATION_REQUIRED : abandon avant envoi non persisté");
          return Deny("allocation ou compte changé avant envoi");
         }
+      expected_type=(declared_type==WRONG_VALUE) ? (direction==ORDER_TYPE_BUY ? ORDER_TYPE_BUY_STOP :
+                                                   ORDER_TYPE_SELL_STOP) : declared_type;
       awaiting=true; pending=wants_pending; side=direction; magic=owner; symbol=instrument; reserved_lots=lots;
       return lots;
      }
