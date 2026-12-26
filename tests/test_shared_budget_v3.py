@@ -385,3 +385,49 @@ def test_members_rejects_short_magic_in_multi_robot():
     reg = _ftmo_registry([{'name': 'B', 'magics': [987], 'symbols': ['XAUUSD'], 'currencies': ['USD']}])
     with pytest.raises(ValueError, match='10 chiffres'):
         members(reg, scope=FTMO_SCOPE)
+
+
+FTMO25 = BudgetScope(1515681600, 'FTMO-Demo', 'USD', max_robots=25)
+
+
+def _rows(n, base=2027_12_30_00):
+    return [dict(name=f'ManArmry{k:02d}', magic=base + k, symbols=[f'PAIR{k:02d}USD'],
+                 currencies=['USD']) for k in range(1, n + 1)]
+
+
+def test_scope_capacity_extends_the_member_limit():
+    """Le plafond devient une propriété du scope : 9 par défaut, 25 déclaré pour FTMO."""
+    reg = _ftmo_registry(_rows(10))
+    with pytest.raises(ValueError):
+        members(reg)
+    owners = members(reg, scope=FTMO25)
+    assert len(owners) == 10
+
+
+def test_ftmo_capacity_accepts_twenty_five_owners_with_two_digit_wire():
+    """Option 1 (26/12) : 25 propriétaires, plafond 4 000 000 inchangé, fil à deux chiffres."""
+    reg = _ftmo_registry(_rows(25))
+    owners = members(reg, scope=FTMO25)
+    assert len(owners) == 25
+    assert neutral_units(25, 25) == 160_000 and unit_bounds(25, 25) == (112_000, 208_000)
+    trades = tuple(ClosedTrade(f'ManArmry{k:02d}', 7000 + j * 40 + k, WEEK - j * 10_000 - 5, 0.0, 100.0)
+                   for k in range(1, 26) for j in range(1, 21))
+    ledger = replace(Ledger(10_000, 'USD', trades, (), (), (), {}),
+                     history_coverage=HistoryCoverage(reg.since_ms, NOW, True))
+    rep = evaluate(reg, ledger, None, NOW)
+    budget = build_budget(reg, rep, NOW, broker_ms=BROKER, scope=FTMO25)
+    assert budget.mode == 'neutral' and len(budget.targets) == 25
+    assert set(budget.targets.values()) == {160_000}
+    wire = encode_budget(budget, scope=FTMO25)
+    assert wire.splitlines()[0].split('\t')[8] == '25'
+    (magic, symbol), _ = next(iter(owners.items()))
+    assert BudgetReader(owners, scope=FTMO25).accept(wire, NOW, magic, symbol, broker_now_ms=BROKER) == 160_000
+
+
+def test_scope_ceiling_refuses_twenty_six_owners():
+    with pytest.raises(ValueError):
+        members(_ftmo_registry(_rows(26)), scope=FTMO25)
+    with pytest.raises(ValueError):
+        neutral_units(26, 25)
+    with pytest.raises(ValueError):
+        unit_bounds(0, 25)

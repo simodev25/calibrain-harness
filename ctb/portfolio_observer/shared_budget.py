@@ -18,6 +18,7 @@ class BudgetScope:
     login: int
     server: str
     currency: str
+    max_robots: int = MAX_ROBOTS
 
 
 OANDA_SCOPE = BudgetScope(LOGIN, SERVER, WIRE_CURRENCY)
@@ -31,25 +32,25 @@ class SharedBudget:
     targets: dict[tuple[int, str], int]
 
 
-def _count(n: int) -> int:
-    if type(n) is not int or not 1 <= n <= MAX_ROBOTS:
-        raise ValueError('nombre de robots hors 1 à 9')
+def _count(n: int, limit: int = MAX_ROBOTS) -> int:
+    if type(n) is not int or not 1 <= n <= limit:
+        raise ValueError(f'nombre de robots hors 1 à {limit}')
     return n
 
 
-def neutral_units(n: int) -> int:
-    return CAP_UNITS // _count(n)
+def neutral_units(n: int, limit: int = MAX_ROBOTS) -> int:
+    return CAP_UNITS // _count(n, limit)
 
 
-def _spread(n: int) -> int:
+def _spread(n: int, limit: int = MAX_ROBOTS) -> int:
     """Enveloppe totale de réallocation : cap × min(0,10×n, 0,30) — le 0,30 limite
     le glissement cumulé; identique au step du policy (cap×min(0,10, 0,30/n)) × n.
     L'ancienne forme min(200_000×n, 600_000) était le cas particulier cap=2 M."""
-    return int(CAP_UNITS * min(0.10 * _count(n), 0.30))
+    return int(CAP_UNITS * min(0.10 * _count(n, limit), 0.30))
 
 
-def unit_bounds(n: int) -> tuple[int, int]:
-    s = _spread(n)
+def unit_bounds(n: int, limit: int = MAX_ROBOTS) -> tuple[int, int]:
+    s = _spread(n, limit)
     return (CAP_UNITS - s) // n, (CAP_UNITS + s) // n
 
 
@@ -59,7 +60,7 @@ def members(registry: Registry, *, scope: BudgetScope = OANDA_SCOPE) -> dict[tup
         raise ValueError('registre démo attendu requis')
     owners = dict(registry.owners)
     names = [r.name for r in registry.robots]
-    _count(len(owners))
+    _count(len(owners), scope.max_robots)
     per_name = {}
     for (magic, symbol), name in owners.items():
         per_name.setdefault(name, set()).add(symbol)
@@ -80,7 +81,7 @@ def build_budget(registry: Registry, report: dict, issued_ms: int, *, broker_ms:
             report.get('as_of_utc_ms') != issued_ms or any(type(t) is not int or not 10**12 <= t < 10**13
                                                         for t in (issued_ms, broker_ms))):
         raise ValueError('devise du relevé démo ou horodatage invalide')
-    neutral = neutral_units(n)
+    neutral = neutral_units(n, scope.max_robots)
     targets = dict.fromkeys(owners, neutral)
     if report['history']['status'] != 'covered':
         return SharedBudget(issued_ms, broker_ms, 'neutral', targets)
@@ -94,7 +95,7 @@ def build_budget(registry: Registry, report: dict, issued_ms: int, *, broker_ms:
         scores[key] = score
     losers = {k for k, v in scores.items() if v is not None and v < -THRESHOLD}
     winners = {k for k, v in scores.items() if v is not None and v > THRESHOLD}
-    s = _spread(n)
+    s = _spread(n, scope.max_robots)
     gain = min(Fraction(1), Fraction(len(losers), len(winners))) if winners else Fraction(0)
     for key in owners:
         exact = (Fraction(CAP_UNITS - s, n) if key in losers else
@@ -104,7 +105,7 @@ def build_budget(registry: Registry, report: dict, issued_ms: int, *, broker_ms:
         if type(expected) not in (int, float) or not math.isfinite(expected) or abs(units - expected*1_000_000) > 1:
             raise ValueError('allocation différente de la politique')
         targets[key] = units
-    low, high = unit_bounds(n)
+    low, high = unit_bounds(n, scope.max_robots)
     if any(not low <= u <= high for u in targets.values()) or sum(targets.values()) > CAP_UNITS:
         raise ValueError('allocation hors bornes ou supérieure au budget global')
     return SharedBudget(issued_ms, broker_ms, 'neutral' if set(targets.values()) == {neutral} else 'scored', targets)
@@ -122,7 +123,7 @@ class BudgetReader:
     def __init__(self, expected: dict[tuple[int, str], str], *, scope: BudgetScope = OANDA_SCOPE):
         self.scope = scope
         self.members = list(expected)
-        _count(len(self.members))
+        _count(len(self.members), scope.max_robots)
         self.snapshot = None
 
     def accept(self, wire: str, now_ms: int, magic: int, symbol: str, *, broker_now_ms: int) -> int:
@@ -133,7 +134,7 @@ class BudgetReader:
         if (len(head) != 9 or head[:4] != ['SBG3', str(self.scope.login), self.scope.server, self.scope.currency]
                 or not _STAMP.fullmatch(head[4]) or
                 not _STAMP.fullmatch(head[7]) or head[5] != str(CAP_UNITS) or head[6] not in ('neutral', 'scored') or
-                not re.fullmatch(r'[1-9]', head[8])):
+                not re.fullmatch(r'[1-9][0-9]?', head[8])):
             raise ValueError('allocation incompatible avec le compte démo attendu')
         n = int(head[8])
         if lines[-1] != 'END' or len(lines) != n+2 or n != len(self.members):
@@ -141,7 +142,7 @@ class BudgetReader:
         stamp, broker_ms = int(head[4]), int(head[7])
         if not (0 <= now_ms-stamp <= TTL_MS and 0 <= broker_now_ms-broker_ms <= TTL_MS):
             raise ValueError('allocation datée du futur ou périmée')
-        low, high = unit_bounds(n)
+        low, high = unit_bounds(n, self.scope.max_robots)
         targets = {}
         for line in lines[1:-1]:
             fields = line.split('\t')
@@ -156,7 +157,7 @@ class BudgetReader:
             raise ValueError('registre, ordre ou plafond invalide')
         if (magic, symbol) not in targets:
             raise ValueError('robot absent du registre')
-        if head[6] == 'neutral' and set(targets.values()) != {neutral_units(n)}:
+        if head[6] == 'neutral' and set(targets.values()) != {neutral_units(n, self.scope.max_robots)}:
             raise ValueError('allocation neutre non uniforme')
         budget = SharedBudget(stamp, broker_ms, head[6], targets)
         if self.snapshot and (stamp < self.snapshot.issued_ms or
